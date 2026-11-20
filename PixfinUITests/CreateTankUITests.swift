@@ -131,16 +131,17 @@ final class CreateTankUITests: PixfinUITestCase {
     }
 
 
-    /// The flow is premium-only now, and this is where the hard paywall says so:
-    /// a free user with no tank gets the gate rather than the theme step the tab
-    /// would otherwise be rooted on. Requirement 1.2 is the same for a free user
+    /// The flow is premium-only past the free first tank, and this is where the hard
+    /// paywall says so: a free user with no tank, who has started one before, gets
+    /// the gate rather than the theme step the tab would otherwise be rooted on. Requirement 1.2 is the same for a free user
     /// who taps "Start a new tank" on a finished one.
     ///
     /// The two cases this replaces were a locked *theme* opening the paywall and
     /// buying from it. Neither is reachable: a free user never sees the theme
     /// step, and a subscriber has every biome.
     func testStartingATankOnTheFreeTierOpensTheGate() {
-        launch(onboardingSeen: true, premium: false)
+        // A tank started before: a reader's first tank is free, and meets no gate.
+        launch(onboardingSeen: true, premium: false, firstTankSpent: true)
         // The gate is already up at launch - the tab's theme step is behind the
         // cover rather than in front of it - so this waits on the paywall
         // rather than walking anything.

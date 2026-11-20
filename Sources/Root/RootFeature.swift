@@ -230,20 +230,13 @@ public struct RootFeature {
             case .screen(.onboarding(.delegate(.completed))):
                 state.$hasSeenOnboarding.withLock { $0 = true }
                 var app = AppFeature.State()
-                // Onboarding is replaced by the app, and the hard paywall goes up
-                // over it at once: a fresh install has no tank, so nothing opens
-                // the door but a purchase. Held, not shown, if StoreKit has not
-                // answered yet - see `PremiumGate`.
-                //
-                // This is what "the paywall is the last page of onboarding"
-                // means in state terms today. The tour hands over, the gate is
-                // the next thing the user sees, and the app is not reachable
-                // past it.
-                //
-                // A reader who already pays meets no paywall, so the same call
-                // owes them what a purchase there would have started: the tank
-                // of the companion the tour chose. The app screen pays it once
-                // the launch restore has answered - see `AppFeature`.
+                // Onboarding is replaced by the app, and the tour's reader goes
+                // straight to their companion's tank: the tour no longer ends on
+                // the paywall (2026-11-20), because the first tank is free - see
+                // `PremiumGate`. The gate lets a fresh install through without
+                // waiting on StoreKit, and the same call owes the tank of the
+                // companion the tour chose, paid for or not. The app screen pays
+                // it once the launch restore has answered - see `AppFeature`.
                 app.evaluateHardGate(.onboardingCompleted)
                 state.screen = .app(app)
                 // No explicit onLoad dispatch: the app screen's view fires its

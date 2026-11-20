@@ -82,10 +82,6 @@ struct PaywallPlansLayoutTests {
         let byWidth: CGFloat = 834.0 / 600.0
         #expect(Self.isClose(eleven, byWidth))
 
-        // Upright, the prices are drawn about as large as the showcase, so the words do not jump.
-        let near: CGFloat = 0.02
-        #expect(abs(eleven - PaywallShowcasePage.pageScale(width: 834, room: 1076, textGrowth: 1)) < near)
-        #expect(Self.isClose(thirteen, PaywallShowcasePage.pageScale(width: 1032, room: 1240, textGrowth: 1)))
     }
 
     @Test("an iPad on its side draws it as large as its height allows")

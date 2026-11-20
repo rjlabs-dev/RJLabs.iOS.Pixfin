@@ -133,6 +133,9 @@ public enum AppLaunch {
     /// opened to come due, so the chance to take it down should not either. It never touches
     /// the walk reminders, whose re-schedule above cannot touch it either - the two are kept
     /// under different identifier prefixes for exactly that.
+    ///
+    /// TODO: Remove with `TrialReminder` once no reminder an older build queued can still be
+    /// pending - nothing has queued one since the paywall's reminder page went (2026-11-20).
     private static func withdrawObsoleteTrialReminder() {
         @Dependency(\.notificationsService) var notificationsService
         @Dependency(\.subscriptionService) var subscriptionService
@@ -253,6 +256,11 @@ public enum AppLaunch {
         }
         if UITestLaunchArgument.completeOnboarding.isEnabled {
             Shared(wrappedValue: false, .appStorage("hasSeenOnboarding")).withLock { $0 = true }
+        }
+        // A tank started before, so the free first tank is spent; a tank seed below writes its
+        // own ordinal over it.
+        if UITestLaunchArgument.firstTankSpent.isEnabled {
+            Shared(wrappedValue: 0, .lifetimeTanksStarted).withLock { $0 = 1 }
         }
         // Seat a fresh active tank so Tank e2e tests land straight on the active-tank layout.
         if UITestLaunchArgument.seedActiveTank.isEnabled, let tank = seededActiveTank() {

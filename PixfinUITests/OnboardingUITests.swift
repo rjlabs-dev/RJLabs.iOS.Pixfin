@@ -883,20 +883,14 @@ final class OnboardingUITests: PixfinUITestCase {
         launch(onboardingSeen: false, premium: false)
         completeByProceeding()
         assertOnboardingDismissed()
-        assertHardGatePresented()
-        // The gate is what the tour hands over to, and nothing but a purchase takes
-        // it down: the cover has no dismissal gesture and the sheet draws no ✕.
-        // The theme step is the Tank tab's root with no tank, so it is what sits
-        // behind the cover - and must not be reachable through it.
-        XCTAssertFalse(element(AccessibilityID.CreateTank.themeRoot).isHittable,
-                       "The app must not be reachable behind the gate")
+        assertTourHandsOverToTheTank()
     }
 
     /// The tour's last page for a new reader: the companion grown up in its tank, and a button the
     /// reader holds for its tricks. A tap is a press let go at once, which completes nothing - the
     /// ring runs back as soon as the finger lifts - so Let's go stays away; held for the five
     /// seconds a hold takes, it is complete, Let's go takes the button's place, and it finishes the
-    /// tour into the gate, which opens on the free trial in that very tank.
+    /// tour into that very tank.
     func testCommitPageCompletesTheHoldThenLetsGo() {
         launch(onboardingSeen: false, premium: false)
         walkToTheCommitPage(name: "Pip")
@@ -918,7 +912,7 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertTrue(element(AccessibilityID.Onboarding.root).exists, "Completing the hold must not end the tour by itself")
 
         tapButton(AccessibilityID.Onboarding.continueButton)
-        assertHardGatePresented()
+        assertTourHandsOverToTheTank()
     }
 
     /// The sheet resolving does not end the tour: past the walk-time and reminders pages and the
@@ -955,7 +949,7 @@ final class OnboardingUITests: PixfinUITestCase {
         passCommit()
 
         assertOnboardingDismissed()
-        assertHardGatePresented()
+        assertTourHandsOverToTheTank()
     }
 
     /// The page the tour builds toward: a week of steps comes back, and the reader sees a daily
@@ -1030,39 +1024,16 @@ final class OnboardingUITests: PixfinUITestCase {
         assertOnboardingDismissed()
     }
 
-    /// The one way past the gate. It opens on the reader's walk, in the name the tour gave the
-    /// companion, and its Continue leads on to the prices, which hold the companion still in the
-    /// middle of the wall of creatures under Brainrot's headline. Buying opens the app,
-    /// and starts the tank of the companion the tour chose, under that name: the cover comes
-    /// down on that creature already swimming, rather than on the new-tank flow asking the
-    /// question again. Once the reader greets their companion, the how-to slides up for the
-    /// place they picked. The Reminders pill counts the reminder set during the tour.
-    func testPurchaseAtTheGateStartsTheCompanionsTank() {
+    /// The tour no longer ends on the paywall: a reader who does not pay goes from its last page
+    /// straight to the tank of the companion the tour chose, under the name it gave - the first
+    /// tank is free - rather than to the new-tank flow asking the question again. It waits for
+    /// the launch restore, which has no iCloud to ask in a DEBUG build and so answers at once.
+    /// Once the reader greets their companion, the how-to slides up for the place they picked.
+    /// The Reminders pill counts the reminder set during the tour.
+    func testFreeOnboardingStartsTheCompanionsTank() {
         launch(onboardingSeen: false, freeTierSubscription: true)
         completeByProceeding(name: "Pip")
-        assertHardGatePresented()
-
-        // The reader's own text, so the same in any language. Scoped to the gate, so the name is
-        // found on the paywall rather than anywhere behind it: "Your days with Pip". Not to the
-        // showcase's own id: a page container that is the only child of the gate's merges into
-        // it, and the outer id wins.
-        let planHeadline = element(AccessibilityID.Paywall.guided).staticTexts
-            .matching(NSPredicate(format: "label CONTAINS %@", "Pip")).firstMatch
-        XCTAssertTrue(planHeadline.waitForExistence(timeout: 5),
-                      "The showcase should be the companion's, by the name the tour gave it")
-        passShowcase()
-
-        // The final page opens with the creature's greeting in the name the reader chose.
-        let headline = element(AccessibilityID.Paywall.plansHeadline)
-        XCTAssertTrue(headline.waitForExistence(timeout: 5), "The showcase should lead on to the prices")
-        assertLabel(headline, contains: "Pip")
-
-        tapButton(AccessibilityID.Paywall.subscribe)
-
-        XCTAssertTrue(element(AccessibilityID.Paywall.guided).waitForNonExistence(timeout: 10),
-                      "A successful purchase must take the gate down")
-        XCTAssertTrue(element(AccessibilityID.Tank.root).waitForExistence(timeout: 5),
-                      "The purchase should start the tank of the companion the tour chose")
+        assertTourHandsOverToTheTank()
         XCTAssertFalse(element(AccessibilityID.CreateTank.themeRoot).exists,
                        "The new-tank flow must not ask for a companion the tour already chose")
         assertLabel(app.buttons[AccessibilityID.Tank.creatureName], contains: "Pip")
@@ -1974,34 +1945,15 @@ final class OnboardingUITests: PixfinUITestCase {
 
     // MARK: - Assertions
 
-    private func assertHardGatePresented(file: StaticString = #filePath, line: UInt = #line) {
+    /// The tour's end hands over to the tank of the companion it chose, whatever the reader pays:
+    /// no paywall in between.
+    private func assertTourHandsOverToTheTank(file: StaticString = #filePath, line: UInt = #line) {
         assertOnboardingDismissed(file: file, line: line)
-        // Ten seconds rather than five: the gate is held until the launch reconcile
-        // answers, which is the whole reason a reinstalling subscriber is never
-        // shown it by mistake.
-        XCTAssertTrue(element(AccessibilityID.Paywall.guided).waitForExistence(timeout: 10),
-                      "Fresh-install onboarding must hand over to the hard gate", file: file, line: line)
-        // The tour chose a companion on its own carousel, so the gate skips its creatures and
-        // opens on the reader's plan. The prices follow it.
-        XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.showcaseContinue]),
-                      "After a tour that chose a companion the gate must open on the reader's plan",
-                      file: file, line: line)
-        XCTAssertFalse(app.buttons[AccessibilityID.Paywall.guidedValueNext].exists,
-                       "The gate must not ask for a companion the tour already chose", file: file, line: line)
-        XCTAssertFalse(app.buttons[AccessibilityID.Paywall.back].exists,
-                       "The gate's first page has nothing behind it", file: file, line: line)
-    }
-
-    /// From the showcase to the prices, through the reminder page. Neither button buys anything.
-    private func passShowcase(file: StaticString = #filePath, line: UInt = #line) {
-        tapButton(AccessibilityID.Paywall.showcaseContinue, file: file, line: line)
-        passPaywallReminder(file: file, line: line)
-        // Hittable rather than merely present: while the pages move, the next one is in the
-        // tree before it is on screen.
-        XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.subscribe]),
-                      "The showcase should lead to the prices", file: file, line: line)
-        XCTAssertTrue(element(AccessibilityID.Paywall.guided).exists,
-                      "Continue buys nothing: the gate is still up", file: file, line: line)
+        // Ten seconds: the tank waits for the launch restore before it starts.
+        XCTAssertTrue(element(AccessibilityID.Tank.root).waitForExistence(timeout: 10),
+                      "The tour should hand over to the companion's tank", file: file, line: line)
+        XCTAssertFalse(element(AccessibilityID.Paywall.guided).exists,
+                       "The tour must not end on the paywall", file: file, line: line)
     }
 
     private func assertOnboardingDismissed(file: StaticString = #filePath, line: UInt = #line) {

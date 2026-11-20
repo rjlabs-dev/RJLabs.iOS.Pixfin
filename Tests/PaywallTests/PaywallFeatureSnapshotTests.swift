@@ -4,7 +4,6 @@ import AppTesting
 import ComposableArchitecture
 import CreatureCarousel
 import Models
-import Progression
 import SharedUI
 import SnapshotTesting
 import SwiftUI
@@ -17,7 +16,7 @@ import UIKit
 @Suite(.serialized, .snapshots(record: .missing))
 struct PaywallFeatureSnapshotTests {
 
-    /// A fixed date for the showcase and trial reminder.
+    /// A fixed date for the pages' dependencies.
     nonisolated static let snapshotDate = Date(timeIntervalSince1970: 1_790_251_200)
 
     /// The prices page, the standard sheet's only page and the guided flow's last. It is laid out
@@ -76,8 +75,8 @@ struct PaywallFeatureSnapshotTests {
     /// the launch gate with nobody chosen uses the general heading.
     ///
     /// `lifetimeSelected` is gone with the Lifetime card, and `stepPace` / `stepPaceUnhurried`
-    /// with the plan the old hero said under its headline: the showcase draws the reader's
-    /// plan, and `GuidedVariant` covers it. `withRecovery` and `recoveryWithoutPrice` went with
+    /// with the plan the old hero said under its headline, which moved to the showcase (gone
+    /// since 2026-11-20). `withRecovery` and `recoveryWithoutPrice` went with
     /// the offer of the monthly plan in the timeline's place: a cancel opens the special offer
     /// over the whole paywall now, which `SpecialOfferVariant` covers. `trialUnavailable` and
     /// `notificationsOff` went with the timeline, which was all they changed.
@@ -304,10 +303,10 @@ struct PaywallFeatureSnapshotTests {
 
     /// The guided flow's pages are viewport-sized, drawn one at a time as in onboarding, so
     /// they render through a hosting controller at device size, composed behind the same
-    /// backdrop `PaywallView` uses. The carousel and the showcase are here, and the prices page
-    /// twice, as the tour's reader reaches it: with the free trial and with it used up. Nothing
-    /// here sends `.onLoad` - `PaywallView` does, and it is not in these captures - so the
-    /// seeded prices, week and notification answer drive the pages.
+    /// backdrop `PaywallView` uses. The carousel is here, and the prices page twice, with the
+    /// tour's companion: with the free trial and with it used up. Nothing here sends `.onLoad` -
+    /// `PaywallView` does, and it is not in these captures - so the seeded prices drive the
+    /// pages.
     ///
     /// **The navigation bar is not in these captures**, the back arrow and Restore included:
     /// they are toolbar items of the navigation stack `PaywallView` builds, which is not here
@@ -318,9 +317,9 @@ struct PaywallFeatureSnapshotTests {
     /// unpinned one would lay them out differently on a 3x host than a 2x one. It pins the
     /// layout only - the raster scale still comes from the runner.
     ///
-    /// The showcase's companion swims in a `CreatureShowcaseView`, whose `SpriteView` renders
+    /// The prices page's companion swims in a `CreatureShowcaseView`, whose `SpriteView` renders
     /// nothing offscreen, so the creature is drawn at rest (`snapshotCreatureScenesDisabled`).
-    /// The inactive scene phase keeps the showcase on its opening frame with empty progress segments.
+    /// The inactive scene phase keeps its farewell on its first line.
     @Test(arguments: GuidedVariant.allCases, SnapshotLanguage.allCases)
     func snapshotGuided(variant: GuidedVariant, language: SnapshotLanguage) {
         for theme in language.themes {
@@ -367,15 +366,10 @@ struct PaywallFeatureSnapshotTests {
         }
     }
 
-    /// The guided flow's opening page, its showcase, and the prices as the tour's reader
-    /// reaches them. The prices page's other states are `Variant`'s. The trial offer and the
-    /// trial reminder had variants here until those two pages went, and `trial` and
-    /// `valueTrialUsed` before them, for the trial timeline the two pages replaced. The walk
-    /// page's six (`walk`, `walkPastTarget`, `walkNoWeek`, `walkReading`, `walkLongName`,
-    /// `walkGate`) became the showcase's when the walk page was folded into it. Each showcase
-    /// case is its loop's first scene as it opens: the progress segments, all empty, over the
-    /// opening's sentence, "This is Pip, all grown up.", drawn whole across the top of the stage
-    /// over its picture, the companion grown on its completed tank.
+    /// The guided flow's opening page, and the prices with a companion chosen. The prices page's
+    /// other states are `Variant`'s. The showcase had six variants here (`showcasePastTarget`,
+    /// `showcaseNoWeek`, `showcaseReading`, `showcaseLongName`, `showcaseGate`, `showcase`) and the
+    /// reminder page two (`reminder`, `reminderThreeDays`) until both pages went on 2026-11-20.
     ///
     /// Every tour case is seeded through the init the tour's answers reach, rather than by
     /// writing them, so no case of this suite can seed another's.
@@ -386,39 +380,13 @@ struct PaywallFeatureSnapshotTests {
         /// the Continue button. The row is at rest under the suite's Reduce Motion, so the
         /// jellyfish's tank is the one in view.
         case valueChosen
-        /// A reader who already walks 11,100 a day: the tank's goal is 11,600.
-        case showcasePastTarget
-        /// A reader Health gave no week for: the plan starts at the 5,000 the tour's answers set.
-        case showcaseNoWeek
-        /// The first frame, before Health has answered: a spinner in place of the stage, and the
-        /// sentence and the progress laid out but not drawn.
-        case showcaseReading
-        /// The tallest the heading and the sentence get: a name at the 32-character cap, over
-        /// the viperfish, the sentence wrapping within its three lines' room.
-        case showcaseLongName
-        /// A new-tank gate's reader one page on from the carousel, where they chose the octopus,
-        /// which the tour never named: the heading uses its suggested name.
-        case showcaseGate
         /// The tour's companion greeting and prices for an account that has used its trial.
         case tourPlans
-        /// The paywall the tour opens, on its first page: "Your days with Pip" over the
-        /// jellyfish Pip grown up, "This is Pip, all grown up." across the top of the stage, and
-        /// "No payment due now" over "Try for $0.00". The loop's first scene, which is what the
-        /// page shows before it moves.
-        case showcase
         /// The first-stage jellyfish and its greeting above the plans, with the trial available.
         case plans
-        /// The reminder page the showcase leads to while the trial can be started: "When should
-        /// we remind you before your trial ends?" over the jellyfish with its bell, the two days
-        /// a trial started on the suite's fixed day would be reminded on, "2 days before"
-        /// preselected in the accent, and "Try 14 days for free".
-        case reminder
-        /// The same page with the reader's pick changed to three days.
-        case reminderThreeDays
 
         var state: PaywallFeature.State {
-            let species = BundledSpeciesRepository()
-            let jellyfish = species.species(id: "jellyfish")
+            let jellyfish = BundledSpeciesRepository().species(id: "jellyfish")
             var state: PaywallFeature.State
             switch self {
             case .value, .valueChosen:
@@ -427,68 +395,21 @@ struct PaywallFeatureSnapshotTests {
                 if self == .valueChosen {
                     state.chosenSpecies = jellyfish
                 }
-            case .showcasePastTarget:
-                state = Self.tourState(jellyfish, name: "Pip")
-                state.week = PaywallWeek(
-                    counts: [10_800, 11_900, 12_400, 9_600, 11_300, 10_700, 11_000],
-                    pace: StepPace(dailyAverage: 11_100, daysToGrowUp: 4)
-                )
-                state.hasReadWeek = true
-            case .showcaseNoWeek:
-                state = Self.tourState(jellyfish, name: "Pip")
-                state.hasReadWeek = true
-            case .showcaseReading:
-                state = Self.tourState(jellyfish, name: "Pip")
-            case .showcaseLongName:
-                state = Self.tourState(species.species(id: "viperfish"), name: "Sir Reginald Bubblesworth Junior")
-                state.week = Self.ordinaryWeek
-                state.hasReadWeek = true
-            case .showcaseGate:
-                state = PaywallFeature.State(entryPoint: .newTankGate, presentation: .guided)
-                // Chosen on the carousel a page earlier, as `creatureChosen` seats it.
-                state.chosenSpecies = species.species(id: "octopus")
-                state.chosenJourneyID = CreatureCarouselRoster.journeyID(of: "octopus")
-                state.step = .showcase
-                state.week = Self.ordinaryWeek
-                state.hasReadWeek = true
-            case .tourPlans:
-                state = Self.tourState(jellyfish, name: "Pip")
-            case .showcase:
-                state = Self.tourState(jellyfish, name: "Pip")
-                state.week = Self.ordinaryWeek
-                state.hasReadWeek = true
-            case .plans:
+            case .tourPlans, .plans:
                 state = Self.tourState(jellyfish, name: "Pip")
                 state.step = .plans
-            case .reminder, .reminderThreeDays:
-                state = Self.tourState(jellyfish, name: "Pip")
-                state.step = .reminder
-                // Fourteen days on from the suite's fixed day, so the rows' dates do not move
-                // with the day the suite runs.
-                state.reminderTrialEnd = Calendar.current.date(
-                    byAdding: .day, value: PaywallFeature.freeTrialDays, to: PaywallFeatureSnapshotTests.snapshotDate
-                )
-                state.reminderLead = self == .reminderThreeDays ? .threeDays : .twoDays
             }
             state.productInfos = SubscriptionProductInfo.mocksByPlan
             if self == .tourPlans {
                 // The trial used up changes what the prices say, and nothing about the pages.
                 state.productInfos[.yearly] = SubscriptionProductInfo.mocksByPlan[.yearly]?.withoutFreeTrial()
-                state.step = .plans
             }
             state.priceLoadState = .loaded
             return state
         }
 
-        /// Six recorded days averaging 4,300 and one with nothing on it: a plan of 4,800, and a
-        /// first tank grown in about 8 days.
-        static let ordinaryWeek = PaywallWeek(
-            counts: [4_200, 4_400, 0, 4_300, 4_250, 4_350, 4_300],
-            pace: StepPace(dailyAverage: 4_300, daysToGrowUp: 8)
-        )
-
-        /// The paywall a tour opens once its companion page has chosen `species` and, when
-        /// `name` is given, its naming page named it. On its first page: the showcase.
+        /// The paywall following a tour whose companion page chose `species` and, when `name` is
+        /// given, whose naming page named it.
         private static func tourState(_ species: Species?, name: String?) -> PaywallFeature.State {
             PaywallFeature.State(
                 entryPoint: .onboardingCompleted,

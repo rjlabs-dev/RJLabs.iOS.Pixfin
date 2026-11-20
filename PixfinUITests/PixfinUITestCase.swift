@@ -43,6 +43,8 @@ class PixfinUITestCase: XCTestCase {
     /// `unseenChangelog` records an old changelog
     /// version so the What's New row badges; `emptyGallery` skips the dev gallery seed
     /// so the roster opens empty (it's otherwise seeded with 14 creatures on every DEBUG launch);
+    /// `firstTankSpent` counts one tank as started, so a free launch with no tank meets the launch
+    /// gate rather than the free first tank's theme step;
     /// `denyPermissions` makes the HealthKit + Notifications mocks report unauthorized, surfacing the
     /// denied-permission UI (the Progress tab's "Connect Apple Health" prompt, Settings' "Not connected" rows,
     /// the reminders card's "Open Settings" route); `notificationsNotDetermined` makes the
@@ -55,8 +57,9 @@ class PixfinUITestCase: XCTestCase {
     /// most one.
     ///
     /// **`premium` defaults to a subscription, and that is the hard paywall's doing.**
-    /// The app is premium-only: the gate covers it at launch for anybody without
-    /// one and without a tank still running (`PremiumGate`), so a test about
+    /// The app is premium-only past the first tank: the gate covers it at launch for anybody
+    /// without one, without a tank still running and with a tank started before
+    /// (`PremiumGate`), so a test about
     /// anything else has to be a subscriber's to reach the screen it is about.
     /// Naming another subscription mock opts out - those tests are about the
     /// purchase itself - and `premium: false` forces the free tier for a test
@@ -70,6 +73,7 @@ class PixfinUITestCase: XCTestCase {
                 cancelledTrial: Bool = false,
                 seedActiveTank: Bool = false, creatureLongPressAnywhere: Bool = false,
                 emptyGallery: Bool = false,
+                firstTankSpent: Bool = false,
                 unseenChangelog: Bool = false,
                 seedNearCompleteTank: Bool = false, nearCompleteTankOrdinal: Int = 1,
                 seedWholeWalkOnOpen: Bool = false,
@@ -135,6 +139,9 @@ class PixfinUITestCase: XCTestCase {
         if emptyGallery {
             arguments += UITestLaunchArgument.emptyGallery.launchArguments
         }
+        if firstTankSpent {
+            arguments += UITestLaunchArgument.firstTankSpent.launchArguments
+        }
         if seedNearCompleteTank {
             arguments += UITestLaunchArgument.seedNearCompleteTank.launchArguments
             arguments += UITestLaunchValue.nearCompleteTankOrdinal.launchArguments(String(nearCompleteTankOrdinal))
@@ -168,20 +175,6 @@ class PixfinUITestCase: XCTestCase {
         XCTAssertTrue(button.waitForExistence(timeout: timeout), "\(id) not visible", file: file, line: line)
         scrollIntoView(button)
         button.tap()
-    }
-
-    /// From the paywall's reminder page to the prices: picks the day `daysBefore` days before the
-    /// trial ends (2, the preselected one, by default; tapping it again changes nothing) and taps
-    /// "Try 14 days for free". The development build's notifications mock
-    /// answers allowed, so the page moves straight on. Buys nothing.
-    func passPaywallReminder(daysBefore: Int = 2, file: StaticString = #filePath, line: UInt = #line) {
-        let option = app.buttons[AccessibilityID.Paywall.reminderOption(daysBefore: daysBefore)]
-        // Hittable rather than merely present: while the pages move, the next one is in the
-        // tree before it is on screen.
-        XCTAssertTrue(waitUntilHittable(option), "The showcase should lead to the reminder page",
-                      file: file, line: line)
-        option.tap()
-        tapButton(AccessibilityID.Paywall.reminderContinue, file: file, line: line)
     }
 
     /// Swipes up until `element` is hittable (for rows below the fold).

@@ -287,8 +287,8 @@ public struct AppFeature {
 
     /// Pays the tour's hand-off if the launch restore has answered, and otherwise waits for it.
     ///
-    /// Owed at the tour's end to a reader who already pays, whom the gate lets through with no
-    /// paywall to start their companion's tank (`TankNavigationStackFeature.State.tourHandOff`).
+    /// Owed at the tour's end to its reader, whom the gate lets through with no paywall to start
+    /// their companion's tank - paid for, or the free first tank (`TankNavigationStackFeature.State.tourHandOff`).
     /// A new tank writes three slices the launch restore fills only while they are empty, so
     /// paying first would stop a returning subscriber's tank, days active and tank count ever
     /// coming back, and mirror the new ones over them - which is why it waits on the restore
@@ -735,8 +735,8 @@ public struct AppFeature {
                 if let outcome = state.tank.paywallOutcomeOwed {
                     return .send(.tank(.tank(.paywall(.presented(.delegate(.subscribed(outcome)))))))
                 }
-                // A held gate settled at the tour's end owes a reader who already pays the
-                // tour's hand-off, which this pays or starts waiting for.
+                // A held gate settled at the tour's end owes the tour's hand-off, which this
+                // pays or starts waiting for.
                 return payTourHandOffIfDue(state: &state)
 
             // Every slice a new tank writes has come back from the cloud or been found

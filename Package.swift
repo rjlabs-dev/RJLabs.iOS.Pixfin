@@ -204,30 +204,13 @@ let package = Package(
                 "AppDependencies",
                 "Analytics",
                 "TankBackground",
-                // The prices page projects the reader's own steps onto the next
-                // tank's budget, `ProgressionBudgets.stepsBudget(forTankOrdinal:)`,
-                // so it cannot promise a number of days the tank does not ask for.
-                // The same edge Onboarding takes for its plan page. `Progression`
-                // is a pure leaf that presents nothing, so the paywall can still be
-                // presented from anywhere.
-                "Progression",
                 // The first page's carousel, and the chosen creature's disc on the
-                // flow's buttons. A leaf like `Progression`, presenting nothing.
+                // flow's buttons. A leaf presenting nothing.
                 "CreatureCarousel",
-                // The showcase reuses onboarding's Tank mockup and walk reminder preview.
-                "Onboarding",
-                // The showcase page draws the reader's companion in the home-screen
-                // widget, on a resting Home Screen (`HomeScreenWidgetPicture`), and on
-                // the wrist (`WatchGlanceMockup`), the pictures onboarding's placement
-                // page and the widget how-to already draw. All three are leaves that
-                // present nothing, and Onboarding links the last two already.
-                "Widgets",
-                "WidgetGuideUI",
-                "GlanceShowcase",
-                // The showcase's last scene plays the tank's own sounds - the stage-up's
-                // flourish and the barrel roll's - through the app's sound-effect service,
-                // the file named by the reaction itself. Both leaves; Onboarding links them
-                // already.
+                // The companion's farewell above the prices swims in `CreatureShowcaseView`
+                // and plays the tank's own sounds - the barrel roll's and the bubbles' -
+                // through the app's sound-effect service, the file named by the reaction
+                // itself. Both leaves; Onboarding links them already.
                 "AudioServices",
                 "CreatureSimulation",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
@@ -768,20 +751,13 @@ let package = Package(
             name: "PaywallTests",
             dependencies: [
                 "Paywall",
-                // The walking card's `StepPace` lives in `Progression`, which the
-                // reducer and snapshot suites build to seed and expect it.
-                "Progression",
                 // A choice hands back the carousel's water for its creature.
                 "CreatureCarousel",
-                // The showcase's zoom targets: the tank's steps panel and the Home
-                // Screen's widget, on every device it draws.
-                "Onboarding",
-                "WidgetGuideUI",
                 "Models",
                 "SharedUI",
                 "AppDependencies",
                 "AppTesting",
-                // The showcase's sounds, recorded through the sound-effect service, and
+                // The farewell's sounds, recorded through the sound-effect service, and
                 // the reactions that name them.
                 "AudioServices",
                 "CreatureSimulation",

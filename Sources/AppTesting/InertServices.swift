@@ -92,9 +92,6 @@ public struct InertNotificationsService: NotificationsService {
     public func cancelAllReminders() async {
         await withCheckedContinuation { (_: CheckedContinuation<Void, Never>) in }
     }
-    public func scheduleTrialReminder(at date: Date, title: String, body: String) async throws {
-        try await withCheckedThrowingContinuation { (_: CheckedContinuation<Void, Error>) in }
-    }
     public func hasPendingTrialReminder() async -> Bool {
         await withCheckedContinuation { (_: CheckedContinuation<Bool, Never>) in }
     }

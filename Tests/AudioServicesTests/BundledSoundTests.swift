@@ -6,10 +6,9 @@ import Testing
 /// no-op at runtime, so a missing one would never show as a failure anywhere but here.
 struct BundledSoundTests {
 
-    /// The paywall showcase's music bed and the celebration it hands over to both ship.
-    @Test("the showcase's music bed and the celebration it fades into are bundled")
-    func showcaseMusicIsBundled() {
-        #expect(bundledSoundURL(named: AmbientAudioID.paywallShowcase) != nil)
+    /// The completed tank's celebration ships.
+    @Test("the completed tank's celebration is bundled")
+    func celebrationIsBundled() {
         #expect(bundledSoundURL(named: AmbientAudioID.tankComplete) != nil)
     }
 

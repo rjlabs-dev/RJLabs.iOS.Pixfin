@@ -350,8 +350,8 @@ public enum AccessibilityID {
         /// Root anchor of the paywall - the container its pages are drawn in one at a time, on
         /// the guided flow and on the standard sheet alike.
         public static let guided = "paywall.guided"
-        /// The back arrow in the navigation bar, on the walk page when the new-tank gate's
-        /// carousel came before it: to the page before. Never on the prices.
+        /// The back arrow in the navigation bar, on the prices when the new-tank gate's
+        /// carousel came before them: back to the carousel.
         public static let back = "paywall.back"
         /// Continue on the new-tank gate's carousel page, the one guided flow that opens on it.
         public static let guidedValueNext = "paywall.guided.value.next"
@@ -365,28 +365,6 @@ public enum AccessibilityID {
         /// own identifier rather than `redeemCode`'s, because while the flow moves from one
         /// page to the next both can be in the tree at once.
         public static let guidedRedeemCode = "paywall.guided.value.redeem-code"
-        /// The showcase page, "Your days with Pip": the reader's plan told over their companion
-        /// growing in its tank, on the home-screen widget and on the wrist. The guided flow's
-        /// first page, and its second on the new-tank gate, after the carousel. The walk page
-        /// it replaced had `paywall.walk`, `paywall.walk.comparison` and `paywall.walk.continue`.
-        public static let showcase = "paywall.showcase"
-        /// The showcase's stage, where each scene's sentence types in and then its picture
-        /// plays. VoiceOver reads the loop in a sentence and every scene's sentence in it, in the
-        /// loop's order.
-        public static let showcaseStage = "paywall.showcase.stage"
-        /// "Try for $0.00" on the showcase page. It moves on to the prices and buys nothing.
-        public static let showcaseContinue = "paywall.showcase.continue"
-        /// The reminder page, "When should we remind you before your trial ends?", between the
-        /// showcase and the prices while the free trial can be started.
-        public static let reminder = "paywall.reminder"
-        /// One of the reminder page's two days, by how many days before the trial ends it is:
-        /// `paywall.reminder.option.2` and `paywall.reminder.option.3`.
-        public static func reminderOption(daysBefore: Int) -> String {
-            "paywall.reminder.option.\(daysBefore)"
-        }
-        /// "Try 14 days for free" on the reminder page: asks for notifications where it can,
-        /// then moves on to the prices. It buys nothing.
-        public static let reminderContinue = "paywall.reminder.continue"
         /// The prices page container. Its buttons keep their own ids.
         public static let plans = "paywall.plans"
         /// The companion's dialogue or the price page's general heading.

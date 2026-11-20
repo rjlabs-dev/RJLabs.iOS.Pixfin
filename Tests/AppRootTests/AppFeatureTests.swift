@@ -1694,6 +1694,8 @@ struct AppFeatureTests {
         let store = Self.makeStore(recorder: recorder) { state in
             state.tank.tank.$entitlement.withLock { $0 = .notSubscribed }
             state.tank.tank.$currentTank.withLock { $0 = nil }
+            // A tank started before, so the free first tank is spent and the door is a paid one.
+            state.tank.tank.$lifetimeTanksStarted = Shared(value: 1)
             state.tank.$entitlementResolved.withLock { $0 = true }
             state.evaluateHardGate(.launchGate)
         }
@@ -1719,6 +1721,8 @@ struct AppFeatureTests {
             var tank = Self.restoredTank()
             tank.completedAt = Self.tankStart.addingTimeInterval(3600)
             state.tank.tank.$currentTank.withLock { $0 = completedTank ? tank : nil }
+            // A tank started before, so the free first tank is spent either way.
+            state.tank.tank.$lifetimeTanksStarted = Shared(value: 1)
             state.tank.$entitlementResolved.withLock { $0 = false }
             state.evaluateHardGate(.launchGate)
             state.selectedTab = tab
@@ -1818,6 +1822,8 @@ struct AppFeatureTests {
             // A free user with no tank, whose answer was not in at launch.
             state.tank.tank.$entitlement.withLock { $0 = .notSubscribed }
             state.tank.tank.$currentTank.withLock { $0 = nil }
+            // A tank started before, so the free first tank is spent and the door is a paid one.
+            state.tank.tank.$lifetimeTanksStarted = Shared(value: 1)
             state.tank.$entitlementResolved.withLock { $0 = false }
             state.evaluateHardGate(.launchGate)
             state.selectedTab = sheet.tab
@@ -1913,6 +1919,8 @@ struct AppFeatureTests {
         let store = Self.makeStore(configure: { state in
             state.tank.tank.$entitlement.withLock { $0 = .notSubscribed }
             state.tank.tank.$currentTank.withLock { $0 = nil }
+            // A tank started before, so the free first tank is spent and the door is a paid one.
+            state.tank.tank.$lifetimeTanksStarted = Shared(value: 1)
             state.tank.$entitlementResolved.withLock { $0 = true }
             state.evaluateHardGate(.launchGate)
         })
@@ -1926,7 +1934,7 @@ struct AppFeatureTests {
         await store.finish()
     }
 
-    // MARK: - The tour's hand-off, for a reader who already pays
+    // MARK: - The tour's hand-off
 
     /// A reader StoreKit already counts as premium, whose tour chose the octopus and named it
     /// Inky, at the tour's end on a fresh install: no tank, the gate let them through, and the
@@ -1985,13 +1993,50 @@ struct AppFeatureTests {
         #expect(tank.companionName == "Inky")
     }
 
-    /// The tour can end before StoreKit has answered, and the restore can answer first. The held
-    /// gate settling on a premium answer is then the last half to arrive, and pays at once.
+    /// The tour no longer ends on the paywall: a fresh install's reader who does not pay is let
+    /// through at once - the first tank is free, so nothing waits on StoreKit - and the launch
+    /// gate that follows lets them through too. Their companion's tank starts once the restore
+    /// has answered, exactly as a subscriber's does.
+    @Test("a fresh install's free reader goes from the tour to the companion's tank, without waiting on StoreKit")
+    func freeTourHandOffStartsTheFirstTank() async throws {
+        let store = Self.makeStore(configure: { state in
+            state.tank.tank.$entitlement.withLock { $0 = .notSubscribed }
+            state.tank.tank.$currentTank.withLock { $0 = nil }
+            state.tank.tank.$lifetimeTanksStarted = Shared(value: 0)
+            state.tank.$entitlementResolved.withLock { $0 = false }
+            Self.seedTourCompanion(in: &state)
+            state.evaluateHardGate(.onboardingCompleted)
+            state.evaluateHardGate(.launchGate)
+        }, dependencies: {
+            $0.uuid = .incrementing
+        })
+        #expect(store.state.tank.owesTourHandOff, "the precondition: the tour's handover owed it")
+        #expect(store.state.tank.pendingHardGate == nil, "nothing held for StoreKit")
+        #expect(store.state.tank.tank.paywall == nil, "and no paywall, at the tour's end or the launch after it")
+
+        await store.send(.cloudSync(.delegate(.launchRestoreFinished))) {
+            $0.launchRestoreFinished = true
+        }
+        await store.receive(\.tank.tourHandOffDue)
+        await store.finish()
+        await store.skipReceivedActions()
+
+        #expect(!store.state.tank.owesTourHandOff, "paid")
+        #expect(store.state.tank.tank.paywall == nil)
+        let tank = try #require(store.state.tank.tank.currentTank, "the companion's tank is running")
+        #expect(tank.companionSpecies.id == "octopus")
+        #expect(tank.companionName == "Inky")
+    }
+
+    /// The tour can end before StoreKit has answered, which holds the gate for a reader whose
+    /// free first tank is spent, and the restore can answer first. The held gate settling on a
+    /// premium answer is then the last half to arrive, and pays at once.
     @Test("a restore that answered before StoreKit did pays the hand-off as the held gate settles")
     func heldGateSettlingAfterTheRestorePaysTheHandOff() async throws {
         let store = Self.makeStore(configure: { state in
             state.tank.tank.$entitlement.withLock { $0 = .notSubscribed }
             state.tank.tank.$currentTank.withLock { $0 = nil }
+            state.tank.tank.$lifetimeTanksStarted = Shared(value: 1)
             state.tank.$entitlementResolved.withLock { $0 = false }
             Self.seedTourCompanion(in: &state)
             state.evaluateHardGate(.onboardingCompleted)
@@ -2053,6 +2098,7 @@ struct AppFeatureTests {
             // through the same helper.
             state.tank.tank.$entitlement.withLock { $0 = .notSubscribed }
             state.tank.tank.$currentTank.withLock { $0 = nil }
+            state.tank.tank.$lifetimeTanksStarted = Shared(value: 1)
             state.tank.$entitlementResolved.withLock { $0 = false }
             Self.seedTourCompanion(placements: [.homeScreen], in: &state)
             state.evaluateHardGate(.onboardingCompleted)
@@ -2428,6 +2474,8 @@ struct AppFeatureTests {
             state.$lastSeenChangelogVersion.withLock { $0 = "2.3.0" }
             state.tank.tank.$entitlement.withLock { $0 = .notSubscribed }
             state.tank.tank.$currentTank.withLock { $0 = nil }
+            // A tank started before, so the free first tank is spent and the door is a paid one.
+            state.tank.tank.$lifetimeTanksStarted = Shared(value: 1)
             state.tank.$entitlementResolved.withLock { $0 = true }
             state.evaluateHardGate(.launchGate)
             state.hasBeenActive = true
@@ -2489,6 +2537,8 @@ struct AppFeatureTests {
             state.$lastSeenChangelogVersion.withLock { $0 = "2.3.0" }
             state.tank.tank.$entitlement.withLock { $0 = .notSubscribed }
             state.tank.tank.$currentTank.withLock { $0 = nil }
+            // A tank started before, so the free first tank is spent and the door is a paid one.
+            state.tank.tank.$lifetimeTanksStarted = Shared(value: 1)
             state.tank.$entitlementResolved.withLock { $0 = false }
             state.evaluateHardGate(.launchGate)
             state.hasBeenActive = true

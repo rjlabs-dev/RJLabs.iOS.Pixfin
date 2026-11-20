@@ -4,8 +4,9 @@ import XCTest
 
 /// Runs each scenario against the **hard gate** - the one paywall presentation
 /// left. It is not reached by tapping anything: the gate covers the app at launch
-/// for anybody without a subscription and without a tank still running
-/// (`PremiumGate`), so a free launch *is* the entry point. Every scenario gets a
+/// for anybody without a subscription, without a tank still running, and with
+/// their free first tank spent (`PremiumGate`), so a free launch with one tank
+/// counted (`firstTankSpent`) *is* the entry point. Every scenario gets a
 /// fresh app launch and an in-process subscription mock; none depends on StoreKit
 /// dialogs.
 ///
@@ -15,14 +16,12 @@ import XCTest
 /// sheet is still drawn by `PaywallView` and covered by the reducer suite, but no
 /// entry point constructs it.
 ///
-/// **The paywall is two pages.** The launch gate opens on the showcase, the reader's
-/// plan told over their companion's tank, and its "Try for $0.00" leads to the prices:
-/// the headline, the two plan cards with Yearly preselected under
-/// "Most popular", "Cancel anytime", the purchase button, what it costs, and the small
-/// print - Terms, Privacy and a code. Restore is at the navigation bar's trailing end,
-/// beside the back arrow to the showcase. **Nothing on the prices scrolls on a
-/// phone**, so every control is hittable the moment the page arrives. The carousel
-/// is the new-tank gate's alone, which `TankCompletionUITests` reaches.
+/// **The launch gate is one page**, the prices: the headline, the two plan cards with
+/// Yearly preselected under "Most popular", "Cancel anytime", the purchase button,
+/// what it costs, and the small print - Terms, Privacy, Restore and a code. The showcase
+/// and the reminder page stood before it until 2026-11-20. **Nothing on the prices
+/// scrolls on a phone**, so every control is hittable the moment the page arrives. The
+/// carousel is the new-tank gate's alone, which `TankCompletionUITests` reaches.
 final class PaywallUITests: PixfinUITestCase {
 
     /// **The "hard" in hard paywall.** A full-screen cover has no dismissal gesture
@@ -264,121 +263,40 @@ final class PaywallUITests: PixfinUITestCase {
         }
     }
 
-    /// Restore stands at the navigation bar's trailing end, where a returning subscriber finds
-    /// the way out at once, and the back arrow at its leading end returns to the reminder page,
-    /// and from there to the showcase.
-    func testThePricesHaveRestoreAndABackArrow() {
+    /// Restore stands at the trailing side, where a returning subscriber finds the way out at
+    /// once. The prices are the launch gate's first page, so there is no back arrow.
+    func testThePricesHaveRestoreAndNoBackArrow() {
         forEachPresentation { presentation in
             reachPaywall(presentation)
             let restore = app.buttons[AccessibilityID.Paywall.restore]
-            XCTAssertTrue(restore.isHittable, "Restore should be in the navigation bar")
+            XCTAssertTrue(restore.isHittable, "Restore should be on screen")
             XCTAssertGreaterThan(restore.frame.midX, app.windows.firstMatch.frame.midX,
-                                 "Restore stands at the bar's trailing end")
-            let back = app.buttons[AccessibilityID.Paywall.back]
-            XCTAssertTrue(waitUntilHittable(back), "The prices should have a way back")
-            XCTAssertLessThan(back.frame.midX, app.windows.firstMatch.frame.midX,
-                              "The back arrow stands at the bar's leading end")
-            back.tap()
-            XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.reminderContinue]),
-                          "Back should return to the reminder page")
-            XCTAssertTrue(waitUntilHittable(back), "The reminder page should have a way back")
-            back.tap()
-            XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.showcaseContinue]),
-                          "Back should return to the showcase")
-            XCTAssertTrue(back.waitForNonExistence(timeout: 5), "The first page has nothing behind it")
+                                 "Restore stands at the trailing side")
+            XCTAssertFalse(app.buttons[AccessibilityID.Paywall.back].exists,
+                           "The first page has nothing behind it")
         }
     }
 
-    /// The gate opens on the reader's plan, told over their companion's tank: the goal their
-    /// week sets, or the one the tour's answers set when Health has none - the development
-    /// build's Health mock holds no steps - in the sentences the loop types in. It names no price
-    /// but the free trial's zero, and its button buys nothing: it leads on to the prices. No
-    /// carousel: the reader chose their creature on the tour, and only the new-tank gate asks
-    /// again. No back arrow either: it is the first page.
-    func testTheGateOpensOnTheShowcase() {
-        launch(onboardingSeen: true, freeTierSubscription: true)
+    /// The launch gate opens straight on the prices. No carousel: only the new-tank gate asks
+    /// who comes next. No back arrow either: it is the first page.
+    func testTheGateOpensOnThePrices() {
+        launch(onboardingSeen: true, freeTierSubscription: true, firstTankSpent: true)
         XCTAssertTrue(element(AccessibilityID.Paywall.guided).waitForExistence(timeout: 10),
                       "The gate did not shut")
-
-        let showcaseContinue = app.buttons[AccessibilityID.Paywall.showcaseContinue]
-        XCTAssertTrue(waitUntilHittable(showcaseContinue), "The gate should open on the showcase")
+        XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.subscribe]),
+                      "The gate should open on the prices")
         XCTAssertFalse(app.buttons[AccessibilityID.Paywall.guidedValueNext].exists,
                        "The launch gate draws no carousel")
         XCTAssertFalse(app.buttons[AccessibilityID.Paywall.back].exists, "The first page has nothing behind it")
-        let captions = element(AccessibilityID.Paywall.showcaseStage)
-        XCTAssertTrue(captions.waitForExistence(timeout: 5), "The showcase should tell the reader's plan")
-        let saysItsNumbers = NSPredicate(format: "label MATCHES %@", ".*[0-9].*")
-        // Any element: VoiceOver's copy of every scene's sentence, whatever type the tree gives it.
-        let plan = captions.descendants(matching: .any).matching(saysItsNumbers).firstMatch
-        XCTAssertTrue(plan.waitForExistence(timeout: 5), "The plan should say its numbers once Health has answered")
-        // Queried by existence first: the prices page is not in the tree at all yet.
-        let subscribe = app.buttons[AccessibilityID.Paywall.subscribe]
-        XCTAssertFalse(subscribe.exists && subscribe.isHittable, "The showcase names no price")
-
-        showcaseContinue.tap()
-        passPaywallReminder()
-        XCTAssertTrue(waitUntilHittable(subscribe), "The reminder page should lead to the prices")
-        XCTAssertTrue(element(AccessibilityID.Paywall.guided).exists,
-                      "Continue buys nothing: the gate is still up")
     }
 
-    /// The reminder page follows the showcase: two days to pick, "2 days before" preselected,
-    /// and the other one a tap away. With notifications allowed (the development build's mock)
-    /// its button moves on to the prices, buying nothing.
-    func testTheReminderPagePreselectsTwoDaysThenMovesOn() {
+    /// A free reader who has never started a tank meets no gate: the first tank is free, so the
+    /// Tank tab opens on the theme step.
+    func testTheFirstTankIsFree() {
         launch(onboardingSeen: true, freeTierSubscription: true)
-        XCTAssertTrue(element(AccessibilityID.Paywall.guided).waitForExistence(timeout: 10),
-                      "The gate did not shut")
-        tapButton(AccessibilityID.Paywall.showcaseContinue)
-
-        let twoDays = app.buttons[AccessibilityID.Paywall.reminderOption(daysBefore: 2)]
-        let threeDays = app.buttons[AccessibilityID.Paywall.reminderOption(daysBefore: 3)]
-        XCTAssertTrue(waitUntilHittable(twoDays), "The showcase should lead to the reminder page")
-        XCTAssertTrue(threeDays.isHittable, "Both days should be on screen")
-        XCTAssertTrue(twoDays.isSelected, "2 days before is preselected")
-        XCTAssertFalse(threeDays.isSelected, "...and only that one")
-        XCTAssertTrue(app.buttons[AccessibilityID.Paywall.back].isHittable, "The reminder page has a way back")
-
-        threeDays.tap()
-        XCTAssertTrue(threeDays.isSelected, "The day tapped is picked")
-        XCTAssertFalse(twoDays.isSelected, "...in place of the preselected one")
-        app.buttons[AccessibilityID.Paywall.reminderContinue].tap()
-        XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.subscribe]),
-                      "With notifications allowed, the reminder page moves on to the prices")
-        XCTAssertTrue(element(AccessibilityID.Paywall.guided).exists, "The button buys nothing: the gate is still up")
-    }
-
-    /// Notifications declined before: iOS will not ask again, so the button puts up a friendly
-    /// word that the reminder needs them, and its Not now moves on to the prices.
-    func testTheReminderPageExplainsNotificationsOff() {
-        launch(onboardingSeen: true, freeTierSubscription: true, denyPermissions: true)
-        XCTAssertTrue(element(AccessibilityID.Paywall.guided).waitForExistence(timeout: 10),
-                      "The gate did not shut")
-        tapButton(AccessibilityID.Paywall.showcaseContinue)
-        let twoDays = app.buttons[AccessibilityID.Paywall.reminderOption(daysBefore: 2)]
-        XCTAssertTrue(waitUntilHittable(twoDays))
-        twoDays.tap()
-        app.buttons[AccessibilityID.Paywall.reminderContinue].tap()
-
-        let alert = app.alerts.firstMatch
-        XCTAssertTrue(alert.waitForExistence(timeout: 5), "Notifications off should be explained")
-        XCTAssertEqual(alert.buttons.count, 2, "Open Settings and Not now")
-        alert.buttons["Not now"].tap()
-        XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.subscribe]),
-                      "Not now should move on to the prices")
-    }
-
-    /// The showcase carries no small print: Terms, Privacy and Restore are under the prices'
-    /// button, where money is asked for.
-    func testTheShowcaseHasNoSmallPrint() {
-        launch(onboardingSeen: true, freeTierSubscription: true)
-        XCTAssertTrue(element(AccessibilityID.Paywall.guided).waitForExistence(timeout: 10),
-                      "The gate did not shut")
-        XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.showcaseContinue]))
-
-        for id in [AccessibilityID.Paywall.terms, AccessibilityID.Paywall.privacy, AccessibilityID.Paywall.restore] {
-            XCTAssertFalse(app.buttons[id].exists, "\(id) is the prices page's, not the showcase's")
-        }
+        XCTAssertTrue(element(AccessibilityID.CreateTank.themeRoot).waitForExistence(timeout: 10),
+                      "A free reader with no tank started should reach the theme step")
+        XCTAssertFalse(element(AccessibilityID.Paywall.guided).exists, "No gate before the first tank")
     }
 
     /// The prices open on the headline over the plans, with the yearly card's badge on its top
@@ -571,7 +489,7 @@ final class PaywallUITests: PixfinUITestCase {
         return presentPaywall(presentation, file: file, line: line)
     }
 
-    /// No tap: a free launch with no tank *is* the entry point now.
+    /// No tap: a free launch with no tank, its first tank spent, *is* the entry point now.
     private func launchIntoGate(_ scenario: SubscriptionScenario) {
         launch(onboardingSeen: true,
                freeTierSubscription: scenario == .free,
@@ -579,11 +497,11 @@ final class PaywallUITests: PixfinUITestCase {
                failingPurchase: scenario == .failingPurchase,
                cancelledPurchase: scenario == .cancelledPurchase,
                specialOfferPurchase: scenario == .specialOfferPurchase,
-               failingProductLoad: scenario == .failingProductLoad)
+               failingProductLoad: scenario == .failingProductLoad,
+               firstTankSpent: true)
     }
 
-    /// Use the real entry point and walk past the guided flow's showcase before querying
-    /// plans; those controls are not on it.
+    /// Use the real entry point, which opens on the prices.
     @discardableResult
     private func presentPaywall(_ presentation: Presentation,
                                 file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
@@ -592,13 +510,6 @@ final class PaywallUITests: PixfinUITestCase {
         // reconcile answers, which is the whole reason a subscriber is never
         // shown it by mistake.
         XCTAssertTrue(paywall.waitForExistence(timeout: 10), "The gate did not shut", file: file, line: line)
-        let showcaseContinue = app.buttons[AccessibilityID.Paywall.showcaseContinue]
-        XCTAssertTrue(waitUntilHittable(showcaseContinue), "The gate should open on the showcase",
-                      file: file, line: line)
-        showcaseContinue.tap()
-        passPaywallReminder(file: file, line: line)
-        // Hittable rather than merely present: while the pages move, the prices page is in
-        // the tree beside the reminder page, so the purchase button exists before it arrives.
         XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.subscribe]),
                       "Paywall did not reach the plans", file: file, line: line)
         return paywall

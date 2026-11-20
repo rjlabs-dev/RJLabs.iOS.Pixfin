@@ -3,6 +3,16 @@ import Models
 import SharedUI
 import SwiftUI
 
+/// A sound the companion's farewell above the plans plays, through the paywall's own sound
+/// service (`PaywallFeature.Action.soundCued`).
+public enum PaywallSound: Hashable, Sendable {
+    /// A reaction's own sound, as the reaction starts.
+    case reaction(Reaction)
+    /// The bubbles the companion leaves behind as it swims off. None under Reduce Motion, where
+    /// it fades out instead.
+    case bubbleCurtain
+}
+
 /// The chosen companion's first-stage greeting, trick, and farewell above the plans.
 struct PaywallCompanionFarewell: View {
     let species: Species
@@ -12,7 +22,7 @@ struct PaywallCompanionFarewell: View {
     let compact: Bool
     let isVisible: Bool
     var focusedStep: AccessibilityFocusState<PaywallFeature.GuidedStep?>.Binding
-    let playSound: @MainActor (PaywallShowcaseSound) -> Void
+    let playSound: @MainActor (PaywallSound) -> Void
 
     @Environment(\.locale) private var locale
     @Environment(\.scenePhase) private var scenePhase
@@ -163,7 +173,7 @@ struct PaywallCompanionFarewell: View {
     private func play(_ playback: Playback) async {
         guard playback.isActive, departure == .waiting else { return }
         let words = RevealedWords(message(for: playback.beat))
-        let interval = PaywallShowcaseScene.wordInterval
+        let interval = WordRevealRenderer.wordInterval
         let startsReveal = playback.revealsWords && revealed < words.end
         // Give an incoming caption one frame at zero before animating its renderer.
         if startsReveal {
@@ -177,7 +187,7 @@ struct PaywallCompanionFarewell: View {
         }
         defer { heroTap.cancel() }
 
-        let readingTime = PaywallShowcaseScene.readingTime(
+        let readingTime = WordRevealRenderer.readingTime(
             words: words.count,
             reveals: playback.revealsWords,
             reduceMotion: reduceMotion

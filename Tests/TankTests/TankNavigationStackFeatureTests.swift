@@ -166,8 +166,8 @@ struct TankNavigationStackFeatureTests {
     /// The gate the pushed mount gets from `openNewTankFlow`. With no CTA
     /// between the tab and the flow there is no tap left to gate on, so the
     /// first step that actually moves the flow forward is where the door has to
-    /// be - otherwise the fresh-install window before StoreKit answers would let
-    /// a whole tank be started for free.
+    /// be - otherwise the window before StoreKit answers would let a whole tank be
+    /// started for free by somebody whose free first tank is spent.
     @Test("root theme step's Continue gates on premium instead of advancing")
     func rootThemeSelectedGatesWithoutPremium() async {
         let store = Self.makeStore(Self.gateState(entitlement: .notSubscribed, resolved: true))
@@ -177,6 +177,20 @@ struct TankNavigationStackFeatureTests {
         #expect(store.state.path.isEmpty, "the gate went up instead of the scene step")
         #expect(store.state.tank.paywall?.entryPoint == .newTankGate)
 
+        await store.finish()
+    }
+
+    /// The free first tank: a reader who has never started one, with no subscription, goes on
+    /// to the scene step.
+    @Test("root theme step's Continue pushes the scene step for a reader whose first tank is due")
+    func rootThemeSelectedPushesJourneyStepForTheFirstTank() async {
+        let store = Self.makeStore(Self.gateState(entitlement: .notSubscribed, resolved: true, tanksStarted: 0))
+
+        await store.send(.newTankRoot(.delegate(.themeSelected(.freshwater)))) {
+            $0.path.append(.journeyPicker(JourneyPickerFeature.State(theme: .freshwater)))
+        }
+
+        #expect(store.state.tank.paywall == nil)
         await store.finish()
     }
 
@@ -658,6 +672,8 @@ struct TankNavigationStackFeatureTests {
         initial.tank.$currentTank.withLock { $0 = nil }
         initial.tank.paywall = PaywallFeature.State(entryPoint: .onboardingCompleted, presentation: .guided)
         initial.tank.$entitlement.withLock { $0 = .notSubscribed }
+        // A tank started before: a first tank would be free, and start whatever the slice said.
+        initial.tank.$lifetimeTanksStarted = Shared(value: 1)
         initial.$entitlementResolved.withLock { $0 = true }
         let store = Self.makeStore(initial)
 
@@ -707,14 +723,39 @@ struct TankNavigationStackFeatureTests {
         #expect(store.state.tank.currentTank == running, "the goldfish they are raising, untouched")
     }
 
-    // MARK: - The tour's hand-off, for a reader who already pays
+    // MARK: - The tour's hand-off
 
-    /// A reader StoreKit already counts as premium walks the whole tour, chooses a companion and
-    /// names it - and the gate lets them straight through, so the paywall that would have started
-    /// that companion's tank never opens. They used to land on the theme step and be asked for
-    /// the creature again. The gate owes them what a purchase there hands back instead: the same
-    /// creature, in the water it was chosen in, under the tour's name, with the places the tour
-    /// asked about.
+    /// The tour no longer ends on the paywall: a fresh install's reader walks the whole tour,
+    /// chooses a companion and names it, and the gate lets them straight through - the first tank
+    /// is free - owing them the tank a purchase on a paywall seeded by the tour would start: the
+    /// same creature, in the water it was chosen in, under the tour's name, with the places the
+    /// tour asked about. Paying or not, and without waiting for StoreKit's answer, which a first
+    /// tank does not need.
+    @Test("a fresh install's tour hands over to its companion's tank, whatever StoreKit says or has yet to say",
+          arguments: [Entitlement.notSubscribed, .lifetime], [true, false])
+    func freshInstallTourEndOwesTheHandOff(entitlement: Entitlement, resolved: Bool) throws {
+        var state = Self.gateState(
+            entitlement: entitlement,
+            resolved: resolved,
+            profile: Self.tourProfile(name: "Inky", placements: [.homeScreen]),
+            tanksStarted: 0
+        )
+
+        state.evaluateHardGate(.onboardingCompleted)
+
+        #expect(state.tank.paywall == nil, "no paywall at the tour's end")
+        #expect(state.pendingHardGate == nil, "and nothing held for StoreKit")
+        #expect(state.lastGateDecision?.outcome == .allowed)
+        let handOff = try #require(state.tourHandOff, "owed what a purchase there would have started")
+        #expect(handOff.chosenSpecies == Self.octopus)
+        #expect(handOff.chosenJourneyID == Self.moonlitReef, "the water the tour swam in, not the theme's default")
+        #expect(handOff.chosenName == "Inky")
+        #expect(handOff.placements == [.homeScreen])
+        #expect(state.owesTourHandOff)
+    }
+
+    /// A reader StoreKit already counts as premium is owed the hand-off too, even with a tank
+    /// started before on the account.
     @Test("a reader who already pays is owed the tour's hand-off when the tour ends")
     func premiumTourEndOwesTheHandOff() throws {
         var state = Self.gateState(
@@ -728,40 +769,40 @@ struct TankNavigationStackFeatureTests {
         #expect(state.tank.paywall == nil, "premium meets no gate")
         let handOff = try #require(state.tourHandOff, "and is owed what a purchase there would have started")
         #expect(handOff.chosenSpecies == Self.octopus)
-        #expect(handOff.chosenJourneyID == Self.moonlitReef, "the water the tour swam in, not the theme's default")
         #expect(handOff.chosenName == "Inky")
-        #expect(handOff.placements == [.homeScreen])
         #expect(state.owesTourHandOff)
     }
 
-    /// Owed at the one moment the tour's paywall would have been: the tour's end, for a companion
-    /// the tour chose, where a tank could start at all. A launch long after the tour has no
-    /// hand-off to make; a returning subscriber who skipped the questions chose nobody; a tank
-    /// still running is never replaced; and a reader who does not pay meets the paywall, which
-    /// makes the hand-off itself.
-    @Test("the hand-off is owed only at the tour's end, for a companion, where a tank could start, to a reader who pays")
+    /// Owed only at the tour's end, for a companion the tour chose, where a tank could start at
+    /// all. A launch long after the tour has no hand-off to make; a tour that chose nobody hands
+    /// nothing over; a tank still running is never replaced; and a reader who does not pay and
+    /// has started a tank before - their free first tank spent - meets the paywall, which makes
+    /// the hand-off itself.
+    @Test("the hand-off is owed only at the tour's end, for a companion, where a tank could start")
     func tourHandOffIsOwedOnlyWhereItCanBePaid() {
         var launch = Self.gateState(entitlement: .lifetime, resolved: true, profile: Self.tourProfile())
         launch.evaluateHardGate(.launchGate)
         #expect(launch.tourHandOff == nil, "the launch gate")
 
-        var noCompanion = Self.gateState(entitlement: .lifetime, resolved: true)
+        var noCompanion = Self.gateState(entitlement: .notSubscribed, resolved: true, tanksStarted: 0)
         noCompanion.evaluateHardGate(.onboardingCompleted)
         #expect(noCompanion.tourHandOff == nil, "a tour that chose nobody")
+        #expect(noCompanion.tank.paywall == nil, "who chooses on the theme step, the first tank free")
 
         var running = Self.gateState(entitlement: .lifetime, resolved: true, profile: Self.tourProfile())
         running.tank.$currentTank.withLock { $0 = Self.activeTank() }
         running.evaluateHardGate(.onboardingCompleted)
         #expect(running.tourHandOff == nil, "a tank still running")
 
-        var free = Self.gateState(entitlement: .notSubscribed, resolved: true, profile: Self.tourProfile())
-        free.evaluateHardGate(.onboardingCompleted)
-        #expect(free.tourHandOff == nil, "a free reader")
-        #expect(free.tank.paywall == Self.onboardingPaywall, "whose tour ends on the paywall instead")
+        var spent = Self.gateState(entitlement: .notSubscribed, resolved: true, profile: Self.tourProfile())
+        spent.evaluateHardGate(.onboardingCompleted)
+        #expect(spent.tourHandOff == nil, "a free reader who has started a tank before")
+        #expect(spent.tank.paywall == Self.onboardingPaywall, "meets the paywall instead")
     }
 
-    /// The tour can end before StoreKit has answered, which holds the gate. Settling it on a
-    /// premium answer is the same moment as a tour that ended knowing, so it owes the same.
+    /// The tour can end before StoreKit has answered, which holds the gate for a reader whose
+    /// first tank is spent. Settling it on a premium answer is the same moment as a tour that
+    /// ended knowing, so it owes the same.
     @Test("a held gate that settles on premium owes the tour's hand-off")
     func heldGateSettlingOnPremiumOwesTheHandOff() {
         var state = Self.gateState(entitlement: .notSubscribed, resolved: false, profile: Self.tourProfile())
@@ -775,6 +816,55 @@ struct TankNavigationStackFeatureTests {
 
         #expect(state.tank.paywall == nil)
         #expect(state.tourHandOff?.chosenSpecies == Self.octopus)
+    }
+
+    /// A reader who does not pay is owed the hand-off only while their first tank is due, so the
+    /// tank it starts is the free one: paid through the same path, it starts the companion's tank
+    /// with no subscription at all.
+    @Test("the hand-off, once due, starts a reader's free first tank without a subscription")
+    func tourHandOffDueStartsTheFreeFirstTank() async throws {
+        var initial = TankNavigationStackFeature.State()
+        initial.tank = TankFeature.State(
+            currentTank: Shared<Tank?>(value: nil),
+            lifetimeTanksStarted: Shared(value: 0),
+            entitlement: Shared(value: .notSubscribed)
+        )
+        initial.tourHandOff = Self.tourHandOff(name: "Inky")
+        let store = Self.makeStore(initial)
+
+        await store.send(.tourHandOffDue) {
+            $0.tourHandOff = nil
+        }
+
+        await store.finish()
+        await store.skipReceivedActions()
+        let tank = try #require(store.state.tank.currentTank, "the companion's tank is running")
+        #expect(tank.companionSpecies == Self.octopus)
+        #expect(tank.companionName == "Inky")
+        #expect(store.state.tank.paywall == nil)
+    }
+
+    /// A lapsed subscriber who reinstalls reads as never having started a tank until the restore
+    /// brings their tank count back. Once it has, the free first tank is spent, so the hand-off
+    /// due after the restore starts nothing for a reader who does not pay.
+    @Test("the hand-off starts nothing for a free reader whose tank count the restore brought back")
+    func tourHandOffDueStartsNothingOnceTheFirstTankIsSpent() async {
+        var initial = TankNavigationStackFeature.State()
+        initial.tank = TankFeature.State(
+            currentTank: Shared<Tank?>(value: nil),
+            lifetimeTanksStarted: Shared(value: 2),
+            entitlement: Shared(value: .notSubscribed)
+        )
+        initial.tourHandOff = Self.tourHandOff(name: "Inky")
+        let store = Self.makeStore(initial)
+
+        await store.send(.tourHandOffDue) {
+            $0.tourHandOff = nil
+        }
+
+        await store.finish()
+        await store.skipReceivedActions(strict: false)
+        #expect(store.state.tank.currentTank == nil)
     }
 
     /// Paid through the purchase's own path, so it starts the tank a purchase would have: the
@@ -1012,6 +1102,26 @@ struct TankNavigationStackFeatureTests {
                 "the tour's handover is what shut the door, whatever asked again while it was held")
     }
 
+    /// **The free first tank.** A reader who has never started a tank is let through at every
+    /// moment the gate is asked - and without waiting on StoreKit, which a first tank does not
+    /// need - and may start one. Once a tank has been started, the door is a paid one again.
+    @Test("nobody who has never started a tank meets the door, and the first tank may start",
+          arguments: [true, false])
+    func firstTankIsFree(resolved: Bool) {
+        for reason in [PaywallEntryPoint.onboardingCompleted, .launchGate, .newTankGate] {
+            var state = Self.gateState(entitlement: .notSubscribed, resolved: resolved, tanksStarted: 0)
+            state.evaluateHardGate(reason)
+            #expect(state.tank.paywall == nil, "\(reason)")
+            #expect(state.pendingHardGate == nil, "\(reason)")
+            #expect(state.canStartNewTank, "\(reason)")
+        }
+
+        var spent = Self.gateState(entitlement: .notSubscribed, resolved: true, tanksStarted: 1)
+        #expect(!spent.canStartNewTank)
+        spent.evaluateHardGate(.launchGate)
+        #expect(spent.tank.paywall == Self.launchPaywall)
+    }
+
     /// **The grace rule.** An unfinished tank is the one thing that opens the door without
     /// paying: the run you are on is the run you finish, and a hard paywall that repossessed a
     /// creature somebody was four days into raising would punish the user for walking. A
@@ -1108,18 +1218,22 @@ struct TankNavigationStackFeatureTests {
         PaywallFeature.State(entryPoint: .newTankGate, presentation: .guided)
     }
 
-    /// The empty Tank tab a tour hands over to, with the five slices the gate reads value-backed
-    /// rather than persisted: the cases of a parameterized test share persisted `@Shared`
-    /// references, and these cases set them differently. `profile` is the tour's answers, which
-    /// the gate reads for the hand-off it owes a reader who already pays.
+    /// The empty Tank tab, with the slices the gate reads value-backed rather than persisted: the
+    /// cases of a parameterized test share persisted `@Shared` references, and these cases set
+    /// them differently. `profile` is the tour's answers, which the gate reads for the hand-off it
+    /// owes at the tour's end. `tanksStarted` is one by default - a reader who has raised a
+    /// creature before, so the free first tank is spent and the door is a paid one; nought is a
+    /// fresh install.
     private static func gateState(
         entitlement: Entitlement,
         resolved: Bool,
-        profile: OnboardingProfile = OnboardingProfile()
+        profile: OnboardingProfile = OnboardingProfile(),
+        tanksStarted: Int = 1
     ) -> TankNavigationStackFeature.State {
         var state = TankNavigationStackFeature.State()
         state.tank = TankFeature.State(
             currentTank: Shared<Tank?>(value: nil),
+            lifetimeTanksStarted: Shared(value: tanksStarted),
             entitlement: Shared(value: entitlement),
             onboardingProfile: Shared(value: profile)
         )
@@ -1178,10 +1292,10 @@ struct TankNavigationStackFeatureTests {
         )
     }
 
-    /// The fresh-install shape end to end, and **the case the empty state's removal changed
-    /// most**. Finishing onboarding seats the guided paywall before the tab mounts, so the
-    /// tab's own load happens under the sheet and the reveal is the first moment it is in
-    /// front of anyone.
+    /// The no-tank shape end to end, and **the case the empty state's removal changed most**.
+    /// A gate that shuts as the tour hands over - for a reader whose free first tank is spent -
+    /// seats the guided paywall before the tab mounts, so the tab's own load happens under the
+    /// sheet and the reveal is the first moment it is in front of anyone.
     ///
     /// A fresh install has no tank, so what the cover comes off is the flow's **theme step**,
     /// not a tank - and that step is withheld from the hierarchy while the paywall is up, so
@@ -1198,11 +1312,12 @@ struct TankNavigationStackFeatureTests {
         let recorder = RecordingAnalyticsProvider()
         var initial = TankNavigationStackFeature.State()
         // Pinned rather than read off the shared slices: the gate is open for a
-        // premium entitlement, held while StoreKit has not answered, and a fresh
-        // install lands on the empty state with no tank to grant grace. Answered
-        // here, so the door shuts at the handover.
+        // premium entitlement, held while StoreKit has not answered, and open for a
+        // reader whose first tank is still due. This one has started a tank before
+        // and has none now, with StoreKit's answer in, so the door shuts.
         initial.tank.$entitlement.withLock { $0 = .notSubscribed }
         initial.tank.$currentTank.withLock { $0 = nil }
+        initial.tank.$lifetimeTanksStarted = Shared(value: 1)
         initial.$entitlementResolved.withLock { $0 = true }
         initial.evaluateHardGate(.onboardingCompleted)
         let store = Self.makeStore(initial, recorder: recorder)
@@ -1236,6 +1351,8 @@ struct TankNavigationStackFeatureTests {
         var initial = TankNavigationStackFeature.State()
         initial.tank.$entitlement.withLock { $0 = .notSubscribed }
         initial.tank.$currentTank.withLock { $0 = nil }
+        // A tank started before, so the paywall is up: the free first tank is spent.
+        initial.tank.$lifetimeTanksStarted = Shared(value: 1)
         initial.$entitlementResolved.withLock { $0 = true }
         initial.evaluateHardGate(.onboardingCompleted)
         let currentTank = initial.tank.$currentTank

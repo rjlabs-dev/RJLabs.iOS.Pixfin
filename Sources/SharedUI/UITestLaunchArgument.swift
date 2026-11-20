@@ -90,6 +90,12 @@ public enum UITestLaunchArgument: String {
     /// this lets a UI test exercise the "no archived creatures" branch deterministically.
     case emptyGallery = "uitest-empty-gallery"
 
+    /// Count one tank as started (`lifetimeTanksStarted = 1`) on a launch that seeds no tank of its
+    /// own: a reader who has raised a creature before, so the free first tank is spent and the
+    /// launch gate shuts for a free user with no tank. Without it the clean slate reads as a fresh
+    /// install, whose first tank is free, and the gate lets them through.
+    case firstTankSpent = "uitest-first-tank-spent"
+
     /// Record a changelog version below the whole catalog, so the app behaves as it does on
     /// the first launch after a feature update: the What's New sheet auto-presents with every
     /// release marked.

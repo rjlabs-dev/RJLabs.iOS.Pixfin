@@ -84,8 +84,8 @@ final class TankCompletionUITests: PixfinUITestCase {
     /// A free user is only here at all because an unfinished tank granted them grace;
     /// this is the tap that ends it.
     ///
-    /// It is also the one paywall with a page to go back to - the walk page, after the
-    /// carousel - so the back arrow is checked here: there, and nowhere on the prices.
+    /// It is also the one paywall with a page to go back to - the carousel, before the prices -
+    /// so the back arrow is checked here.
     func testStartNewTankOnTheFreeTierOpensTheGate() {
         launch(onboardingSeen: true, premium: false,
                seedNearCompleteTank: true, nearCompleteTankOrdinal: 1)
@@ -102,37 +102,25 @@ final class TankCompletionUITests: PixfinUITestCase {
                        "The new-tank flow must not be reachable past the gate")
 
         // The one gate that opens on the carousel: this reader has raised a creature, and picks
-        // the next one before the showcase draws it.
+        // the next one before the prices.
         let carouselContinue = app.buttons[AccessibilityID.Paywall.guidedValueNext]
         XCTAssertTrue(waitUntilHittable(carouselContinue),
                       "Asking for another tank should open on the carousel, to choose who it will be")
         carouselContinue.tap()
-        let showcaseContinue = app.buttons[AccessibilityID.Paywall.showcaseContinue]
-        XCTAssertTrue(waitUntilHittable(showcaseContinue), "The showcase should follow the carousel")
+        let subscribe = app.buttons[AccessibilityID.Paywall.subscribe]
+        XCTAssertTrue(waitUntilHittable(subscribe), "The prices should follow the carousel")
+        XCTAssertTrue(app.buttons[AccessibilityID.Paywall.restore].isHittable,
+                      "Restore should be in the prices page's small print")
 
-        // The showcase after the carousel has a way back to it.
+        // The prices after the carousel have a way back to it.
         let back = app.buttons[AccessibilityID.Paywall.back]
-        XCTAssertTrue(waitUntilHittable(back), "The showcase should have a way back to the carousel")
+        XCTAssertTrue(waitUntilHittable(back), "The prices should have a way back to the carousel")
         back.tap()
         XCTAssertTrue(waitUntilHittable(carouselContinue), "The back arrow should return to the carousel")
         XCTAssertTrue(back.waitForNonExistence(timeout: 5), "Back on the first page, the arrow goes")
 
-        // The prices go back through the reminder page to the showcase, and Restore stands at
-        // the bar's trailing end.
         carouselContinue.tap()
-        XCTAssertTrue(waitUntilHittable(showcaseContinue))
-        showcaseContinue.tap()
-        passPaywallReminder()
-        XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.subscribe]),
-                      "The reminder page should lead to the prices")
-        XCTAssertTrue(app.buttons[AccessibilityID.Paywall.restore].isHittable,
-                      "Restore should be in the navigation bar")
-        XCTAssertTrue(waitUntilHittable(back), "The prices should have a way back")
-        back.tap()
-        XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.reminderContinue]),
-                      "The back arrow should return to the reminder page")
-        back.tap()
-        XCTAssertTrue(waitUntilHittable(showcaseContinue), "The back arrow should return to the showcase")
+        XCTAssertTrue(waitUntilHittable(subscribe), "Continue should lead to the prices again")
     }
 
     /// Returning from another tab must leave the completed tank's CTA wired to
@@ -153,8 +141,8 @@ final class TankCompletionUITests: PixfinUITestCase {
         let chooseCompanion = app.buttons[AccessibilityID.Paywall.guidedValueNext]
         XCTAssertTrue(waitUntilHittable(chooseCompanion), "The cover must be interactive")
         chooseCompanion.tap()
-        XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.showcaseContinue]),
-                      "The presented paywall must advance to its showcase")
+        XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.subscribe]),
+                      "The presented paywall must advance to its prices")
     }
 
     // MARK: - The whole walk, arriving at once

@@ -39,8 +39,6 @@ struct PaywallPlansPage: View {
         /// off the screen's edge: an iPhone SE's.
         static let bottomPadding: CGFloat = 16
         /// The room under the status bar the page wants at its phone size, on an iPad's width.
-        /// Against it the page's scale is close to the showcase's on an upright iPad, so the
-        /// words do not jump in size from one page to the next.
         static let scaleReferenceHeight: CGFloat = 800
     }
 
@@ -73,7 +71,7 @@ struct PaywallPlansPage: View {
                             compact: proxy.size.height < 740 || proxy.size.width < 360,
                             isVisible: isFarewellVisible,
                             focusedStep: focusedStep,
-                            playSound: { store.send(.showcaseSoundCued($0)) }
+                            playSound: { store.send(.soundCued($0)) }
                         )
                         .id(companion.id)
                     } else {

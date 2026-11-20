@@ -115,9 +115,6 @@ public struct UnimplementedNotificationsService: NotificationsService {
     public func cancelAllReminders() async {
         Issue.record("NotificationsService.cancelAllReminders should not be called in this test")
     }
-    public func scheduleTrialReminder(at date: Date, title: String, body: String) async throws {
-        Issue.record("NotificationsService.scheduleTrialReminder should not be called in this test")
-    }
     public func hasPendingTrialReminder() async -> Bool {
         Issue.record("NotificationsService.hasPendingTrialReminder should not be called in this test")
         return false

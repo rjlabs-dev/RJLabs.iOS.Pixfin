@@ -12,7 +12,7 @@ import Paywall
 // owes the tank when the tour asked where the companion should live.
 import SharedUI
 import SwiftUI
-// For the water a reader who already pays waits in between the tour and their companion's
+// For the water the tour's reader waits in between the tour and their companion's
 // tank (`TourHandOffBackdrop`).
 import TankBackground
 import ThemePicker
@@ -106,19 +106,19 @@ public struct TankNavigationStackFeature {
         /// changes, including the tab selected before it brings Tank forward.
         public private(set) var lastGateDecision: GateDecision?
 
-        /// The hand-off the tour's paywall would have made, owed to a reader it never met.
+        /// The tank of the companion the tour chose, owed to its reader at the tour's end.
         ///
-        /// Somebody StoreKit already counts as premium when the tour ends is let straight
-        /// through the gate, so the paywall that would have started the tour's companion
-        /// never opens - and without this they land on the theme step and are asked to
-        /// choose the creature they have just chosen and named. Owed by
-        /// `evaluateHardGate(.onboardingCompleted)`, and paid by `tourHandOffDue` through
-        /// `handOff(_:using:)`, the same path a purchase takes.
+        /// The tour no longer ends on the paywall (2026-11-20): its reader, paying or not, is
+        /// let through the gate - the first tank is free (`PremiumGate.isFirstTankDue`) - and
+        /// without this would land on the theme step and be asked to choose the creature they
+        /// have just chosen and named. Owed by `evaluateHardGate(.onboardingCompleted)`, and
+        /// paid by `tourHandOffDue` through `handOff(_:using:)`, the same path a purchase takes.
         ///
         /// **Not paid at once, because a new tank must not beat the launch restore.** A
-        /// premium first launch is very likely somebody who has paid before, and their
-        /// tank, days active and tank count come back from CloudKit only into slices that
-        /// are still empty. `AppFeature` sends `tourHandOffDue` once that restore has
+        /// first launch may be somebody who has raised creatures before, and their tank, days
+        /// active and tank count come back from CloudKit only into slices that are still
+        /// empty. A tank count that comes back also ends the free first tank, so a lapsed
+        /// subscriber's hand-off starts nothing and the gate decides as it would on any launch. `AppFeature` sends `tourHandOffDue` once that restore has
         /// answered, and lets the hand-off go (`forgoTourHandOff()`) if it takes too long.
         /// Until one or the other, the tab draws the companion's water in place of what the
         /// hand-off would replace (`showsTourHandOffBackdrop`).
@@ -160,28 +160,33 @@ public struct TankNavigationStackFeature {
         /// is watching keeps its celebration, and the door closes at their next
         /// launch or the moment they ask for another tank.
         ///
-        /// **At the tour's end it also owes the tour's hand-off to a reader who
-        /// already pays** (`tourHandOff`). The tour's own handover and a held gate
-        /// settling both arrive here with `.onboardingCompleted`, so this is the one
-        /// place that sees both.
+        /// **At the tour's end it owes the tour's hand-off** (`tourHandOff`): the tank
+        /// of the companion the tour chose, to every reader who could start a tank -
+        /// a paying one, and one whose first tank is still due, which on a fresh
+        /// install is everybody.
         public mutating func evaluateHardGate(_ reason: PaywallEntryPoint) {
             let entryPoint = pendingHardGate ?? tank.paywall?.entryPoint ?? reason
             var outcome = GateDecision.Outcome.allowed
             defer { recordGateDecision(outcome, entryPoint: entryPoint) }
+            if reason == .onboardingCompleted, canStartNewTank {
+                tourHandOff = PaywallFeature.tourHandOff(
+                    from: tank.onboardingProfile,
+                    entitlement: tank.entitlement
+                )
+            }
             // Premium is the end of it.
             guard !tank.entitlement.isPremium else {
                 pendingHardGate = nil
                 tank.paywall = nil
-                // A free reader's tour ends on the paywall, and a purchase there starts
-                // the companion the tour chose. A premium one meets no paywall, so the
-                // same hand-off is owed instead - only where a tank could start at all,
-                // which on a fresh install is always.
-                if reason == .onboardingCompleted, canStartNewTank {
-                    tourHandOff = PaywallFeature.tourHandOff(
-                        from: tank.onboardingProfile,
-                        entitlement: tank.entitlement
-                    )
-                }
+                return
+            }
+
+            // So is a first tank still to start: it is free, so nobody who has never
+            // started one meets the door, and nothing waits on StoreKit for them. A
+            // paywall the Home Screen gift opened on purpose stays in front.
+            if isFirstTankDue {
+                pendingHardGate = nil
+                if tank.paywall?.entryPoint != .homeScreenGift { tank.paywall = nil }
                 return
             }
 
@@ -312,10 +317,7 @@ public struct TankNavigationStackFeature {
             // reason the rule above is: the cross-tab hop is the one that would
             // be forgotten, and it is the one that starts a tank from another
             // tab entirely.
-            guard PremiumGate.allowsNewTank(
-                currentTank: tank.currentTank,
-                entitlement: tank.entitlement
-            ) else {
+            guard canStartNewTank else {
                 evaluateHardGate(.newTankGate)
                 return
             }
@@ -399,7 +401,16 @@ public struct TankNavigationStackFeature {
         /// own CTA. The analytics map reads it too, to know whether the purchase
         /// revealed the tank that was there or started a new one.
         var canStartNewTank: Bool {
-            PremiumGate.allowsNewTank(currentTank: tank.currentTank, entitlement: tank.entitlement)
+            PremiumGate.allowsNewTank(
+                currentTank: tank.currentTank,
+                entitlement: tank.entitlement,
+                tanksStarted: tank.lifetimeTanksStarted
+            )
+        }
+
+        /// Whether the next tank started here is the free first one (`PremiumGate.isFirstTankDue`).
+        var isFirstTankDue: Bool {
+            PremiumGate.isFirstTankDue(currentTank: tank.currentTank, tanksStarted: tank.lifetimeTanksStarted)
         }
 
         /// Starts the tank of the creature chosen before paying - on the tour's
@@ -456,8 +467,8 @@ public struct TankNavigationStackFeature {
         /// outright (`startChosenTank`).
         ///
         /// One path for both ways it arrives. The paywall hands it back in `Outcome` on a
-        /// purchase, a restore or a redeemed code; a reader who already paid when the tour
-        /// ended never meets the paywall and is owed the tour's `Outcome` instead
+        /// purchase, a restore or a redeemed code; the tour's reader never meets the paywall and
+        /// is owed the tour's `Outcome` instead
         /// (`tourHandOff`). So neither can start a tank, name it or promise a how-to the other
         /// would not.
         mutating func handOff(
@@ -675,8 +686,8 @@ public struct TankNavigationStackFeature {
             //
             // The widget how-to for the places the tour asked about is owed here too,
             // and shown once the tank is in front of the reader - after the cover has
-            // come down on the companion swimming. `handOff` has both halves, because a
-            // reader who already paid when the tour ended is owed the same two.
+            // come down on the companion swimming. `handOff` has both halves, because the
+            // tour's reader is owed the same two.
             case let .tank(.paywall(.presented(.delegate(.subscribed(outcome))))):
                 return state.handOff(outcome, using: journeyRepository).map(Action.tank)
 
@@ -688,8 +699,7 @@ public struct TankNavigationStackFeature {
                     ? .none
                     : .send(.tank(.paywall(.presented(.onLoad))))
 
-            // The tour's hand-off for a reader who already paid, now that the launch
-            // restore has answered. Taken off the state before it is paid, so it is paid
+            // The tour's hand-off, now that the launch restore has answered. Taken off the state before it is paid, so it is paid
             // once; `handOff` declines to start anything over a tank the restore brought
             // back that is still running, exactly as it does for a purchase.
             case .tourHandOffDue:
@@ -710,11 +720,12 @@ public struct TankNavigationStackFeature {
             // pushed mount gets from `openNewTankFlow`: with no CTA between the
             // tab and the flow there is no tap left to gate on, so the first
             // step that actually moves the flow forward is where the door has to
-            // be. In practice a non-premium user with no tank is stopped at
-            // launch and never reaches this screen; the window this covers is
-            // the seconds on a fresh install before StoreKit has answered. The
-            // step draws nothing locked in that window either - every theme is
-            // tappable - so this guard is what keeps it from starting a tank.
+            // be. A user whose first tank is still due passes it, since that
+            // tank is free; anybody else without a subscription and with no
+            // tank is stopped at launch, and the window this covers is the
+            // seconds before StoreKit has answered. The step draws nothing
+            // locked in that window either - every theme is tappable - so this
+            // guard is what keeps it from starting a tank.
             case let .newTankRoot(.delegate(.themeSelected(theme))):
                 // **A held gate swallows this tap, and that is accepted rather
                 // than unnoticed.** `evaluateHardGate` presents nothing while
@@ -1124,8 +1135,7 @@ public struct TankNavigationStack: View {
             if store.showsTourHandOffBackdrop,
                let outcome = store.tourHandOff,
                let species = outcome.chosenSpecies {
-                // A reader who already paid, between the tour and their companion's
-                // tank: the water the tour ended in, and nothing on it, until the
+                // The tour's reader, between the tour and their companion's tank: the water the tour ended in, and nothing on it, until the
                 // launch restore answers (`tourHandOff`). In place of the theme step or
                 // a finished tank, never of a running one - `showsTourHandOffBackdrop`.
                 TourHandOffBackdrop(species: species, journeyID: outcome.chosenJourneyID)
@@ -1188,7 +1198,7 @@ public struct TankNavigationStack: View {
     }
 }
 
-/// The water a reader who already pays waits in between the tour and their companion's tank
+/// The water the tour's reader waits in between the tour and their companion's tank
 /// (`TankNavigationStackFeature.State.tourHandOff`), usually for about a second.
 ///
 /// Drawn exactly as the tour's own backdrop draws the companion's journey - at the start of it,

@@ -6,7 +6,6 @@ import CreatureCarousel
 import CreatureSimulation
 import Foundation
 import Models
-import Progression
 import SharedUI
 import SwiftUI
 import TankBackground
@@ -29,9 +28,10 @@ import UIKit
 /// first thing the gate decides - so the one series with real history carries
 /// through the change rather than restarting.
 public enum PaywallEntryPoint: String, Sendable, Hashable, CaseIterable {
-    /// A fresh install has finished the tour. The paywall is the last thing it
-    /// hands over to, and the app is not reachable past it. It opens on the showcase,
-    /// with the companion the tour chose.
+    /// A fresh install has finished the tour. Since 2026-11-20 the tour no longer ends on
+    /// the paywall: its reader goes straight to the tank of the companion it chose, the
+    /// first tank being free (`PremiumGate`). The case stays as the reason the gate is
+    /// asked at the tour's end, and for a paywall the gate held from before then.
     case onboardingCompleted  = "onboarding_completed"
     /// The app opened and the gate said no: an existing user with no tank still
     /// running, or a subscription that has lapsed since the last launch.
@@ -40,9 +40,8 @@ public enum PaywallEntryPoint: String, Sendable, Hashable, CaseIterable {
     /// launching the app now does when nobody is paying - so its conversion rate
     /// is the closest thing to a cold measurement the funnel has.
     ///
-    /// It opens on the showcase: with the companion the tour chose while no tank
-    /// has been started on the install, which is a reader who left on the tour's
-    /// paywall and came back, and with nobody chosen once one has.
+    /// It opens on the prices: with the companion the tour chose while no tank
+    /// has been started on the install, and with nobody chosen once one has.
     case launchGate           = "launch_gate"
     /// "Start a new tank" (or "Create your first tank") was tapped without a
     /// subscription - the moment grace ends for a user who has just finished the
@@ -54,7 +53,7 @@ public enum PaywallEntryPoint: String, Sendable, Hashable, CaseIterable {
     /// would hide that behind a much colder denominator.
     ///
     /// The one gate that opens on the carousel: this reader has raised the creature
-    /// the tour chose, and picks the next one there before the showcase draws it.
+    /// the tour chose, and picks the next one there before the prices.
     case newTankGate          = "new_tank_gate"
     /// The resubscribe banner on the tank was tapped: a subscriber who has switched renewal off,
     /// on a free trial or a paid plan, still inside the period they have, asked for the 80% off
@@ -185,9 +184,8 @@ public struct PaywallFeature {
     /// showed what that left: the one event that could be split by presentation
     /// was the depth profile, while the impression, the plan pick, the purchase
     /// and the dismissal it would be compared against could not. The two shapes
-    /// are different sales - the guided flow walks a reader past the plan
-    /// and the showcase before any price, the standard sheet opens on the
-    /// prices - so their conversion rates are different quantities, and summing
+    /// are different sales - the guided flow walked a reader past the plan
+    /// before any price, the standard sheet opens on the prices - so their conversion rates are different quantities, and summing
     /// them hides whichever is the weaker. The entry point separates them
     /// perfectly today, but only through which call site passes `.guided`,
     /// which is wiring rather than a contract; an event that needs a mapping
@@ -264,47 +262,26 @@ public struct PaywallFeature {
         case specialOffer = "special_offer"
     }
 
-    /// The pages of the guided flow, in order: the carousel, the showcase, the reminder, then
-    /// the prices. Raw values are the analytics `step` property. A presentation shows the ones
-    /// in `State.guidedSteps`, which draws the carousel on the new-tank gate alone and the
-    /// reminder while the free trial can be started. The showcase is on every guided
-    /// presentation: the first page, and the second on the new-tank gate, after the carousel.
-    /// The prices are always last, with a way back to the page before.
+    /// The pages of the guided flow, in order: the carousel, then the prices. Raw values are
+    /// the analytics `step` property. A presentation shows the ones in `State.guidedSteps`,
+    /// which draws the carousel on the new-tank gate alone. The prices are always last, with a
+    /// way back to the carousel where it came before them.
     ///
-    /// **`value` stays the carousel's.** The plan is the value pitch Brainrot opens its paywall
-    /// on, so `value` would have been the obvious name for it, but the rows recorded before
-    /// name the carousel `value`, and a frozen name moved to another page would make one
-    /// series mean two things.
+    /// **`value` stays the carousel's.** The rows recorded before name the carousel `value`,
+    /// and a frozen name moved to another page would make one series mean two things.
     ///
-    /// **Four ids are retired and never reused**: `trial`, a Today / Days 1-6 / Day 7
+    /// **Six ids are retired and never reused**: `trial`, a Today / Days 1-6 / Day 7
     /// timeline of the free trial; `trial_offer` and `trial_reminder`, the free trial's offer
     /// and the promise of a reminder before it ends, which sat between the walk page and the
-    /// prices in the 3.0.0 TestFlight builds; and `walk`, the walk page itself, "Your plan
-    /// with {name}" over the plan's chart and five story cards, which was folded into the
-    /// showcase on 2026-11-14. Rows recorded before keep the old values: in them `walk` is the
-    /// first page and `showcase` the second, so a drop-off read across the change starts a
-    /// new series at the showcase.
-    ///
-    /// **`showcase` is Brainrot's and Cal AI's "Try for free" page with the plan told over it**:
-    /// the reader's own companion growing in its tank, on the home-screen widget and on the
-    /// wrist, with the plan and the cards built from the tour's answers captioned under the
-    /// beats, before the prices.
-    ///
-    /// **`reminder` asks when to remind the reader before the free trial ends** (2026-11-15,
-    /// `PaywallReminderPage`): two or three days before, and the purchase that starts the trial
-    /// queues that reminder (`TrialReminder`). Its own id rather than the retired
-    /// `trial_reminder`, whose page only promised a fixed reminder and asked nothing.
+    /// prices in the 3.0.0 TestFlight builds; `walk`, the walk page, "Your plan with {name}"
+    /// over the plan's chart and five story cards, folded into the showcase on 2026-11-14;
+    /// `showcase`, the narrated reel of the reader's companion growing in its tank; and
+    /// `reminder`, the page asking two or three days before the free trial ends. The last two
+    /// were removed on 2026-11-20, when the tour stopped ending on the paywall.
     public enum GuidedStep: String, Hashable, CaseIterable, Sendable {
         case value
-        case showcase
-        case reminder
         case plans
     }
-
-    /// How many days the yearly plan's free trial runs: its introductory offer in App Store
-    /// Connect and the StoreKit configuration. The reminder page draws its days from it; every
-    /// other trial string carries the number in its words.
-    static let freeTrialDays = 14
 
     /// Which way the guided flow last moved: forward on a page's own button, back on the
     /// arrow in the navigation bar on every page but the first. The push between pages
@@ -328,12 +305,6 @@ public struct PaywallFeature {
     /// everybody.
     static let offeredPlans: [SubscriptionPlan] = [.yearly, .monthly]
 
-    /// Page one's betta, which the pages drawing the reader's companion draw when nobody has
-    /// been chosen: the tour's own creature, and so the companion a reader who never chose one
-    /// has already met. Read through the carousel, so it comes with the water its carousel tank
-    /// is drawn in.
-    static let standInSpeciesID: Species.ID = "betta"
-
     /// A yearly price as twelve months of it - "$3.75" for $44.99 - formatted by the product's
     /// own StoreKit style, so it follows the storefront's conventions the way `displayPrice`
     /// does. Rounded by that style, to the nearest of the currency's smallest unit.
@@ -351,7 +322,7 @@ public struct PaywallFeature {
 
         /// Whether this presentation's guided flow opens on the carousel: the new-tank
         /// gate's alone. The paywall follows the tour, which asked who the reader will walk
-        /// with on its own companion page, so every other gate opens on the showcase with
+        /// with on its own companion page, so every other gate opens on the prices with
         /// that answer (`PaywallFeature.tourCompanion`). The new-tank gate is the exception
         /// because its reader is choosing the next creature: they have raised the tour's
         /// already. Fixed at presentation, like the entry point. Meaningless under
@@ -384,7 +355,7 @@ public struct PaywallFeature {
         /// creature chosen here, on the carousel, which nobody has named yet: its tank
         /// starts under the pet name its species suggests (`Species.defaultCompanionName`).
         ///
-        /// The showcase's headline says it. Never reported - it is the reader's own text.
+        /// The farewell above the prices says it. Never reported - it is the reader's own text.
         var chosenName: String?
         /// Where the tour's reader said they want their companion to live, on its placement
         /// page, handed back in `Outcome` so the tank the purchase starts can open the widget
@@ -392,50 +363,9 @@ public struct PaywallFeature {
         /// so it is `nil` wherever that is: the new-tank gate, a launch gate after a tank has
         /// been started, and a tour that never asked.
         ///
-        /// These are the reader’s choices from the tour. The showcase's loop follows them.
+        /// These are the reader’s choices from the tour.
         var tourPlacements: Set<OnboardingProfile.Placement>?
-        /// The reader's own last week of steps, read from Health on `.onLoad`: `nil` until
-        /// that read lands, and for good when there is nothing honest to say
-        /// (`PaywallWeek`). The showcase's plan starts from the goal it sets.
-        var week: PaywallWeek?
-        /// Whether Health has answered the week's read, with a week or without one.
-        var hasReadWeek = false
-        /// Whether the showcase can draw the plan: once Health has answered the week's read
-        /// (`hasReadWeek`), so its first frame is never a plan the reader's week is a moment
-        /// from replacing. Until then a spinner stands in for its stage. A presentation that
-        /// reads no week - the Home Screen gift and the special offer, which never draw the
-        /// showcase - is never kept waiting on one.
-        var planIsReady: Bool {
-            hasReadWeek || presentation == .specialOffer || entryPoint == .homeScreenGift
-        }
-        /// The plan the week sets and what it would mean for the next companion: `week`'s, when
-        /// there is one.
-        var stepPace: StepPace? { week?.pace }
-        /// The daily goal the tour's answers set, which the showcase starts the plan from when
-        /// Health has no week to give: how active the reader said their days are
-        /// (`DailyWalkGoal.starterSteps`), or 5,000 for a reader the tour never asked. Read once,
-        /// at presentation. Never reported - it is an answer about the reader's body.
-        let starterGoal: Int
         var selectedPlan: SubscriptionPlan
-        /// The reminder page's pick: how long before the free trial ends the reader wants to be
-        /// reminded. **"2 days before" is preselected** as the page comes on screen
-        /// (`State.move(to:direction:now:)`), as the prices page preselects Yearly, so its button
-        /// always moves on; the reader can change it. `nil` until the page has been seen, and so
-        /// for good on a route that never draws it: a purchase that starts the yearly plan's free
-        /// trial queues the reminder for the pick (`TrialReminder`), and with none it queues
-        /// none, since nothing offered one.
-        var reminderLead: TrialReminder.Lead?
-        /// When a free trial started now would end, which the reminder page draws its two days
-        /// from. Set as the page comes on screen (`State.move(to:direction:now:)`), so the days
-        /// are the ones a purchase made then would be reminded on.
-        var reminderTrialEnd: Date?
-        /// The reminder page's button is waiting on the notification permission: its read, or
-        /// the system prompt. A second tap meanwhile changes nothing.
-        var isCheckingNotifications = false
-        /// "Notifications are off": the friendly word the reminder page's button puts up for a
-        /// reader who declined notifications before, since iOS will not ask twice. Open Settings
-        /// keeps them on the page; Not now moves on to the prices.
-        @Presents var notificationsOffAlert: AlertState<NotificationsOffAlert>?
         /// Whether `.onLoad` has already run for this presentation.
         ///
         /// The view's `.onLoad` is `@State`-guarded, so one `PaywallView` sends the action
@@ -497,18 +427,6 @@ public struct PaywallFeature {
         /// tap made on it is pushed there, where it can be seen, and never also on the stack
         /// underneath, where it would be found waiting once the offer closed.
         var offerLegalDocument: LegalDocument?
-        /// The creature the showcase draws for the reader's companion: the one chosen - on the
-        /// tour's companion page or on the new-tank gate's carousel - or page one's betta when
-        /// nobody has been (`PaywallFeature.standInSpeciesID`). `nil` only for a catalog that
-        /// has lost both, which draws no tank.
-        var drawnCompanion: Species? {
-            chosenSpecies ?? CreatureCarouselRoster.species(id: PaywallFeature.standInSpeciesID)
-        }
-
-        /// The water the showcase draws the chosen creature or its stand-in swimming in.
-        var drawnCompanionJourneyID: Journey.ID? {
-            chosenJourneyID ?? drawnCompanion.flatMap { CreatureCarouselRoster.journeyID(of: $0.id) }
-        }
 
         /// The yearly plan's price a month - "$3.75" for $44.99 - drawn in the line under the
         /// yearly card's name, or `nil` until the yearly product lands. The card's big figure
@@ -563,54 +481,17 @@ public struct PaywallFeature {
         }
 
         /// The flow's pages for this presentation, in order: the carousel on the new-tank
-        /// gate, the showcase, then the prices. The standard sheet, which opens
-        /// straight on the prices, has them alone.
+        /// gate, then the prices. The standard sheet, which opens straight on the prices, has
+        /// them alone.
         public var guidedSteps: [GuidedStep] {
-            guard presentation == .guided else { return [.plans] }
-            return GuidedStep.allCases.filter { page in
-                switch page {
-                case .value:    showsCarousel
-                // Only while the free trial it reminds about can be started - until StoreKit
-                // says this Apple ID has none left, as the showcase's promise is - and always
-                // while it is the page in front, so an answer landing on it cannot strand it.
-                case .reminder: showcaseOffersTrial || step == .reminder
-                case .showcase, .plans: true
-                }
-            }
+            guard presentation == .guided, showsCarousel else { return [.plans] }
+            return [.value, .plans]
         }
 
-        /// Moves the guided flow to `step`, the way `direction` says. The reminder page takes
-        /// its days from the moment it comes on screen.
-        ///
-        /// `now` is read only for that page, so a move between the others never asks the clock.
-        mutating func move(to step: GuidedStep, direction: MoveDirection, now: @autoclosure () -> Date) {
+        /// Moves the guided flow to `step`, the way `direction` says.
+        mutating func move(to step: GuidedStep, direction: MoveDirection) {
             moveDirection = direction
             self.step = step
-            if step == .reminder {
-                reminderTrialEnd = Calendar.current.date(
-                    byAdding: .day, value: PaywallFeature.freeTrialDays, to: now()
-                )
-                // Preselected on the first arrival; a pick the reader changed is kept on a return.
-                if reminderLead == nil { reminderLead = .twoDays }
-            }
-        }
-
-        /// What "Try for $0.00" says the free trial costs: nothing, in the yearly product's own
-        /// currency and the storefront's conventions once StoreKit has priced it, and in the
-        /// device locale's currency before then.
-        var trialStartPrice: String {
-            if let yearly = productInfos[.yearly] {
-                return Decimal.zero.formatted(yearly.priceFormatStyle)
-            }
-            let currency = Locale.current.currency?.identifier ?? "USD"
-            return Decimal.zero.formatted(Decimal.FormatStyle.Currency(code: currency, locale: .current))
-        }
-
-        /// Whether the showcase page promises the free trial: until StoreKit says this Apple ID
-        /// has none left. Nothing is charged on that page, so the promise is only ever withdrawn,
-        /// never guessed in: its button leads to the prices, which say exactly what a tap costs.
-        var showcaseOffersTrial: Bool {
-            productInfos[.yearly]?.isTrialAvailable ?? true
         }
 
         /// The page after the current one on this presentation, or `nil` on the
@@ -623,9 +504,8 @@ public struct PaywallFeature {
 
         /// The page before the current one on this presentation, which the back arrow
         /// returns to, or `nil` on the first page, where there is nothing behind it and the
-        /// gate has no way out but a purchase. The prices have one too, back to the reminder (the
-        /// showcase where it is not drawn): they ended the flow as Brainrot's do, with no way
-        /// back, until 2026-11-02.
+        /// gate has no way out but a purchase. The prices have one too where the carousel came
+        /// before them: they ended the flow as Brainrot's do, with no way back, until 2026-11-02.
         var previousGuidedStep: GuidedStep? {
             guard let index = guidedSteps.firstIndex(of: step),
                   index > guidedSteps.startIndex
@@ -636,8 +516,6 @@ public struct PaywallFeature {
         /// **The companion the tour chose is read here**, for the one presentation
         /// the tour opens (`PaywallFeature.tourCompanion`), so every way the gate
         /// seats a paywall gets it without any presenter having to know about it.
-        /// So is the goal the tour's answers set (`PaywallFeature.starterGoal()`),
-        /// for the showcase of a reader Health has no week for.
         public init(
             entryPoint: PaywallEntryPoint,
             presentation: Presentation = .standard
@@ -645,32 +523,27 @@ public struct PaywallFeature {
             self.init(
                 entryPoint: entryPoint,
                 presentation: presentation,
-                companion: PaywallFeature.tourCompanion(entryPoint: entryPoint, presentation: presentation),
-                starterGoal: PaywallFeature.starterGoal()
+                companion: PaywallFeature.tourCompanion(entryPoint: entryPoint, presentation: presentation)
             )
         }
 
         /// Seeded with a creature already chosen, which is what a tour that chose one
-        /// hands over: the presentation opens on the showcase with the choice in its
-        /// tank, on the purchase button, on every funnel event from `paywall_viewed` on,
-        /// and in the `Outcome` that starts its tank.
+        /// hands over: the presentation opens on the prices with the choice saying goodbye
+        /// above them, on the purchase button, on every funnel event from `paywall_viewed`
+        /// on, and in the `Outcome` that starts its tank.
         ///
         /// **Only the new-tank gate opens on the carousel** (`showsCarousel`), whatever is
         /// handed over here. Every other reader has just chosen on the tour's own carousel,
         /// so asking again would be asking a question they have answered, and a second
         /// carousel with nothing preselected would say their answer did not count.
-        ///
-        /// `starterGoal` defaults to a reader the tour never asked, 5,000 a day.
         init(
             entryPoint: PaywallEntryPoint,
             presentation: Presentation,
-            companion: TourCompanion?,
-            starterGoal: Int = DailyWalkGoal.starterSteps(for: nil)
+            companion: TourCompanion?
         ) {
             self.entryPoint = entryPoint
             self.presentation = presentation
             self.showsCarousel = presentation == .guided && entryPoint == .newTankGate
-            self.starterGoal = starterGoal
             self.chosenSpecies = companion?.species
             self.chosenJourneyID = companion?.journeyID
             self.chosenName = companion?.name
@@ -858,22 +731,12 @@ public struct PaywallFeature {
 
     /// Whether nobody has started a tank on this install. True on a fresh install; a reader
     /// stopped at the launch or new-tank gate has usually raised creatures before, which is
-    /// what decides whether the launch gate follows the tour (`tourCompanion`). Read from the
-    /// counter the showcase's plan projects its budget from, which is nought on a reinstall
-    /// until CloudKit has brought it back - the gap the tour's plan page shares.
+    /// what decides whether the launch gate follows the tour (`tourCompanion`). Nought on a
+    /// reinstall until CloudKit has brought the counter back - the gap the tour's plan page
+    /// shares.
     static func startsFirstTank() -> Bool {
         @Shared(.lifetimeTanksStarted) var lifetimeTanksStarted: Int
         return lifetimeTanksStarted == 0
-    }
-
-    /// The daily goal the tour's answers set (`DailyWalkGoal.starterSteps`), which the showcase
-    /// starts the plan from for a reader Health has no week for - the tour's plan page's rule, so
-    /// the two cannot show that reader different plans. Read from the tour's answers, as the
-    /// companion is; a reader the tour never asked how active their days are - a returning
-    /// subscriber, or an install older than the question - gets 5,000.
-    static func starterGoal() -> Int {
-        @Shared(.onboardingProfile) var profile: OnboardingProfile
-        return DailyWalkGoal.starterSteps(for: profile.activity)
     }
 
     /// A name read back from the tour's answers, made into one a creature is allowed to
@@ -938,11 +801,6 @@ public struct PaywallFeature {
         case binding(BindingAction<State>)
         case onLoad
         case entitlementResolved(Entitlement)
-        /// Health answered the read of the reader's last week: the week, when it had enough
-        /// in it to say something (`PaywallWeek`), and `nil` when it had not - no access, no
-        /// steps, a failed read, or too few recorded days. Always sent, so the showcase knows
-        /// the read is over and can draw the plan from the tour's answers instead.
-        case weekRead(PaywallWeek?)
         case productsResponse(Result<[SubscriptionProductInfo], Error>)
         case retryProductsTapped
         case planSelected(SubscriptionPlan)
@@ -969,40 +827,18 @@ public struct PaywallFeature {
         case termsTapped
         case privacyTapped
         /// Guided flow only: the button that moves a page on - Continue on the
-        /// carousel and the showcase, neither of which buys anything. The only way
-        /// forward: there is no swipe.
+        /// carousel, which buys nothing. The only way forward: there is no swipe.
         case nextTapped
-        /// Guided flow only: the back arrow, in the navigation bar on the showcase when the
-        /// carousel came before it, and on the prices, to the page before this one. Untracked,
-        /// since the arrival reports itself through `stepAppeared` with its direction.
+        /// Guided flow only: the back arrow, in the navigation bar on the prices when the
+        /// carousel came before them. Untracked, since the arrival reports itself through
+        /// `stepAppeared` with its direction.
         case backTapped
         /// Guided flow only: a page came on screen, by its button or by the back
         /// arrow. Sent from the view's `onChange(of: step)` so both routes report,
         /// the way onboarding's step arrival does. Analytics only.
         case stepAppeared(GuidedStep)
-        /// Plays a sound for the showcase or the companion's farewell.
-        case showcaseSoundCued(PaywallShowcaseSound)
-        /// Guided flow only: a scene of the showcase started, by itself or on the reader's
-        /// tap. Analytics only: where in the video readers leave.
-        case showcaseSceneAppeared(PaywallShowcaseSceneArrival)
-        /// The reminder page: a day was picked, two or three days before the trial ends.
-        /// Picking the one already picked changes nothing.
-        case reminderLeadSelected(TrialReminder.Lead)
-        /// The reminder page's "Try 14 days for free". It reads the notification permission:
-        /// allowed moves on to the prices, never asked puts up the system prompt, declined puts
-        /// up `notificationsOffAlert`. It buys nothing.
-        case reminderContinueTapped
-        /// The notification permission as the reminder page's button found it.
-        case reminderAuthorizationRead(NotificationAuthorization)
-        /// The system prompt's answer: `nil` when it could not be shown at all. Moves on to the
-        /// prices either way - a reader who says no has answered.
-        case reminderPermissionAnswered(Bool?)
-        case notificationsOffAlert(PresentationAction<NotificationsOffAlert>)
-        /// A purchase that started the free trial has queued the reminder for the day picked,
-        /// with notifications allowed or not. Sent before the purchase hands back
-        /// (`delegate(.subscribed)`), since the presenter takes the sheet down on that, and the
-        /// effects with it. Analytics only.
-        case trialReminderQueued(authorized: Bool, lead: TrialReminder.Lead)
+        /// Plays a sound for the companion's farewell above the prices.
+        case soundCued(PaywallSound)
         /// The new-tank gate only: a tank on its carousel was tapped, or activated
         /// under VoiceOver, choosing its creature. Tapping another changes the
         /// choice; tapping the chosen one again changes nothing.
@@ -1010,15 +846,6 @@ public struct PaywallFeature {
         case purchaseComplete(Result<Entitlement, Error>)
         case restoreComplete(Result<Entitlement, Error>)
         case delegate(Delegate)
-    }
-
-    /// The notifications-off word's buttons.
-    @CasePathable
-    public enum NotificationsOffAlert: Equatable, Hashable, Sendable {
-        /// Opens Pixfin's notification settings; the reader comes back to the reminder page.
-        case openSettings
-        /// Moves on to the prices without notifications.
-        case notNow
     }
 
     @CasePathable
@@ -1074,12 +901,8 @@ public struct PaywallFeature {
     }
 
     @Dependency(\.subscriptionService) var subscriptionService
-    @Dependency(\.healthKitService) var healthKitService
-    @Dependency(\.notificationsService) var notificationsService
     @Dependency(\.soundEffectService) var soundEffectService
-    @Dependency(\.openURL) var openURL
     @Dependency(\.continuousClock) var clock
-    @Dependency(\.date.now) var now
 
     /// How long to wait before reading the entitlement a second time, when the read
     /// straight after the redemption sheet closed came back free. See
@@ -1102,58 +925,6 @@ public struct PaywallFeature {
             && state.specialOffer != nil
     }
 
-    /// The reminder for a free trial ending at `trialEnd`, on the day the reader picked.
-    ///
-    /// The time of day is the tour's walk time, read from its answers - 10:00 for a reader it
-    /// never asked, or who said the time changes day to day. The name is the one the tank the
-    /// purchase starts will carry (`Outcome.chosenName`), and nothing for a creature nobody
-    /// named: that tank starts under the pet name its species suggests, which the reader never
-    /// gave it, so the reminder speaks of "your companion" as the pages before the purchase did.
-    static func trialReminder(
-        endingAt trialEnd: Date,
-        lead: TrialReminder.Lead,
-        name: String?,
-        now: Date,
-        calendar: Calendar = .current
-    ) -> TrialReminder? {
-        @Shared(.onboardingProfile) var profile: OnboardingProfile
-        return TrialReminder(
-            trialEnd: trialEnd,
-            lead: lead,
-            walkTime: profile.walkTime,
-            name: name,
-            now: now,
-            calendar: calendar
-        )
-    }
-
-    /// "Notifications are off": the reminder page's word for a reader who declined notifications
-    /// before. Friendly, and never in the way: Not now moves on to the prices.
-    static var notificationsOffAlertState: AlertState<NotificationsOffAlert> {
-        AlertState {
-            TextState("Paywall.Reminder.NotificationsOff.Title", bundle: .module)
-        } actions: {
-            ButtonState(action: .openSettings) {
-                TextState("Paywall.Reminder.NotificationsOff.OpenSettings", bundle: .module)
-            }
-            ButtonState(role: .cancel, action: .notNow) {
-                TextState("Paywall.Reminder.NotificationsOff.NotNow", bundle: .module)
-            }
-        } message: {
-            TextState("Paywall.Reminder.NotificationsOff.Message", bundle: .module)
-        }
-    }
-
-    /// Pixfin's own notification settings: the page with the switch the reader turned off. A
-    /// denial means the app has asked before, so the page exists.
-    static var notificationSettingsURL: URL? {
-        #if os(iOS)
-        URL(string: UIApplication.openNotificationSettingsURLString)
-        #else
-        nil
-        #endif
-    }
-
     /// Whether a price fetch that returned `infos` left this presentation with nothing to draw:
     /// no prices at all, or - on an offer opened directly or through the Home Screen gift -
     /// not the two its card needs, the offer's
@@ -1168,13 +939,6 @@ public struct PaywallFeature {
         guard presentation == .specialOffer || entryPoint == .homeScreenGift else { return false }
         let plans = Set(infos.map(\.plan))
         return !plans.contains(.yearlyDiscount) || !plans.contains(.monthly)
-    }
-
-    /// The reminder page's way on: the prices, the page after it.
-    private static func leaveReminderPage(_ state: inout State, now: @autoclosure () -> Date) -> Effect<Action> {
-        guard state.step == .reminder, let next = state.nextGuidedStep else { return .none }
-        state.move(to: next, direction: .forward, now: now())
-        return .none
     }
 
     /// The purchase of `plan` through Apple's sheet, reported back as `purchaseComplete`. The
@@ -1202,28 +966,9 @@ public struct PaywallFeature {
                 // reason to fetch StoreKit again.
                 guard !state.didLoad else { return .none }
                 state.didLoad = true
-                // The walking is projected onto the tank a purchase starts next, so
-                // the days it promises are the ones that tank will actually ask for:
-                // a first tank's budget for a new install, a later one for somebody
-                // who has raised creatures before.
-                @Shared(.lifetimeTanksStarted) var lifetimeTanksStarted: Int
-                let stepsBudget = ProgressionBudgets.stepsBudget(forTankOrdinal: lifetimeTanksStarted + 1)
-                let window = StepPace.window(endingBefore: now, calendar: .current)
-                // The reader's own week first, then the localized prices and the entitlement. The week is the first thing the guided
-                // flow draws, on its showcase, and Health answers it from the device in
-                // moments, where the prices are a StoreKit round trip a page away. It
-                // used to come last, behind the prices, when the prices were the first thing
-                // on screen and the week only a line under their headline. One sequential
-                // effect keeps the action order deterministic. None of them gates the
-                // paywall from showing.
-                //
-                // Direct offers and the Home Screen gift need prices, without a Health read.
-                let readsWeek = state.presentation != .specialOffer && state.entryPoint != .homeScreenGift
-                return .run { [subscriptionService, healthKitService] send in
-                    if readsWeek {
-                        let days = try? await healthKitService.dailySteps(from: window.from, to: window.to)
-                        await send(.weekRead(days.flatMap { PaywallWeek(dailyCounts: $0, stepsBudget: stepsBudget) }))
-                    }
+                // The localized prices, then the entitlement. One sequential effect keeps
+                // the action order deterministic. Neither gates the paywall from showing.
+                return .run { [subscriptionService] send in
                     await send(.productsResponse(Result {
                         try await subscriptionService.products()
                     }))
@@ -1234,11 +979,6 @@ public struct PaywallFeature {
 
             case .entitlementResolved(let entitlement):
                 state.entitlement = entitlement
-                return .none
-
-            case let .weekRead(week):
-                state.hasReadWeek = true
-                state.week = week
                 return .none
 
             case .productsResponse(.success(let infos)):
@@ -1383,84 +1123,23 @@ public struct PaywallFeature {
                 return .none
 
             case .nextTapped:
-                // The reminder page moves on by its own button, which asks for notifications.
-                guard state.presentation == .guided, state.step != .reminder,
-                      let next = state.nextGuidedStep else { return .none }
-                state.move(to: next, direction: .forward, now: now)
+                guard state.presentation == .guided, let next = state.nextGuidedStep else { return .none }
+                state.move(to: next, direction: .forward)
                 return .none
 
             case .backTapped:
                 guard state.presentation == .guided, let previous = state.previousGuidedStep else {
                     return .none
                 }
-                state.move(to: previous, direction: .back, now: now)
-                return .none
-
-            case let .reminderLeadSelected(lead):
-                guard state.step == .reminder, state.reminderLead != lead else { return .none }
-                state.reminderLead = lead
-                return .none
-
-            case .reminderContinueTapped:
-                guard state.step == .reminder, !state.isCheckingNotifications else { return .none }
-                state.isCheckingNotifications = true
-                return .run { [notificationsService] send in
-                    await send(.reminderAuthorizationRead(await notificationsService.authorizationStatus()))
-                }
-
-            case let .reminderAuthorizationRead(authorization):
-                guard state.isCheckingNotifications else { return .none }
-                switch authorization {
-                case .authorized:
-                    state.isCheckingNotifications = false
-                    return Self.leaveReminderPage(&state, now: now)
-                case .notDetermined:
-                    return .run { [notificationsService] send in
-                        let granted = try? await notificationsService.requestAuthorization()
-                        await send(.reminderPermissionAnswered(granted))
-                    }
-                case .denied:
-                    // iOS will not ask twice, so the way back to notifications is Settings.
-                    state.isCheckingNotifications = false
-                    state.notificationsOffAlert = Self.notificationsOffAlertState
-                    return .none
-                }
-
-            case .reminderPermissionAnswered:
-                guard state.isCheckingNotifications else { return .none }
-                state.isCheckingNotifications = false
-                // On to the prices whatever the answer. The reminder is still queued at the
-                // purchase, and shows if notifications are on by the day it comes due.
-                return Self.leaveReminderPage(&state, now: now)
-
-            case .notificationsOffAlert(.presented(.openSettings)):
-                // The reader comes back to this page, and its button reads the permission
-                // again: allowed by then, it moves on.
-                return .run { [openURL] _ in
-                    guard let url = Self.notificationSettingsURL else { return }
-                    await openURL(url)
-                }
-
-            case .notificationsOffAlert(.presented(.notNow)):
-                return Self.leaveReminderPage(&state, now: now)
-
-            case .notificationsOffAlert:
-                return .none
-
-            case .trialReminderQueued:
+                state.move(to: previous, direction: .back)
                 return .none
 
             case .stepAppeared:
                 return .none
 
-            case .showcaseSceneAppeared:
-                return .none
-
-            case let .showcaseSoundCued(sound):
+            case let .soundCued(sound):
                 let name = switch sound {
-                case .stageUp: SoundEffectID.stageUp
                 case let .reaction(reaction): reaction.soundEffectName
-                case .notification: SoundEffectID.notificationAlert
                 case .bubbleCurtain: SoundEffectID.bubbleCurtain
                 }
                 return .run { [soundEffectService] _ in await soundEffectService.play(name) }
@@ -1481,52 +1160,11 @@ public struct PaywallFeature {
 
             case .purchaseComplete(.success(let entitlement)):
                 guard state.isLoading else { return .none }
-                // Read before the flag below goes: it is what says which plan was bought.
-                let plan = state.purchasePlan
                 state.isLoading = false
                 state.isPurchasingSpecialOffer = false
                 state.entitlement = entitlement
                 guard entitlement.isPremium else { return .none }
-                let outcome = state.outcome(entitlement)
-                // Only the yearly plan's own free trial, which the reminder page asked about,
-                // and only for a reader who picked a day. In this order, so the clock is only
-                // read for a purchase that started one.
-                guard
-                    plan == .yearly,
-                    case let .trialActive(until) = entitlement.status,
-                    let lead = state.reminderLead,
-                    let reminder = Self.trialReminder(
-                        endingAt: until,
-                        lead: lead,
-                        name: outcome.chosenName,
-                        now: now
-                    )
-                else {
-                    return .send(.delegate(.subscribed(outcome)))
-                }
-                // Queued now, and **before** the purchase hands back, not beside it. The
-                // presenter takes the sheet down on `.subscribed`, and a presentation's effects
-                // go with it, so a reminder queued in parallel could be cancelled half-way and
-                // never reported. What it costs is the moment the permission read and the
-                // request take; the sheet is already showing the purchase done.
-                //
-                // Queued whatever the permission, as the walk reminders are: iOS shows it if
-                // notifications are on by the time it comes due. `authorized` says whether they
-                // were when it was queued. A request that throws reports nothing and holds
-                // nothing up - the reader has paid, and there is nothing they could do about it
-                // here.
-                return .run { [notificationsService] send in
-                    let authorized = await notificationsService.authorizationStatus() == .authorized
-                    do {
-                        try await notificationsService.scheduleTrialReminder(
-                            at: reminder.fireDate,
-                            title: reminder.title,
-                            body: reminder.body
-                        )
-                        await send(.trialReminderQueued(authorized: authorized, lead: lead))
-                    } catch {}
-                    await send(.delegate(.subscribed(outcome)))
-                }
+                return .send(.delegate(.subscribed(state.outcome(entitlement))))
 
             case .purchaseComplete(.failure(let error)):
                 guard state.isLoading else { return .none }
@@ -1593,7 +1231,6 @@ public struct PaywallFeature {
                 return .none
             }
         }
-        .ifLet(\.$notificationsOffAlert, action: \.notificationsOffAlert)
         .analytics { state, action in
             // Every funnel step carries the attribution, not just the view: it
             // is only useful if the impression AND the conversion can be split
@@ -1849,70 +1486,6 @@ public struct PaywallFeature {
                     ])
                 ))]
 
-            // The showcase's drop-off curve, a scene at a time, with the funnel every paywall
-            // step carries. Nothing the scene said: its numbers are the reader's walking.
-            case let .showcaseSceneAppeared(arrival):
-                return [.track(.init(
-                    id: .paywallShowcaseSceneViewed,
-                    properties: attributed([
-                        .scene:     .string(arrival.scene),
-                        .position:  .int(arrival.position),
-                        .direction: .string(arrival.direction.rawValue),
-                        .trigger:   .string(arrival.trigger.rawValue),
-                    ])
-                ))]
-
-            // The reminder page. `days_before` is the day picked - never the date it falls on,
-            // which with the reader's walk time would say when they walk. Every pick, changes of
-            // mind included; re-picking the day already picked records nothing, as in the
-            // reducer.
-            case let .reminderLeadSelected(lead):
-                guard state.step == .reminder, state.reminderLead != lead else { return [] }
-                return [.track(.init(
-                    id: .paywallReminderDayChosen,
-                    properties: attributed([.daysBefore: .int(lead.rawValue)])
-                ))]
-
-            // Every tap that does something, with the day picked: the preselected two days unless
-            // the reader changed it.
-            case .reminderContinueTapped:
-                guard state.step == .reminder, !state.isCheckingNotifications else { return [] }
-                var properties: [AnalyticsParameterId: AnalyticsValue] = [:]
-                if let lead = state.reminderLead {
-                    properties[.daysBefore] = .int(lead.rawValue)
-                }
-                return [.track(.init(id: .paywallReminderContinueTapped, properties: attributed(properties)))]
-
-            // The friendly word for a reader who declined before, each time it goes up.
-            case .reminderAuthorizationRead(.denied):
-                guard state.isCheckingNotifications else { return [] }
-                return [.track(.init(id: .paywallNotificationsOffShown, properties: funnel))]
-
-            // The system prompt's answer: how many readers the page brings to allow
-            // notifications. `nil`, a prompt that could not be shown, reads as not granted.
-            case let .reminderPermissionAnswered(granted):
-                guard state.isCheckingNotifications else { return [] }
-                return [.track(.init(
-                    id: .paywallNotificationsAuthResolved,
-                    properties: attributed([.granted: .bool(granted ?? false)])
-                ))]
-
-            case .notificationsOffAlert(.presented(.openSettings)):
-                return [.track(.init(id: .paywallNotificationsOpenSettingsTapped, properties: funnel))]
-
-            // The reminder a free trial's purchase queued, and whether it will show. It carries
-            // the funnel like the purchase beside it. Never the time it is due or the name it
-            // says: one is the reader's walk time, which never leaves the device, and the other
-            // their own text.
-            case let .trialReminderQueued(authorized, lead):
-                return [.track(.init(
-                    id: .trialReminderQueued,
-                    properties: attributed([
-                        .authorized: .bool(authorized),
-                        .daysBefore: .int(lead.rawValue),
-                    ])
-                ))]
-
             // Every choice, changes of mind included - a reader who tries three tanks
             // before settling reports three, and the last one before a purchase is
             // the one the purchase carries. The pre-base funnel still names the
@@ -1988,13 +1561,6 @@ public struct PaywallFeature {
             case let .redeemCodeResolved(entitlement):
                 guard entitlement.isPremium else { return [] }
                 return [.track(.init(id: .paywallRedeemCodeSucceeded, properties: funnel))]
-
-            // Never reported, and spelled out so nobody adds it by accident: the week
-            // is a HealthKit-derived measurement of the user's walking, and one must
-            // not reach a third party - not as a number, not bucketed into which
-            // variant the showcase drew, and not as whether there was a week at all.
-            case .weekRead:
-                return []
 
             case .termsTapped:
                 return [.track(.init(id: .paywallTermsTapped))]
@@ -2132,8 +1698,8 @@ public struct PaywallView: View {
     /// The paywall's pages, on its own navigation stack.
     private func pages(insets: (top: CGFloat, bottom: CGFloat)) -> some View {
         NavigationStack {
-            // Both presentations draw their pages here: the guided flow's carousel, showcase
-            // and prices, and the standard sheet's prices alone (`State.guidedSteps`).
+            // Both presentations draw their pages here: the guided flow's carousel and prices,
+            // and the standard sheet's prices alone (`State.guidedSteps`).
             PaywallGuidedContent(
                 store: store,
                 reduceMotion: reduceMotion,
@@ -2207,10 +1773,9 @@ public struct PaywallView: View {
     }
 }
 
-/// The pages of the sheet: on the guided flow, sell the creature on the new-tank gate, show the
-/// reader's walk against their plan, then show the prices - Brainrot's two pages, with the
-/// carousel ahead of them on that one gate (`State.guidedSteps`). The standard sheet draws the
-/// prices page alone. Marked `internal` so the snapshot suite can render it.
+/// The pages of the sheet: on the guided flow, sell the creature on the new-tank gate, then show
+/// the prices (`State.guidedSteps`). Every other presentation draws the prices page alone.
+/// Marked `internal` so the snapshot suite can render it.
 ///
 /// **One page at a time, moved only by its own button.** It was a paged `TabView` with dots under
 /// every page and a swipe between them, and the swipe and the dots went together: a reader moves
@@ -2297,10 +1862,9 @@ struct PaywallGuidedContent: View {
         }
         // **The bar is kept visible explicitly, because SwiftUI will not show it again on its
         // own.** When a pushed screen pops back to a root with nothing in its bar, SwiftUI hides
-        // the bar, and an item added after that goes into a bar that stays hidden. The showcase
-        // is that root on the onboarding and launch gates, where it is the first page and has no
-        // back arrow: after a trip to Terms or Privacy from its small print, the prices page's
-        // toolbar items were neither drawn nor tappable. Visible is what the bar already is
+        // the bar, and an item added after that goes into a bar that stays hidden: after a trip
+        // to Terms or Privacy from a first page with no back arrow, the next page's toolbar items
+        // were neither drawn nor tappable. Visible is what the bar already is
         // before the first push, and the pages ignore the container's safe area, so nothing
         // on them moves.
         .toolbarVisibility(.visible, for: .navigationBar)
@@ -2345,22 +1909,6 @@ struct PaywallGuidedContent: View {
                 focusedStep: $focusedStep,
                 reduceMotion: reduceMotion,
                 screenHeight: screenHeight
-            )
-        case .showcase:
-            PaywallShowcasePage(
-                store: store,
-                focusedStep: $focusedStep,
-                reduceMotion: reduceMotion,
-                statusBarBottom: statusBarBottom,
-                homeIndicatorOverlap: homeIndicatorOverlap
-            )
-        case .reminder:
-            PaywallReminderPage(
-                store: store,
-                focusedStep: $focusedStep,
-                reduceMotion: reduceMotion,
-                statusBarBottom: statusBarBottom,
-                homeIndicatorOverlap: homeIndicatorOverlap
             )
         case .plans:
             PaywallPlansPage(
@@ -2445,9 +1993,7 @@ struct PaywallSmallPrint: View {
     var restoreIdentifier: String = AccessibilityID.Paywall.restore
     var redeemIdentifier: String = AccessibilityID.Paywall.redeemCode
 
-    /// The page's scale where it is drawn larger (`paywallPageScale`): the standard sheet's
-    /// prices on an iPad. The showcase's pinned bar is outside its page's scale, and keeps its
-    /// phone size.
+    /// The page's scale where it is drawn larger (`paywallPageScale`): the prices on an iPad.
     @Environment(\.paywallPageScale) private var pageScale
 
     var body: some View {
@@ -2535,8 +2081,8 @@ struct PaywallSmallPrint: View {
 ///
 /// **The new-tank gate's page, and only its** (`State.showsCarousel`). A reader who has
 /// raised a creature and asks for another without a subscription chooses who it will be
-/// here, before the showcase draws it. Every other paywall follows the tour, which asked
-/// this question on its own companion page, and opens on the showcase with the answer.
+/// here, before the prices. Every other paywall opens on the prices, with the tour's
+/// answer to this question when it has one.
 ///
 /// **The headline asks about walking, not about the creatures.** It read "Look
 /// who's waiting for you", which made the choice about the pet alone - a reader
@@ -2653,7 +2199,7 @@ private struct PaywallGuidedValuePage: View {
 
 /// Calm Open Water behind the whole paywall: pale aqua-blue in Light mode, deep navy in
 /// Dark, and a soft bubble field concentrated near the edges. The center stays quiet for
-/// the showcase's stage and the plan cards. No fish silhouettes, light rays or depth
+/// the plan cards. No fish silhouettes, light rays or depth
 /// blobs. Applied at the `PaywallView` level, behind every page, so the same scene stays
 /// put while the pages push.
 /// Marked `internal` rather than `private` so the guided flow's snapshot suite

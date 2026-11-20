@@ -1,19 +1,20 @@
 import SwiftUI
 
-/// The cut between two scenes of the showcase: a curtain of bubbles rising through the stage,
-/// below it at the start, covering it at the middle - where the page swaps one scene for the
-/// next, faded out under it - and gone over the top at the end. The reel's pixel dissolve, in the
-/// app's own water.
+/// A curtain of bubbles rising through whatever it is laid over: below it at the start, covering it
+/// at the middle - where the screen under it swaps what it shows, faded out under it - and gone over
+/// the top at the end. Built for the tour's showcase, where it cut between scenes, and kept when the
+/// showcase went (2026-11-20) to reveal the paywall: nothing presents it yet.
 ///
-/// Played each time `trigger` changes past zero, over `duration`. Never under Reduce Motion: the
-/// page only cross-fades there, and hands this no trigger. Decorative, and takes no taps.
-struct PaywallShowcaseBubbleWipe: View {
+/// Played each time `trigger` changes past zero, over `duration`. Never under Reduce Motion: a
+/// caller cross-fades there and hands this no trigger. Its sound is `PaywallSound.bubbleCurtain`,
+/// sent with every trigger. Decorative, and takes no taps.
+struct PaywallBubbleCurtain: View {
 
     let trigger: Int
 
-    /// How long the curtain takes to rise through the stage.
+    /// How long the curtain takes to rise through what it covers.
     nonisolated static let duration = 0.6
-    /// When it covers the stage: where the page cuts.
+    /// When it covers everything: where a caller swaps what is under it.
     nonisolated static let cover = duration / 2
 
     @State private var startedAt: Date?

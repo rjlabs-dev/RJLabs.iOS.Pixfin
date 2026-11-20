@@ -55,6 +55,13 @@ struct RootFeatureTests {
         $currentTank.withLock { $0 = nil }
     }
 
+    /// How many tanks this install has counted: nought on a fresh install, whose first tank is
+    /// free, and more for a reader who has raised one before. Pinned, because it decides the gate.
+    private static func setTanksStarted(_ count: Int) {
+        @Shared(.lifetimeTanksStarted) var lifetimeTanksStarted: Int
+        $lifetimeTanksStarted.withLock { $0 = count }
+    }
+
     // MARK: - Home Screen gift
 
     @Test("a gift purchase or restore finishes onboarding on the theme chooser",
@@ -241,26 +248,32 @@ struct RootFeatureTests {
 
     // MARK: - Onboarding completion
 
-    /// The tour hands over and the hard paywall goes straight up: a fresh install
-    /// has no tank, so nothing opens the door but a purchase (`PremiumGate`).
-    @Test("first-run onboarding shuts the hard gate for a free user regardless of the Health choice",
+    /// The tour no longer ends on the paywall: a fresh install has never started a tank, and
+    /// the first one is free (`PremiumGate`), so a free reader goes from the tour's last page
+    /// straight to the tank, owed the tank of the companion the tour chose.
+    @Test("first-run onboarding hands a free user straight to their companion's tank regardless of the Health choice",
           arguments: [true, false])
-    func onboardingCompletionShutsTheHardGate(healthKitGranted: Bool) async {
+    func onboardingCompletionGoesStraightToTheTank(healthKitGranted: Bool) async {
         let recorder = RecordingAnalyticsProvider()
         await withDependencies {
             $0.defaultAppStorage = UserDefaults(suiteName: Self.uniqueSuite())!
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         } operation: {
             // StoreKit has already answered that this user doesn't pay - the launch reconcile
-            // runs during the tour and usually finishes first - so the gate decides at the
-            // handover. The same value in every case, so sharing the slice across them is safe.
+            // runs during the tour and usually finishes first. The same value in every case, so
+            // sharing the slice across them is safe.
             @Shared(.entitlementResolved) var entitlementResolved: Bool
             $entitlementResolved.withLock { $0 = true }
-            // A fresh install has no tank, which is what shuts the door: an
-            // unfinished one would grant grace instead. Pinned rather than left
-            // to whatever the ambient container holds, because that is now an
-            // input to the decision under test.
+            @Shared(.onboardingProfile) var profile: OnboardingProfile
+            $profile.withLock {
+                $0.companionSpeciesID = "octopus"
+                $0.companionJourneyID = BundledJourneyRepository.JourneyID.moonlitReef
+                $0.companionName = "Inky"
+            }
+            // A fresh install: no tank, and none ever started. Pinned rather than left to
+            // whatever the ambient container holds, because both are inputs to the decision.
             Self.clearCurrentTank()
+            Self.setTanksStarted(0)
             let store = TestStore(initialState: RootFeature.State()) {
                 RootFeature()
             }
@@ -275,6 +288,9 @@ struct RootFeatureTests {
                 app.evaluateHardGate(.onboardingCompleted)
                 $0.screen = .app(app)
             }
+            #expect(store.state.screen.app?.tank.tank.paywall == nil, "no paywall at the tour's end")
+            #expect(store.state.screen.app?.tank.owesTourHandOff == true,
+                    "owed the companion's tank, which the app screen starts once the restore answers")
 
             await store.finish()
             // The persisted onboarding flag routes a subsequent launch straight
@@ -454,11 +470,11 @@ struct RootFeatureTests {
         ]))])
     }
 
-    /// The same timeline for a free user, and the thing holding the offer must not cost: once
-    /// StoreKit has answered that they don't pay, the offer is made - on the empty Tank tab the
-    /// tour handed over to, which is where they still are.
-    @Test("a free user whose entitlement StoreKit answers after the tour still meets the gate")
-    func freeUserGateShutsOnceStoreKitAnswers() async {
+    /// The same timeline for a free user on a fresh install. Their first tank is free, so the
+    /// gate neither waits for StoreKit at the tour's end nor shuts once it answers that they
+    /// don't pay: the tour hands over to the Tank tab, and nothing covers it.
+    @Test("a free user whose entitlement StoreKit answers after the tour never meets the gate")
+    func freeUserNeverMeetsTheGateAfterTheTour() async {
         let recorder = RecordingAnalyticsProvider()
         let (syncLanded, sync) = AsyncStream.makeStream(of: Void.self)
         await withDependencies {
@@ -474,6 +490,7 @@ struct RootFeatureTests {
             $cachedEntitlement.withLock { $0 = .notSubscribed }
             $entitlementResolved.withLock { $0 = false }
             Self.clearCurrentTank()
+            Self.setTanksStarted(0)
 
             let store = TestStore(initialState: RootFeature.State()) {
                 RootFeature()
@@ -484,10 +501,8 @@ struct RootFeatureTests {
             await store.send(.screen(.onboarding(.delegate(.completed(
                 OnboardingFeature.OnboardingResult(healthKitGranted: true)
             )))))
-            #expect(
-                store.state.screen.app?.tank.tank.paywall == nil,
-                "not even a free user is blocked before StoreKit has said they are free"
-            )
+            #expect(store.state.screen.app?.tank.tank.paywall == nil, "no paywall at the tour's end")
+            #expect(store.state.screen.app?.tank.pendingHardGate == nil, "and nothing held for StoreKit")
 
             // The forwarded answer is received too, for the reason given in the subscriber test
             // above: the offer is made by that action, and `state` doesn't reach it otherwise.
@@ -499,9 +514,8 @@ struct RootFeatureTests {
             await store.finish()
 
             #expect(
-                store.state.screen.app?.tank.tank.paywall
-                    == PaywallFeature.State(entryPoint: .onboardingCompleted, presentation: .guided),
-                "the held gate shuts once the answer is free"
+                store.state.screen.app?.tank.tank.paywall == nil,
+                "an answer of free changes nothing: the first tank is free"
             )
         }
         let recorded = Self.withoutDiagnostics(await recorder.commands)
@@ -515,10 +529,10 @@ struct RootFeatureTests {
         }
         #expect(diagnostics.map(\.id) == [
             .subscriptionCheckStarted, .paywallGateDecision,
-            .subscriptionCheckResolved, .subscriptionCheckDelivered, .paywallGateDecision,
+            .subscriptionCheckResolved, .subscriptionCheckDelivered,
         ])
         #expect(diagnostics.filter { $0.id == .paywallGateDecision }.map { $0.properties[.gateDecision] }
-                == [.string("waiting"), .string("paywall_requested")])
+                == [.string("allowed")])
         let times = diagnostics.compactMap { event -> Int? in
             guard case let .int(elapsed)? = event.properties[.elapsedMs] else { return nil }
             return elapsed
@@ -557,6 +571,9 @@ struct RootFeatureTests {
             $entitlement.withLock { $0 = .notSubscribed }
             $resolved.withLock { $0 = false }
             Self.clearCurrentTank()
+            // A reader who has started a tank before, so the free first tank is spent and the
+            // gate holds for StoreKit at the tour's end.
+            Self.setTanksStarted(1)
             let store = TestStore(initialState: RootFeature.State()) { RootFeature() }
             store.exhaustivity = .off(showSkippedAssertions: false)
 

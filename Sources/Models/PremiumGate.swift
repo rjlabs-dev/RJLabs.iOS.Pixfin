@@ -9,11 +9,12 @@ import Foundation
 ///
 /// Pixfin sold itself freemium until the analytics said what the category
 /// already knew: the free tier converted almost nobody. So premium is no longer
-/// a set of gates scattered across the app - it is the door. A user either pays
-/// or does not see the app, and the two questions that follow from that are the
-/// only ones this type answers:
+/// a set of gates scattered across the app - it is the door. Past their first
+/// tank, a user either pays or does not see the app, and the questions that
+/// follow from that are the only ones this type answers:
 ///
 /// - **`hasRunningTank`** - is there a run the user must be let past to finish?
+/// - **`isFirstTankDue`** - has this user never started a tank, so their first is free?
 /// - **`allowsNewTank`** - may a tank begin?
 ///
 /// Whether the paywall is actually *up* is not here, and deliberately: that
@@ -49,13 +50,23 @@ import Foundation
 /// the next launch, or the moment they ask for another tank - whichever comes
 /// first.
 ///
-/// ## Why a new user can never award themselves grace
+/// ## The first tank is free
+///
+/// Since 2026-11-20 the tour no longer ends on the paywall: its reader goes
+/// straight to the tank of the companion it chose, paying or not. So a user who
+/// has never started a tank (`isFirstTankDue`) is let through the door and may
+/// start one, and the gate first closes when that tank is done - at the next
+/// launch, or the "Start a new tank" tap - exactly where grace already ended.
+///
+/// ## Why a user can award themselves grace only once
 ///
 /// Grace is granted by an unfinished tank, and starting a tank requires premium
-/// (`allowsNewTank`). So the only way to hold an unfinished tank without paying
-/// is to have started it before this build, or to have lapsed mid-tank - both of
-/// which are the cases grace exists for. The two rules close over each other;
-/// neither is safe to relax alone.
+/// (`allowsNewTank`) for everybody who has started one before. So the only ways
+/// to hold an unfinished tank without paying are the free first tank, a tank
+/// started before the hard paywall, or a lapse mid-tank. The rules close over
+/// each other; none is safe to relax alone. A lapsed subscriber who reinstalls
+/// reads as never having started a tank until CloudKit brings their tank count
+/// back, which re-decides the gate.
 public enum PremiumGate {
 
     /// Whether an unfinished tank is on the go - the fact that grants grace.
@@ -68,14 +79,23 @@ public enum PremiumGate {
         return !currentTank.isCompleted
     }
 
+    /// Whether this user has never started a tank, so the one they start next is
+    /// the free first tank: no tank on the device and none ever counted
+    /// (`lifetimeTanksStarted`, which CloudKit restores on a reinstall).
+    public static func isFirstTankDue(currentTank: Tank?, tanksStarted: Int) -> Bool {
+        currentTank == nil && tanksStarted == 0
+    }
+
     /// Whether a new tank may begin - the model rule plus the door.
     ///
     /// `Tank.allowsNewTank` still says whether the *current* tank is finished
-    /// with; this adds that starting one is a premium act. Grace deliberately
-    /// does **not** satisfy it: grace is permission to finish a run, not to
-    /// begin another, and requirement 1.2 is exactly that the "Start a new tank"
-    /// tap is where the door closes.
-    public static func allowsNewTank(currentTank: Tank?, entitlement: Entitlement) -> Bool {
-        Tank.allowsNewTank(currentTank: currentTank) && entitlement.isPremium
+    /// with; this adds that starting one is a premium act, except for the free
+    /// first tank (`isFirstTankDue`). Grace deliberately does **not** satisfy
+    /// it: grace is permission to finish a run, not to begin another, and
+    /// requirement 1.2 is exactly that the "Start a new tank" tap is where the
+    /// door closes.
+    public static func allowsNewTank(currentTank: Tank?, entitlement: Entitlement, tanksStarted: Int) -> Bool {
+        Tank.allowsNewTank(currentTank: currentTank)
+            && (entitlement.isPremium || isFirstTankDue(currentTank: currentTank, tanksStarted: tanksStarted))
     }
 }

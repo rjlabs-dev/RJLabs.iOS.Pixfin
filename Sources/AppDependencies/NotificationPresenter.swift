@@ -84,6 +84,9 @@ public enum PushNotificationKind: String, Sendable, Hashable, CaseIterable {
     /// walk reminder's: the subscription it mentions is managed in Apple's own settings, not on
     /// any screen in the app. Rows from before 2026-10-25 carry it too, for the free week's
     /// reminder that came two days before its end.
+    ///
+    /// TODO: Remove with `TrialReminder`: nothing queues a trial reminder since the paywall's
+    /// reminder page went (2026-11-20), and this only counts the ones older builds queued.
     case trialReminder = "trial_reminder"
     /// Something scheduled outside the known prefixes. Should not occur today;
     /// exists so an unrecognised identifier is visible as its own bucket rather
