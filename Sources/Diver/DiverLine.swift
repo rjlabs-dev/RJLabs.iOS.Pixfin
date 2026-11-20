@@ -15,6 +15,8 @@ public enum DiverLine: Hashable, Sendable {
     /// The first line on the building page: "Let's grow {name} together. I'll be here for every
     /// milestone.", `name` being the companion's.
     case growTogether(name: String)
+    /// A line from the tank visits' pool, as `DiverLinePicker` picks it.
+    case pooled(DiverPooledLine)
 
     /// The line in `locale`, its hero in the accent.
     public func text(locale: Locale) -> AttributedString {
@@ -23,11 +25,13 @@ public enum DiverLine: Hashable, Sendable {
             Self.localized("Hi \(Self.highlight(name))! I’m your new diving buddy.", locale: locale)
         case let .growTogether(name):
             Self.localized("Let’s grow \(Self.highlight(name)) together. I’ll be here for every milestone.", locale: locale)
+        case let .pooled(line):
+            line.text(locale: locale)
         }
     }
 
     /// `value` from the Diver catalog in `locale`, the lookup `Text` makes.
-    private static func localized(_ value: String.LocalizationValue, locale: Locale) -> AttributedString {
+    static func localized(_ value: String.LocalizationValue, locale: Locale) -> AttributedString {
         AttributedString(localized: LocalizedStringResource(
             value,
             locale: locale,
@@ -36,7 +40,7 @@ public enum DiverLine: Hashable, Sendable {
     }
 
     /// `value` as the line's hero: the accent colour, which the reveal reads as a hero word.
-    private static func highlight(_ value: String) -> AttributedString {
+    static func highlight(_ value: String) -> AttributedString {
         var highlighted = AttributedString(value)
         highlighted.swiftUI.foregroundColor = Color.accentColor
         return highlighted
