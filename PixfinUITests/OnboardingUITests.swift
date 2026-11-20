@@ -117,7 +117,8 @@ final class OnboardingUITests: PixfinUITestCase {
 
     /// The companion is greeted by the name the reader has just given it, before the tour asks
     /// anything else. The name is the reader's own text, so this reads the same in every
-    /// language. Let's go leads on into the questions, and the arrow leads back to the name.
+    /// language. Let's go leads on to the diving buddy's page, and the arrow leads back to the
+    /// name.
     func testMeetPageGreetsTheCompanionByName() {
         launch(onboardingSeen: false)
         XCTAssertTrue(conceptNext.waitForExistence(timeout: 5), "Onboarding did not appear")
@@ -141,15 +142,15 @@ final class OnboardingUITests: PixfinUITestCase {
         continueButton.tap()
 
         meetCompanion()
-        XCTAssertTrue(goalPage.waitForExistence(timeout: 5),
-                      "Let's go should lead on to the questions, which open on the goal page")
+        XCTAssertTrue(diverPage.waitForExistence(timeout: 5),
+                      "Let's go should lead on to the diving buddy's page")
     }
 
     /// The bar under the companion grows it as it is dragged: pressed at its start and drawn to
     /// its end, it reads a first tank's whole budget - the steps at which the companion takes its
     /// last stage, which the bar's value names - and Let's go opens the sharing page after that
     /// interaction, whether or not the companion has finished its stage-ups by then. Sharing is
-    /// optional: Continue leads on into the questions without opening the share sheet.
+    /// optional: Continue leads on to the diving buddy's page without opening the share sheet.
     ///
     /// **Read through the bar's value, in numbers only**, so it holds in every language and for
     /// whichever creature the carousel gave: the bar, its thumb and the line under it are one
@@ -192,9 +193,43 @@ final class OnboardingUITests: PixfinUITestCase {
                       "The companion's introduction should be available to share")
         XCTAssertTrue(continueButton.isEnabled, "Continue should allow moving on without sharing")
         continueButton.tap()
-        XCTAssertTrue(goalPage.waitForExistence(timeout: 5),
-                      "Continue should lead on to the questions without requiring a share")
+        XCTAssertTrue(diverPage.waitForExistence(timeout: 5),
+                      "Continue should lead on to the diving buddy's page without requiring a share")
         XCTAssertTrue(companionSharePage.waitForNonExistence(timeout: 5), "The sharing page did not leave")
+        // And the buddy's Continue on into the questions.
+        passDiver(after: companionSharePage)
+        waitForGoalPage()
+    }
+
+    /// The diving buddy's page, right after the companion is met: the diver waving beside its
+    /// greeting, the back arrow and the progress bar drawn, and Continue - its only control -
+    /// lit from the start, whatever the diver is still doing. The arrow leads back to the meet
+    /// page, and Continue on into the questions, which open on the goal page.
+    func testDiverPageIntroducesTheBuddy() {
+        launch(onboardingSeen: false)
+        XCTAssertTrue(conceptNext.waitForExistence(timeout: 5), "Onboarding did not appear")
+        conceptNext.tap()
+        chooseCompanion()
+        continueButton.tap()
+        nameCompanion("Pip")
+        meetCompanion()
+
+        XCTAssertTrue(diverPage.waitForExistence(timeout: 5), "Let's go should lead on to the diving buddy's page")
+        XCTAssertTrue(diverBuddy.waitForExistence(timeout: 5), "The page should draw the diving buddy")
+        XCTAssertTrue(backArrow.exists, "The diving buddy's page should draw the back arrow")
+        XCTAssertTrue(element(AccessibilityID.Onboarding.progress).exists,
+                      "The diving buddy's page should draw the progress bar")
+        XCTAssertFalse(companionBadge.exists, "The page asks nothing, so the band draws no disc")
+        XCTAssertTrue(meetPage.waitForNonExistence(timeout: 5), "The meet page did not leave")
+        XCTAssertTrue(continueButton.isEnabled, "Continue never waits for the diver's entrance")
+
+        backArrow.tap()
+        XCTAssertTrue(meetPage.waitForExistence(timeout: 5), "The back arrow should return to the meet page")
+        XCTAssertTrue(diverPage.waitForNonExistence(timeout: 5), "The diving buddy's page did not leave")
+        continueButton.tap()
+
+        passDiver()
+        waitForGoalPage()
     }
 
     /// The companion the reader named keeps them company on the questions: its disc sits at the
@@ -216,6 +251,9 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertFalse(companionBadge.exists, "The meet page shows the companion at full size, so the band draws no disc")
 
         meetCompanion()
+        XCTAssertTrue(diverPage.waitForExistence(timeout: 5), "The diving buddy's page did not appear")
+        XCTAssertFalse(companionBadge.exists, "The diving buddy's page asks nothing, so the band draws no disc")
+        passDiver()
         waitForGoalPage()
         XCTAssertTrue(companionBadge.waitForExistence(timeout: 5), "The goal page should carry the companion's disc")
 
@@ -448,9 +486,9 @@ final class OnboardingUITests: PixfinUITestCase {
 
         answerOtherApps(.yes)
         waitForOtherAppsReasonPage()
-        // "Step 10 of 19": the page joins the count with the yes. The numbers are read rather
+        // "Step 11 of 20": the page joins the count with the yes. The numbers are read rather
         // than the words, which follow the simulator's language.
-        assertLabel(progress, contains: "19")
+        assertLabel(progress, contains: "20")
         XCTAssertFalse(continueButton.isEnabled, "Nothing is chosen for the reader, so Continue must wait")
 
         let streak = otherAppsReasonRow(.streak)
@@ -483,12 +521,12 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertTrue(otherAppsReasonPage.waitForNonExistence(timeout: 5), "The reason page did not leave")
 
         // A no takes the page off the reader's path: Continue leads straight on to the different
-        // page, and the bar's count loses the page - "Step 10 of 18".
+        // page, and the bar's count loses the page - "Step 11 of 19".
         answerOtherApps(.no)
         XCTAssertTrue(differentPage.waitForExistence(timeout: 5), "A no should lead straight on to the different page")
         XCTAssertFalse(otherAppsReasonPage.exists, "A no must not ask what made the reader stop")
-        assertLabel(progress, contains: "18")
-        XCTAssertFalse(progress.label.contains("19"), "The bar should no longer count the page asked after a yes")
+        assertLabel(progress, contains: "19")
+        XCTAssertFalse(progress.label.contains("20"), "The bar should no longer count the page asked after a yes")
 
         backArrow.tap()
         XCTAssertTrue(otherAppsPage.waitForExistence(timeout: 5),
@@ -522,8 +560,8 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertTrue(backArrow.exists, "The page should draw the back arrow")
         let progress = element(AccessibilityID.Onboarding.progress)
         XCTAssertTrue(progress.exists, "The page should draw the progress bar")
-        // "Step 11 of 19": after a yes, the reason page counts as well.
-        assertLabel(progress, contains: "19")
+        // "Step 12 of 20": after a yes, the reason page counts as well.
+        assertLabel(progress, contains: "20")
         XCTAssertTrue(continueButton.isEnabled, "The page asks for nothing, so its Continue never waits")
 
         continueButton.tap()
@@ -552,9 +590,9 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertTrue(backArrow.exists, "The page should draw the back arrow")
         let progress = element(AccessibilityID.Onboarding.progress)
         XCTAssertTrue(progress.exists, "The page should draw the progress bar")
-        // "Step 12 of 19": after a yes and a reason, every page before it counts.
-        assertLabel(progress, contains: "12")
-        assertLabel(progress, contains: "19")
+        // "Step 13 of 20": after a yes and a reason, every page before it counts.
+        assertLabel(progress, contains: "13")
+        assertLabel(progress, contains: "20")
         XCTAssertFalse(continueButton.isEnabled, "Nothing is chosen for the reader, so Continue must wait")
 
         let appStore = sourceRow(.appStore)
@@ -598,9 +636,9 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertTrue(backArrow.exists, "The page should draw the back arrow")
         let progress = element(AccessibilityID.Onboarding.progress)
         XCTAssertTrue(progress.exists, "The page should draw the progress bar")
-        // "Step 13 of 19": after a yes and a reason, every page before it counts.
-        assertLabel(progress, contains: "13")
-        assertLabel(progress, contains: "19")
+        // "Step 14 of 20": after a yes and a reason, every page before it counts.
+        assertLabel(progress, contains: "14")
+        assertLabel(progress, contains: "20")
         XCTAssertFalse(continueButton.isEnabled, "Nothing is ticked for the reader, so Continue must wait")
 
         let home = placementRow(.homeScreen)
@@ -655,9 +693,9 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertTrue(backArrow.exists, "The Health page should draw the back arrow")
         let progress = element(AccessibilityID.Onboarding.progress)
         XCTAssertTrue(progress.exists, "The Health page should draw the progress bar")
-        // "Step 14 of 19": after a yes and a reason, every page before it counts.
-        assertLabel(progress, contains: "14")
-        assertLabel(progress, contains: "19")
+        // "Step 15 of 20": after a yes and a reason, every page before it counts.
+        assertLabel(progress, contains: "15")
+        assertLabel(progress, contains: "20")
 
         healthKitConnect.tap()
         XCTAssertTrue(walkTimePage.waitForExistence(timeout: 5),
@@ -681,9 +719,9 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertTrue(backArrow.exists, "The page should draw the back arrow")
         let progress = element(AccessibilityID.Onboarding.progress)
         XCTAssertTrue(progress.exists, "The page should draw the progress bar")
-        // "Step 15 of 19": after a yes and a reason, every page before it counts.
-        assertLabel(progress, contains: "15")
-        assertLabel(progress, contains: "19")
+        // "Step 16 of 20": after a yes and a reason, every page before it counts.
+        assertLabel(progress, contains: "16")
+        assertLabel(progress, contains: "20")
         let subtitle = walkTimePage.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Pip")).firstMatch
         XCTAssertTrue(subtitle.waitForExistence(timeout: 5), "The page should say the companion's name")
         XCTAssertFalse(continueButton.isEnabled, "Nothing is chosen for the reader, so Continue must wait")
@@ -726,7 +764,7 @@ final class OnboardingUITests: PixfinUITestCase {
     /// own text, so the same in any language - over the companion's tank with a sky above it.
     /// Never asked, its one control is Continue, which presents the system location prompt (mocked
     /// in DEBUG, which grants without a dialog) with nothing in front of it, and the tour leads on
-    /// to the reminders page. It counts as "Step 16 of 20", with the back arrow drawn.
+    /// to the reminders page. It counts as "Step 17 of 21", with the back arrow drawn.
     func testWeatherPageAsksThenLeadsOn() {
         launch(onboardingSeen: false)
         walkToWalkTimePage(name: "Pip")
@@ -738,8 +776,8 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertTrue(backArrow.exists, "The page should draw the back arrow")
         let progress = element(AccessibilityID.Onboarding.progress)
         XCTAssertTrue(progress.exists, "The page should draw the progress bar")
-        assertLabel(progress, contains: "16")
-        assertLabel(progress, contains: "20")
+        assertLabel(progress, contains: "17")
+        assertLabel(progress, contains: "21")
         XCTAssertFalse(app.buttons[AccessibilityID.Onboarding.weatherNotNow].exists,
                        "Nothing may stand in front of the location prompt, Not now included")
         XCTAssertFalse(app.buttons[AccessibilityID.Onboarding.weatherOpenSettings].exists,
@@ -774,7 +812,7 @@ final class OnboardingUITests: PixfinUITestCase {
     /// so the same in any language - over the reminder as it lands on the Lock Screen. Never asked,
     /// its one control is Continue, which presents Apple's prompt (mocked in DEBUG, which grants
     /// without a dialog) with nothing in front of it, and the tour leads on through the loader to
-    /// the plan page. The time kept puts the page on the path, so it counts as "Step 17 of 20",
+    /// the plan page. The time kept puts the page on the path, so it counts as "Step 18 of 21",
     /// with the back arrow drawn: back is the weather page, location allowed, whose Continue
     /// returns.
     func testRemindersPageAsksThenLeadsOn() {
@@ -788,8 +826,8 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertTrue(backArrow.exists, "The page should draw the back arrow")
         let progress = element(AccessibilityID.Onboarding.progress)
         XCTAssertTrue(progress.exists, "The page should draw the progress bar")
-        assertLabel(progress, contains: "17")
-        assertLabel(progress, contains: "20")
+        assertLabel(progress, contains: "18")
+        assertLabel(progress, contains: "21")
         XCTAssertFalse(app.buttons[AccessibilityID.Onboarding.remindersNotNow].exists,
                        "Nothing may stand in front of Apple's prompt, Not now included")
         XCTAssertFalse(app.buttons[AccessibilityID.Onboarding.remindersOpenSettings].exists,
@@ -1256,6 +1294,10 @@ final class OnboardingUITests: PixfinUITestCase {
     private var meetGrowthBar: XCUIElement { element(AccessibilityID.Onboarding.meetGrowthBar) }
     /// The optional sharing page after the reader interacts with the meet page's growth bar.
     private var companionSharePage: XCUIElement { element(AccessibilityID.Onboarding.page("companion-share")) }
+    /// The diving buddy's page's root, which the shell puts on it. Type-agnostic: it is a container.
+    private var diverPage: XCUIElement { element(AccessibilityID.Onboarding.page("diver")) }
+    /// The diving buddy with its line on its page. Type-agnostic: it is a container.
+    private var diverBuddy: XCUIElement { element(AccessibilityID.Onboarding.diver) }
     /// The goal page's root, which the shell puts on it. Type-agnostic: it is a container.
     private var goalPage: XCUIElement { element(AccessibilityID.Onboarding.page("goal")) }
     /// The companion's disc at the end of the top band, on the question pages. Type-agnostic: it
@@ -1402,6 +1444,7 @@ final class OnboardingUITests: PixfinUITestCase {
         continueButton.tap()
         nameCompanion(name)
         meetCompanion()
+        passDiver()
         answerGoal()
         answerActivity()
         answerObstacles()
@@ -1414,7 +1457,8 @@ final class OnboardingUITests: PixfinUITestCase {
     }
 
     /// Advances to the goal page, with a companion chosen and named "Pip"
-    /// unless `name` gives it another, and waits for the meet page to have gone.
+    /// unless `name` gives it another, past the diving buddy's page, and waits for that page to
+    /// have gone.
     private func walkToGoalPage(name: String = "Pip", file: StaticString = #filePath, line: UInt = #line) {
         XCTAssertTrue(conceptNext.waitForExistence(timeout: 5), "Onboarding did not appear", file: file, line: line)
         conceptNext.tap()
@@ -1422,17 +1466,32 @@ final class OnboardingUITests: PixfinUITestCase {
         continueButton.tap()
         nameCompanion(name, file: file, line: line)
         meetCompanion(file: file, line: line)
+        passDiver(file: file, line: line)
         waitForGoalPage(file: file, line: line)
     }
 
-    /// Waits for the goal page, and for the meet page to have gone.
+    /// Waits for the goal page, and for the diving buddy's page before it to have gone.
     ///
-    /// **The meet page must have gone before anything is asked of Continue**, for
-    /// `meetCompanion`'s reason: the meet page's Let's go and this page's Continue take the
-    /// same id, and cross-fade in the pinned bar while the pages slide.
+    /// **The page before must have gone before anything is asked of Continue**, for
+    /// `meetCompanion`'s reason: the diving buddy's Continue and this page's take the same id,
+    /// and cross-fade in the pinned bar while the pages slide.
     private func waitForGoalPage(file: StaticString = #filePath, line: UInt = #line) {
         XCTAssertTrue(goalPage.waitForExistence(timeout: 5), "The goal page did not appear", file: file, line: line)
-        XCTAssertTrue(meetPage.waitForNonExistence(timeout: 5), "The meet page did not leave", file: file, line: line)
+        XCTAssertTrue(diverPage.waitForNonExistence(timeout: 5), "The diving buddy's page did not leave",
+                      file: file, line: line)
+    }
+
+    /// Passes the diving buddy's page with its Continue, once `previous` - the meet page, or the
+    /// sharing page after an explored bar - has gone, for `meetCompanion`'s reason: their forward
+    /// buttons take the same id and cross-fade in the pinned bar while the pages slide.
+    private func passDiver(after previous: XCUIElement? = nil, file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(diverPage.waitForExistence(timeout: 5), "The diving buddy's page did not appear",
+                      file: file, line: line)
+        XCTAssertTrue((previous ?? meetPage).waitForNonExistence(timeout: 5), "The page before the diving buddy's did not leave",
+                      file: file, line: line)
+        XCTAssertTrue(diverBuddy.waitForExistence(timeout: 5), "The page should draw the diving buddy",
+                      file: file, line: line)
+        continueButton.tap()
     }
 
     /// Passes the goal page with one goal ticked.

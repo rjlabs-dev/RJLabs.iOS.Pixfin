@@ -145,8 +145,8 @@ when there is no tank), **Progress**, **Gallery**, **Settings**.
   roster row → archived-creature entry. Name frozen at archive. Share cards: day-N
   progress (Home), creature portrait, whole roster. Header: species and habitats
   collected, nudge line, creatures raised, days active.
-- **§3.10 Onboarding:** a 20-page question tour (concept → companion → naming → meet →
-  questions → Health → walk time → weather → reminders → building → plan → commit),
+- **§3.10 Onboarding:** a 21-page question tour (concept → companion → naming → meet →
+  diver → questions → Health → walk time → weather → reminders → building → plan → commit),
   then the hard paywall. Rules: every answer comes back somewhere; permission pages end
   in Continue that presents the system prompt (no skip before it, App Store 5.1.1(iv));
   every way off a page leads forward; HealthKit numbers and body answers never leave

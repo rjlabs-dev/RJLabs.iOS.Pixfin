@@ -330,6 +330,16 @@ struct OnboardingScreenContent: View {
                 introduction: store.companionIntroduction,
                 focusedStep: $focusedStep
             )
+        case .diver:
+            // The diving buddy greeting the companion by the name the tour kept. It makes its
+            // entrance on the way forward, as the reader's first look at the page; a return to it
+            // and VoiceOver get it in place with its line whole.
+            OnboardingDiverScreen(
+                name: store.keptCompanionName,
+                arrivesForward: store.moveDirection == .forward && !voiceOverEnabled,
+                reduceMotion: reduceMotion,
+                focusedStep: $focusedStep
+            )
         case .goal:
             // "Pick all that apply." is the line every page taking several answers carries.
             OnboardingQuestionScreen(
@@ -1160,10 +1170,10 @@ struct OnboardingStepControls: View {
                 forwardTaps += 1
                 store.send(.continueTapped)
             }
-        case .howItHelps, .different:
-            // "Continue", never dimmed: each page hands answers back and asks for nothing, so
-            // it moves on as the pages that show something do, with `nextTapped`. The shell's
-            // own id, as the meet page's Let's go takes.
+        case .diver, .howItHelps, .different:
+            // "Continue", never dimmed: each page hands answers back, or introduces the diving
+            // buddy, and asks for nothing, so it moves on as the pages that show something do,
+            // with `nextTapped`. The shell's own id, as the meet page's Let's go takes.
             OnboardingForwardButton(
                 titleKey: "Onboarding.Common.Continue",
                 accessibilityID: AccessibilityID.Onboarding.continueButton,

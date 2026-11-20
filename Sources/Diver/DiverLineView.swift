@@ -16,6 +16,7 @@ public struct DiverLineView: View {
 
     let line: DiverLine
     let reveals: Bool
+    let revealDelay: Duration
 
     @Environment(\.locale) private var locale
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -25,9 +26,13 @@ public struct DiverLineView: View {
     /// - Parameters:
     ///   - line: What the diver says.
     ///   - reveals: Whether the line comes in a word at a time; `false` draws it whole.
-    public init(_ line: DiverLine, reveals: Bool = true) {
+    ///   - revealDelay: How long a revealed line waits, drawn as nothing, before its first word
+    ///     comes in: room for the host's own entrance, such as the diver rising into place, so the
+    ///     line starts once the diver has arrived. Nothing waits where the line is drawn whole.
+    public init(_ line: DiverLine, reveals: Bool = true, revealDelay: Duration = .zero) {
         self.line = line
         self.reveals = reveals
+        self.revealDelay = revealDelay
     }
 
     public var body: some View {
@@ -65,8 +70,9 @@ public struct DiverLineView: View {
         still.disablesAnimations = true
         withTransaction(still) { revealed = 0 }
         guard animates else { return }
-        // One frame at nothing before the animation, so a new line never starts part-drawn.
-        try? await Task.sleep(for: .milliseconds(32))
+        // One frame at nothing before the animation, so a new line never starts part-drawn, and
+        // the host's delay on top of it.
+        try? await Task.sleep(for: .milliseconds(32) + revealDelay)
         guard !Task.isCancelled else { return }
         withAnimation(.linear(duration: words.revealDuration)) { revealed = words.end }
     }
@@ -86,12 +92,18 @@ public struct DiverWithLine: View {
     let lampBrightness: Double
     let reveals: Bool
     let diverWidth: CGFloat
+    let diverLabel: Text?
+    let revealDelay: Duration
 
     /// - Parameters:
     ///   - line: What the diver says.
     ///   - appearance, pose, expression, lampBrightness: The diver, as `DiverView` draws it.
     ///   - reveals: Whether the line comes in a word at a time; `false` draws it whole.
     ///   - diverWidth: The width the diver's canvas takes; the line has the rest.
+    ///   - diverAccessibilityLabel: What VoiceOver reads for the diver beside its line, or `nil`
+    ///     to leave the diver out as decoration and let the line speak for both. Given, the diver
+    ///     is read first and then what it says.
+    ///   - revealDelay: How long a revealed line waits before its first word (`DiverLineView`).
     public init(
         line: DiverLine,
         appearance: DiverAppearance = .default,
@@ -99,7 +111,9 @@ public struct DiverWithLine: View {
         expression: DiverExpression = .happy,
         lampBrightness: Double = 1,
         reveals: Bool = true,
-        diverWidth: CGFloat = 200
+        diverWidth: CGFloat = 200,
+        diverAccessibilityLabel: Text? = nil,
+        revealDelay: Duration = .zero
     ) {
         self.line = line
         self.appearance = appearance
@@ -108,21 +122,27 @@ public struct DiverWithLine: View {
         self.lampBrightness = lampBrightness
         self.reveals = reveals
         self.diverWidth = diverWidth
+        self.diverLabel = diverAccessibilityLabel
+        self.revealDelay = revealDelay
     }
 
     public var body: some View {
         HStack(alignment: .diverHelmet, spacing: 8) {
-            DiverLineView(line, reveals: reveals)
+            DiverLineView(line, reveals: reveals, revealDelay: revealDelay)
                 .alignmentGuide(.diverHelmet) { $0[VerticalAlignment.center] }
             DiverView(
                 appearance: appearance,
                 pose: pose,
                 expression: expression,
-                lampBrightness: lampBrightness
+                lampBrightness: lampBrightness,
+                accessibilityLabel: diverLabel
             )
             .frame(width: diverWidth)
             .alignmentGuide(.diverHelmet) { $0.height * DiverGeometry.helmetCentreShare }
+            // Who is speaking before what is said, where the diver is described at all.
+            .accessibilitySortPriority(1)
         }
+        .accessibilityElement(children: .contain)
     }
 }
 

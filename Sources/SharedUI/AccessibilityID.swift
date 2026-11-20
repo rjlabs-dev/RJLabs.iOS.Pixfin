@@ -60,6 +60,9 @@ public enum AccessibilityID {
         public static let continueButton = "onboarding.continue"
         public static let companionShare = "onboarding.companion-share.share"
         public static let companionSharePreview = "onboarding.companion-share.preview"
+        /// The diving buddy on its own page (`onboarding.diver`, the page's root), with its line
+        /// beside it: one container, the diver described and then its line. Type-agnostic.
+        public static let diver = "onboarding.diver.buddy"
         /// The shell's progress bar, which reads "Step 2 of 4".
         public static let progress = "onboarding.progress"
         /// The companion's disc at the end of the shell's top band, on the question pages once a
@@ -184,6 +187,11 @@ public enum AccessibilityID {
         public static func buildingRow(_ row: String) -> String {
             "onboarding.building.row.\(row)"
         }
+
+        /// The diving buddy peeking in at the building page's bottom trailing corner once the
+        /// loader is ready. Not on the page before then, and hidden from VoiceOver, which hears its
+        /// line as an announcement instead; left in the tree otherwise so a UI test can find it.
+        public static let buildingDiver = "onboarding.building.diver"
 
         /// The plan page, which was the pace page earlier in 3.0.0: its root is
         /// `onboarding.plan`, and **its controls keep the pace page's ids**, since shipped ids

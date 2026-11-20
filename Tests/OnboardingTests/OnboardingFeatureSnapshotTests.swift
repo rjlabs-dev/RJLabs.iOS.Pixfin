@@ -314,6 +314,52 @@ struct OnboardingFeatureSnapshotTests {
         }
     }
 
+    /// The diving buddy's page's other states: a name as long as a name may be, which the
+    /// diver's greeting and the sentence under it both carry - the longest copy the page says, the
+    /// line wrapping beside the diver on the smallest devices - over the clownfish's water; and no
+    /// name kept, which draws the diver waving with no line and the sentence's no-name copy. The
+    /// step-by-step test draws the page as the tour opens it, the diver greeting "Pip" in the
+    /// jellyfish's water. The diver is drawn in place with its line whole in every one: the
+    /// creature scenes' switch is off, which stops its entrance, its reveal and its idle motion.
+    @Test(arguments: SnapshotLanguage.allCases)
+    func snapshotDiverStates(language: SnapshotLanguage) {
+        for theme in language.themes {
+            for device in language.devices(for: theme) {
+                for variant in DiverVariant.allCases where variant != .opening {
+                    var state = OnboardingFeature.State(startingOn: .diver)
+                    variant.apply(to: &state)
+
+                    let store = withDependencies {
+                        $0.healthKitService = InertHealthKitService()
+                        $0.analyticsService = InertAnalyticsService()
+                    } operation: {
+                        Store(initialState: state, reducer: { OnboardingFeature() })
+                    }
+                    let host = UIHostingController(
+                        rootView: OnboardingScreenContent(store: store, reduceMotion: true)
+                            .snapshotLanguage(language)
+                            .environment(\.displayScale, device.displayScale)
+                            .preferredColorScheme(theme.colorScheme)
+                            .snapshotGlassDisabled()
+                            .snapshotTankParticlesDisabled()
+                            .snapshotCreatureScenesDisabled()
+                    )
+                    host.overrideUserInterfaceStyle = theme.uiStyle
+
+                    assertSnapshot(
+                        of: host,
+                        as: .image(
+                            on: device.config,
+                            traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
+                        ),
+                        named: "\(variant.label)-\(theme.label)-\(device.label)",
+                        language: language
+                    )
+                }
+            }
+        }
+    }
+
     /// The goal page's other state: two goals ticked, and Continue lit, over the poison
     /// frog's flooded forest, which is bright in Light mode - so the title and the line
     /// under it take the dark ink there. The step-by-step test draws the page as it opens,
@@ -757,7 +803,8 @@ struct OnboardingFeatureSnapshotTests {
     }
 
     /// The page as the tour opens it. The naming page is only ever reached with a companion
-    /// chosen and kept, the meet page with a name kept as well, the goal, activity and
+    /// chosen and kept, the meet page with a name kept as well, the diving buddy's page with the
+    /// same companion and name, the goal, activity and
     /// obstacles pages after both, the how-it-helps and other-apps pages with obstacles kept
     /// too, the other-apps-reason page with a yes kept as well, the different, source and
     /// placement pages with a reason kept after the yes, the Health page with a place kept
@@ -771,6 +818,7 @@ struct OnboardingFeatureSnapshotTests {
         var state = OnboardingFeature.State(startingOn: step)
         if step == .naming { NamingVariant.opening.apply(to: &state) }
         if step == .meet { MeetVariant.opening.apply(to: &state) }
+        if step == .diver { DiverVariant.opening.apply(to: &state) }
         if step == .goal { GoalVariant.opening.apply(to: &state) }
         if step == .activity { ActivityVariant.opening.apply(to: &state) }
         if step == .obstacles { ObstaclesVariant.opening.apply(to: &state) }
@@ -930,7 +978,10 @@ struct OnboardingFeatureSnapshotTests {
 
     /// The loader's other states: every row ticked and the bar at 100%, under a name at the
     /// 32-character cap - the longest title and tank row the page can have - with the reminder at
-    /// 7:45 PM, over the blue tang's Sunset Reef, bright in Light; and the page's first frame, at
+    /// 7:45 PM, over the blue tang's Sunset Reef, bright in Light; the same ready state under
+    /// "Pip" in the jellyfish's water, both with the diving buddy in the bottom trailing corner
+    /// under the checklist, its line drawn whole, smaller where the room there is short and never
+    /// over the checklist; and the page's first frame, at
     /// 0% with nothing begun, after Health declined and "It changes day to day" with no name kept,
     /// so its three rows are the ones with nothing to read and no reminder, over the arapaima's
     /// Blackwater Night. The English baselines draw the time in the 12-hour clock and the rest in
@@ -1238,6 +1289,59 @@ private enum MeetVariant: CaseIterable, Sendable {
         case .noName:   return "meet-no-name"
         case .halfway:  return "meet-halfway"
         case .grownUp:  return "meet-grown-up"
+        }
+    }
+}
+
+private enum DiverVariant: CaseIterable, Sendable {
+    /// As the page opens after the meet page: the jellyfish kept under "Pip", in its own water,
+    /// and the diver greeting it by that name. Drawn by the step-by-step test rather than here.
+    case opening
+    /// A name at the 32-character cap, over the clownfish's water: the longest greeting and
+    /// sentence the page has.
+    case longName
+    /// No name kept, which the tour cannot reach: the diver waving with no line, and the
+    /// sentence's no-name copy.
+    case noName
+
+    static let jellyfish = CreatureCarouselRoster.species(id: "jellyfish")!
+    static let clownfish = CreatureCarouselRoster.species(id: "clownfish")!
+
+    var companion: Species {
+        switch self {
+        case .opening, .noName: Self.jellyfish
+        case .longName:         Self.clownfish
+        }
+    }
+
+    var name: String? {
+        switch self {
+        case .opening:  "Pip"
+        case .longName: "Sir Reginald Bubblesworth Junior"
+        case .noName:   nil
+        }
+    }
+
+    func apply(to state: inout OnboardingFeature.State) {
+        // Value-backed, as the meet page's Let's go would have left it: the cases of a
+        // parameterized test share one store for a persisted key, and the water and the name
+        // written here must not reach the pages drawn beside it. The page counts as "Step 5 of
+        // 18" before the obstacles are kept, and draws the back arrow and the bar.
+        state.$profile = Shared(value: OnboardingProfile(
+            companionSpeciesID: companion.id,
+            companionJourneyID: CreatureCarouselRoster.journeyID(of: companion.id),
+            companionName: name
+        ))
+        state.companion = companion
+        state.companionName = name ?? ""
+        state.watchPairing = .notPaired
+    }
+
+    var label: String {
+        switch self {
+        case .opening:  return "diver"
+        case .longName: return "diver-long-name"
+        case .noName:   return "diver-no-name"
         }
     }
 }
@@ -2135,8 +2239,15 @@ private enum BuildingVariant: CaseIterable, Sendable {
     /// than here.
     case opening
     /// Every row ticked and the bar at 100%, "Your plan is ready" on the line, under a name at the
-    /// 32-character cap and with the reminder at 19:45. Over the blue tang's Sunset Reef.
+    /// 32-character cap and with the reminder at 19:45, and the diving buddy peeking in at the
+    /// bottom trailing corner with "Let's grow" the long name "together", shrunk where the room
+    /// under the checklist is short. Over the blue tang's Sunset Reef.
     case finishedLongName
+    /// The ready state as most readers meet it: every row ticked under "Pip", the reminder at
+    /// 12:30, and the diving buddy in the corner under the checklist, waving, its line "Let's grow
+    /// Pip together. I'll be here for every milestone." drawn whole. On the smallest phones it is
+    /// drawn smaller to keep clear of the checklist. In the jellyfish Pip's water.
+    case readyWithDiver
     /// The page's first frame: 0%, nothing begun, and the line naming the first row. Health
     /// declined and "It changes day to day", so there is no Health row and no reminder row, and no
     /// name kept. Over the arapaima's Blackwater Night.
@@ -2148,24 +2259,24 @@ private enum BuildingVariant: CaseIterable, Sendable {
 
     var companion: Species {
         switch self {
-        case .opening:          Self.jellyfish
-        case .finishedLongName: Self.blueTang
-        case .startNoName:      Self.arapaima
+        case .opening, .readyWithDiver: Self.jellyfish
+        case .finishedLongName:         Self.blueTang
+        case .startNoName:              Self.arapaima
         }
     }
 
     var name: String? {
         switch self {
-        case .opening:          "Pip"
-        case .finishedLongName: "Sir Reginald Bubblesworth Junior"
-        case .startNoName:      nil
+        case .opening, .readyWithDiver: "Pip"
+        case .finishedLongName:         "Sir Reginald Bubblesworth Junior"
+        case .startNoName:              nil
         }
     }
 
     var walkTime: OnboardingProfile.WalkTime {
         switch self {
-        case .opening:          OnboardingProfile.WalkTime(option: .lunch, hour: 12, minute: 30)
-        case .finishedLongName: OnboardingProfile.WalkTime(option: .evening, hour: 19, minute: 45)
+        case .opening, .readyWithDiver: OnboardingProfile.WalkTime(option: .lunch, hour: 12, minute: 30)
+        case .finishedLongName:         OnboardingProfile.WalkTime(option: .evening, hour: 19, minute: 45)
         case .startNoName:      OnboardingProfile.WalkTime(option: .varies)
         }
     }
@@ -2177,9 +2288,9 @@ private enum BuildingVariant: CaseIterable, Sendable {
     /// before it, and the one past the last row ticks that, the read being in.
     var beats: Int {
         switch self {
-        case .opening:          3
-        case .finishedLongName: 6
-        case .startNoName:      0
+        case .opening:                          3
+        case .finishedLongName, .readyWithDiver: 6
+        case .startNoName:                      0
         }
     }
 
@@ -2188,7 +2299,7 @@ private enum BuildingVariant: CaseIterable, Sendable {
         // day", would have left it after a yes, the streak, a source and a place: the cases of a
         // parameterized test share one store for a persisted key, and the water, the name and the
         // answers written here must not reach the pages drawn beside it. The page draws no
-        // progress bar, but counts as "Step 18 of 20" after a reminders page and "Step 17 of 19"
+        // progress bar, but counts as "Step 19 of 21" after a reminders page and "Step 18 of 20"
         // without one.
         state.$profile = Shared(value: OnboardingProfile(
             companionSpeciesID: companion.id,
@@ -2228,6 +2339,7 @@ private enum BuildingVariant: CaseIterable, Sendable {
         switch self {
         case .opening:          return "building"
         case .finishedLongName: return "building-finished-long-name"
+        case .readyWithDiver:   return "building-ready-with-diver"
         case .startNoName:      return "building-start-no-name"
         }
     }
@@ -2482,6 +2594,7 @@ extension OnboardingFeature.Step {
         case .naming:          return "naming"
         case .meet:            return "meet"
         case .companionShare:  return "companionShare"
+        case .diver:           return "diver"
         case .goal:            return "goal"
         case .activity:        return "activity"
         case .obstacles:       return "obstacles"

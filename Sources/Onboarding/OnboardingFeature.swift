@@ -46,6 +46,12 @@ public struct OnboardingFeature {
     /// that bar. It introduces the named companion on a shareable postcard, with Continue
     /// always available; readers who leave the bar untouched go straight to goal.
     ///
+    /// `diver` follows `meet`, or `companionShare` when that page is on the path: "Meet your
+    /// diving buddy", the cartoon diver who will drop in on the tank to celebrate the companion's
+    /// milestones, waving and saying hello to the companion by name. It shows something and asks
+    /// for nothing, so its Continue is `nextTapped`. Only a new reader meets it: the Settings
+    /// replay and a returning subscriber never do.
+    ///
     /// `goal` follows `meet`: the first of the tour's questions, what the reader wants from
     /// walking, which the plan page hands back to them at the end. `activity` follows `goal`:
     /// how active the reader's days are, which sets where the plan starts when Apple Health
@@ -116,8 +122,8 @@ public struct OnboardingFeature {
     /// rating a second after it arrived, before the reader had done anything there. Rows naming
     /// `step: rating` are that page's, and the name is never reused.
     public enum Step: Hashable, CaseIterable, Sendable {
-        case concept, companion, naming, meet, companionShare, goal, activity, obstacles, howItHelps, otherApps, otherAppsReason, different,
-             source, placement, healthKit, walkTime, weather, reminders, building, plan, commit
+        case concept, companion, naming, meet, companionShare, diver, goal, activity, obstacles, howItHelps, otherApps, otherAppsReason,
+             different, source, placement, healthKit, walkTime, weather, reminders, building, plan, commit
     }
 
     /// The effects that can be cut short.
@@ -950,7 +956,7 @@ public struct OnboardingFeature {
                     }
                     state.advance()
                     return .merge(.cancel(id: CancelID.meetGrowth), askWhetherAWatchIsPaired(&state))
-                case .companionShare, .howItHelps, .different:
+                case .companionShare, .diver, .howItHelps, .different:
                     state.advance()
                     return .none
                 case .commit:
@@ -1252,7 +1258,7 @@ public struct OnboardingFeature {
                             }))
                         }
                     }
-                case .concept, .meet, .companionShare, .howItHelps, .different:
+                case .concept, .meet, .companionShare, .diver, .howItHelps, .different:
                     return .none
                 case .commit:
                     // Its hold button is its own control, and its Let's go is `nextTapped`.
@@ -1277,7 +1283,7 @@ public struct OnboardingFeature {
                     // front of Apple's prompt, and not while a read is out.
                     guard state.notificationAuthorization == .denied, !state.isBusy else { return .none }
                     return leaveRemindersPage(&state, granted: false)
-                case .concept, .companion, .naming, .meet, .companionShare, .goal, .activity, .obstacles, .howItHelps, .otherApps,
+                case .concept, .companion, .naming, .meet, .companionShare, .diver, .goal, .activity, .obstacles, .howItHelps, .otherApps,
                      .otherAppsReason, .different, .source, .placement, .healthKit, .walkTime, .building, .plan, .commit:
                     return .none
                 }
@@ -1738,7 +1744,7 @@ public struct OnboardingFeature {
                     case .notDetermined, nil:   return [Self.event(.onboardingRemindersPrompted, state: state)]
                     case .denied:               return []
                     }
-                case .concept, .companion, .meet, .companionShare, .howItHelps, .different, .building, .commit: return []
+                case .concept, .companion, .meet, .companionShare, .diver, .howItHelps, .different, .building, .commit: return []
                 }
 
             case let .permissionStatusResolved(healthKitConnected, _):
@@ -1807,7 +1813,8 @@ public struct OnboardingFeature {
                 // there is not a step either. The meet page's Let's go is one, since that
                 // page takes no answer: `onboarding_next_tapped { step: meet }`. So are the
                 // how-it-helps and different pages' Continues, which only hand answers back:
-                // `onboarding_next_tapped { step: how_it_helps }` and `{ step: different }`. The
+                // `onboarding_next_tapped { step: how_it_helps }` and `{ step: different }`, and the
+                // diving buddy's page's, which only shows the diver: `{ step: diver }`. The
                 // commit page's Let's go is one only when it moves on, and only once the hold is
                 // complete, which is when it is drawn: as the reader's last page its Let's go
                 // finishes the tour, which `onboarding_completed` reports, as the plan page's
@@ -1822,7 +1829,7 @@ public struct OnboardingFeature {
                 case .companion, .naming, .goal, .activity, .obstacles, .otherApps, .otherAppsReason, .source, .placement,
                      .walkTime, .weather, .reminders, .building:
                     return []
-                case .concept, .meet, .companionShare, .howItHelps, .different, .healthKit, .plan:
+                case .concept, .meet, .companionShare, .diver, .howItHelps, .different, .healthKit, .plan:
                     break
                 }
                 var properties: [AnalyticsParameterId: AnalyticsValue] = [
@@ -1879,7 +1886,7 @@ public struct OnboardingFeature {
                 case .reminders:
                     guard state.notificationAuthorization == .denied, !state.isBusy else { return [] }
                     return [Self.event(.onboardingRemindersSkipped, state: state)]
-                case .concept, .companion, .naming, .meet, .companionShare, .goal, .activity, .obstacles, .howItHelps, .otherApps,
+                case .concept, .companion, .naming, .meet, .companionShare, .diver, .goal, .activity, .obstacles, .howItHelps, .otherApps,
                      .otherAppsReason, .different, .source, .placement, .healthKit, .walkTime, .building, .plan, .commit:
                     return []
                 }
@@ -2372,6 +2379,9 @@ extension OnboardingFeature.Step {
     ///
     /// `rating` was the page between the two through 3.1.3, retired when its ask moved onto the
     /// commit page's hold. Never reused.
+    ///
+    /// `diver` is the diving buddy's page, new in 3.5.0, after the meet page (or the sharing page
+    /// after it). Frozen once shipped, as every name here is.
     var analyticsName: String {
         switch self {
         case .concept:         "concept"
@@ -2379,6 +2389,7 @@ extension OnboardingFeature.Step {
         case .naming:          "naming"
         case .meet:            "meet"
         case .companionShare:  "companion_share"
+        case .diver:           "diver"
         case .goal:            "goal"
         case .activity:        "activity"
         case .obstacles:       "obstacles"

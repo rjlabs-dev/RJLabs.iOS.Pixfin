@@ -1,3 +1,5 @@
+import Accessibility
+import Diver
 import Progression
 import SharedUI
 import SwiftUI
@@ -22,6 +24,11 @@ import SwiftUI
 /// built the checklist's rows there, and Swift 6's main-actor check stopped the app. A single
 /// scroll view whose content is at least the screen's height lays the page out once and
 /// centres it the same way.
+///
+/// **The diving buddy peeks in once the plan is ready** (`OnboardingBuildingBuddy`): at the page's
+/// bottom trailing corner, in the room under the checklist, saying "Let's grow Pip together". It is
+/// an overlay, so nothing on the page moves for it, and it waits on nothing: the page is ready, and
+/// moves on, exactly when it would without it.
 struct OnboardingBuildingScreen: View {
 
     /// Where the loader is: which rows tick, and how far the bar and the count have got.
@@ -39,6 +46,9 @@ struct OnboardingBuildingScreen: View {
     /// The locale the page is drawn in, whose clock picks the reminder row's words
     /// (`PlanLoader.Row.text`).
     @Environment(\.locale) private var locale
+    /// Where the checklist's foot is, down the page as it is drawn: the room under it is the room
+    /// the diving buddy has.
+    @State private var checklistBottom: CGFloat = .infinity
 
     /// Spelled out because the private metric and environment above would otherwise make the
     /// memberwise initializer private, out of reach of the shell that builds this screen.
@@ -63,15 +73,33 @@ struct OnboardingBuildingScreen: View {
                     .frame(maxWidth: .infinity, minHeight: proxy.size.height)
             }
             .scrollBounceBehavior(.basedOnSize)
+            .coordinateSpace(.named(Self.coordinateSpace))
+            // Over the page rather than in it, so its arrival moves nothing.
+            .overlay(alignment: .bottomTrailing) {
+                if loader.isFinished {
+                    OnboardingBuildingBuddy(
+                        name: name,
+                        room: CGSize(width: proxy.size.width, height: proxy.size.height - checklistBottom)
+                    )
+                }
+            }
         }
         // "Your plan is ready", once, when the last row ticks: the rows tick where VoiceOver's
         // focus is not, so without it a reader who cannot see them hears nothing between the
-        // title and the plan.
+        // title and the plan. Then the diving buddy's line, queued behind it at a low priority so
+        // it never cuts the ready announcement off, read once: the buddy itself is hidden from
+        // VoiceOver while it runs.
         .onChange(of: loader.isFinished) { _, isFinished in
             guard isFinished else { return }
             AccessibilityNotification.Announcement(
                 AttributedString(localized: "Onboarding.Building.Ready", bundle: .module)
             ).post()
+            if let name {
+                let line = String(DiverLine.growTogether(name: name).text(locale: locale).characters)
+                var said = AttributedString(localized: "Onboarding.Building.Diver.Says \(line)", bundle: .module)
+                said.accessibilitySpeechAnnouncementPriority = .low
+                AccessibilityNotification.Announcement(said).post()
+            }
         }
     }
 
@@ -107,6 +135,11 @@ struct OnboardingBuildingScreen: View {
 
             OnboardingBuildingChecklist(loader: loader, name: name, reminderTime: reminderTime)
                 .padding(.horizontal, OnboardingQuestionMetrics.horizontalMargin)
+                .onGeometryChange(for: CGFloat.self) { proxy in
+                    proxy.frame(in: .named(Self.coordinateSpace)).maxY
+                } action: { bottom in
+                    checklistBottom = bottom
+                }
 
             Spacer(minLength: 0)
         }
@@ -152,6 +185,140 @@ struct OnboardingBuildingScreen: View {
     static let barHeight: CGFloat = 8
     /// The widest the page's block is drawn, on an iPad.
     static let maxWidth: CGFloat = 460
+    /// The page as drawn, which the checklist's foot is measured in. `nonisolated` because the
+    /// geometry closure that reads it is not main-actor-bound; it is only a constant string.
+    nonisolated private static let coordinateSpace = "onboarding.building"
+}
+
+/// The diving buddy on the building page: once the plan is ready it peeks in at the page's bottom
+/// trailing corner, waving, and says "Let's grow Pip together. I'll be here for every milestone."
+/// It stays while the page is up.
+///
+/// **In the room under the checklist, and never over anything.** It is drawn at its natural size
+/// where that room allows and smaller where it does not, down to `minimumScale` - the smallest
+/// phones in English want about half - and below that not at all, rather than over the
+/// checklist. A page that scrolls, at a large text size, has no room under the checklist, so it
+/// draws no buddy.
+///
+/// **The entrance**: it rises a little into place as it fades in, then its line comes in a word at
+/// a time. Under Reduce Motion it only fades in, its line drawn whole; in the snapshot suites, with
+/// the creature scenes off, it is simply there.
+///
+/// **VoiceOver** hears its line once, announced after "Your plan is ready" by the page
+/// (`OnboardingBuildingScreen`), so the buddy itself is hidden from VoiceOver while it runs.
+///
+/// No name kept, which the tour cannot reach, draws the diver waving without a line.
+struct OnboardingBuildingBuddy: View {
+
+    /// The name the tour kept, or `nil` for the diver alone.
+    let name: String?
+    /// The room the buddy has: the page's width, and the height under the checklist's foot.
+    let room: CGSize
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
+    @Environment(\.pixfinCreatureScenesEnabled) private var scenesEnabled
+
+    @State private var hasPeekedIn = false
+    /// The buddy's height at its natural size, at the width it is given.
+    @State private var naturalHeight: CGFloat = 0
+
+    /// Spelled out because the private state above would otherwise make the memberwise
+    /// initializer private, out of reach of the page that builds the buddy.
+    init(name: String?, room: CGSize) {
+        self.name = name
+        self.room = room
+    }
+
+    var body: some View {
+        let width = Self.width(forPageWidth: room.width)
+        let scale = Self.scale(naturalHeight: naturalHeight, roomHeight: room.height)
+        let inPlace = hasPeekedIn || !scenesEnabled
+        buddy(width: width)
+            .frame(width: width)
+            .fixedSize(horizontal: false, vertical: true)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { naturalHeight = $0 }
+            .scaleEffect(scale ?? 1, anchor: .bottomTrailing)
+            .offset(y: inPlace || reduceMotion ? 0 : Self.peekDistance)
+            .opacity(scale != nil && inPlace ? 1 : 0)
+            .padding(.trailing, OnboardingQuestionMetrics.horizontalMargin)
+            .padding(.bottom, Self.bottomInset)
+            .allowsHitTesting(false)
+            .accessibilityHidden(voiceOverEnabled)
+            .accessibilityIdentifier(AccessibilityID.Onboarding.buildingDiver)
+            .task { await peekIn() }
+    }
+
+    @ViewBuilder
+    private func buddy(width: CGFloat) -> some View {
+        let diverWidth = width * Self.diverShare
+        if let name {
+            DiverWithLine(
+                line: .growTogether(name: name),
+                appearance: .default,
+                pose: .wave,
+                expression: .happy,
+                reveals: scenesEnabled && !voiceOverEnabled,
+                diverWidth: diverWidth,
+                revealDelay: Self.lineDelay
+            )
+        } else {
+            DiverView(appearance: .default, pose: .wave, expression: .happy)
+                .frame(width: diverWidth)
+                .frame(maxWidth: .infinity, alignment: .trailing)
+        }
+    }
+
+    /// A beat after the page is ready, so its size is measured before it moves, then the rise.
+    private func peekIn() async {
+        guard scenesEnabled, !hasPeekedIn else { return }
+        do {
+            try await Task.sleep(for: Self.beat)
+        } catch {
+            return
+        }
+        withAnimation(reduceMotion
+            ? .easeOut(duration: Self.fadeDuration)
+            : .spring(duration: Self.peekDuration, bounce: 0.25)
+        ) {
+            hasPeekedIn = true
+        }
+    }
+
+    // MARK: Metrics
+
+    /// The buddy's width: the page's, less its margins, held to `maxWidth` so on a large phone or
+    /// an iPad it stays a corner's worth.
+    static func width(forPageWidth width: CGFloat) -> CGFloat {
+        min(max(0, width - 2 * OnboardingQuestionMetrics.horizontalMargin), maxWidth)
+    }
+
+    /// How much the buddy is shrunk to fit under the checklist: 1 where it fits at its natural
+    /// size, less where it does not, and `nil` - not drawn - before it is measured, or where it
+    /// would have to shrink below `minimumScale`.
+    static func scale(naturalHeight: CGFloat, roomHeight: CGFloat) -> CGFloat? {
+        guard naturalHeight > 0 else { return nil }
+        let available = roomHeight - gap - bottomInset
+        let scale = min(1, available / naturalHeight)
+        return scale >= minimumScale ? scale : nil
+    }
+
+    static let maxWidth: CGFloat = 360
+    /// The diver's share of the buddy's width; its line has the rest.
+    static let diverShare: CGFloat = 0.34
+    /// Kept clear between the checklist's foot and the buddy's top.
+    static let gap: CGFloat = 16
+    /// Between the buddy and the page's foot.
+    static let bottomInset: CGFloat = 12
+    /// The smallest the buddy is drawn: about half size, where a line still reads.
+    static let minimumScale: CGFloat = 0.45
+    /// How far below its place the buddy starts its peek.
+    static let peekDistance: CGFloat = 48
+    static let beat: Duration = .milliseconds(80)
+    static let peekDuration = 0.6
+    static let fadeDuration = 0.4
+    /// How long after it appears the buddy's line starts: the beat, then the peek.
+    static let lineDelay: Duration = beat + .seconds(peekDuration)
 }
 
 /// The count over the building page's bar: the bar's fill as a percentage, from 0 to 100.

@@ -1466,6 +1466,9 @@ struct OnboardingFeatureTests {
             $0.step = .goal
         }
         await store.send(.backTapped) {
+            $0.step = .diver
+        }
+        await store.send(.backTapped) {
             $0.step = .meet
         }
         await store.send(.backTapped) {
@@ -2351,12 +2354,14 @@ struct OnboardingFeatureTests {
         #expect(store.state.keptCompanion == Self.jellyfish)
         #expect(store.state.keptCompanionName == "Pip")
         // Let's go asks whether a watch is paired, for the placement page's rows; the test
-        // service has none.
+        // service has none. It leads to the diving buddy's page, whose Continue leads to the
+        // first question.
         await store.send(.nextTapped) {
-            $0.step = .goal
+            $0.step = .diver
             $0.watchPairing = .asking
         }
         await store.receive(\.watchPairingResolved) { $0.watchPairing = .notPaired }
+        await store.send(.nextTapped) { $0.step = .goal }
         // Every answer changed on a question page hops the companion's disc.
         await store.send(.goalTapped(.energy)) {
             $0.goals = OnboardingSelection([.energy])
@@ -2514,6 +2519,7 @@ struct OnboardingFeatureTests {
             ])),
             .track(.init(id: .onboardingCompanionNamed, properties: [.usedSuggestion: .bool(false), .isReplay: .bool(false)])),
             .track(.init(id: .onboardingNextTapped, properties: [.step: .string("meet"), .isReplay: .bool(false)])),
+            .track(.init(id: .onboardingNextTapped, properties: [.step: .string("diver"), .isReplay: .bool(false)])),
             .track(.init(id: .onboardingQuestionAnswered, properties: [
                 .question: .string("goal"), .isReplay: .bool(false),
             ])),
@@ -3153,10 +3159,10 @@ struct OnboardingFeatureTests {
     }
 
     /// The page takes no answer, so Let's go is the page's forward tap, reported as the pitch
-    /// pages report theirs. It leads into the questions, which open on the goal page, and asks
-    /// whether a watch is paired on the way, for the placement page's rows - nine pages ahead,
-    /// so the answer is in long before that page is.
-    @Test("Let's go on the meet page moves on to the goal page and asks whether a watch is paired; tracks onboarding_next_tapped with the page")
+    /// pages report theirs. It leads to the diving buddy's page, the last before the questions,
+    /// and asks whether a watch is paired on the way, for the placement page's rows - ten pages
+    /// ahead, so the answer is in long before that page is.
+    @Test("Let's go on the meet page moves on to the diving buddy's page and asks whether a watch is paired; tracks onboarding_next_tapped with the page")
     func meetLetsGoMovesOn() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: Self.meetPage(Self.jellyfish, name: "Pip")) {
@@ -3166,7 +3172,7 @@ struct OnboardingFeatureTests {
         }
 
         await store.send(.nextTapped) {
-            $0.step = .goal
+            $0.step = .diver
             $0.watchPairing = .asking
         }
         // The test service has no watch.
@@ -3645,6 +3651,157 @@ struct OnboardingFeatureTests {
         #expect(await recorder.commands == [])
     }
 
+    // MARK: - The diving buddy's page
+
+    /// The jellyfish's introduction as the meet page's Let's go keeps it after an explored
+    /// growth bar, which puts the sharing page on the path ahead of the diving buddy's page.
+    fileprivate static var pipIntroduction: CompanionIntroductionShareData {
+        CompanionIntroductionShareData(
+            name: "Pip",
+            species: Self.jellyfish,
+            scene: BundledJourneyRepository().scene(
+                journeyID: "bioluminescent-drift",
+                theme: Self.jellyfish.theme,
+                progress: 0
+            )
+        )
+    }
+
+    /// The diving buddy's page as the meet page's Let's go leaves it: the jellyfish kept and
+    /// named Pip, and - after an explored growth bar - the introduction that put the sharing page
+    /// on the path before it. Value-backed through `meetPage`, so the answers reach no other test.
+    fileprivate static func diverPage(afterSharing: Bool = false) -> OnboardingFeature.State {
+        var state = Self.meetPage(Self.jellyfish, name: "Pip")
+        state.step = .diver
+        if afterSharing { state.companionIntroduction = Self.pipIntroduction }
+        return state
+    }
+
+    /// The page shows the diver and asks for nothing, so its Continue is the page's forward tap,
+    /// reported as the meet page reports its Let's go. It leads into the questions, which open on
+    /// the goal page, whether or not the sharing page came before it.
+    @Test("Continue on the diving buddy's page moves on to the goal page; tracks onboarding_next_tapped with step diver",
+          arguments: [false, true])
+    func diverContinueMovesOn(afterSharing: Bool) async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.diverPage(afterSharing: afterSharing)) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.nextTapped) { $0.step = .goal }
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(id: .onboardingNextTapped, properties: [.step: .string("diver"), .isReplay: .bool(false)])),
+        ])
+    }
+
+    /// The sharing page's Continue leads to the diving buddy's page rather than straight into the
+    /// questions: every new reader meets the diver, after the sharing page when it joined.
+    @Test("Continue on the sharing page moves on to the diving buddy's page; tracks onboarding_next_tapped with the sharing page")
+    func companionShareContinueLeadsToTheDiver() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = Self.diverPage(afterSharing: true)
+        initial.step = .companionShare
+        let store = TestStore(initialState: initial) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.nextTapped) { $0.step = .diver }
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(id: .onboardingNextTapped, properties: [.step: .string("companion_share"), .isReplay: .bool(false)])),
+        ])
+    }
+
+    /// The page draws the back arrow, which leads to the page before it on the reader's path:
+    /// the meet page, its growth starting afresh, or the sharing page when an explored bar put it
+    /// on the path. The arrival is the view's to report.
+    @Test("back from the diving buddy's page is the meet page, or the sharing page when it joined; not tracked")
+    func backFromTheDiverPage() async {
+        let recorder = RecordingAnalyticsProvider()
+        let direct = TestStore(initialState: Self.diverPage()) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+        await direct.send(.backTapped) {
+            $0.step = .meet
+            $0.moveDirection = .back
+            $0.meetGrowth = OnboardingFeature.MeetGrowth()
+        }
+        await direct.finish()
+
+        let sharing = TestStore(initialState: Self.diverPage(afterSharing: true)) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+        await sharing.send(.backTapped) {
+            $0.step = .companionShare
+            $0.moveDirection = .back
+        }
+        await sharing.finish()
+
+        #expect(await recorder.commands == [])
+    }
+
+    /// Every arrival on the page is reported by the view as `onboarding_step_viewed` with the
+    /// page's own frozen name, `diver`: forward from the meet page, and back from the goal page,
+    /// which the funnel tells apart by `direction`. Leaving it forward reports the goal page.
+    @Test("arriving on the diving buddy's page tracks onboarding_step_viewed with step diver, forward and back")
+    func diverStepViewed() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.meetPage(Self.jellyfish, name: "Pip")) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.stepAppeared(from: .meet, to: .diver)) { $0.lastReportedStep = .diver }
+        await store.send(.stepAppeared(from: .diver, to: .goal)) { $0.lastReportedStep = .goal }
+        await store.send(.stepAppeared(from: .goal, to: .diver)) { $0.lastReportedStep = .diver }
+        // A second report of the same arrival is not a second arrival.
+        await store.send(.stepAppeared(from: .goal, to: .diver))
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(id: .onboardingStepViewed, properties: [
+                .step: .string("diver"), .direction: .string("forward"), .isReplay: .bool(false),
+            ])),
+            .track(.init(id: .onboardingStepViewed, properties: [
+                .step: .string("goal"), .direction: .string("forward"), .isReplay: .bool(false),
+            ])),
+            .track(.init(id: .onboardingStepViewed, properties: [
+                .step: .string("diver"), .direction: .string("back"), .isReplay: .bool(false),
+            ])),
+        ])
+    }
+
+    /// The page's Continue sends Next, since the page asks for nothing, so a question page's
+    /// Continue arriving here, or a Not now, is not a step and moves nobody.
+    @Test("a stray question-page Continue or Not now on the diving buddy's page moves nothing and reports nothing")
+    func diverIgnoresOtherControls() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.diverPage()) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.continueTapped)
+        await store.send(.skipTapped)
+
+        await store.finish()
+        #expect(store.state.step == .diver)
+        #expect(await recorder.commands == [])
+    }
+
     // MARK: - The goal page
 
     /// The goal page as the meet page's Let's go leaves it: the companion and its name kept in
@@ -3739,8 +3896,8 @@ struct OnboardingFeatureTests {
 
     /// A reader who comes back to the page finds the goals they ticked, ready to keep or
     /// change, and a change is theirs until they leave with Continue again. The arrow before
-    /// the page leads to the meet page.
-    @Test("back to the goal page finds the goals ticked there, and back from it is the meet page; not tracked")
+    /// the page leads to the diving buddy's page.
+    @Test("back to the goal page finds the goals ticked there, and back from it is the diving buddy's page; not tracked")
     func goingBackKeepsTheGoals() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: Self.goalPage(ticked: [.energy])) {
@@ -3759,7 +3916,7 @@ struct OnboardingFeatureTests {
         }
         #expect(store.state.goals.chosen == [.energy])
         await store.send(.backTapped) {
-            $0.step = .meet
+            $0.step = .diver
         }
 
         await store.finish()
@@ -4754,8 +4911,8 @@ struct OnboardingFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
         let onThePage = try #require(OnboardingFlow.progress(of: .otherAppsReason, on: store.state.path))
-        #expect(onThePage.position == 10)
-        #expect(onThePage.count == 19)
+        #expect(onThePage.position == 11)
+        #expect(onThePage.count == 20)
 
         await store.send(.backTapped) {
             $0.step = .otherApps
@@ -4772,8 +4929,8 @@ struct OnboardingFeatureTests {
         }
         #expect(!store.state.path.contains(.otherAppsReason))
         let pastIt = try #require(OnboardingFlow.progress(of: .different, on: store.state.path))
-        #expect(pastIt.position == 10)
-        #expect(pastIt.count == 18)
+        #expect(pastIt.position == 11)
+        #expect(pastIt.count == 19)
         #expect(store.state.profile.otherAppsReasons == [.meaning])
         // The reason kept before the no does not lead the page after it.
         #expect(store.state.keptOtherAppsReasons == [])
@@ -4794,8 +4951,8 @@ struct OnboardingFeatureTests {
         }
         #expect(store.state.otherAppsReason.chosen == [.meaning])
         let backOnIt = try #require(OnboardingFlow.progress(of: .otherAppsReason, on: store.state.path))
-        #expect(backOnIt.position == 10)
-        #expect(backOnIt.count == 19)
+        #expect(backOnIt.position == 11)
+        #expect(backOnIt.count == 20)
 
         await store.finish()
         #expect(await recorder.commands == [
@@ -4955,17 +5112,17 @@ struct OnboardingFeatureTests {
         #expect(Self.differentPage(name: nil).keptCompanionName == nil)
     }
 
-    /// The progress bar shows "Step 11 of 19" after a yes and a reason and
-    /// "Step 10 of 18" after a no.
+    /// The progress bar shows "Step 12 of 20" after a yes and a reason and
+    /// "Step 11 of 19" after a no.
     @Test("the different page is on the path after a yes and after a no, and the bar counts it")
     func differentIsOnEveryPath() throws {
         let afterAYes = try #require(OnboardingFlow.progress(of: .different, on: Self.differentPage().path))
-        #expect(afterAYes.position == 11)
-        #expect(afterAYes.count == 19)
+        #expect(afterAYes.position == 12)
+        #expect(afterAYes.count == 20)
 
         let afterANo = try #require(OnboardingFlow.progress(of: .different, on: Self.differentPageAfterANo().path))
-        #expect(afterANo.position == 10)
-        #expect(afterANo.count == 18)
+        #expect(afterANo.position == 11)
+        #expect(afterANo.count == 19)
     }
 
     /// The page draws the back arrow, which leads to the question before it on the reader's own
@@ -5158,21 +5315,21 @@ struct OnboardingFeatureTests {
         ])
     }
 
-    /// The progress bar shows "Step 12 of 19" after a yes and a reason and
-    /// "Step 11 of 18" after a no. Only the first-run tour asks this question.
+    /// The progress bar shows "Step 13 of 20" after a yes and a reason and
+    /// "Step 12 of 19" after a no. Only the first-run tour asks this question.
     @Test("the source page is on the path after a yes and after a no, and the bar counts it; not on the replay's or a subscriber's")
     func sourceIsOnEveryNewReadersPath() throws {
         var afterAYes = Self.differentPage()
         afterAYes.step = .source
         let yes = try #require(OnboardingFlow.progress(of: .source, on: afterAYes.path))
-        #expect(yes.position == 12)
-        #expect(yes.count == 19)
+        #expect(yes.position == 13)
+        #expect(yes.count == 20)
 
         var afterANo = Self.differentPageAfterANo()
         afterANo.step = .source
         let no = try #require(OnboardingFlow.progress(of: .source, on: afterANo.path))
-        #expect(no.position == 11)
-        #expect(no.count == 18)
+        #expect(no.position == 12)
+        #expect(no.count == 19)
 
         #expect(!OnboardingFlow.path(isReplay: true).contains(.source))
         #expect(!OnboardingFlow.path(isReplay: false, isReturningSubscriber: true).contains(.source))
@@ -5576,20 +5733,20 @@ struct OnboardingFeatureTests {
         #expect(await recorder.commands == [])
     }
 
-    /// The progress bar shows "Step 13 of 19" after a yes and a reason and
-    /// "Step 12 of 18" after a no. Only the first-run tour asks about placement.
+    /// The progress bar shows "Step 14 of 20" after a yes and a reason and
+    /// "Step 13 of 19" after a no. Only the first-run tour asks about placement.
     @Test("the placement page is on the path after a yes and after a no, and the bar counts it; not on the replay's or a subscriber's")
     func placementIsOnEveryNewReadersPath() throws {
         let afterAYes = Self.placementPage()
         let yes = try #require(OnboardingFlow.progress(of: .placement, on: afterAYes.path))
-        #expect(yes.position == 13)
-        #expect(yes.count == 19)
+        #expect(yes.position == 14)
+        #expect(yes.count == 20)
 
         var afterANo = Self.differentPageAfterANo()
         afterANo.step = .placement
         let no = try #require(OnboardingFlow.progress(of: .placement, on: afterANo.path))
-        #expect(no.position == 12)
-        #expect(no.count == 18)
+        #expect(no.position == 13)
+        #expect(no.count == 19)
 
         #expect(!OnboardingFlow.path(isReplay: true).contains(.placement))
         #expect(!OnboardingFlow.path(isReplay: false, isReturningSubscriber: true).contains(.placement))
@@ -5609,7 +5766,7 @@ struct OnboardingFeatureTests {
         }
 
         await store.send(.nextTapped) {
-            $0.step = .goal
+            $0.step = .diver
             $0.watchPairing = .asking
         }
         await store.receive(\.watchPairingResolved) { $0.watchPairing = .paired }
@@ -5620,7 +5777,7 @@ struct OnboardingFeatureTests {
             $0.moveDirection = .back
         }
         await store.send(.nextTapped) {
-            $0.step = .goal
+            $0.step = .diver
             $0.moveDirection = .forward
         }
 
@@ -6081,20 +6238,20 @@ struct OnboardingFeatureTests {
     }
 
     /// The first-run tour asks about walk time regardless of Health access. The
-    /// progress bar shows "Step 15 of 19" after a yes and a reason and "Step 14 of 18"
+    /// progress bar shows "Step 16 of 20" after a yes and a reason and "Step 15 of 19"
     /// after a no. Keeping a time adds the reminders page to the count.
     @Test("the walk-time page is on the path after a yes and after a no, and the bar counts it; not on the replay's or a subscriber's")
     func walkTimeIsOnEveryNewReadersPath() throws {
         let afterAYes = Self.walkTimePage()
         let yes = try #require(OnboardingFlow.progress(of: .walkTime, on: afterAYes.path))
-        #expect(yes.position == 15)
-        #expect(yes.count == 19)
+        #expect(yes.position == 16)
+        #expect(yes.count == 20)
 
         var afterANo = Self.differentPageAfterANo()
         afterANo.step = .walkTime
         let no = try #require(OnboardingFlow.progress(of: .walkTime, on: afterANo.path))
-        #expect(no.position == 14)
-        #expect(no.count == 18)
+        #expect(no.position == 15)
+        #expect(no.count == 19)
 
         #expect(!OnboardingFlow.path(isReplay: true).contains(.walkTime))
         #expect(!OnboardingFlow.path(isReplay: false, isReturningSubscriber: true).contains(.walkTime))
@@ -7211,21 +7368,21 @@ struct OnboardingFeatureTests {
     }
 
     /// Keeping a time adds the reminders page to the first-run tour. The progress
-    /// bar shows "Step 17 of 20" after a yes and a reason and "Step 16 of 19" after
+    /// bar shows "Step 18 of 21" after a yes and a reason and "Step 17 of 20" after
     /// a no. Choosing "It changes day to day" skips reminders.
     @Test("the reminders page is on the path once a time is kept, after a yes and after a no, and the bar counts it; not after \"It changes day to day\", nor on the replay's or a subscriber's")
     func remindersIsOnThePathAfterATime() throws {
         let afterAYes = Self.remindersPage()
         let yes = try #require(OnboardingFlow.progress(of: .reminders, on: afterAYes.path))
-        #expect(yes.position == 17)
-        #expect(yes.count == 20)
+        #expect(yes.position == 18)
+        #expect(yes.count == 21)
 
         var afterANo = Self.differentPageAfterANo()
         reseat(&afterANo.$profile) { $0.walkTime = OnboardingProfile.WalkTime(option: .evening, hour: 19, minute: 30) }
         afterANo.step = .reminders
         let no = try #require(OnboardingFlow.progress(of: .reminders, on: afterANo.path))
-        #expect(no.position == 16)
-        #expect(no.count == 19)
+        #expect(no.position == 17)
+        #expect(no.count == 20)
 
         let varies = Self.remindersPage()
         reseat(&varies.$profile) { $0.walkTime = .suggested(.varies) }
@@ -7653,21 +7810,21 @@ struct OnboardingFeatureTests {
         ])
     }
 
-    /// The first-run tour always builds a plan. The loader counts as "Step 18 of 20"
-    /// when reminders are included and "Step 17 of 19" after "It changes day to day".
+    /// The first-run tour always builds a plan. The loader counts as "Step 19 of 21"
+    /// when reminders are included and "Step 18 of 20" after "It changes day to day".
     @Test("the loader is on every new reader's path, just before the plan, and the bar counts it; not on the replay's or a subscriber's")
     func buildingIsOnEveryNewReadersPath() throws {
         let afterATime = Self.remindersPage()
         let withReminders = try #require(OnboardingFlow.progress(of: .building, on: afterATime.path))
-        #expect(withReminders.position == 18)
-        #expect(withReminders.count == 20)
+        #expect(withReminders.position == 19)
+        #expect(withReminders.count == 21)
         #expect(OnboardingFlow.page(after: .reminders, on: afterATime.path) == .building)
         #expect(OnboardingFlow.page(after: .building, on: afterATime.path) == .plan)
 
         let afterVaries = Self.buildingPage()
         let withoutReminders = try #require(OnboardingFlow.progress(of: .building, on: afterVaries.path))
-        #expect(withoutReminders.position == 17)
-        #expect(withoutReminders.count == 19)
+        #expect(withoutReminders.position == 18)
+        #expect(withoutReminders.count == 20)
         #expect(OnboardingFlow.page(after: .walkTime, on: afterVaries.path) == .weather)
         #expect(OnboardingFlow.page(after: .weather, on: afterVaries.path) == .building)
 

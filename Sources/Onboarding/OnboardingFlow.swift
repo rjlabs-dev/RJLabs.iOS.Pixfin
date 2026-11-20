@@ -22,7 +22,7 @@ enum OnboardingFlow {
     /// Every built page, in tour order. `Step.allCases` holds the same pages in the same
     /// order, which an arrival's `direction` is read from; `OnboardingFlowTests` pins the
     /// two together.
-    static let pages: [Step] = [.concept, .companion, .naming, .meet, .companionShare, .goal, .activity, .obstacles, .howItHelps, .otherApps, .otherAppsReason, .different, .source, .placement, .healthKit, .walkTime, .weather, .reminders, .building, .plan, .commit]
+    static let pages: [Step] = [.concept, .companion, .naming, .meet, .companionShare, .diver, .goal, .activity, .obstacles, .howItHelps, .otherApps, .otherAppsReason, .different, .source, .placement, .healthKit, .walkTime, .weather, .reminders, .building, .plan, .commit]
 
     /// The Settings replay's pages: the hook, Apple's Health sheet for someone who never
     /// saw it, the weather page's location prompt for the same reason - the replay is the only
@@ -39,6 +39,10 @@ enum OnboardingFlow {
     /// trick asks somebody who has enjoyed the tour for a rating before they meet a price: a
     /// reader in the replay meets no paywall, has already paid, and has had the tank's own ask for
     /// a rating. So the plan is the replay's last page, and its Continue closes it.
+    ///
+    /// **Nor is the diving buddy's page**: it introduces somebody deciding whether to pay to the
+    /// diver who will celebrate their companion's milestones, and a reader in the replay already
+    /// has a tank the diver visits.
     static let replayPages: Set<Step> = [.concept, .healthKit, .weather, .plan]
 
     /// The returning subscriber's pages: the first, and Apple's Health sheet for someone whose
@@ -49,7 +53,8 @@ enum OnboardingFlow {
     ///
     /// **Health is its last page**, so leaving it by any route finishes the tour
     /// (`OnboardingFeature.State.healthKitEndsTheTour`). A reader whose steps are already
-    /// readable never reaches it at all: the first page finishes the tour itself.
+    /// readable never reaches it at all: the first page finishes the tour itself. The diving buddy's page is not among them either: a subscriber
+    /// is asked nothing and introduced to nothing on the way back to their tank.
     static let returningPages: Set<Step> = [.concept, .healthKit]
 
     /// The pages this reader walks, in order. A returning subscriber is never a replay - the
@@ -121,6 +126,11 @@ enum OnboardingFlow {
     /// The sharing page joins only when Let's go keeps an explored growth preview. It never
     /// changes the path while the slider is being dragged, and neither shorter tour includes it.
     ///
+    /// **The diving buddy's page waits for nothing**: every new reader meets the diver right after
+    /// meeting their companion, after the sharing page when that joined and straight after the
+    /// meet page when it did not. The replay and a returning subscriber never meet it, which their
+    /// own sets of pages decide.
+    ///
     /// A switch rather than a set, so a page added later has to say which it is.
     static func isOnPath(_ step: Step, answers: OnboardingProfile, includesCompanionShare: Bool = false) -> Bool {
         switch step {
@@ -132,7 +142,7 @@ enum OnboardingFlow {
             answers.triedOtherApps == .yes
         case .reminders:
             answers.walkTime?.timeOfDay != nil
-        case .concept, .companion, .naming, .meet, .goal, .activity, .obstacles, .otherApps, .different, .source, .placement,
+        case .concept, .companion, .naming, .meet, .diver, .goal, .activity, .obstacles, .otherApps, .different, .source, .placement,
              .healthKit, .walkTime, .weather, .building, .plan, .commit:
             true
         }
@@ -176,7 +186,7 @@ enum OnboardingFlow {
     static func showsTopChrome(on step: Step) -> Bool {
         switch step {
         case .concept, .building, .plan, .commit: false
-        case .companion, .naming, .meet, .companionShare, .goal, .activity, .obstacles, .howItHelps, .otherApps, .otherAppsReason, .different,
+        case .companion, .naming, .meet, .companionShare, .diver, .goal, .activity, .obstacles, .howItHelps, .otherApps, .otherAppsReason, .different,
              .source, .placement, .healthKit, .walkTime, .weather, .reminders:
             true
         }
@@ -192,7 +202,8 @@ enum OnboardingFlow {
     /// source and walk-time pages. **Not the placement page**, whose picture already is the
     /// companion, on the widget and the watch; nor any page that shows something rather than
     /// asking for it, the Health, weather and reminders pages' permissions, the loader, or the pages
-    /// before the questions, where the companion is chosen, named and met at full size. Every
+    /// before the questions, where the companion is chosen, named and met at full size, and the
+    /// diving buddy introduced. Every
     /// page that draws it draws the top chrome too, which `OnboardingFlowTests` holds.
     ///
     /// A switch rather than a set, so a page added later has to say which it is.
@@ -200,7 +211,7 @@ enum OnboardingFlow {
         switch step {
         case .goal, .activity, .obstacles, .otherApps, .otherAppsReason, .source, .walkTime:
             true
-        case .concept, .companion, .naming, .meet, .companionShare, .howItHelps, .different, .placement, .healthKit, .weather, .reminders, .building,
+        case .concept, .companion, .naming, .meet, .companionShare, .diver, .howItHelps, .different, .placement, .healthKit, .weather, .reminders, .building,
              .plan, .commit:
             false
         }

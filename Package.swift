@@ -186,6 +186,10 @@ let package = Package(
                 // picture draws the reminder's own strings. A leaf that presents
                 // nothing the tour could present back.
                 "WalkReminders",
+                // The tour introduces the diving buddy on a page of its own, and shows it
+                // peeking in on the building page once the plan is ready. A leaf that
+                // presents nothing the tour could present back.
+                "Diver",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 .product(name: "Sharing",                package: "swift-sharing"),
             ],
