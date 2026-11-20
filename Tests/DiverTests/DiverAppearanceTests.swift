@@ -117,7 +117,7 @@ struct DiverAppearanceTests {
     func englishLines() {
         let english = Locale(identifier: "en")
         #expect(String(DiverLine.greeting(name: "Pip").text(locale: english).characters)
-            == "Hi Pip! I’m your new diving buddy.")
+            == "Hi Pip! I’m Pixfin, your diving buddy.")
         #expect(String(DiverLine.growTogether(name: "Pip").text(locale: english).characters)
             == "Let’s grow Pip together. I’ll be here for every milestone.")
         #expect(String(DiverLine.stepsAccessNeeded(name: "Pip").text(locale: english).characters)

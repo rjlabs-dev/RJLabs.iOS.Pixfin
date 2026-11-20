@@ -11,7 +11,7 @@ import SwiftUI
 ///
 /// The reveal starts again whenever the line changes. It is drawn whole without a reveal where
 /// the host asks for that (`reveals: false`, the snapshot suites) and under Reduce Motion.
-/// VoiceOver reads the whole line at once, as the diver saying it.
+/// VoiceOver reads the whole line at once, as Pixfin, the diver, saying it ("Pixfin says: …").
 public struct DiverLineView: View {
 
     let line: DiverLine
@@ -52,7 +52,7 @@ public struct DiverLineView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text("Your diving buddy says: \(String(text.characters))", bundle: .module))
+            .accessibilityLabel(Text("Pixfin says: \(String(text.characters))", bundle: .module))
             .task(id: Reveal(text: text, animates: animates)) {
                 await reveal(words, animates: animates)
             }

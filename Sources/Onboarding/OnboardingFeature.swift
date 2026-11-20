@@ -46,8 +46,8 @@ public struct OnboardingFeature {
     /// that bar. It introduces the named companion on a shareable postcard, with Continue
     /// always available; readers who leave the bar untouched go straight to goal.
     ///
-    /// `diver` follows `meet`, or `companionShare` when that page is on the path: "Meet your
-    /// diving buddy", the cartoon diver who will drop in on the tank to celebrate the companion's
+    /// `diver` follows `meet`, or `companionShare` when that page is on the path: "Meet
+    /// Pixfin", the cartoon diving buddy who will drop in on the tank to celebrate the companion's
     /// milestones, waving and saying hello to the companion by name. It shows something and asks
     /// for nothing, so its Continue is `nextTapped`. Only a new reader meets it: the Settings
     /// replay and a returning subscriber never do.

@@ -990,91 +990,91 @@
       }
     },
     "Onboarding.Building.Diver.Says %@" : {
-      "comment" : "Onboarding, the building page - what VoiceOver announces once the plan is ready, right after 'Your plan is ready', as the diving buddy peeks in at the corner of the page. %@ is the diver's line, already in the reader's language: 'Let's grow Pip together. I'll be here for every milestone.' Keep it the same as the Diver catalog's 'Your diving buddy says: %@', in this catalog's form of address.",
+      "comment" : "Onboarding, the building page - what VoiceOver announces once the plan is ready, right after 'Your plan is ready', as the diving buddy, Pixfin, peeks in at the corner of the page. %@ is the diver's line, already in the reader's language: 'Let's grow Pip together. I'll be here for every milestone.' Keep it the same as the Diver catalog's 'Pixfin says: %@'. Pixfin is the diving buddy's own name (the app's name too): never translated, written in Latin letters in every language, and nothing may agree with it - no article, pronoun, adjective or participle that would give it a gender. Where 'your diving buddy' is said, use a word with a fixed grammatical gender that fits anybody (German 'Tauchbegleitung', Spanish 'pareja de buceo', French 'binôme de plongée', Portuguese 'dupla de mergulho'), or say it another way (Italian 'che si immerge con te').",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein Tauchbuddy sagt: %@"
+            "value" : "Pixfin sagt: %@"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your diving buddy says: %@"
+            "value" : "Pixfin says: %@"
           }
         },
         "en-AU" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your diving buddy says: %@"
+            "value" : "Pixfin says: %@"
           }
         },
         "en-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your diving buddy says: %@"
+            "value" : "Pixfin says: %@"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your diving buddy says: %@"
+            "value" : "Pixfin says: %@"
           }
         },
         "en-NZ" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your diving buddy says: %@"
+            "value" : "Pixfin says: %@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu compañero de buceo dice: %@"
+            "value" : "Pixfin dice: %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre binôme de plongée dit : %@"
+            "value" : "Pixfin dit : %@"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre binôme de plongée dit : %@"
+            "value" : "Pixfin dit : %@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il tuo compagno di immersione dice: %@"
+            "value" : "Pixfin dice: %@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ダイビング仲間：「%@」"
+            "value" : "Pixfin：「%@」"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seu parceiro de mergulho diz: %@"
+            "value" : "Pixfin diz: %@"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的潜水伙伴说：%@"
+            "value" : "Pixfin 说：%@"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的潛水夥伴說：%@"
+            "value" : "Pixfin 說：%@"
           }
         }
       }
@@ -9312,361 +9312,361 @@
       }
     },
     "Onboarding.Diver.Accessibility.Diver" : {
-      "comment" : "Onboarding, the diving buddy's page - what VoiceOver reads for the cartoon diver, who is waving. Read before the diver's own line ('Your diving buddy says: …'), so name the diver and what it is doing, nothing more.",
+      "comment" : "Onboarding, the diving buddy's page - what VoiceOver reads for the cartoon diver, who is waving. Read before the diver's own line ('Pixfin says: …'), so name the diver and what it is doing, nothing more. This is where the app introduces the buddy, so it says 'Pixfin, your diving buddy'. Pixfin is the diving buddy's own name (the app's name too): never translated, written in Latin letters in every language, and nothing may agree with it - no article, pronoun, adjective or participle that would give it a gender. Where 'your diving buddy' is said, use a word with a fixed grammatical gender that fits anybody (German 'Tauchbegleitung', Spanish 'pareja de buceo', French 'binôme de plongée', Portuguese 'dupla de mergulho'), or say it another way (Italian 'che si immerge con te').",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein Tauchbuddy, der winkt"
+            "value" : "Pixfin, deine Tauchbegleitung, winkt"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your diving buddy, waving"
+            "value" : "Pixfin, your diving buddy, waving"
           }
         },
         "en-AU" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your diving buddy, waving"
+            "value" : "Pixfin, your diving buddy, waving"
           }
         },
         "en-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your diving buddy, waving"
+            "value" : "Pixfin, your diving buddy, waving"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your diving buddy, waving"
+            "value" : "Pixfin, your diving buddy, waving"
           }
         },
         "en-NZ" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your diving buddy, waving"
+            "value" : "Pixfin, your diving buddy, waving"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu compañero de buceo, saludando con la mano"
+            "value" : "Pixfin, tu pareja de buceo, saludando con la mano"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre binôme de plongée, qui fait signe de la main"
+            "value" : "Pixfin, votre binôme de plongée, qui fait signe de la main"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre binôme de plongée, qui fait signe de la main"
+            "value" : "Pixfin, votre binôme de plongée, qui fait signe de la main"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il tuo compagno di immersione, che saluta con la mano"
+            "value" : "Pixfin, che si immerge con te, saluta con la mano"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "手を振っているダイビング仲間"
+            "value" : "手を振っているダイビング仲間の Pixfin"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seu parceiro de mergulho, acenando"
+            "value" : "Pixfin, sua dupla de mergulho, acenando"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "正在挥手的潜水伙伴"
+            "value" : "正在挥手的潜水伙伴 Pixfin"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "正在揮手的潛水夥伴"
+            "value" : "正在揮手的潛水夥伴 Pixfin"
           }
         }
       }
     },
     "Onboarding.Diver.Sentence %@" : {
-      "comment" : "Onboarding, the diving buddy's page - the one sentence under the diver, saying what it does: it drops in on the tank to celebrate with the companion when the daily walking goal is met, when the companion reaches a new growth stage, and on the day the companion is fully grown. %1$@ is the name the reader gave their companion, used twice: their own text, up to 32 characters. The name has no grammatical gender, so nothing may agree with it: no adjective or participle describing the companion (say 'finishes growing' or 'becomes an adult' with an invariable word, as the plan page's Onboarding.Plan.Companion.Encouragement %@ does). In Japanese and Chinese, keep a space between the name and the characters beside it. Onboarding.Diver.Sentence.NoName is the same line with 'your companion' in the name's place.",
+      "comment" : "Onboarding, the diving buddy's page - the one sentence under the diver, saying what Pixfin, the diving buddy, does: it drops in on the tank to celebrate with the companion when the daily walking goal is met, when the companion reaches a new growth stage, and on the day the companion is fully grown. %1$@ is the name the reader gave their companion, used twice: their own text, up to 32 characters. The name has no grammatical gender, so nothing may agree with it: no adjective or participle describing the companion (say 'finishes growing' or 'becomes an adult' with an invariable word, as the plan page's Onboarding.Plan.Companion.Encouragement %@ does). In Japanese and Chinese, keep a space between the name and the characters beside it. Onboarding.Diver.Sentence.NoName is the same line with 'your companion' in the name's place. The subject is Pixfin, the diving buddy's own name (the app's name too): never translated, no article before it (Portuguese 'Pixfin aparece', not 'O Pixfin'), and nothing may agree with it.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein Tauchbuddy schaut vorbei, um mit %1$@ zu feiern – ein erreichtes Ziel, eine neue Stufe, der Tag, an dem %1$@ ausgewachsen ist."
+            "value" : "Pixfin schaut vorbei, um mit %1$@ zu feiern – ein erreichtes Ziel, eine neue Stufe, der Tag, an dem %1$@ ausgewachsen ist."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your buddy drops in to celebrate with %1$@ - a goal met, a new stage, the day %1$@ is all grown up."
+            "value" : "Pixfin drops in to celebrate with %1$@ - a goal met, a new stage, the day %1$@ is all grown up."
           }
         },
         "en-AU" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your buddy drops in to celebrate with %1$@ - a goal met, a new stage, the day %1$@ is all grown up."
+            "value" : "Pixfin drops in to celebrate with %1$@ - a goal met, a new stage, the day %1$@ is all grown up."
           }
         },
         "en-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your buddy drops in to celebrate with %1$@ - a goal met, a new stage, the day %1$@ is all grown up."
+            "value" : "Pixfin drops in to celebrate with %1$@ - a goal met, a new stage, the day %1$@ is all grown up."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your buddy drops in to celebrate with %1$@ - a goal met, a new stage, the day %1$@ is all grown up."
+            "value" : "Pixfin drops in to celebrate with %1$@ - a goal met, a new stage, the day %1$@ is all grown up."
           }
         },
         "en-NZ" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your buddy drops in to celebrate with %1$@ - a goal met, a new stage, the day %1$@ is all grown up."
+            "value" : "Pixfin drops in to celebrate with %1$@ - a goal met, a new stage, the day %1$@ is all grown up."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu compañero de buceo se asoma para celebrarlo con %1$@: una meta cumplida, una nueva etapa, el día en que %1$@ termina de crecer."
+            "value" : "Pixfin se asoma para celebrarlo con %1$@: una meta cumplida, una nueva etapa, el día en que %1$@ termina de crecer."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre binôme de plongée passe fêter ça avec %1$@ : un objectif atteint, un nouveau stade, le jour où %1$@ devient adulte."
+            "value" : "Pixfin passe fêter ça avec %1$@ : un objectif atteint, un nouveau stade, le jour où %1$@ devient adulte."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre binôme de plongée passe fêter ça avec %1$@ : un objectif atteint, un nouveau stade, le jour où %1$@ devient adulte."
+            "value" : "Pixfin passe fêter ça avec %1$@ : un objectif atteint, un nouveau stade, le jour où %1$@ devient adulte."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il tuo compagno di immersione passa a festeggiare con %1$@: un obiettivo raggiunto, una nuova fase, il giorno in cui %1$@ finisce di crescere."
+            "value" : "Pixfin passa a festeggiare con %1$@: un obiettivo raggiunto, una nuova fase, il giorno in cui %1$@ finisce di crescere."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ダイビング仲間が %1$@ のお祝いに顔を出します。目標を達成した日も、新しい成長段階に進んだ時も、%1$@ が大人になる日も。"
+            "value" : "Pixfin が %1$@ のお祝いに顔を出します。目標を達成した日も、新しい成長段階に進んだ時も、%1$@ が大人になる日も。"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seu parceiro de mergulho aparece para comemorar com %1$@: uma meta cumprida, um novo estágio, o dia em que %1$@ termina de crescer."
+            "value" : "Pixfin aparece para comemorar com %1$@: uma meta cumprida, um novo estágio, o dia em que %1$@ termina de crescer."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "潜水伙伴会来为 %1$@ 庆祝：达成目标、迈入新阶段，还有 %1$@ 长大的那一天。"
+            "value" : "Pixfin 会来为 %1$@ 庆祝：达成目标、迈入新阶段，还有 %1$@ 长大的那一天。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "潛水夥伴會來為 %1$@ 慶祝：達成目標、邁入新階段，還有 %1$@ 長大的那一天。"
+            "value" : "Pixfin 會來為 %1$@ 慶祝：達成目標、邁入新階段，還有 %1$@ 長大的那一天。"
           }
         }
       }
     },
     "Onboarding.Diver.Sentence.NoName" : {
-      "comment" : "Onboarding, the diving buddy's page - the sentence under the diver when no name was kept, a fallback: Onboarding.Diver.Sentence %@ with 'your companion' in the name's place. Keep the two the same apart from that.",
+      "comment" : "Onboarding, the diving buddy's page - the sentence under the diver when no name was kept, a fallback: Onboarding.Diver.Sentence %@ with 'your companion' in the name's place. Keep the two the same apart from that. The subject is Pixfin, the diving buddy's own name (the app's name too): never translated, no article before it (Portuguese 'Pixfin aparece', not 'O Pixfin'), and nothing may agree with it.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein Tauchbuddy schaut vorbei, um mit deinem Begleiter zu feiern – ein erreichtes Ziel, eine neue Stufe, der Tag, an dem dein Begleiter ausgewachsen ist."
+            "value" : "Pixfin schaut vorbei, um mit deinem Begleiter zu feiern – ein erreichtes Ziel, eine neue Stufe, der Tag, an dem dein Begleiter ausgewachsen ist."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your buddy drops in to celebrate with your companion - a goal met, a new stage, the day it's all grown up."
+            "value" : "Pixfin drops in to celebrate with your companion - a goal met, a new stage, the day it's all grown up."
           }
         },
         "en-AU" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your buddy drops in to celebrate with your companion - a goal met, a new stage, the day it's all grown up."
+            "value" : "Pixfin drops in to celebrate with your companion - a goal met, a new stage, the day it's all grown up."
           }
         },
         "en-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your buddy drops in to celebrate with your companion - a goal met, a new stage, the day it's all grown up."
+            "value" : "Pixfin drops in to celebrate with your companion - a goal met, a new stage, the day it's all grown up."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your buddy drops in to celebrate with your companion - a goal met, a new stage, the day it's all grown up."
+            "value" : "Pixfin drops in to celebrate with your companion - a goal met, a new stage, the day it's all grown up."
           }
         },
         "en-NZ" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your buddy drops in to celebrate with your companion - a goal met, a new stage, the day it's all grown up."
+            "value" : "Pixfin drops in to celebrate with your companion - a goal met, a new stage, the day it's all grown up."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu compañero de buceo se asoma para celebrarlo con tu compañero: una meta cumplida, una nueva etapa, el día en que tu compañero termina de crecer."
+            "value" : "Pixfin se asoma para celebrarlo con tu compañero: una meta cumplida, una nueva etapa, el día en que tu compañero termina de crecer."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre binôme de plongée passe fêter ça avec votre compagnon : un objectif atteint, un nouveau stade, le jour où votre compagnon devient adulte."
+            "value" : "Pixfin passe fêter ça avec votre compagnon : un objectif atteint, un nouveau stade, le jour où votre compagnon devient adulte."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre binôme de plongée passe fêter ça avec votre compagnon : un objectif atteint, un nouveau stade, le jour où votre compagnon devient adulte."
+            "value" : "Pixfin passe fêter ça avec votre compagnon : un objectif atteint, un nouveau stade, le jour où votre compagnon devient adulte."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il tuo compagno di immersione passa a festeggiare con il tuo compagno: un obiettivo raggiunto, una nuova fase, il giorno in cui il tuo compagno finisce di crescere."
+            "value" : "Pixfin passa a festeggiare con il tuo compagno: un obiettivo raggiunto, una nuova fase, il giorno in cui il tuo compagno finisce di crescere."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ダイビング仲間が相棒のお祝いに顔を出します。目標を達成した日も、新しい成長段階に進んだ時も、相棒が大人になる日も。"
+            "value" : "Pixfin が相棒のお祝いに顔を出します。目標を達成した日も、新しい成長段階に進んだ時も、相棒が大人になる日も。"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seu parceiro de mergulho aparece para comemorar com seu companheiro: uma meta cumprida, um novo estágio, o dia em que seu companheiro termina de crescer."
+            "value" : "Pixfin aparece para comemorar com seu companheiro: uma meta cumprida, um novo estágio, o dia em que seu companheiro termina de crescer."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "潜水伙伴会来为你的伙伴庆祝：达成目标、迈入新阶段，还有你的伙伴长大的那一天。"
+            "value" : "Pixfin 会来为你的伙伴庆祝：达成目标、迈入新阶段，还有你的伙伴长大的那一天。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "潛水夥伴會來為你的夥伴慶祝：達成目標、邁入新階段，還有你的夥伴長大的那一天。"
+            "value" : "Pixfin 會來為你的夥伴慶祝：達成目標、邁入新階段，還有你的夥伴長大的那一天。"
           }
         }
       }
     },
     "Onboarding.Diver.Title" : {
-      "comment" : "Onboarding, the diving buddy's page, straight after the reader meets their companion - its title, above a cartoon diver in a hard-shell diving suit who waves and greets the companion by name. The diver visits the tank to celebrate the companion's milestones. Use the words the Diver catalog uses for 'diving buddy' (German 'Tauchbuddy', Spanish 'compañero de buceo', French 'binôme de plongée', Italian 'compagno di immersione', Portuguese 'parceiro de mergulho', Japanese 'ダイビング仲間', Chinese '潜水伙伴'). A large title at the top of the page: keep it short.",
+      "comment" : "Onboarding, the diving buddy's page, straight after the reader meets their companion - its title, above a cartoon diver in a hard-shell diving suit who waves and greets the companion by name. The diver, Pixfin, visits the tank to celebrate the companion's milestones. A large title at the top of the page: keep it short. No article before Pixfin (Portuguese 'Conheça Pixfin', not 'o Pixfin'). Pixfin is the diving buddy's own name (the app's name too): never translated, written in Latin letters in every language, and nothing may agree with it - no article, pronoun, adjective or participle that would give it a gender. Where 'your diving buddy' is said, use a word with a fixed grammatical gender that fits anybody (German 'Tauchbegleitung', Spanish 'pareja de buceo', French 'binôme de plongée', Portuguese 'dupla de mergulho'), or say it another way (Italian 'che si immerge con te').",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lerne deinen Tauchbuddy kennen"
+            "value" : "Lerne Pixfin kennen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meet your diving buddy"
+            "value" : "Meet Pixfin"
           }
         },
         "en-AU" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meet your diving buddy"
+            "value" : "Meet Pixfin"
           }
         },
         "en-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meet your diving buddy"
+            "value" : "Meet Pixfin"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meet your diving buddy"
+            "value" : "Meet Pixfin"
           }
         },
         "en-NZ" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meet your diving buddy"
+            "value" : "Meet Pixfin"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conoce a tu compañero de buceo"
+            "value" : "Conoce a Pixfin"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voici votre binôme de plongée"
+            "value" : "Voici Pixfin"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voici votre binôme de plongée"
+            "value" : "Voici Pixfin"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ecco il tuo compagno di immersione"
+            "value" : "Ecco Pixfin"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ダイビング仲間を紹介します"
+            "value" : "Pixfin を紹介します"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conheça seu parceiro de mergulho"
+            "value" : "Conheça Pixfin"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "认识你的潜水伙伴"
+            "value" : "认识 Pixfin"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "認識你的潛水夥伴"
+            "value" : "認識 Pixfin"
           }
         }
       }

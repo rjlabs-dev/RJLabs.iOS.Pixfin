@@ -3,9 +3,11 @@ import Models
 import SharedUI
 import SwiftUI
 
-/// The tour's page after the companion is met: "Meet your diving buddy", the cartoon diver who
-/// drops in on the tank to celebrate the companion's milestones, waving and greeting the companion
-/// by name, with one sentence under it saying what it does.
+/// The tour's page after the companion is met: "Meet Pixfin", the cartoon diver who drops in on
+/// the tank to celebrate the companion's milestones, waving and greeting the companion by name
+/// ("Hi Pip! I'm Pixfin, your diving buddy."), with one sentence under it saying what it does.
+/// Pixfin is the app's own name and the diver is the app's face; this page is where the app
+/// introduces it, so it is "Pixfin, your diving buddy" here and just "Pixfin" everywhere after.
 ///
 /// **Why it is here.** The reader meets a character who will celebrate their companion with them,
 /// right after meeting the companion and before the questions and the price. Every promise on the
@@ -19,8 +21,8 @@ import SwiftUI
 /// waits on the entrance: Continue is the shell's and never dimmed (`OnboardingStepControls`).
 ///
 /// **VoiceOver** reads the title as a header, where focus lands on arrival as on the neighbouring
-/// pages, then the diver once ("Your diving buddy, waving"), then its line whole, then the
-/// sentence.
+/// pages, then the diver once ("Pixfin, your diving buddy, waving"), then its line whole, then
+/// the sentence.
 ///
 /// **No name kept** - a state the tour cannot reach, since the naming page's Continue waits for a
 /// name - draws the diver waving without a line, since its greeting is to the companion by name,
@@ -136,7 +138,7 @@ struct OnboardingDiverScreen: View {
         .accessibilityIdentifier(AccessibilityID.Onboarding.diver)
     }
 
-    /// "Your diving buddy, waving": the diver described once, before what it says.
+    /// "Pixfin, your diving buddy, waving": the diver described once, before what it says.
     private var diverLabel: Text {
         Text("Onboarding.Diver.Accessibility.Diver", bundle: .module)
     }

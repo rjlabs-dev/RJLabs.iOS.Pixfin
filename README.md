@@ -32,8 +32,8 @@ Walking (HealthKit steps) grows the tank's single creature through its species'
 growth stages; the full steps bar matures it, archives it to a gallery as a named
 character, and the user starts a new tank. Positioning: the unclaimed lane is
 **aquarium framing + steps + a named, biologically-maturing, collectible creature**.
-Lead every asset with creature attachment and the collection loop, never the metric
-pairing. Ad-free forever, no tracking, 4+ rating. Grown organically (TikTok /
+Lead every asset with Pixfin the diving buddy, the app's face, alongside creature
+attachment and the collection loop; never the metric pairing. Ad-free forever, no tracking, 4+ rating. Grown organically (TikTok /
 Instagram, creator seeding, ASO); no paid ads.
 
 - **Available** worldwide except China mainland; **marketed** US + GB.
@@ -131,7 +131,8 @@ when there is no tank), **Progress**, **Gallery**, **Settings**.
   until 3 recorded days. Time left at ~100 steps/min. Projection names only the next
   stage (≤6 days out). Met → once-a-day loop-the-loop + `.success`, only when visible
   (`dailyWalkCheeredDay`). Steps and goal never leave the device in analytics.
-- **§3.7.4 Diving buddy:** always on; one visit at a time on the cheer's conditions (readable steps
+- **§3.7.4 Diving buddy:** named Pixfin like the app, first person, never translated, nothing
+  gendered agreeing with it. Always on; one visit at a time on the cheer's conditions (readable steps
   not needed: its hello then points at the connect note), peeking over the steps panel (stats card
   when completed): daily hello, goal met (high five on the loop),
   stage-up (one visit per run), completed (stays). Never delays anything; `diver_visit_shown`,
@@ -152,7 +153,7 @@ when there is no tank), **Progress**, **Gallery**, **Settings**.
   progress (Home), creature portrait, whole roster. Header: species and habitats
   collected, nudge line, creatures raised, days active.
 - **§3.10 Onboarding:** a 21-page question tour (concept → companion → naming → meet →
-  diver → questions → Health → walk time → weather → reminders → building → plan → commit),
+  diver ("Meet Pixfin") → questions → Health → walk time → weather → reminders → building → plan → commit),
   then straight to the chosen companion's tank (no paywall; the first tank is free). Rules: every answer comes back somewhere; permission pages end
   in Continue that presents the system prompt (no skip before it, App Store 5.1.1(iv));
   every way off a page leads forward; HealthKit numbers and body answers never leave

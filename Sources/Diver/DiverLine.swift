@@ -3,14 +3,19 @@ import SwiftUI
 
 /// Something the diver says, beside it (`DiverLineView`).
 ///
+/// The diver is Pixfin, the app's own name, and always speaks as itself, in the first person:
+/// a line never calls it "the diver". The name is never translated, and no word in any language
+/// may agree with it, so nothing gives it a gender.
+///
 /// Each line is resolved as an attributed string with its hero - here the companion's name -
 /// in the accent colour, so one value gives both the text drawn and the words the shared reveal
 /// counts and lands larger (`RevealedWords`). It is resolved when it is drawn, in the locale the
 /// view is drawn in, never stored resolved.
 public enum DiverLine: Hashable, Sendable {
 
-    /// The greeting on the "Meet your diving buddy" page: "Hi {name}! I'm your new diving
-    /// buddy.", `name` being the companion's.
+    /// The greeting on the "Meet Pixfin" page: "Hi {name}! I'm Pixfin, your diving buddy.",
+    /// `name` being the companion's. Its catalog key is the line it was first written as and stays
+    /// that, frozen; the catalog holds today's words under it.
     case greeting(name: String)
     /// The first line on the building page: "Let's grow {name} together. I'll be here for every
     /// milestone.", `name` being the companion's.

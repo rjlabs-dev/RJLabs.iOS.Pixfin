@@ -484,7 +484,7 @@ struct TankDiverVisitAnchor: View {
 /// Drawn in place and still where the creature scenes are switched off (the snapshot suites),
 /// its line whole.
 ///
-/// **VoiceOver:** one button, "Your diving buddy", whose value is the line; activating it asks
+/// **VoiceOver:** one button, "Pixfin, your diving buddy", whose value is the line; activating it asks
 /// for another line. The line is announced when the visit starts and when a tap changes it.
 struct TankDiverVisitView: View {
 

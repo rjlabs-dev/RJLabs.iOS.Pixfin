@@ -194,91 +194,91 @@
       }
     },
     "Tank.Diver.Label" : {
-      "comment" : "VoiceOver label of the diving buddy when it visits the tank, peeking over the steps panel or the completed tank's stats. A button: its value is the line it is saying, and activating it asks for another line. The same buddy the onboarding tour introduces (Onboarding.Diver.Accessibility.Diver), in the same words.",
+      "comment" : "VoiceOver label of the diving buddy, Pixfin, when it visits the tank, peeking over the steps panel or the completed tank's stats. A button: its value is the line it is saying, and activating it asks for another line. The same buddy the onboarding tour introduces (Onboarding.Diver.Accessibility.Diver), in the same words. Pixfin is the diving buddy's own name (the app's name too): never translated, written in Latin letters in every language, and nothing may agree with it - no article, pronoun, adjective or participle that would give it a gender. Where 'your diving buddy' is said, use a word with a fixed grammatical gender that fits anybody (German 'Tauchbegleitung', Spanish 'pareja de buceo', French 'binôme de plongée', Portuguese 'dupla de mergulho'), or say it another way (Italian 'che si immerge con te').",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein Tauchbuddy"
+            "value" : "Pixfin, deine Tauchbegleitung"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your diving buddy"
+            "value" : "Pixfin, your diving buddy"
           }
         },
         "en-AU" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your diving buddy"
+            "value" : "Pixfin, your diving buddy"
           }
         },
         "en-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your diving buddy"
+            "value" : "Pixfin, your diving buddy"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your diving buddy"
+            "value" : "Pixfin, your diving buddy"
           }
         },
         "en-NZ" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your diving buddy"
+            "value" : "Pixfin, your diving buddy"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu compañero de buceo"
+            "value" : "Pixfin, tu pareja de buceo"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre binôme de plongée"
+            "value" : "Pixfin, votre binôme de plongée"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre binôme de plongée"
+            "value" : "Pixfin, votre binôme de plongée"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il tuo compagno di immersione"
+            "value" : "Pixfin, che si immerge con te"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ダイビング仲間"
+            "value" : "ダイビング仲間の Pixfin"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seu parceiro de mergulho"
+            "value" : "Pixfin, sua dupla de mergulho"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "潜水伙伴"
+            "value" : "潜水伙伴 Pixfin"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "潛水夥伴"
+            "value" : "潛水夥伴 Pixfin"
           }
         }
       }

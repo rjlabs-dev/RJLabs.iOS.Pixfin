@@ -2432,91 +2432,91 @@
       }
     },
     "Diver.Line.Greeting.02 %@" : {
-      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader's companion creature (or says 'we'): warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. A daily hello once the 14-part story is over. %@ is the name the reader gave their companion creature (a proper noun), drawn in the accent colour; no adjective or article that agrees with it.",
+      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader's companion creature (or says 'we'): warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. A daily hello once the 14-part story is over. %@ is the name the reader gave their companion creature (a proper noun), drawn in the accent colour; no adjective or article that agrees with it. Pixfin is the diving buddy's own name (the app's name too): never translated, written in Latin letters in every language, and nothing may agree with it - no article, pronoun, adjective or participle that would give it a gender.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Klopf, klopf, %@! Ich bin’s, der große glänzende Helm."
+            "value" : "Klopf, klopf, %@! Wer ist da? Pixfin, samt großem glänzendem Helm."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Knock knock, %@! It’s me, the big shiny helmet."
+            "value" : "Knock knock, %@! Who’s there? Pixfin, big shiny helmet and all."
           }
         },
         "en-AU" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Knock knock, %@! It’s me, the big shiny helmet."
+            "value" : "Knock knock, %@! Who’s there? Pixfin, big shiny helmet and all."
           }
         },
         "en-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Knock knock, %@! It’s me, the big shiny helmet."
+            "value" : "Knock knock, %@! Who’s there? Pixfin, big shiny helmet and all."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Knock knock, %@! It’s me, the big shiny helmet."
+            "value" : "Knock knock, %@! Who’s there? Pixfin, big shiny helmet and all."
           }
         },
         "en-NZ" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Knock knock, %@! It’s me, the big shiny helmet."
+            "value" : "Knock knock, %@! Who’s there? Pixfin, big shiny helmet and all."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¡Toc, toc, %@! Soy yo, el casco grande y brillante."
+            "value" : "¡Toc, toc, %@! ¿Quién es? Pixfin, con casco grande y brillante y todo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toc toc, %@ ! C’est moi, le gros casque brillant."
+            "value" : "Toc toc, %@ ! Qui est là ? Pixfin, avec le gros casque brillant !"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toc toc, %@! C’est moi, le gros casque brillant."
+            "value" : "Toc toc, %@! Qui est là? Pixfin, avec le gros casque brillant!"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toc toc, %@! Sono io, il grande casco luccicante."
+            "value" : "Toc toc, %@! Chi è? Pixfin, con tanto di casco luccicante."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "コンコン、%@！ピカピカの大きいヘルメットが来たよ。"
+            "value" : "コンコン、%@！だれかな？ピカピカの大きいヘルメットの Pixfin だよ。"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toc, toc, %@! Sou eu, o capacete grandão e brilhante."
+            "value" : "Toc, toc, %@! Quem é? Pixfin, com capacete brilhante e tudo."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "咚咚，%@！是我，那个闪亮的大头盔。"
+            "value" : "咚咚，%@！谁呀？是 Pixfin，还有闪亮的大头盔！"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "咚咚，%@！是我，那個閃亮的大頭盔。"
+            "value" : "咚咚，%@！誰呀？是 Pixfin，還有閃亮的大頭盔！"
           }
         }
       }
@@ -2702,91 +2702,91 @@
       }
     },
     "Diver.Line.Greeting.05 %@" : {
-      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader's companion creature (or says 'we'): warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. A daily hello once the 14-part story is over. %@ is the name the reader gave their companion creature (a proper noun), drawn in the accent colour; no adjective or article that agrees with it.",
+      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader's companion creature (or says 'we'): warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. A daily hello once the 14-part story is over. %@ is the name the reader gave their companion creature (a proper noun), drawn in the accent colour; no adjective or article that agrees with it. Pixfin is the diving buddy's own name (the app's name too): never translated, written in Latin letters in every language, and nothing may agree with it - no article, pronoun, adjective or participle that would give it a gender.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Melde mich zum Dienst, %@! Blasen sind startklar."
+            "value" : "Pixfin zur Stelle, %@! Blasen sind startklar."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reporting for duty, %@! Bubbles at the ready."
+            "value" : "Pixfin reporting for duty, %@! Bubbles at the ready."
           }
         },
         "en-AU" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reporting for duty, %@! Bubbles at the ready."
+            "value" : "Pixfin reporting for duty, %@! Bubbles at the ready."
           }
         },
         "en-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reporting for duty, %@! Bubbles at the ready."
+            "value" : "Pixfin reporting for duty, %@! Bubbles at the ready."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reporting for duty, %@! Bubbles at the ready."
+            "value" : "Pixfin reporting for duty, %@! Bubbles at the ready."
           }
         },
         "en-NZ" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reporting for duty, %@! Bubbles at the ready."
+            "value" : "Pixfin reporting for duty, %@! Bubbles at the ready."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¡A tus órdenes, %@! Burbujas listas."
+            "value" : "¡Pixfin, a tus órdenes, %@! Burbujas listas."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Au rapport, %@ ! Bulles prêtes."
+            "value" : "Pixfin, au rapport, %@ ! Bulles prêtes."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Au rapport, %@! Bulles prêtes."
+            "value" : "Pixfin, au rapport, %@! Bulles prêtes."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ai tuoi ordini, %@! Bolle pronte."
+            "value" : "Pixfin ai tuoi ordini, %@! Bolle pronte."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@、ただいま到着！泡の準備はばっちり。"
+            "value" : "%@、Pixfin ただいま到着！泡の準備はばっちり。"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Às ordens, %@! Bolhas a postos."
+            "value" : "Pixfin às ordens, %@! Bolhas a postos."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "报到，%@！泡泡已就位。"
+            "value" : "Pixfin 前来报到，%@！泡泡已就位。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "報到，%@！泡泡已就位。"
+            "value" : "Pixfin 前來報到，%@！泡泡已就位。"
           }
         }
       }
@@ -3152,91 +3152,91 @@
       }
     },
     "Diver.Line.Greeting.10 %@" : {
-      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader's companion creature (or says 'we'): warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. A daily hello once the 14-part story is over. %@ is the name the reader gave their companion creature (a proper noun), drawn in the accent colour; no adjective or article that agrees with it.",
+      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader's companion creature (or says 'we'): warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. A daily hello once the 14-part story is over. %@ is the name the reader gave their companion creature (a proper noun), drawn in the accent colour; no adjective or article that agrees with it. Pixfin is the diving buddy's own name (the app's name too): never translated, written in Latin letters in every language, and nothing may agree with it - no article, pronoun, adjective or participle that would give it a gender.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tipp, tipp an die Scheibe. Hallo, %@!"
+            "value" : "Tipp, tipp an die Scheibe. Hallo, %@! Hier ist Pixfin."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tap tap on the glass. Hi, %@!"
+            "value" : "Tap tap on the glass. Hi, %@! Pixfin here."
           }
         },
         "en-AU" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tap tap on the glass. Hi, %@!"
+            "value" : "Tap tap on the glass. Hi, %@! Pixfin here."
           }
         },
         "en-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tap tap on the glass. Hi, %@!"
+            "value" : "Tap tap on the glass. Hi, %@! Pixfin here."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tap tap on the glass. Hi, %@!"
+            "value" : "Tap tap on the glass. Hi, %@! Pixfin here."
           }
         },
         "en-NZ" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tap tap on the glass. Hi, %@!"
+            "value" : "Tap tap on the glass. Hi, %@! Pixfin here."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toc, toc en el cristal. ¡Hola, %@!"
+            "value" : "Toc, toc en el cristal. ¡Hola, %@! Aquí Pixfin."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tap tap sur la vitre. Coucou, %@ !"
+            "value" : "Tap tap sur la vitre. Coucou, %@ ! Ici Pixfin."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tap tap sur la vitre. Coucou, %@!"
+            "value" : "Tap tap sur la vitre. Coucou, %@! Ici Pixfin."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tic tic sul vetro. Ciao, %@!"
+            "value" : "Tic tic sul vetro. Ciao, %@! Qui Pixfin."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ガラスをコツコツ。やあ、%@！"
+            "value" : "ガラスをコツコツ。やあ、%@！Pixfin だよ。"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toc, toc no vidro. Oi, %@!"
+            "value" : "Toc, toc no vidro. Oi, %@! Aqui é Pixfin."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "敲敲玻璃。嗨，%@！"
+            "value" : "敲敲玻璃。嗨，%@！我是 Pixfin。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "敲敲玻璃。嗨，%@！"
+            "value" : "敲敲玻璃。嗨，%@！我是 Pixfin。"
           }
         }
       }
@@ -4502,91 +4502,91 @@
       }
     },
     "Diver.Line.Joke.15" : {
-      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader's companion creature (or says 'we'): warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. An ocean or diving pun, said when the reader taps the diver. Adapt the pun freely so it works as a joke in the language; keep it family-safe.",
+      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader's companion creature (or says 'we'): warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. An ocean or diving pun, said when the reader taps the diver. Adapt the pun freely so it works as a joke in the language; keep it family-safe. Pixfin is the diving buddy's own name (the app's name too): never translated, written in Latin letters in every language, and nothing may agree with it - no article, pronoun, adjective or participle that would give it a gender.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mein Helm glänzt so, dass die Fische ihn als Spiegel nehmen."
+            "value" : "Ich heiße Pixfin, aber die Fische nennen mich Glanzhelm."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "My helmet’s so shiny, the fish use it as a mirror."
+            "value" : "My name’s Pixfin, but the fish call me Shiny Helmet."
           }
         },
         "en-AU" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "My helmet’s so shiny, the fish use it as a mirror."
+            "value" : "My name’s Pixfin, but the fish call me Shiny Helmet."
           }
         },
         "en-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "My helmet’s so shiny, the fish use it as a mirror."
+            "value" : "My name’s Pixfin, but the fish call me Shiny Helmet."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "My helmet’s so shiny, the fish use it as a mirror."
+            "value" : "My name’s Pixfin, but the fish call me Shiny Helmet."
           }
         },
         "en-NZ" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "My helmet’s so shiny, the fish use it as a mirror."
+            "value" : "My name’s Pixfin, but the fish call me Shiny Helmet."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mi casco brilla tanto que los peces lo usan de espejo."
+            "value" : "Me llamo Pixfin, pero los peces me dicen Casco Brillante."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mon casque brille tellement que les poissons s’en servent de miroir."
+            "value" : "Je m’appelle Pixfin, mais les poissons m’appellent Casque Brillant."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mon casque brille tellement que les poissons s’en servent de miroir."
+            "value" : "Je m’appelle Pixfin, mais les poissons m’appellent Casque Brillant."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il mio casco brilla così tanto che i pesci lo usano come specchio."
+            "value" : "Mi chiamo Pixfin, ma i pesci mi chiamano Casco Luccicante."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ヘルメットがピカピカすぎて、魚が鏡にしてる。"
+            "value" : "名前は Pixfin。でも魚たちには「ピカピカヘルメット」って呼ばれてる。"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meu capacete brilha tanto que os peixes usam como espelho."
+            "value" : "Meu nome é Pixfin, mas os peixes me chamam de Capacete Brilhante."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "我的头盔太亮了，鱼都拿它当镜子。"
+            "value" : "我叫 Pixfin，可鱼儿们都叫我「亮亮头盔」。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "我的頭盔太亮了，魚都拿它當鏡子。"
+            "value" : "我叫 Pixfin，可魚兒們都叫我「亮亮頭盔」。"
           }
         }
       }
@@ -5582,91 +5582,91 @@
       }
     },
     "Diver.Line.Joke.27" : {
-      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader's companion creature (or says 'we'): warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. An ocean or diving pun, said when the reader taps the diver. Adapt the pun freely so it works as a joke in the language; keep it family-safe.",
+      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader's companion creature (or says 'we'): warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. An ocean or diving pun, said when the reader taps the diver. Adapt the pun freely so it works as a joke in the language; keep it family-safe. Pixfin is the diving buddy's own name (the app's name too): never translated, written in Latin letters in every language, and nothing may agree with it - no article, pronoun, adjective or participle that would give it a gender.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein schüchterner Kiesel träumt davon, mal ganz groß rauszukommen."
+            "value" : "Warum ich Pixfin heiße? Blubber heißt schon mein Stiefel."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A shy pebble’s dream? To be a little boulder."
+            "value" : "Why am I called Pixfin? Bubbles was taken. By my boot."
           }
         },
         "en-AU" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A shy pebble’s dream? To be a little boulder."
+            "value" : "Why am I called Pixfin? Bubbles was taken. By my boot."
           }
         },
         "en-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A shy pebble’s dream? To be a little boulder."
+            "value" : "Why am I called Pixfin? Bubbles was taken. By my boot."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A shy pebble’s dream? To be a little boulder."
+            "value" : "Why am I called Pixfin? Bubbles was taken. By my boot."
           }
         },
         "en-NZ" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A shy pebble’s dream? To be a little boulder."
+            "value" : "Why am I called Pixfin? Bubbles was taken. By my boot."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una piedrita tímida sueña con ser una gran roca."
+            "value" : "¿Por qué me llamo Pixfin? Porque Burbujas ya se lo puse a mi bota."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le rêve d’un caillou timide ? Devenir une rock star !"
+            "value" : "Pourquoi je m’appelle Pixfin ? Bulle, c’est déjà le nom de ma botte."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le rêve d’un caillou timide? Devenir une rock star!"
+            "value" : "Pourquoi je m’appelle Pixfin? Bulle, c’est déjà le nom de ma botte."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il sogno di un sassolino timido? Diventare una rock star!"
+            "value" : "Perché mi chiamo Pixfin? Bollicina è già il nome del mio stivale."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "内気な小石の夢は、ロックスターになること。"
+            "value" : "なんで Pixfin って名前かって？「ブクブク」はブーツが先に使ってたから。"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Qual o sonho de uma pedrinha tímida? Virar uma rock star!"
+            "value" : "Por que meu nome é Pixfin? Bolhinha já era o nome da minha bota."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "海星为什么那么亮？因为它是海里的明星！"
+            "value" : "我为什么叫 Pixfin？因为「泡泡」这个名字，早被我的靴子用了。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "海星為什麼那麼亮？因為牠是海裡的明星！"
+            "value" : "我為什麼叫 Pixfin？因為「泡泡」這個名字，早被我的靴子用了。"
           }
         }
       }
@@ -7832,91 +7832,91 @@
       }
     },
     "Diver.Line.Story.01 %@" : {
-      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader's companion creature (or says 'we'): warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. One part of a 14-part story told one part per daily visit, in order; it must also make sense read alone. %@ is the name the reader gave their companion creature (a proper noun), drawn in the accent colour; no adjective or article that agrees with it.",
+      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader's companion creature (or says 'we'): warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. One part of a 14-part story told one part per daily visit, in order; it must also make sense read alone. %@ is the name the reader gave their companion creature (a proper noun), drawn in the accent colour; no adjective or article that agrees with it. Pixfin is the diving buddy's own name (the app's name too): never translated, written in Latin letters in every language, and nothing may agree with it - no article, pronoun, adjective or participle that would give it a gender.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hi %@! Mein erster echter Tauchgang, und mein Helm sitzt verkehrt herum."
+            "value" : "Hi %@! Ich bin’s, Pixfin. Erster echter Tauchgang, Helm verkehrt herum!"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hi %@! My first real dive, and my helmet’s on backwards."
+            "value" : "Hi %@! It’s me, Pixfin. First real dive, helmet on backwards!"
           }
         },
         "en-AU" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hi %@! My first real dive, and my helmet’s on backwards."
+            "value" : "Hi %@! It’s me, Pixfin. First real dive, helmet on backwards!"
           }
         },
         "en-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hi %@! My first real dive, and my helmet’s on backwards."
+            "value" : "Hi %@! It’s me, Pixfin. First real dive, helmet on backwards!"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hi %@! My first real dive, and my helmet’s on backwards."
+            "value" : "Hi %@! It’s me, Pixfin. First real dive, helmet on backwards!"
           }
         },
         "en-NZ" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hi %@! My first real dive, and my helmet’s on backwards."
+            "value" : "Hi %@! It’s me, Pixfin. First real dive, helmet on backwards!"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¡Hola, %@! Mi primera inmersión de verdad, y llevo el casco al revés."
+            "value" : "¡Hola, %@! Soy yo, Pixfin. Primera inmersión de verdad y con el casco al revés."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Salut %@ ! Ma première vraie plongée, et mon casque est à l’envers."
+            "value" : "Salut %@ ! C’est moi, Pixfin. Première vraie plongée, casque à l’envers !"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Salut %@! Ma première vraie plongée, et mon casque est à l’envers."
+            "value" : "Salut %@! C’est moi, Pixfin. Première vraie plongée, casque à l’envers!"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ciao %@! La mia prima vera immersione, e ho il casco al contrario."
+            "value" : "Ciao %@! Sono io, Pixfin. Prima vera immersione, casco al contrario!"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "やあ、%@！初めての本格ダイビング。ヘルメットが後ろ前だ！"
+            "value" : "やあ、%@！Pixfin だよ。初めての本格ダイビングで、ヘルメットが後ろ前！"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oi, %@! Meu primeiro mergulho de verdade, e o capacete está ao contrário."
+            "value" : "Oi, %@! Sou eu, Pixfin. Primeiro mergulho de verdade, capacete ao contrário!"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "嗨，%@！我第一次真正潜水，头盔还戴反了。"
+            "value" : "嗨，%@！是我，Pixfin。第一次真正潜水，头盔还戴反了。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "嗨，%@！我第一次真正潛水，頭盔還戴反了。"
+            "value" : "嗨，%@！是我，Pixfin。第一次真正潛水，頭盔還戴反了。"
           }
         }
       }
@@ -8102,91 +8102,91 @@
       }
     },
     "Diver.Line.Story.04 %@" : {
-      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader's companion creature (or says 'we'): warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. One part of a 14-part story told one part per daily visit, in order; it must also make sense read alone. %@ is the name the reader gave their companion creature (a proper noun), drawn in the accent colour; no adjective or article that agrees with it.",
+      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader's companion creature (or says 'we'): warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. One part of a 14-part story told one part per daily visit, in order; it must also make sense read alone. %@ is the name the reader gave their companion creature (a proper noun), drawn in the accent colour; no adjective or article that agrees with it. Pixfin is the diving buddy's own name (the app's name too): never translated, written in Latin letters in every language, and nothing may agree with it - no article, pronoun, adjective or participle that would give it a gender.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seite vier meines Tauchtagebuchs: %@ hat zurückgewinkt!"
+            "value" : "Liebes Tagebuch, heute hat %@ zurückgewinkt! Liebe Grüße, Pixfin."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Page four of my dive diary: %@ waved back!"
+            "value" : "Dear diary, today %@ waved back! Love, Pixfin."
           }
         },
         "en-AU" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Page four of my dive diary: %@ waved back!"
+            "value" : "Dear diary, today %@ waved back! Love, Pixfin."
           }
         },
         "en-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Page four of my dive diary: %@ waved back!"
+            "value" : "Dear diary, today %@ waved back! Love, Pixfin."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Page four of my dive diary: %@ waved back!"
+            "value" : "Dear diary, today %@ waved back! Love, Pixfin."
           }
         },
         "en-NZ" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Page four of my dive diary: %@ waved back!"
+            "value" : "Dear diary, today %@ waved back! Love, Pixfin."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Página cuatro de mi diario de buceo: ¡%@ me devolvió el saludo!"
+            "value" : "Querido diario: ¡hoy %@ me devolvió el saludo! Con cariño, Pixfin."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Page quatre de mon journal de plongée : %@ m’a fait coucou !"
+            "value" : "Cher journal, aujourd’hui %@ m’a fait coucou ! Bisous, Pixfin."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Page quatre de mon journal de plongée : %@ m’a fait coucou!"
+            "value" : "Cher journal, aujourd’hui %@ m’a fait coucou! Bisous, Pixfin."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pagina quattro del mio diario d’immersione: %@ mi ha salutato!"
+            "value" : "Caro diario, oggi %@ mi ha salutato! Un abbraccio, Pixfin."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ダイビング日記、4ページ目。%@が手をふり返してくれた！"
+            "value" : "ダイビング日記。今日、%@が手をふり返してくれた！Pixfin より"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Página quatro do meu diário de mergulho: %@ acenou de volta!"
+            "value" : "Querido diário, hoje %@ acenou de volta! Com carinho, Pixfin."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "潜水日记第四页：%@ 冲我挥手了！"
+            "value" : "亲爱的日记：今天 %@ 冲我挥手了！Pixfin 敬上"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "潛水日記第四頁：%@ 衝我揮手了！"
+            "value" : "親愛的日記：今天 %@ 衝我揮手了！Pixfin 敬上"
           }
         }
       }
@@ -8912,91 +8912,91 @@
       }
     },
     "Diver.Line.Story.13 %@" : {
-      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader's companion creature (or says 'we'): warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. One part of a 14-part story told one part per daily visit, in order; it must also make sense read alone. %@ is the name the reader gave their companion creature (a proper noun), drawn in the accent colour; no adjective or article that agrees with it.",
+      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader's companion creature (or says 'we'): warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. One part of a 14-part story told one part per daily visit, in order; it must also make sense read alone. %@ is the name the reader gave their companion creature (a proper noun), drawn in the accent colour; no adjective or article that agrees with it. Pixfin is the diving buddy's own name (the app's name too): never translated, written in Latin letters in every language, and nothing may agree with it - no article, pronoun, adjective or participle that would give it a gender.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lampentest, %@! Blink, blink. Das heißt Hallo auf Taucherisch."
+            "value" : "Lampentest, %@! Blink, blink. Das heißt Hallo auf Pixfin-Sprache."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lamp check, %@! Flash, flash. That means hello in diver."
+            "value" : "Lamp check, %@! Flash, flash. That’s Pixfin for hello."
           }
         },
         "en-AU" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lamp check, %@! Flash, flash. That means hello in diver."
+            "value" : "Lamp check, %@! Flash, flash. That’s Pixfin for hello."
           }
         },
         "en-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lamp check, %@! Flash, flash. That means hello in diver."
+            "value" : "Lamp check, %@! Flash, flash. That’s Pixfin for hello."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lamp check, %@! Flash, flash. That means hello in diver."
+            "value" : "Lamp check, %@! Flash, flash. That’s Pixfin for hello."
           }
         },
         "en-NZ" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lamp check, %@! Flash, flash. That means hello in diver."
+            "value" : "Lamp check, %@! Flash, flash. That’s Pixfin for hello."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¡Prueba de luces, %@! Flash, flash. Eso es «hola» en idioma buzo."
+            "value" : "¡Prueba de luces, %@! Flash, flash. Eso es «hola» en idioma Pixfin."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Test des lampes, %@ ! Flash, flash. Ça veut dire bonjour en plongeur."
+            "value" : "Test des lampes, %@ ! Flash, flash. Ça veut dire bonjour en langue Pixfin."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Test des lampes, %@! Flash, flash. Ça veut dire bonjour en plongeur."
+            "value" : "Test des lampes, %@! Flash, flash. Ça veut dire bonjour en langue Pixfin."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prova luci, %@! Flash, flash. Vuol dire ciao in lingua sub."
+            "value" : "Prova luci, %@! Flash, flash. Vuol dire ciao in lingua Pixfin."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ライトチェック、%@！ピカッ、ピカッ。ダイバー語で「こんにちは」だよ。"
+            "value" : "ライトチェック、%@！ピカッ、ピカッ。Pixfin 語で「こんにちは」だよ。"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Teste da lanterna, %@! Pisca, pisca. Isso é oi na língua dos mergulhadores."
+            "value" : "Teste da lanterna, %@! Pisca, pisca. Isso é oi na língua Pixfin."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@，检查灯光！闪，闪。这是潜水员语的「你好」。"
+            "value" : "%@，检查灯光！闪，闪。这是 Pixfin 语的「你好」。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@，檢查燈光！閃，閃。這是潛水員語的「你好」。"
+            "value" : "%@，檢查燈光！閃，閃。這是 Pixfin 語的「你好」。"
           }
         }
       }
@@ -11702,91 +11702,91 @@
       }
     },
     "Hi %@! I’m your new diving buddy." : {
-      "comment" : "The diving buddy's first line, on the onboarding page 'Meet your diving buddy': a cartoon diver in a helmet says it, the words appearing one at a time beside it. %@ is the name the reader just gave their companion creature (a proper noun), drawn in the accent colour; no adjective or article that agrees with it. Friendly and short: it is a greeting, not an explanation.",
+      "comment" : "The diving buddy's first line, on the onboarding page 'Meet Pixfin': a cartoon diver in a helmet says it, the words appearing one at a time beside it. The key is frozen; the English is 'Hi %@! I’m Pixfin, your diving buddy.' %@ is the name the reader just gave their companion creature (a proper noun), drawn in the accent colour; no adjective or article that agrees with it. Pixfin is the diving buddy's own name (the app's name too): never translated, written in Latin letters in every language, and nothing may agree with it - no article, pronoun, adjective or participle that would give it a gender, so use a word for 'diving buddy' with a fixed grammatical gender that fits anybody (German 'Tauchbegleitung', Spanish 'pareja de buceo', French 'binôme de plongée', Portuguese 'dupla de mergulho'), or say it another way (Italian 'e mi immergo con te'). Keep it clear that Pixfin is the buddy and %@ the companion. Friendly and short: it is a greeting, not an explanation.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hallo %@! Ich bin dein neuer Tauchbuddy."
+            "value" : "Hallo %@! Ich bin Pixfin, deine Tauchbegleitung."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hi %@! I’m your new diving buddy."
+            "value" : "Hi %@! I’m Pixfin, your diving buddy."
           }
         },
         "en-AU" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hi %@! I’m your new diving buddy."
+            "value" : "Hi %@! I’m Pixfin, your diving buddy."
           }
         },
         "en-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hi %@! I’m your new diving buddy."
+            "value" : "Hi %@! I’m Pixfin, your diving buddy."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hi %@! I’m your new diving buddy."
+            "value" : "Hi %@! I’m Pixfin, your diving buddy."
           }
         },
         "en-NZ" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hi %@! I’m your new diving buddy."
+            "value" : "Hi %@! I’m Pixfin, your diving buddy."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¡Hola, %@! Soy tu nuevo compañero de buceo."
+            "value" : "¡Hola, %@! Soy Pixfin, tu pareja de buceo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Salut %@ ! Je suis ton nouveau binôme de plongée."
+            "value" : "Salut %@ ! Je suis Pixfin, ton binôme de plongée."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Salut %@! Je suis ton nouveau binôme de plongée."
+            "value" : "Salut %@! Je suis Pixfin, ton binôme de plongée."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ciao %@! Sono il tuo nuovo compagno di immersione."
+            "value" : "Ciao %@! Sono Pixfin e mi immergo con te."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "こんにちは、%@！きみの新しいダイビング仲間だよ。"
+            "value" : "こんにちは、%@！Pixfin だよ。きみのダイビング仲間なんだ。"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oi, %@! Sou seu novo parceiro de mergulho."
+            "value" : "Oi, %@! Sou Pixfin, sua dupla de mergulho."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你好，%@！我是你的新潜水伙伴。"
+            "value" : "你好，%@！我是 Pixfin，你的潜水伙伴。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你好，%@！我是你的新潛水夥伴。"
+            "value" : "你好，%@！我是 Pixfin，你的潛水夥伴。"
           }
         }
       }
@@ -11971,92 +11971,92 @@
         }
       }
     },
-    "Your diving buddy says: %@" : {
-      "comment" : "VoiceOver only: read for the line the cartoon diving buddy says beside it on screen. %@ is the whole line, already translated.",
+    "Pixfin says: %@" : {
+      "comment" : "VoiceOver only: read for the line the cartoon diving buddy, Pixfin, says beside it on screen. %@ is the whole line, already translated. Pixfin is the buddy's own name: never translated, and nothing may agree with it.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein Tauchbuddy sagt: %@"
+            "value" : "Pixfin sagt: %@"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your diving buddy says: %@"
+            "value" : "Pixfin says: %@"
           }
         },
         "en-AU" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your diving buddy says: %@"
+            "value" : "Pixfin says: %@"
           }
         },
         "en-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your diving buddy says: %@"
+            "value" : "Pixfin says: %@"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your diving buddy says: %@"
+            "value" : "Pixfin says: %@"
           }
         },
         "en-NZ" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your diving buddy says: %@"
+            "value" : "Pixfin says: %@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu compañero de buceo dice: %@"
+            "value" : "Pixfin dice: %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ton binôme de plongée dit : %@"
+            "value" : "Pixfin dit : %@"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ton binôme de plongée dit : %@"
+            "value" : "Pixfin dit : %@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il tuo compagno di immersione dice: %@"
+            "value" : "Pixfin dice: %@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ダイビング仲間：「%@」"
+            "value" : "Pixfin：「%@」"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seu parceiro de mergulho diz: %@"
+            "value" : "Pixfin diz: %@"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的潜水伙伴说：%@"
+            "value" : "Pixfin 说：%@"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的潛水夥伴說：%@"
+            "value" : "Pixfin 說：%@"
           }
         }
       }
