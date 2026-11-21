@@ -582,68 +582,6 @@ struct TankFeatureTests {
         #expect(QuickStatPillsView.splitIndex(widths: widths, spacing: 10) == expected)
     }
 
-    /// The rule the single-row arrangement is gated on: **the pills must fit inside
-    /// half the row.** `ViewThatFits` picks a branch on its ideal width, so claiming
-    /// twice the block's own width is how that arrangement declines any row it cannot
-    /// have half of - stated here as the invariant it is, independent of any canvas.
-    ///
-    /// Widths are the shipped blocks: two circles (86 pt) on the completed screen, and the
-    /// active tank's three pills with no reminder on (134) and with one (148), plus a bound on
-    /// either side.
-    @Test(
-        "a row the single arrangement accepts holds the pills in half of it",
-        arguments: [38.0, 86, 134, 148, 516] as [CGFloat]
-    )
-    func pillsNeverCrossHalfOfAnAcceptedRow(pills: CGFloat) {
-        // Across every name length the row can meet, from empty to longer than the
-        // pills themselves - the half must hold whichever term is binding.
-        for text in [0.0, 52, 163, 400] as [CGFloat] {
-            let ideal = HalvedPillRow.idealWidth(text: text, pills: pills, spacing: 10)
-            #expect(pills <= ideal / 2)
-        }
-    }
-
-    /// What the half rule resolves to on the canvases that ship, at the default type size.
-    /// A branch is taken when its ideal width is inside the row's, and the row is the screen
-    /// minus the floating chrome's two 20 pt insets.
-    ///
-    /// The active tank's block is 148 pt, 134 with no reminder on, so it clears half of every
-    /// phone row: one row everywhere, where the old four pills (196 pt, with the Stats pill)
-    /// put every phone but the widest in the grid. The completed screen's two circles are
-    /// 86 pt. The grid is now what large type steps down to, which the last case stands in
-    /// for: a block past half the row. Nothing is special-cased - it all falls out of the same
-    /// comparison, which is the reason the rule is stated over widths rather than as a
-    /// size-class check.
-    @Test(
-        "the half rule puts the active tank in one row on every phone",
-        arguments: [
-            // row width, pills width, is the single row taken
-            (335.0, 148.0, true),    // 375 pt phone, a reminder on
-            (335.0, 134.0, true),    // 375 pt phone, no reminder on
-            (400.0, 148.0, true),    // 440 pt phone - the widest shipping
-            (984.0, 148.0, true),    // iPad portrait
-            (335.0, 86.0, true),     // completed screen, narrowest phone
-            (335.0, 196.0, false),   // a block past half the row, as large type makes one
-        ] as [(CGFloat, CGFloat, Bool)]
-    )
-    func halfRuleArrangementPerCanvas(row: CGFloat, pills: CGFloat, takesSingleRow: Bool) {
-        // "Guppy" - short enough that the pills are the binding term, which is what
-        // this rule is about. A long name can still force the step down on its own.
-        let ideal = HalvedPillRow.idealWidth(text: 52, pills: pills, spacing: 10)
-        #expect((ideal <= row) == takesSingleRow)
-    }
-
-    /// The name's own term binds again now that three pills leave it room to: on the
-    /// narrowest phone the single row gives the name 177 pt beside the 148 pt block, so a
-    /// longer one takes the header down to the grid, where it has 225, rather than being
-    /// squeezed into what is left.
-    @Test("a long name steps the header down to the grid on the narrowest phone")
-    func longNameStepsDownToTheGrid() {
-        let row: CGFloat = 335
-        #expect(HalvedPillRow.idealWidth(text: 177, pills: 148, spacing: 10) <= row)
-        #expect(HalvedPillRow.idealWidth(text: 200, pills: 148, spacing: 10) > row)
-    }
-
     /// The cohort split. Under the hard paywall a `tank_viewed` with
     /// `is_premium: false` is somebody inside their grace, seeing out the tank
     /// they were already running - nobody else reaches this screen without
@@ -3086,7 +3024,7 @@ struct TankFeatureTests {
     // MARK: - Reaction sound effects
 
     @Test("a creature reaction plays its one-shot effect when the scene is audible")
-    func reactionPlaysSoundEffectWhenAudible() async {
+    func reactionPlaysSoundEffectWhenAudible() async throws {
         let active = Self.activeTank()
         let sfx = RecordingSoundEffectService()
         let store = Self.makeStore(
@@ -3104,13 +3042,14 @@ struct TankFeatureTests {
             $0.isSceneVisible = true
             $0.audioJourneyID = active.journeyID
         }
-        // Double-tap is the one deterministic reaction (.fart) — no RNG needed;
-        // it flips `simulation.activeReaction`, which the Tank `onChange` hook
-        // turns into a one-shot play.
+        // A double tap picks a reaction (from the store's seeded generator) and
+        // flips `simulation.activeReaction`, which the Tank `onChange` hook turns
+        // into a one-shot play of that reaction's own cue.
         await store.send(.simulation(.creatureDoubleTapped))
+        let reaction = try #require(store.state.simulation.activeReaction)
         await store.finish()
 
-        #expect(await sfx.calls == [.play(name: "reaction-fart")])
+        #expect(await sfx.calls == [.play(name: reaction.soundEffectName)])
     }
 
     @Test("a creature reaction is silent when sound is off")
@@ -4237,7 +4176,8 @@ extension TankFeatureTests {
         await clock.advance(by: TankFeature.diverArrival)
         await store.receive(\.diverArrived)
 
-        await clock.advance(by: Self.diverReadingWait(hello.line))
+        let helloLine = try await Self.readHelloAnnouncement(store, clock: clock)
+        await clock.advance(by: Self.diverReadingWait(helloLine))
         await store.receive(\.diverDepartureDue)
         let offer = try #require(store.state.diverVisit)
         #expect(offer.id == hello.id, "the same buddy, staying rather than rising again")
@@ -4995,7 +4935,7 @@ extension TankFeatureTests {
             // CreatureSimulation timer deterministically.
             $0.continuousClock      = continuousClock
             // Seeded rather than left unset: a completed tank's celebration beat
-            // and a single tap on the creature both pick a reaction at random,
+            // and a double tap on the creature both pick a reaction at random,
             // and the unset dependency records an issue the moment it is read.
             // Most completion tests stop the beat with Reduce Motion before its
             // first pick, but `completedTankSilencesThunder` cannot - Reduce
@@ -5498,6 +5438,41 @@ extension TankFeatureTests {
         return .seconds(reading + TankFeature.diverHold)
     }
 
+    /// The day's hello opens on this for the fixture tank: its day (it started the day before
+    /// `fixedNow`) and its first stage, in English.
+    fileprivate static var helloAnnouncement: DiverLine {
+        .dayAndStage(
+            day: TankDayCounter.dayNumber(startedAt: activeTank().startedAt, now: fixedNow),
+            name: "Goldie",
+            stage: "Hatchling"
+        )
+    }
+
+    /// Reads the day's opening announcement out: the hello's visit, talking, holds it for its
+    /// reading time, then says its hello in place. Returns the hello it moved on to.
+    @discardableResult
+    fileprivate static func readHelloAnnouncement(
+        _ store: TestStoreOf<TankFeature>,
+        clock: TestClock<Duration>,
+        sourceLocation: SourceLocation = #_sourceLocation
+    ) async throws -> DiverLine {
+        let visit = try #require(store.state.diverVisit, sourceLocation: sourceLocation)
+        guard case .dayAndStage = visit.line else {
+            Issue.record("the hello should open on the day and the stage", sourceLocation: sourceLocation)
+            return visit.line
+        }
+        let hello = try #require(visit.nextLine, sourceLocation: sourceLocation)
+        await clock.advance(by: diverReadingWait(visit.line))
+        await store.receive(\.diverDepartureDue)
+        #expect(store.state.diverVisit?.id == visit.id, "the same visit", sourceLocation: sourceLocation)
+        #expect(store.state.diverVisit?.moment == .hello, sourceLocation: sourceLocation)
+        #expect(store.state.diverVisit?.line == hello, sourceLocation: sourceLocation)
+        #expect(store.state.diverVisit?.nextLine == nil, sourceLocation: sourceLocation)
+        #expect(store.state.diverVisit?.phase == .talking, sourceLocation: sourceLocation)
+        #expect(store.state.diverVisit?.isDepartureScheduled == true, sourceLocation: sourceLocation)
+        return hello
+    }
+
     /// The hello story's first part, as a buddy that has said nothing yet tells it. The story
     /// names only the companion and draws on no chance, so any seed gives the same pick.
     fileprivate static func firstHello(history: DiverLineHistory = .fresh) -> DiverPick {
@@ -5510,10 +5485,11 @@ extension TankFeatureTests {
         )
     }
 
-    /// The whole hello: the first look of the day brings it, the diver rises, its line is read
-    /// and held, and it ducks away - with the story's first part written to the persisted
-    /// history, the day written down, and one `diver_visit_shown` and nothing else reported.
-    @Test("the first look of the day brings the buddy's hello: it rises, reads its line, holds it and ducks away")
+    /// The whole hello: the first look of the day brings it, the diver rises, says what day it is
+    /// and the creature's stage, then its hello line, each read and held, and ducks away - with
+    /// the story's first part written to the persisted history, the day written down, and one
+    /// `diver_visit_shown` and nothing else reported.
+    @Test("the first look of the day brings the buddy's hello: it rises, says the day and the stage, then its hello, and ducks away")
     func helloVisitsOnTheFirstLookOfTheDay() async throws {
         let recorder = RecordingAnalyticsProvider()
         let clock = TestClock()
@@ -5536,7 +5512,8 @@ extension TankFeatureTests {
         #expect(visit.phase == .arriving)
         #expect(visit.pose == .wave)
         #expect(visit.expression == .happy)
-        #expect(visit.line == first.line)
+        #expect(visit.line == Self.helloAnnouncement)
+        #expect(visit.nextLine == first.line)
         #expect(history.wrappedValue == first.history)
         #expect(store.state.diverHelloDay == Self.buddyToday.compactValue)
         await store.receive(\.diverVisitShown)
@@ -5545,6 +5522,10 @@ extension TankFeatureTests {
         await store.receive(\.diverArrived)
         #expect(store.state.diverVisit?.phase == .talking)
         #expect(store.state.diverVisit?.isDepartureScheduled == true)
+
+        // The announcement first, then the hello in place.
+        let hello = try await Self.readHelloAnnouncement(store, clock: clock)
+        #expect(hello == first.line)
 
         // Up for as long as the line takes to read and the hold after it, and no shorter.
         let wait = Self.diverReadingWait(first.line)
@@ -5713,14 +5694,16 @@ extension TankFeatureTests {
         let visit = try #require(store.state.diverVisit)
         #expect(visit.moment == .hello)
         #expect(visit.pose == .wave)
-        #expect(visit.line == .stepsAccessNeeded(name: "Goldie"))
+        #expect(visit.line == Self.helloAnnouncement)
+        #expect(visit.nextLine == .stepsAccessNeeded(name: "Goldie"))
         #expect(history.wrappedValue == .fresh)
         #expect(store.state.diverHelloDay == Self.buddyToday.compactValue)
         await store.receive(\.diverVisitShown)
 
         await clock.advance(by: TankFeature.diverArrival)
         await store.receive(\.diverArrived)
-        await clock.advance(by: Self.diverReadingWait(visit.line))
+        let hello = try await Self.readHelloAnnouncement(store, clock: clock)
+        await clock.advance(by: Self.diverReadingWait(hello))
         await store.receive(\.diverDepartureDue)
         await clock.advance(by: TankFeature.diverDeparture)
         await store.receive(\.diverLeft)
@@ -5754,8 +5737,8 @@ extension TankFeatureTests {
 
         await store.send(.sceneVisibilityChanged(true))
         let second = Self.firstHello(history: told)
-        #expect(store.state.diverVisit?.line == second.line)
-        #expect(store.state.diverVisit?.line != Self.firstHello().line)
+        #expect(store.state.diverVisit?.nextLine == second.line)
+        #expect(store.state.diverVisit?.nextLine != Self.firstHello().line)
         #expect(store.state.diverLineHistory == second.history)
         #expect(store.state.diverLineHistory.storyPartsTold == 2)
 
@@ -5837,6 +5820,8 @@ extension TankFeatureTests {
         #expect(goal.id == hello.id)
         #expect(goal.moment == .goalMet)
         #expect(goal.line != hello.line)
+        // The high five is said instead of the day's announcement and hello, not before either.
+        #expect(goal.nextLine == nil)
         await store.receive(\.simulation.dailyWalkMet)
 
         await clock.advance(by: .seconds(60))
@@ -6016,29 +6001,6 @@ extension TankFeatureTests {
         ])
     }
 
-    /// The weather sky's name row steps aside for the buddy from its arrival until it starts to
-    /// leave, so the row fades back in as the diver ducks away.
-    @Test("the name row steps aside for the buddy until it starts to leave")
-    func nameRowStepsAsideForTheBuddy() {
-        var state = Self.makeStore(currentTank: Self.activeTank()).state
-        #expect(state.diverHidesNameRow == false)
-
-        for phase in [TankFeature.DiverVisit.Phase.arriving, .talking] {
-            state.diverVisit = TankFeature.DiverVisit(
-                id: 1,
-                tankID: Self.tankID,
-                moment: .hello,
-                line: .greeting,
-                phase: phase,
-                isDepartureScheduled: true
-            )
-            #expect(state.diverHidesNameRow)
-        }
-
-        state.diverVisit?.phase = .leaving
-        #expect(state.diverHidesNameRow == false)
-    }
-
     /// A buddy on screen when the tank completes - a stage-up's, at the last stage - turns to
     /// the completion in place rather than leaving and coming back.
     @Test("a buddy already on screen when the tank completes turns to the completion in place")
@@ -6097,7 +6059,7 @@ extension TankFeatureTests {
         await store.receive(\.diverVisitShown)
         await clock.advance(by: TankFeature.diverArrival)
         await store.receive(\.diverArrived)
-        let hello = try #require(store.state.diverVisit).line
+        let hello = try await Self.readHelloAnnouncement(store, clock: clock)
 
         await clock.advance(by: Self.diverReadingWait(hello) - .milliseconds(100))
         await store.send(.diverTapped)
@@ -6133,6 +6095,51 @@ extension TankFeatureTests {
             .track(.init(id: .diverLineTapped, properties: Self.diverPayload("hello"))),
             .track(.init(id: .diverLineTapped, properties: Self.diverPayload("tapped"))),
         ])
+    }
+
+    /// A tap while the buddy announces the day and the stage moves straight on to its hello,
+    /// which gets its own time to be read, rather than drawing a joke in front of it.
+    @Test("a tap on the day's announcement moves on to the hello")
+    func tapOnTheAnnouncementMovesOnToTheHello() async throws {
+        let recorder = RecordingAnalyticsProvider()
+        let clock = TestClock()
+        let history = Shared(value: DiverLineHistory.fresh)
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            diverHelloDay: 0,
+            diverLineHistoryShared: history,
+            healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 1_000)),
+            continuousClock: clock,
+            recorder: recorder,
+            configureState: { _ = $0.reduce(canReadSteps: true) }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.sceneVisibilityChanged(true))
+        await store.receive(\.diverVisitShown)
+        await clock.advance(by: TankFeature.diverArrival)
+        await store.receive(\.diverArrived)
+        let visit = try #require(store.state.diverVisit)
+        #expect(visit.line == Self.helloAnnouncement)
+        let hello = try #require(visit.nextLine)
+
+        await clock.advance(by: .milliseconds(500))
+        await store.send(.diverTapped)
+        #expect(store.state.diverVisit?.line == hello)
+        #expect(store.state.diverVisit?.nextLine == nil)
+        // No tap line drawn: the hello was already picked.
+        #expect(history.wrappedValue.linesToday == 0)
+
+        // The hello's own reading time, from the tap.
+        await clock.advance(by: Self.diverReadingWait(hello) - .milliseconds(50))
+        await store.skipReceivedActions()
+        #expect(store.state.diverVisit?.phase == .talking)
+        await clock.advance(by: .milliseconds(50))
+        await store.receive(\.diverDepartureDue)
+        #expect(store.state.diverVisit?.phase == .leaving)
+        await clock.advance(by: TankFeature.diverDeparture)
+        await store.receive(\.diverLeft)
+        await store.finish()
     }
 
     /// The diver is always on the tank: a tap on it at rest, between visits, begins a `tapped`

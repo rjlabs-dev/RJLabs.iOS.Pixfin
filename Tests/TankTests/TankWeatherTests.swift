@@ -580,19 +580,19 @@ struct TankWeatherTests {
         #expect(await recorder.commands == [.track(.init(id: .tankForecastOpened, properties: state.creatureContext))])
     }
 
-    @Test("A creature tap still preserves a reaction that is already playing")
-    func creatureTapStillReacts() async {
+    @Test("A creature double tap still preserves a reaction that is already playing")
+    func creatureDoubleTapStillReacts() async {
         var state = Self.skyState()
         state.simulation.activeReaction = .loop
         let recorder = RecordingAnalyticsProvider()
         let store = Self.store(state: state, recorder: recorder)
-        await store.send(.simulation(.creatureTapped))
+        await store.send(.simulation(.creatureDoubleTapped))
         await store.finish()
         #expect(store.state.simulation.activeReaction == .loop)
         let commands = await recorder.commands
         #expect(commands.count == 1)
-        if case let .track(event)? = commands.first { #expect(event.id == .tankCreatureTapped) }
-        else { Issue.record("Expected the creature tap event") }
+        if case let .track(event)? = commands.first { #expect(event.id == .tankCreatureDoubleTapped) }
+        else { Issue.record("Expected the creature double-tap event") }
     }
 
     @Test("Water bounds set the swim centre, reject inverted bounds, and clear in the old layout")

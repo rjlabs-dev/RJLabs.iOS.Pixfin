@@ -83,7 +83,7 @@ struct UITestLaunchArgumentTests {
         [
             .uiTestRun, .completeOnboarding, .seedActiveTank, .seedNearCompleteTank,
             .fillCurrentTank,
-            .creatureLongPressAnywhere, .emptyGallery, .premiumEntitlement,
+            .creatureTouchAnywhere, .emptyGallery, .premiumEntitlement,
             .freeTierSubscriptionMock, .restorePremiumSubscriptionMock,
             .failingPurchaseSubscriptionMock, .failingProductLoadSubscriptionMock,
             .denyPermissions, .notificationsNotDetermined,

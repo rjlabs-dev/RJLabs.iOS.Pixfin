@@ -181,6 +181,96 @@
         }
       }
     },
+    "Day %lld with %@! Stage: %@." : {
+      "comment" : "The diving buddy's daily announcement on the tank, said just before its hello: a cartoon diver peeking over the steps panel says it, the words appearing one at a time beside it. %1$lld is the day of the tank (1 on the day it started). %2$@ is the name the reader gave their companion creature (a proper noun), drawn in the accent colour; no adjective or article that agrees with it. %3$@ is the companion's current growth stage's display name, already translated (such as 'Juvenile' or 'Fry'), drawn in the accent colour; it stands alone as a label, with no article. Cheerful, short.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tag %1$lld mit %2$@! Phase: %3$@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Day %1$lld with %2$@! Stage: %3$@."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Day %1$lld with %2$@! Stage: %3$@."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Day %1$lld with %2$@! Stage: %3$@."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Day %1$lld with %2$@! Stage: %3$@."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Day %1$lld with %2$@! Stage: %3$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Día %1$lld con %2$@! Etapa: %3$@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jour %1$lld avec %2$@ ! Stade : %3$@."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jour %1$lld avec %2$@! Stade : %3$@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giorno %1$lld con %2$@! Fase: %3$@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@といっしょに%1$lld日目！ステージ：%3$@。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dia %1$lld com %2$@! Fase: %3$@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "和%2$@在一起的第 %1$lld 天！阶段：%3$@。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "和%2$@在一起的第 %1$lld 天！階段：%3$@。"
+          }
+        }
+      }
+    },
     "Diver.Line.Completed.01 %@" : {
       "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader's companion creature (or says 'we'): warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. Said when the companion is fully grown, for its graduation picture: proud. %@ is the name the reader gave their companion creature (a proper noun), drawn in the accent colour; no adjective or article that agrees with it.",
       "extractionState" : "manual",

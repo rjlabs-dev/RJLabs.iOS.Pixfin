@@ -38,7 +38,10 @@ final class TankUITests: PixfinUITestCase {
         launch(onboardingSeen: true, seedActiveTank: true, denyPermissions: true, weatherCondition: "clear")
         XCTAssertTrue(element(AccessibilityID.Tank.root).waitForExistence(timeout: 5))
         XCTAssertFalse(element(AccessibilityID.Tank.weatherReadout).exists)
-        XCTAssertTrue(element(AccessibilityID.Tank.creatureName).exists)
+        XCTAssertTrue(element(AccessibilityID.Tank.creatureScene).exists)
+        // The name and day line are gone from the tank: the creature's name is the scene's
+        // label, and the buddy's hello says the day.
+        XCTAssertFalse(element(AccessibilityID.Tank.creatureName).exists)
         XCTAssertTrue(element(AccessibilityID.Tank.soundToggle).isHittable)
     }
 
@@ -87,10 +90,10 @@ final class TankUITests: PixfinUITestCase {
     }
 
     /// A bubble hold leaves the user on the tank.
-    /// The scene's hit-test is relaxed (`longPressAnywhere`) so the press needn't land on the
+    /// The scene's hit-test is relaxed (`touchAnywhere`) so the press needn't land on the
     /// drifting creature node.
     func testLongPressCreatureKeepsTankVisible() {
-        launchActiveTank(longPressAnywhere: true)
+        launchActiveTank(touchAnywhere: true)
 
         let scene = element(AccessibilityID.Tank.creatureScene)
         XCTAssertTrue(scene.waitForExistence(timeout: 5), "Creature scene missing")
@@ -100,15 +103,16 @@ final class TankUITests: PixfinUITestCase {
         XCTAssertFalse(element(AccessibilityID.CreatureDetail.root).exists)
     }
 
-    /// Tapping the creature's name opens its detail sheet.
-    func testTapCreatureNameOpensDetailAndCloses() {
-        launchActiveTank()
+    /// A single tap on the creature opens its detail sheet. The scene's hit-test is relaxed
+    /// (`touchAnywhere`) so the tap needn't land on the drifting creature node.
+    func testTapCreatureOpensDetailAndCloses() {
+        launchActiveTank(touchAnywhere: true)
 
-        tapAny(AccessibilityID.Tank.creatureName)
+        tapCreature()
 
         let detail = element(AccessibilityID.CreatureDetail.root)
         XCTAssertTrue(detail.waitForExistence(timeout: 5),
-                      "Tapping the creature name did not present the creature detail")
+                      "Tapping the creature did not present the creature detail")
 
         app.buttons[AccessibilityID.CreatureDetail.close].tap()
         XCTAssertTrue(detail.waitForNonExistence(timeout: 5),
@@ -119,9 +123,9 @@ final class TankUITests: PixfinUITestCase {
     /// renaming it and tapping the X (which commits the edit to `currentTank.companionName` —
     /// swipe-down would discard it) then reopening shows the new name in the field.
     func testRenameCreaturePersists() {
-        launchActiveTank()
+        launchActiveTank(touchAnywhere: true)
 
-        tapAny(AccessibilityID.Tank.creatureName)
+        tapCreature()
         let field = app.textFields[AccessibilityID.CreatureDetail.nameField]
         XCTAssertTrue(field.waitForExistence(timeout: 5), "Name field missing in the detail sheet")
         // Double-tap selects the current single-word name ("Goldie"); typing replaces it — robust
@@ -135,7 +139,7 @@ final class TankUITests: PixfinUITestCase {
                       "Close did not dismiss the detail")
 
         // Reopen — the committed name should be reflected in the field.
-        tapAny(AccessibilityID.Tank.creatureName)
+        tapCreature()
         let renamed = app.textFields[AccessibilityID.CreatureDetail.nameField]
         XCTAssertTrue(renamed.waitForExistence(timeout: 5), "Name field missing on reopen")
         let showsNewName = NSPredicate(format: "value == %@", "Bubbles")
@@ -186,12 +190,19 @@ final class TankUITests: PixfinUITestCase {
 
     /// Launches straight onto the active-tank layout (seeded freshwater betta) and asserts it appeared.
     @discardableResult
-    private func launchActiveTank(longPressAnywhere: Bool = false,
+    private func launchActiveTank(touchAnywhere: Bool = false,
                                   file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
         launch(onboardingSeen: true, seedActiveTank: true,
-               creatureLongPressAnywhere: longPressAnywhere)
+               creatureTouchAnywhere: touchAnywhere)
         let tank = element(AccessibilityID.Tank.root)
         XCTAssertTrue(tank.waitForExistence(timeout: 5), "Active tank did not appear", file: file, line: line)
         return tank
+    }
+
+    /// Taps the creature scene once, which opens the creature's details under `touchAnywhere`.
+    private func tapCreature(file: StaticString = #filePath, line: UInt = #line) {
+        let scene = element(AccessibilityID.Tank.creatureScene)
+        XCTAssertTrue(scene.waitForExistence(timeout: 5), "Creature scene missing", file: file, line: line)
+        scene.tap()
     }
 }

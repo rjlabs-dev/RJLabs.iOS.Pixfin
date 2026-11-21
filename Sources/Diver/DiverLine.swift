@@ -51,6 +51,10 @@ public enum DiverLine: Hashable, Sendable {
     /// The reader turned the widget how-to down: "No problem! The how-to is in Settings whenever
     /// you want it." Never a reproach; Settings' Widgets section opens the same how-to.
     case widgetSuggestionDeclined
+    /// The tank visit's daily announcement, said before its hello, to the reader: "Day {day}
+    /// with {name}! Stage: {stage}.", `name` being the companion's and `stage` the display name of
+    /// the growth stage it is drawn at, already localized. The tank shows neither anywhere else.
+    case dayAndStage(day: Int, name: String, stage: String)
     /// A line from the tank visits' pool, as `DiverLinePicker` picks it.
     case pooled(DiverPooledLine)
 
@@ -85,6 +89,11 @@ public enum DiverLine: Hashable, Sendable {
             )
         case .widgetSuggestionDeclined:
             Self.localized("No problem! The how-to is in Settings whenever you want it.", locale: locale)
+        case let .dayAndStage(day, name, stage):
+            Self.localized(
+                "Day \(day) with \(Self.highlight(name))! Stage: \(Self.highlight(stage)).",
+                locale: locale
+            )
         case let .pooled(line):
             line.text(locale: locale)
         }

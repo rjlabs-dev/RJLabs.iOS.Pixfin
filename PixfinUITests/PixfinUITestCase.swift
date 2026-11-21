@@ -71,7 +71,7 @@ class PixfinUITestCase: XCTestCase {
                 cancelledPurchase: Bool = false, specialOfferPurchase: Bool = false,
                 failingProductLoad: Bool = false,
                 cancelledTrial: Bool = false,
-                seedActiveTank: Bool = false, creatureLongPressAnywhere: Bool = false,
+                seedActiveTank: Bool = false, creatureTouchAnywhere: Bool = false,
                 emptyGallery: Bool = false,
                 firstTankSpent: Bool = false,
                 unseenChangelog: Bool = false,
@@ -127,8 +127,8 @@ class PixfinUITestCase: XCTestCase {
         if seedActiveTank {
             arguments += UITestLaunchArgument.seedActiveTank.launchArguments
         }
-        if creatureLongPressAnywhere {
-            arguments += UITestLaunchArgument.creatureLongPressAnywhere.launchArguments
+        if creatureTouchAnywhere {
+            arguments += UITestLaunchArgument.creatureTouchAnywhere.launchArguments
         }
         // Record a version below the whole catalog, so the What's New row badges. The reset
         // leaves it empty, which deliberately means "nothing is new", so the badge is otherwise
@@ -342,5 +342,11 @@ extension XCUIElement {
     /// failure.
     var labelIfOnScreen: String? {
         (try? snapshot())?.label
+    }
+
+    /// The element's accessibility value as text, read the same way: one snapshot, or `nil`
+    /// when the element is not on screen.
+    var valueIfOnScreen: String? {
+        (try? snapshot())?.value as? String
     }
 }

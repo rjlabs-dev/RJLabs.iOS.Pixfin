@@ -107,8 +107,7 @@ final class ScreenshotUITests: PixfinUITestCase {
         MainActor.assumeIsolated { snapshot("01_Walk") }
         recordRegions(of: "01_Walk", [
             "creature": AccessibilityID.Tank.creature,
-            "name": AccessibilityID.Tank.creatureName,
-            "dayLine": AccessibilityID.Tank.root,
+            "name": AccessibilityID.Tank.root,
             "stepsBar": AccessibilityID.Tank.stepsBar,
             "dailyWalk": AccessibilityID.Tank.dailyWalk,
             "weather": AccessibilityID.Tank.weatherReadout,
@@ -305,8 +304,7 @@ final class ScreenshotUITests: PixfinUITestCase {
         MainActor.assumeIsolated { snapshot("06_Glance") }
         recordRegions(of: "06_Glance", [
             "creature": AccessibilityID.Tank.creature,
-            "name": AccessibilityID.Tank.creatureName,
-            "dayLine": AccessibilityID.Tank.root,
+            "name": AccessibilityID.Tank.root,
             "stepsBar": AccessibilityID.Tank.stepsBar,
             "dailyWalk": AccessibilityID.Tank.dailyWalk,
         ])

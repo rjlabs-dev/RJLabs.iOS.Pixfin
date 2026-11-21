@@ -229,7 +229,6 @@ extension TankAccessory {
     /// full size there, whatever `minimumScaleFactor` it carries. So this line reports the name's
     /// width at its floor beside the day's, and is declined exactly when the name could not
     /// shrink far enough to fit, which is when the branch after it, the name alone, is drawn.
-    /// The tank's `HalvedPillRow` makes the same move.
     ///
     /// **Two subviews, in order: the name, then the day.** Read as first and last rather than by
     /// index, so a miscount draws a line rather than an empty one.
@@ -294,8 +293,7 @@ extension TankAccessory {
         }
 
         /// The width the line claims when asked for its ideal: the name at its floor, the gap and
-        /// the day. `static` and pure so the rule can be tested over bare widths, as
-        /// `HalvedPillRow.idealWidth` is.
+        /// the day. `static` and pure so the rule can be tested over bare widths.
         static func idealWidth(name: CGFloat, day: CGFloat, spacing: CGFloat, nameScale: CGFloat) -> CGFloat {
             name * nameScale + spacing + day
         }

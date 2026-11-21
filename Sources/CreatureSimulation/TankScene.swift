@@ -231,11 +231,13 @@ final class TankScene: SKScene {
         #endif
 
         // All three creature gestures are UIKit recognizers on the SKView
-        // (SKScene exposes neither double-tap nor long-press natively).
+        // (SKScene exposes neither double-tap nor long-press natively). A
+        // single tap opens the creature's details, a double tap plays a
+        // reaction, a long press holds a bubble stream.
         // `singleTap.require(toFail: doubleTap)` makes a double-tap suppress
-        // the single-tap archetype reaction so it only farts; long-press is
-        // independent (a quick double-tap is far too short to trip the 0.4s
-        // press).
+        // the single tap, so a reaction never also opens the sheet; long-press
+        // is independent (a quick double-tap is far too short to trip the
+        // 0.4s press).
         let singleTap = UITapGestureRecognizer(
             target: self,
             action: #selector(handleSingleTap(_:))
@@ -1314,7 +1316,15 @@ final class TankScene: SKScene {
     }
 
     @objc private func handleSingleTap(_ gr: UITapGestureRecognizer) {
-        guard gr.state == .ended, touchHitsCreature(gr) else { return }
+        guard gr.state == .ended else { return }
+        #if DEBUG
+        // Let UI tests open the details without having to catch the moving creature.
+        if UITestLaunchArgument.creatureTouchAnywhere.isEnabled {
+            store?.send(.creatureTapped)
+            return
+        }
+        #endif
+        guard touchHitsCreature(gr) else { return }
         store?.send(.creatureTapped)
     }
 
@@ -1328,7 +1338,7 @@ final class TankScene: SKScene {
         case .began:
             #if DEBUG
             // Let UI tests press the scene without having to catch the moving creature.
-            if UITestLaunchArgument.creatureLongPressAnywhere.isEnabled {
+            if UITestLaunchArgument.creatureTouchAnywhere.isEnabled {
                 store?.send(.creatureLongPressed)
                 return
             }

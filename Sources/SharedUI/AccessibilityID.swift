@@ -446,8 +446,10 @@ public enum AccessibilityID {
         /// only entry point now. A combined a11y element, so query it with `tapAny`,
         /// not `tapButton`.
         public static let remindersPill = "tank.pill.reminders"
-        /// The SpriteKit creature scene (an `.isImage` a11y element). A test presses it to
-        /// long-press the creature (hit-test relaxed under the `creatureLongPressAnywhere` flag).
+        /// The SpriteKit creature scene (an `.isImage` button a11y element: its label the
+        /// creature's name, its value the stage it is drawn at). A test taps it to open the
+        /// creature's details or presses it to long-press the creature (hit-test relaxed under
+        /// the `creatureTouchAnywhere` flag).
         public static let creatureScene = "tank.creature-scene"
 
         #if DEBUG
@@ -457,7 +459,7 @@ public enum AccessibilityID {
         /// scene, so this is how a capture learns the creature's frame on screen.
         public static let creature = "tank.creature"
         #endif
-        /// The creature's name button opens the detail sheet.
+        /// The completed tank's header name button opens the detail sheet.
         public static let creatureName = "tank.creature-name"
         /// The button that invites the reader to say hi to their first companion.
         public static let firstTankGreetingPrompt = "tank.first-tank-greeting.prompt"

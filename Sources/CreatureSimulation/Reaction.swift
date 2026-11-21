@@ -2,9 +2,11 @@ import Foundation
 
 /// A short visual flourish the creature plays in response to a touch.
 ///
-/// **Single tap** picks one of `tapReactions` at random — the same pool
-/// for every creature. **Double tap** plays `fart`, which releases a plume
-/// of bubbles or, for the giant squid, ink. The reaction lifecycle is
+/// **Double tap** picks one of `doubleTapReactions` at random — the same
+/// pool for every creature, `fart` among them, which releases a plume of
+/// bubbles or, for the giant squid, ink. (A single tap opens the creature's
+/// detail sheet; it plays `welcome` only while the first tank's greeting
+/// prompt asks for it.) The reaction lifecycle is
 /// reducer-canonical — the reducer sets `state.activeReaction` on the
 /// gesture, runs an effect that sleeps for `duration`, then dispatches
 /// `.reactionFinished` to clear the flag. The SKScene observes the flag
@@ -12,7 +14,7 @@ import Foundation
 /// edge → keyed via `SKAction(withKey:)` so the animation doesn't restart
 /// on every frame.
 ///
-/// All single-tap reactions are pure node transforms (move / rotate /
+/// All reactions but the plume are pure node transforms (move / rotate /
 /// scale / path) so they work with the single static per-stage sprite —
 /// no frame or skeletal animation. The plume belongs to `fart`.
 ///
@@ -56,14 +58,21 @@ public enum Reaction: String, Hashable, Sendable, CaseIterable {
     /// A small circular loop-the-loop returning to the start position.
     case loop
 
-    /// Double-tap plume with a small recoil. The renderer chooses the plume
+    /// A plume with a small recoil. The renderer chooses the plume
     /// and where it leaves the sprite. Plays the `reaction-fart` cue.
     case fart
 
-    /// The random pool leaves out the double-tap plume and the first-tank welcome.
-    /// The reducer picks from the same pool for every creature using an injected RNG.
+    /// The motion reactions: everything but the plume and the first-tank welcome. The
+    /// decorative button creatures deal these with the plume added.
     public static var tapReactions: [Reaction] {
         allCases.filter { $0 != .fart && $0 != .welcome }
+    }
+
+    /// What a double tap on the tank's creature picks from: every reaction but the
+    /// first-tank welcome, the plume included. The reducer picks from the same pool for
+    /// every creature using an injected RNG.
+    public static var doubleTapReactions: [Reaction] {
+        allCases.filter { $0 != .welcome }
     }
 
     /// Curated subset played on the periodic "celebration beat" while a tank

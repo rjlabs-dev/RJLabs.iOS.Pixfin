@@ -153,6 +153,26 @@ struct DiverAppearanceTests {
             == "You wanted Pip outside the app too. Want me to show you how?")
         #expect(String(DiverLine.widgetSuggestionDeclined.text(locale: english).characters)
             == "No problem! The how-to is in Settings whenever you want it.")
+        #expect(String(DiverLine.dayAndStage(day: 3, name: "Pip", stage: "Fry").text(locale: english).characters)
+            == "Day 3 with Pip! Stage: Fry.")
+    }
+
+    /// The day's announcement makes the companion's name and its stage the heroes, in the
+    /// accent, and leaves the day plain; the arguments keep their places in a language that
+    /// reorders them.
+    @Test("the day's announcement picks out the name and the stage")
+    func dayAndStagePicksOutNameAndStage() {
+        let line = DiverLine.dayAndStage(day: 12, name: "Pip", stage: "Fry")
+        let text = line.text(locale: Locale(identifier: "en"))
+        var accented: [String] = []
+        for (color, range) in text.runs[AttributeScopes.SwiftUIAttributes.ForegroundColorAttribute.self]
+        where color == Color.accentColor {
+            accented.append(String(text[range].characters))
+        }
+        #expect(accented == ["Pip", "Fry"])
+        #expect(RevealedWords(text).heroes.count == 2)
+
+        #expect(String(line.text(locale: Locale(identifier: "ja")).characters) == "Pipといっしょに12日目！ステージ：Fry。")
     }
 
     // MARK: Helpers

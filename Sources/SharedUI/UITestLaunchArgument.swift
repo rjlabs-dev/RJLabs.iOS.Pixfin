@@ -82,8 +82,9 @@ public enum UITestLaunchArgument: String {
     /// its last stage and the tank complete.
     case fillCurrentTank = "uitest-fill-tank"
 
-    /// DEBUG: let UI tests start a bubble hold without hitting the moving creature node.
-    case creatureLongPressAnywhere = "uitest-creature-long-press-anywhere"
+    /// DEBUG: let UI tests tap (open the creature's details) or start a bubble hold without
+    /// hitting the moving creature node.
+    case creatureTouchAnywhere = "uitest-creature-touch-anywhere"
 
     /// Skip the DEBUG gallery seed so the Gallery tab opens onto its empty-roster state. The
     /// dev roster (`MockGalleryRepository.seed`) is otherwise written on every DEBUG launch;

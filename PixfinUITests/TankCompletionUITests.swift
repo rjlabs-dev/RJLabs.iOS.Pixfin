@@ -164,12 +164,12 @@ final class TankCompletionUITests: PixfinUITestCase {
     /// instant it landed: the bar went from empty to gone, and there was no moved count to read
     /// because there was no bar left to read it from.
     ///
-    /// **The second is the creature, read off the caption above it.** The scene is opaque to
-    /// XCUITest, but the "Day N · Stage" line names the stage the creature is DRAWN at, which the
-    /// bar's travel moves one line at a time. So the caption has to walk through the stages in
-    /// between rather than jump: it used to read the live count, and went from the first stage to
-    /// the last the instant the steps landed, with the stage-ups then playing over a creature that
-    /// had already changed. Counted rather than matched, so it holds in any language.
+    /// **The second is the creature, read off the scene's accessibility value.** The scene is
+    /// opaque to XCUITest, but its value names the stage the creature is DRAWN at, which the
+    /// bar's travel moves one line at a time. So it has to walk through the stages in between
+    /// rather than jump: the stage once read the live count, and went from the first stage to
+    /// the last the instant the steps landed, with the stage-ups then playing over a creature
+    /// that had already changed. Counted rather than matched, so it holds in any language.
     func testWholeWalkFillsTheBarThenLandsOnTheCelebration() {
         launch(onboardingSeen: true, seedWholeWalkOnOpen: true)
 
@@ -178,8 +178,8 @@ final class TankCompletionUITests: PixfinUITestCase {
         XCTAssertTrue(bar.waitForExistence(timeout: Self.wholeWalkTimeout),
                       "The seeded tank never drew its steps bar")
         let atRest = bar.label
-        let caption = element(AccessibilityID.Tank.root)
-        let captionAtRest = caption.label
+        let caption = element(AccessibilityID.Tank.creatureScene)
+        let captionAtRest = caption.value as? String ?? ""
         XCTAssertFalse(element(AccessibilityID.Tank.completedRoot).exists,
                        "A tank with nothing walked against it cannot already be complete")
 
@@ -241,7 +241,7 @@ final class TankCompletionUITests: PixfinUITestCase {
         return XCTWaiter().wait(for: [expectation], timeout: timeout) == .completed
     }
 
-    /// Every distinct label `element` shows, in order, from `opening` until the completion screen
+    /// Every distinct stage `element`'s value names, in order, from `opening` until the completion screen
     /// replaces the active one.
     ///
     /// Polled rather than waited on, because the question is how many values it passed through,
@@ -261,8 +261,8 @@ final class TankCompletionUITests: PixfinUITestCase {
         let completed = self.element(AccessibilityID.Tank.completedRoot)
         let deadline = Date().addingTimeInterval(timeout)
         while Date() < deadline, !completed.exists {
-            if let label = element.labelIfOnScreen, !label.isEmpty, label != seen.last {
-                seen.append(label)
+            if let stage = element.valueIfOnScreen, !stage.isEmpty, stage != seen.last {
+                seen.append(stage)
             }
             RunLoop.current.run(until: Date().addingTimeInterval(0.25))
         }

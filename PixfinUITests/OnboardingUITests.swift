@@ -1023,7 +1023,7 @@ final class OnboardingUITests: PixfinUITestCase {
         assertTourHandsOverToTheTank()
         XCTAssertFalse(element(AccessibilityID.CreateTank.themeRoot).exists,
                        "The new-tank flow must not ask for a companion the tour already chose")
-        assertLabel(app.buttons[AccessibilityID.Tank.creatureName], contains: "Pip")
+        assertLabel(element(AccessibilityID.Tank.creatureScene), contains: "Pip")
 
         // The first-tank greeting plays before Pixfin can offer the Home Screen guide.
         tapButton(AccessibilityID.Tank.firstTankGreetingPrompt)
@@ -1070,7 +1070,7 @@ final class OnboardingUITests: PixfinUITestCase {
                       "The tank of the companion the tour chose should be running")
         XCTAssertFalse(element(AccessibilityID.CreateTank.themeRoot).exists,
                        "The new-tank flow must not ask for a companion the tour already chose")
-        assertLabel(app.buttons[AccessibilityID.Tank.creatureName], contains: "Pip")
+        assertLabel(element(AccessibilityID.Tank.creatureScene), contains: "Pip")
 
         tapButton(AccessibilityID.Tank.firstTankGreetingPrompt)
         let guide = element(AccessibilityID.Settings.widgetGuideSheet)

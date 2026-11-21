@@ -178,7 +178,7 @@ public struct TankFeature {
         public var displayedStepDelta: Double
 
         /// The growth segment the creature is **drawn** at - its sprite, and the stage
-        /// named in the "Day N · Stage" line above it. The bar's companion, and held and
+        /// the buddy's announcement names. The bar's companion, and held and
         /// caught up with it.
         ///
         /// Not `progression.computedGrowthSegment`, and the difference is the defect this
@@ -698,15 +698,6 @@ public struct TankFeature {
         /// premium species in v1.
         public var showsMorphButton: Bool {
             phase == .active && !availableMorphs.isEmpty
-        }
-
-        /// Whether the name row over the steps panel (the creature's name, its day line and the
-        /// morph button, where the weather sky puts them) steps aside for the diving buddy: from
-        /// the visit's arrival until it starts to leave, so the diver stands on the panel itself
-        /// and its line has that row's room as well.
-        var diverHidesNameRow: Bool {
-            guard let diverVisit else { return false }
-            return diverVisit.phase != .leaving
         }
 
         /// Re-derive `availableMorphs` from the active tank's species.
@@ -1713,8 +1704,7 @@ extension TankFeature {
         // A stage-up the travel raised has started. The creature is drawn at its new
         // stage from this action on - the same turn the scope above set the
         // transformation, so the scene meets the new sprite and the flourish that
-        // reveals it together, and never the one without the other. The day line
-        // above the creature changes with it.
+        // reveals it together, and never the one without the other.
         case .simulation(.stageAdvanced):
             if case let .holding(revealing?)? = state.stepsBarTravel?.phase {
                 state.displayedGrowthSegment = revealing
@@ -3554,7 +3544,7 @@ extension TankFeature {
 extension TankFeature.State {
 
     /// The growth stage the creature is drawn at: `displayedGrowthSegment` clamped to the
-    /// species' ladder. What the scene's sprite shows and what the day line names - so the
+    /// species' ladder. What the scene's sprite shows and what the buddy names - so the
     /// two can never disagree, and neither can run ahead of the bar beneath them.
     var displayedStageIndex: Int {
         currentTank?.displayedStageIndex(forGrowthSegment: displayedGrowthSegment) ?? 0
@@ -4147,7 +4137,7 @@ struct ActiveTankContent: View {
 
     var body: some View {
         // The tank scene is now the screen's full-bleed background; the chrome
-        // (pills, day line, steps bar) floats over it on Liquid Glass.
+        // (pills, steps bar) floats over it on Liquid Glass.
         // No ScrollView / GeometryReader — the layout is one fixed screen with
         // the water filling everything behind the floating controls.
         // `store.chromeNow` is read for two reasons at once. It is the observed
@@ -4170,7 +4160,7 @@ struct ActiveTankContent: View {
 
 /// The active tank as a full-bleed scene with floating Liquid Glass chrome: the
 /// scene is the background layer (edge to edge, under the status bar and behind
-/// the floating tab bar); the pills, the day line and the steps bar float over
+/// the floating tab bar); the pills and the steps bar float over
 /// it on glass, kept legible by soft top/bottom scrims.
 ///
 /// Extracted from `ActiveTankContent` so snapshot tests can render it at a fixed
@@ -4362,55 +4352,33 @@ struct ActiveTankScreenContent<Scene: View>: View {
                 .frame(height: max(0, skyMetrics.skyHeight - geometry.safeAreaInsets.top - 8), alignment: .bottomTrailing)
                 .offset(y: -14)
                 VStack(spacing: 12) {
-                    HStack {
-                        Spacer(minLength: 0)
-                        ViewThatFits(in: .horizontal) {
-                            quickStatPills(.singleRow)
-                            quickStatPills(.twoRows)
-                        }
-                        .sceneOverlayBackdrop(journeyID: tank.journeyID)
-                    }
+                    topRow
                     resubscribeBanner
                 }
                 .onGeometryChange(for: CGFloat.self) {
                     $0.frame(in: .global).maxY
                 } action: { pillsBottomY = $0; pushCreatureBand() }
                 Spacer(minLength: 8)
-                VStack(spacing: 24) {
-                    HStack(alignment: .center, spacing: 16) {
-                        textColumn
-                        if store.showsMorphButton {
-                            MorphButton(species: tank.companionSpecies, variantID: tank.variantID) {
-                                store.send(.morphButtonTapped)
-                            }
+                // As in the floating chrome: the morph button on its own row over the panel,
+                // trailing, inside the creature's band rather than bounding it.
+                VStack(alignment: .trailing, spacing: 24) {
+                    if store.showsMorphButton {
+                        MorphButton(species: tank.companionSpecies, variantID: tank.variantID) {
+                            store.send(.morphButtonTapped)
                         }
                     }
-                    // Weather moves these labels into the dark lower water, so
-                    // use the steps panel's light ink rather than the top's
-                    // journey-based brightness rule.
-                    .sceneOverlayBackdrop(brightInLightMode: false)
-                    // With the sky up the name row sits right on the panel, level with the
-                    // diving buddy standing on it: it keeps clear of the diver's body, and
-                    // fades out while the buddy talks, keeping its place so nothing under the
-                    // creature moves, to give the line its room.
-                    .padding(
-                        .trailing,
-                        store.showsDiver
-                            ? TankDiverVisitView.clearance(forAvailableWidth: max(0, geometry.size.width - 40))
-                            : 0
-                    )
-                    .opacity(store.diverHidesNameRow ? 0 : 1)
-                    .allowsHitTesting(!store.diverHidesNameRow)
-                    .accessibilityHidden(store.diverHidesNameRow)
-                    .animation(.easeInOut(duration: 0.25), value: store.diverHidesNameRow)
-                    .onGeometryChange(for: CGFloat.self) {
-                        $0.frame(in: .global).minY
-                    } action: { barsTopY = $0; pushCreatureBand() }
                     bars
+                        .onGeometryChange(for: CGFloat.self) {
+                            $0.frame(in: .global).minY
+                        } action: { barsTopY = $0; pushCreatureBand() }
                         .modifier(StepsPanelYield(hidden: store.diverHidesStepsPanel))
-                        // The diving buddy peeks over the panel, over the faded name row.
+                        // The diving buddy peeks over the panel, beside the morph button where
+                        // there is one rather than on it.
                         .overlay(alignment: .top) {
-                            TankDiverVisitAnchor(store: store, trailingInset: 0)
+                            TankDiverVisitAnchor(
+                                store: store,
+                                trailingInset: store.showsMorphButton ? Self.morphButtonClearance : 0
+                            )
                         }
                 }
             }
@@ -4476,83 +4444,32 @@ struct ActiveTankScreenContent<Scene: View>: View {
         .padding(.bottom, 20)
     }
 
-    // The creature's name, the day counter, and the quick-stat pills, in whichever
-    // of two arrangements the width can hold:
-    //
-    //   A   Guppy >                       [R][*][^]      one pill row
-    //       Day 3 - Sub-adult
-    //
-    //   B   Clownfish >                      [R][*]      two-row pill grid
-    //       Day 3 - Sub-adult                   [^]
-    //
-    // **A survives only while the pills fit inside half the row.** `HalvedPillRow`
-    // reports twice the block's own width when `ViewThatFits` measures it, so the
-    // branch is rejected the moment the pills would cross the midpoint - that type
-    // carries the mechanism, and the argument for why the grid is the better-looking
-    // arrangement rather than merely the fallback.
-    //
-    // **What it resolves to:** the three pills - Reminders, Sound, Share - are 148 pt,
-    // or 134 with no reminder switched on, against a half-row of 168 pt on a 375 pt
-    // phone and 200 on a 440. So every phone gets A at the default type size, and B is
-    // what large Dynamic Type steps down to. It was the other way round while the row
-    // carried a Stats pill (196 pt) and, for a while, a Premium crown beside it (244):
-    // then B was the rule on phones and A the exception, and before those the Water
-    // pill made every phone B. The completed screen's two circles are 86 pt, and that
-    // screen is a plain `HStack` that never comes through here at all.
-    //
-    // **This replaced a rule that was the name's.** A survived while the name still
-    // fit beside a fixed block of pills, which on a 375 pt phone once left it 67 pt:
-    // the creature's name at the pills' size, on the pills' baseline, in a sliver.
-    // The name can still force the step down - it is the second term of
-    // `HalvedPillRow.idealWidth` - and with three pills it binds again for a long
-    // name: on a 375 pt phone A leaves the name 177 pt, so a longer one takes the
-    // header down to B, where it has 225.
-    //
-    // **The name is naturally sized rather than greedy**, which an even earlier version
-    // got wrong: `maxWidth: .infinity` beside a fixed pill row meant it truncated
-    // rather than failing, and a branch that always "fits" can never step down - so
-    // "Guppy" came out as "Gupp...".
-    //
-    // **B is the floor**, which is what bounds the text block at about half the screen
-    // without anyone hardcoding a half. `ViewThatFits` renders its last branch even
-    // when that branch does not fit, so a 32-character name does not escape into a
-    // full-width line - it lands in B and truncates against the grid, which on a
-    // 375 pt phone leaves it 225 pt of the row's 335. (There WAS a third branch that
-    // stacked the pills under a full-width name. It is gone: a 32-character name
-    // spanning the screen above a floating row of pills looked exactly as bad as it
-    // sounds.)
-    //
-    // **B earns its place on height, not width.** Wrapping the pills makes the block
-    // narrower (100 pt against 148) and taller (84 against 38), and the height is not
-    // a cost because the day counter moves up beside the grid and wraps inside space
-    // the pills had already claimed: two lines is 40 pt against the 46 the grid leaves
-    // under a 38 pt name. Put the day counter back on its own line below and B is
-    // 104 pt tall for no gain.
+    /// The quick-stat pills, trailing: one row wherever it fits, the two-row grid where very
+    /// large type does not leave room for one. The creature's name and its day line are not up
+    /// here any more: a tap on the creature opens its detail sheet, and the diving buddy's daily
+    /// hello says the day and the stage.
     private var topRow: some View {
-        ViewThatFits(in: .horizontal) {
-            VStack(alignment: .leading, spacing: 0) {
-                // Not a plain `HStack`: this one reports twice the pills' own width
-                // to the fit test, which is the half rule above.
-                HalvedPillRow(spacing: 10) {
-                    creatureNameButton
-                    quickStatPills(.singleRow)
-                }
-                // Full width in this arrangement, on its own line under the row -
-                // which is why A stays 58 pt tall. Capping it here to match B would
-                // wrap it in the common case and cost every screen 20 pt for nothing.
-                moodLabel
-            }
+        quickStatPillsRow
+            // Only the TOP chrome adapts to the scene: the water gradient is bright
+            // at the top (dark text needed over a bright scene in Light mode) but
+            // dark at the bottom on EVERY journey, so the bottom bars stay white
+            // (their default) - a single scene-wide color can't serve both ends.
+            .sceneOverlayBackdrop(journeyID: tank.journeyID)
+    }
 
-            HStack(alignment: .top, spacing: 10) {
-                textColumn
+    /// The pills pinned to the trailing edge, in whichever arrangement fits. A container
+    /// element rather than a leaf so its identifier, the active screen's XCUITest root
+    /// anchor, stays on the row and never leaks onto the pills inside it.
+    private var quickStatPillsRow: some View {
+        HStack {
+            Spacer(minLength: 0)
+            ViewThatFits(in: .horizontal) {
+                quickStatPills(.singleRow)
                 quickStatPills(.twoRows)
             }
         }
-        // Only the TOP chrome adapts to the scene: the water gradient is bright
-        // at the top (dark text needed over a bright scene in Light mode) but
-        // dark at the bottom on EVERY journey, so the bottom bars stay white
-        // (their default) - a single scene-wide color can't serve both ends.
-        .sceneOverlayBackdrop(journeyID: tank.journeyID)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier(AccessibilityID.Tank.root)
     }
 
     /// The resubscribe banner, while a subscription that will not renew is still running.
@@ -4566,161 +4483,10 @@ struct ActiveTankScreenContent<Scene: View>: View {
         }
     }
 
-    /// Name over day counter, for the grid arrangement - the one branch that puts both
-    /// beside the pills rather than only the name.
-    private var textColumn: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            creatureNameButton
-            moodLabel
-        }
-        // Greedy so the pills stay pinned to the trailing edge instead of packing
-        // against the text. Safe for the fit test: a `maxWidth: .infinity` frame
-        // reports its CHILD's ideal when asked with no proposal, which is the name's
-        // natural width - the number the branches are chosen on.
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    /// Opens the creature's detail sheet, where the user can edit its name.
-    private var creatureNameButton: some View {
-        Button {
-            store.send(.simulation(.creatureNameTapped))
-        } label: {
-            HStack(spacing: 4) {
-                Text(verbatim: tank.companionName)
-                    .font(.headline)
-                    // Primary over the water, against the day line's secondary -
-                    // that contrast is the whole hierarchy between the two lines.
-                    .sceneOverlayForegroundStyle()
-                    // Truncates rather than wraps or shrinks the row, and only ever
-                    // in the grid arrangement - which is the floor, so anything
-                    // shorter gets a wider column or the single-row layout first.
-                    // The budget there is ~177 pt on the narrowest phone still in
-                    // the field (375 pt - three people on a 12 mini, an SE 2 and an
-                    // 11 Pro) for a free user and ~225 for a subscriber, about 20
-                    // and 26 characters, so only the longest species defaults
-                    // ("Japanese giant salamander") are ever cut. Acceptable here in
-                    // a way it is not one line below, because the user chose this
-                    // string and the sheet this button opens shows it whole.
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-                    // A gentle backstop before the ellipsis, mirroring the pill
-                    // count's. Buys a couple of characters; never a second line.
-                    // Not lower than this: past ~0.85 the name renders visibly
-                    // smaller than the day line beneath it, which inverts the
-                    // hierarchy the two lines exist to establish.
-                    .minimumScaleFactor(0.85)
-                // The affordance, and the reason it is a glyph rather than a
-                // surface. Bold text over water reads as a heading, not a
-                // control - which is the same failure as the long-press, one
-                // step less severe. The obvious fix is the row's own vocabulary,
-                // a glass capsule matching the pills beside it, and it did not
-                // fit when this was decided: a capsule adds 16 pt of padding to a
-                // column that was then 67 pt on a 375 pt iPhone, leaving ~5
-                // characters. A trailing chevron is the standard iOS "there is
-                // more behind this", costs ~12 pt, and is already the affordance
-                // on this screen's own steps-access row.
-                //
-                // Dimmer than the label, as a disclosure chevron always is - it
-                // has to be noticed, not compete with the name.
-                Image(systemName: "chevron.forward")
-                    .font(.footnote.weight(.semibold))
-                    .sceneOverlayForegroundStyle(secondary: true)
-                    // Decorative: the Button's label is the name, and the hint
-                    // below says what tapping it does.
-                    .accessibilityHidden(true)
-            }
-            // NO `maxWidth: .infinity` here, and that absence is load-bearing.
-            // A greedy name accepts whatever width it is offered and truncates, so
-            // the branch holding it can never fail and `ViewThatFits` has nothing
-            // to step down to - which is exactly how "Guppy" came out as "Gupp..."
-            // on a phone. Naturally sized, the name reports the width it actually
-            // needs, and an arrangement that cannot hold it hands over to the next.
-            //
-            // It still truncates in the LAST arrangement, and that is deliberate: a
-            // pathological name has to stop somewhere, and stopping it against the
-            // pill grid beats the full-width line it used to reach. See the note on
-            // `topRow`.
-            //
-            // Pads the tap target out vertically to the pills' own height: 22 pt of
-            // `.headline` plus 2x8 is the same 38 pt a capsule is, so the row's
-            // height is unchanged and the target is the name plus its chevron
-            // rather than the glyphs alone.
-            //
-            // NOT `maxHeight: .infinity`, which is what shipped first and
-            // broke the layout. A greedy child makes the HStack greedy, and
-            // this row lives in the chrome's flexible VStack alongside a
-            // Spacer - so instead of matching the 38 pt pills it expanded to
-            // fill the water and pushed the day-counter line halfway down the
-            // screen, with `contentShape` swallowing every tap in the band it
-            // had claimed. The height has to be bounded here, not inherited.
-            .padding(.vertical, 8)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        // The label is the name, which VoiceOver reads as "Goldie, button" - true
-        // but silent on what it does, so the hint carries that.
-        .accessibilityHint(Text("Tank.CreatureName.Hint", bundle: .module))
-        .accessibilityIdentifier(AccessibilityID.Tank.creatureName)
-    }
-
-    private var moodLabel: some View {
-        MoodLabelView(
-            dayNumber: TankDayCounter.dayNumber(startedAt: tank.startedAt, now: now),
-            species: tank.companionSpecies,
-            // The stage the creature is DRAWN at, so the caption and the creature beneath
-            // it never disagree - and neither names a stage the bar has not reached yet.
-            // It changes as the stage-up starts, with the flourish, not when the delivery
-            // that bought it lands.
-            stageIndex: store.displayedStageIndex
-        )
-        // Wraps rather than truncates - a stage name chopped mid-word ("Ma-/duro")
-        // is the failure this line has always been protected from.
-        .fixedSize(horizontal: false, vertical: true)
-        // Greedy at layout, but reporting an ideal of zero, and the pair is the
-        // subtle half of this row.
-        //
-        // The day counter is LONGER than the name in every locale - measured, 182 pt
-        // in English up to ~203 in Italian, against ~52 for "Guppy". So a text column
-        // reporting its natural width reports the DAY COUNTER's, and every branch
-        // would then be chosen on how long a stage name happens to be rather than on
-        // whether the creature's name fits: the layout would break to a third line
-        // because of "Giorno 27 - Embrione in cozza". That is absurd - the day line is
-        // meant to wrap, and wrapping it is free inside the height the pills already
-        // take.
-        //
-        // `idealWidth: 0` takes it out of the no-proposal query, leaving the name as
-        // the only thing a branch is measured against; `maxWidth: .infinity` still
-        // hands it the whole column to wrap in once a branch has been chosen.
-        .frame(idealWidth: 0, maxWidth: .infinity, alignment: .leading)
-        // Breathing room under the creature's name, which the two VStacks that
-        // hold this pair set to zero. Applied here rather than as their spacing
-        // because this label appears in both arrangements and they would then
-        // have to be kept in step by hand; one value on the label cannot drift.
-        //
-        // Vertical only, so the `idealWidth: 0` above survives it - the
-        // no-proposal query this is taken out of is horizontal, and padding the
-        // top does not put it back in.
-        //
-        // It costs arrangement A 7 pt of height outright. In B it is free until
-        // the day line wraps: the pill grid leaves 46 pt under a 38 pt name and a
-        // two-line label is 40, so a wrapping locale takes 47 and grows the row by
-        // 1. That lands on the water, which the creature re-centres in, rather
-        // than on anything that can clip.
-        .padding(.top, 7)
-        // The mood label doubles as the active screen's XCUITest root anchor:
-        // it's a single Text leaf, so the id lands on it alone and can't leak
-        // onto the pills / bar / buttons the way an id on the enclosing container
-        // would. Replaces the old ScrollView anchor, gone now that the full-bleed
-        // layout has no scroll container. `ViewThatFits` builds all three branches
-        // to measure them but renders only one, so the id stays unique in the tree
-        // even though this label appears in each.
-        .accessibilityIdentifier(AccessibilityID.Tank.root)
-    }
-
     /// The pills, in whichever arrangement the chosen branch asked for. A function
-    /// rather than a property because the three branches want two different blocks,
-    /// and `ViewThatFits` builds all of them to measure - so each has to be able to
-    /// name its own.
+    /// rather than a property because the two branches want two different blocks,
+    /// and `ViewThatFits` builds both to measure - so each has to be able to name
+    /// its own.
     private func quickStatPills(_ layout: QuickStatPillsView.Layout) -> some View {
         QuickStatPillsView(
             layout: layout,
@@ -4736,8 +4502,7 @@ struct ActiveTankScreenContent<Scene: View>: View {
         )
         // The block reports one fixed width whatever it's offered, so this only
         // stops a parent stretching it — it can't be squeezed into changing its
-        // spacing. It is also what makes the fit test meaningful: the pills claim
-        // a known width, so the branch's ideal is the name's width plus a constant.
+        // spacing.
         .fixedSize(horizontal: true, vertical: false)
     }
 

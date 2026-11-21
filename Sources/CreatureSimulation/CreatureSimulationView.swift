@@ -89,7 +89,15 @@ public struct CreatureSimulationView: View {
         } action: { store.send(.sceneMidYChanged($0)) }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(creatureAccessibilityLabel)
-        .accessibilityAddTraits(.isImage)
+        // The stage the creature is drawn at: the one place it is still written on the tank
+        // now that the day line is gone (the UI tests read the walk through the stages here).
+        .accessibilityValue(creatureStageText)
+        // A tap on the creature opens its details, so the scene is a button for VoiceOver,
+        // activated the same way: the creature swims, and a tap at the scene's centre may
+        // miss it.
+        .accessibilityAddTraits([.isImage, .isButton])
+        .accessibilityHint(Text("CreatureSimulation.AccessibilityHint", bundle: .module))
+        .accessibilityAction { store.send(.creatureTapped) }
         .accessibilityIdentifier(AccessibilityID.Tank.creatureScene)
         #if DEBUG
         // Outside the scene's own element, which ignores its children, so this one is a
@@ -129,6 +137,13 @@ public struct CreatureSimulationView: View {
             return Text(verbatim: "\(tank.companionName), \(tank.companionSpecies.scientificName)")
         }
         return Text("CreatureSimulation.AccessibilityLabel.Empty", bundle: .module)
+    }
+
+    /// The stage the creature is drawn at, localized from SharedUI's catalog. A `Text` built
+    /// from the key as a variable, so it resolves in the view's locale.
+    private var creatureStageText: Text {
+        guard let species = store.currentTank?.companionSpecies else { return Text(verbatim: "") }
+        return Text(LocalizedStringKey(species.growthStage(at: store.stageIndex).nameKey), bundle: .sharedUI)
     }
 
     #if DEBUG

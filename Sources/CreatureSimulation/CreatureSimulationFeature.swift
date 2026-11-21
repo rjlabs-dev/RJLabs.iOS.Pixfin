@@ -308,12 +308,13 @@ public struct CreatureSimulationFeature {
     // MARK: Action
 
     public enum Action: Sendable {
-        /// The scene's single tap or the greeting button. Plays the welcome while
-        /// the greeting prompt is visible, otherwise a random reaction from the tap pool.
+        /// The scene's single tap on the creature (or VoiceOver's activation of the scene), or
+        /// the greeting button. Plays the welcome while the greeting prompt is visible,
+        /// otherwise opens the creature's detail sheet.
         case creatureTapped
 
-        /// Dispatched by the SKScene's double-tap recognizer. Starts the timed
-        /// `.fart` reaction, whose plume is chosen by the renderer.
+        /// Dispatched by the SKScene's double-tap recognizer. Plays a random reaction from
+        /// the double-tap pool, the plume among them.
         case creatureDoubleTapped
 
         /// The scene recognized a long press on the creature. Start the bubble hold.
@@ -322,7 +323,7 @@ public struct CreatureSimulationFeature {
         /// The long press ended or was cancelled. Let the emitted bubbles drift away.
         case creatureLongPressEnded
 
-        /// Tapping the creature's name opens its detail sheet.
+        /// Tapping the creature's name, on the completed tank's header, opens its detail sheet.
         case creatureNameTapped
 
         /// Internal — dispatched after `reaction.duration` has elapsed to
@@ -449,6 +450,18 @@ public struct CreatureSimulationFeature {
         }
     }
 
+    /// Opens the creature's detail sheet, where the user can edit its name. Passes the
+    /// canonical stage index down so the sheet's hero sprite matches the scene's:
+    /// `stageIndex` is recomputed by `recomputeTargets()` on every input change, so it
+    /// reflects the freshest derivation here.
+    private func presentCreatureDetail(state: inout State) {
+        guard let tank = state.currentTank else { return }
+        state.creatureDetail = CreatureDetailFeature.State(
+            tank: tank,
+            stageIndex: state.stageIndex
+        )
+    }
+
     // MARK: Body
 
     public var body: some ReducerOf<Self> {
@@ -456,43 +469,45 @@ public struct CreatureSimulationFeature {
             switch action {
 
             case .creatureTapped:
-                // Drop taps while a reaction OR a stage transition is
-                // already playing — the scene's SKAction is still in
-                // flight, so re-firing would restart it mid-animation and
-                // look glitchy (also keeps the transformation a clean
-                // share clip).
-                guard state.activeReaction == nil,
-                      state.activeStageTransition == nil
-                else { return .none }
-                let reaction: Reaction
+                // The first tank's greeting prompt asks for a tap, so while it is up a tap is
+                // its hello. Not while a reaction or a stage transition is already playing -
+                // the scene's SKAction is still in flight, and re-firing would restart it
+                // mid-animation.
                 if state.greetsOnTap {
-                    guard state.currentTank?.isCompleted == false, state.isVisible, !state.reduceMotion else {
-                        return .none
-                    }
-                    reaction = .welcome
-                } else {
-                    reaction = withRandomNumberGenerator {
-                        Reaction.tapReactions.randomElement(using: &$0) ?? .wiggle
+                    guard state.activeReaction == nil,
+                          state.activeStageTransition == nil,
+                          state.currentTank?.isCompleted == false,
+                          state.isVisible,
+                          !state.reduceMotion
+                    else { return .none }
+                    state.activeReaction = .welcome
+                    return .run { [duration = Reaction.welcome.duration, clock] send in
+                        try? await clock.sleep(for: duration)
+                        await send(.reactionFinished)
                     }
                 }
-                state.activeReaction = reaction
-                return .run { [duration = reaction.duration, clock] send in
-                    try? await clock.sleep(for: duration)
-                    await send(.reactionFinished)
-                }
+                // Otherwise a tap opens the creature's detail sheet, whatever the creature is
+                // doing: the reactions are on the double tap.
+                presentCreatureDetail(state: &state)
+                return .none
 
             case .reactionFinished:
                 state.activeReaction = nil
                 return .none
 
             case .creatureDoubleTapped:
-                // Same drop-while-busy rule as `.creatureTapped`: don't
-                // interrupt an in-flight reaction or a stage transition.
+                // Drop double taps while a reaction OR a stage transition is
+                // already playing - the scene's SKAction is still in flight, so
+                // re-firing would restart it mid-animation and look glitchy (also
+                // keeps the transformation a clean share clip).
                 guard state.activeReaction == nil,
                       state.activeStageTransition == nil
                 else { return .none }
-                state.activeReaction = .fart
-                return .run { [duration = Reaction.fart.duration, clock] send in
+                let reaction = withRandomNumberGenerator {
+                    Reaction.doubleTapReactions.randomElement(using: &$0) ?? .wiggle
+                }
+                state.activeReaction = reaction
+                return .run { [duration = reaction.duration, clock] send in
                     try? await clock.sleep(for: duration)
                     await send(.reactionFinished)
                 }
@@ -642,15 +657,7 @@ public struct CreatureSimulationFeature {
                 return .none
 
             case .creatureNameTapped:
-                guard let tank = state.currentTank else { return .none }
-                // Pass the canonical stage index down so the detail sheet's
-                // hero sprite matches the scene's. `stageIndex` is recomputed
-                // by `recomputeTargets()` on every input change, so it
-                // reflects the freshest derivation here.
-                state.creatureDetail = CreatureDetailFeature.State(
-                    tank: tank,
-                    stageIndex: state.stageIndex
-                )
+                presentCreatureDetail(state: &state)
                 return .none
 
             case .creatureDetail(.presented(.delegate(.dismissed))):

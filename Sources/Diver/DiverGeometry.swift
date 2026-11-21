@@ -134,11 +134,4 @@ public enum DiverPeek {
     public static func canvasHeight(canvasWidth: CGFloat) -> CGFloat {
         canvasWidth / DiverGeometry.canvasAspect
     }
-
-    /// How far in from the canvas's trailing edge the body's leading side reaches, for a diver
-    /// `canvasWidth` wide: the room a row level with the peeking diver keeps clear of it.
-    public static func bodyReachFromTrailingEdge(canvasWidth: CGFloat) -> CGFloat {
-        let unit = canvasWidth / DiverGeometry.canvasSize.width
-        return (DiverGeometry.canvasInsets.trailing + 1) * unit
-    }
 }

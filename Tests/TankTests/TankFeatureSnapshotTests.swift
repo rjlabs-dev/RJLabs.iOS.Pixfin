@@ -447,7 +447,7 @@ extension TankFeatureSnapshotTests {
     /// day's hello (waving), a met goal (the high five's raised hand), a stage-up (amazed) and
     /// the widget offer (waving, "Show me how" and "Not now" under its line).
     /// It peeks over the steps panel at the trailing side, the panel's top edge cropping it
-    /// above the shoulders, its line beside it; the name row, the pills and the panel are
+    /// above the shoulders, its line beside it; the pills and the panel are
     /// untouched. Drawn in place and still, its line whole, as the creature-scene switch has it.
     @Test(arguments: SnapshotLanguage.allCases, [
         TankFeature.DiverVisit.Moment.hello, .goalMet, .stageUp, .widgetSuggestion,
@@ -529,9 +529,8 @@ extension TankFeatureSnapshotTests {
         }
     }
 
-    /// The hello under the weather sky, where the name row sits on the panel: the row fades out
-    /// for the visit (keeping its place) and the buddy stands on the panel, its line taking the
-    /// row's room.
+    /// The hello under the weather sky: the buddy stands on the panel as it does without the sky,
+    /// its line in the water above it.
     @Test(arguments: SnapshotLanguage.allCases)
     func snapshotActiveStateDiverVisitUnderTheSky(language: SnapshotLanguage) {
         for theme in language.themes {

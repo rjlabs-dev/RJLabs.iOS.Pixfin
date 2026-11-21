@@ -69,6 +69,9 @@ extension TankFeature {
         let tankID: UUID
         var moment: Moment
         var line: DiverLine
+        /// The line said in place once `line` has been read, before the visit goes: the hello
+        /// opens on the day and the stage, then says its hello.
+        var nextLine: DiverLine? = nil
         var phase: Phase
         /// Whether the wait before it leaves is running: started once its line is in, and for a
         /// stage-up once the stage-ups are over; restarted by a tap's new line.
@@ -290,6 +293,17 @@ extension TankFeature {
         return .stepsAccessNeeded(name: name)
     }
 
+    /// The hello's opening line: the tank's day and the stage the creature is drawn at, or
+    /// `nil` where there is no running tank to count.
+    private func diverDayAndStageLine(state: State) -> DiverLine? {
+        guard state.phase == .active else { return nil }
+        let context = diverLineContext(state: state, now: now)
+        guard let day = context.daysTogether, let stage = context.stageName, !stage.isEmpty else {
+            return nil
+        }
+        return .dayAndStage(day: day, name: context.name, stage: stage)
+    }
+
     /// Begins a visit for `moment`, picking its line. A visit already on screen and not on its
     /// way out takes the moment on in place - a new line, pose and face, without rising again -
     /// so there is never more than one buddy.
@@ -301,7 +315,7 @@ extension TankFeature {
         #endif
         guard let tank = state.currentTank else { return .none }
         let tankID = tank.id
-        let line: DiverLine = switch moment {
+        var line: DiverLine = switch moment {
         case .hello: diverHelloLine(state: &state)
         case .goalMet: pickDiverLine(.goalMet, state: &state)
         case .stageUp: pickDiverLine(.stageUp, state: &state)
@@ -309,10 +323,18 @@ extension TankFeature {
         case .widgetSuggestion: .widgetSuggestion(name: tank.companionName)
         case .tapped: pickDiverLine(.tapped, state: &state)
         }
+        // The day's hello opens on what day it is and the stage the creature is at, the one
+        // place the tank says either, and says its hello once that has been read.
+        var nextLine: DiverLine?
+        if moment == .hello, let announcement = diverDayAndStageLine(state: state) {
+            nextLine = line
+            line = announcement
+        }
 
         if var visit = state.diverVisit, visit.tankID == tankID, visit.phase != .leaving {
             visit.moment = moment
             visit.line = line
+            visit.nextLine = nextLine
             visit.isDepartureScheduled = false
             state.diverVisit = visit
             let shown: Effect<Action> = .send(.diverVisitShown(visitID: visit.id))
@@ -332,6 +354,7 @@ extension TankFeature {
             tankID: tankID,
             moment: moment,
             line: line,
+            nextLine: nextLine,
             phase: .arriving,
             isDepartureScheduled: false
         )
@@ -417,6 +440,12 @@ extension TankFeature {
                 visit.phase == .talking,
                 !visit.stays
             else { return .none }
+            // The announcement read, the hello follows in place, with its own time to be read.
+            if let next = visit.nextLine {
+                state.diverVisit?.line = next
+                state.diverVisit?.nextLine = nil
+                return scheduleDiverDeparture(state: &state)
+            }
             // The hello said, an owed widget how-to is offered in its place rather than the buddy
             // ducking away and rising again for it. Not after its own "Not now".
             if visit.moment != .widgetSuggestion, state.isDiverWidgetSuggestionDue {
@@ -441,6 +470,13 @@ extension TankFeature {
             // Not while it asks about the widget how-to: the question stays until a button
             // answers it.
             guard !visit.asksAboutWidgetGuide else { return .none }
+            // A tap on the day's announcement moves on to the hello waiting behind it.
+            if let next = visit.nextLine {
+                state.diverVisit?.line = next
+                state.diverVisit?.nextLine = nil
+                guard visit.isDepartureScheduled else { return .none }
+                return scheduleDiverDeparture(state: &state)
+            }
             let line = pickDiverLine(.tapped, state: &state)
             state.diverVisit?.line = line
             // The wait before it leaves starts over for the new line, where one was running.
@@ -677,13 +713,6 @@ struct TankDiverVisitView: View {
     /// side margin. Only the canvas's empty trailing side (kept for the arms) goes there, so the
     /// body stands nearer the screen's edge and never touches it.
     static let edgeOverhang: CGFloat = 16
-
-    /// The room a row level with the peeking diver keeps clear at its trailing end, for the
-    /// buddy `width` has room for: the body's reach, less the overhang, and a gap.
-    static func clearance(forAvailableWidth width: CGFloat) -> CGFloat {
-        DiverPeek.bodyReachFromTrailingEdge(canvasWidth: diverWidth(forAvailableWidth: width))
-            - edgeOverhang + 8
-    }
 
     var body: some View {
         let width = min(availableWidth, Self.maximumWidth)

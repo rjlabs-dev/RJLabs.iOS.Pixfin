@@ -45,29 +45,13 @@ import SwiftUI
 struct QuickStatPillsView: View {
 
     /// How the pills are arranged. The tank's top row picks this through a
-    /// `ViewThatFits`: one row while the block fits inside half the row, two when it
-    /// does not - see `HalvedPillRow`, which is what states that half.
-    ///
-    /// Two rows is not a smaller version of one row - it is a taller, narrower block,
-    /// which is the whole point: it hands the text column the width the pills give
-    /// up, and the height it costs is height the text column then gets for free, since
-    /// a day-counter line that wraps still fits inside the 84 pt the pills occupy.
+    /// `ViewThatFits`: one row wherever it fits, the two-row grid where it does not.
     ///
     /// **What it resolves to on the active tank.** The single row is 148 pt (Reminders'
-    /// 52 plus two 38 pt circles and two gaps), inside the 168 pt half-row of the
-    /// narrowest phone still in the field (375 pt, a 335 pt row), so the single row is
-    /// what every phone shows at the default type size. The grid is what large Dynamic
-    /// Type steps down to: it breaks where the top row first covers the bottom, after
-    /// two pills (Reminders and Sound over Share, 100 pt wide), which leaves the text
-    /// column 225 pt on that phone.
-    ///
-    /// **With no reminder switched on, the row is 14 pt narrower.** The Reminders pill
-    /// then carries no count and is a 38 pt circle, so the row is 134 pt and the grid,
-    /// still breaking after two, is 86 pt wide. At the default type size both rows
-    /// clear every phone's half, so it changes nothing there; under large type the
-    /// 14 pt can decide it, and switching the first reminder on may step the header
-    /// down to the grid. Accepted rather than engineered away - the rule is doing what
-    /// it says.
+    /// 52 plus two 38 pt circles and two gaps), 134 with no reminder switched on, so every
+    /// phone shows one row at the default type size. The grid is what very large Dynamic
+    /// Type steps down to: it breaks where the top row first covers the bottom, after two
+    /// pills (Reminders and Sound over Share).
     enum Layout {
         case singleRow
         case twoRows
@@ -389,125 +373,5 @@ struct QuickStatPillsView: View {
         // Count-less action pills expose no value - label only.
         .accessibilityValue(Text(verbatim: spec.count ?? ""))
         .accessibilityIdentifier(spec.id)
-    }
-}
-
-/// The tank's single-row arrangement - the creature's name, then the pills - under
-/// one added condition: **the pills must fit inside half the row.**
-///
-/// It replaces the plain `HStack` that branch was, and the only thing it changes is
-/// the width that arrangement *reports*. `ViewThatFits` chooses a branch on its
-/// ideal width, so a row claiming twice the pills' own is rejected the moment the
-/// block would cross the midpoint. That is the whole mechanism: no measurement, no
-/// `@State`, no first-frame flicker while a fraction is computed - and the threshold
-/// tracks Dynamic Type for free, because it is taken from the pills' measured width
-/// rather than from a constant restated here.
-///
-/// **Why half, rather than "as much as the name can live with".** The rule used to
-/// be the name's: the single row survived while the creature's name still fit beside
-/// a fixed pill block, which on a phone left it 67 pt - 29 with the Premium crown. A
-/// name at the pills' own size, on the pills' own baseline, in a sliver of width,
-/// reads as a label on a toolbar rather than as the screen's title, and the day line
-/// beneath it is then an orphan with the whole right half of its line empty. The grid
-/// is the better-looking arrangement precisely because it fixes both: the name takes
-/// its own line with the day counter under it, and the pills become a block in the
-/// corner instead of a band cutting across the top of the water. So the single row is
-/// now kept for the canvases where it is the better shape, not merely the ones where
-/// it technically fit.
-///
-/// **What the rule resolves to, which is the part worth knowing before editing it.**
-/// The active tank's three pills are 148 pt, or 134 with no reminder switched on (see
-/// `QuickStatPillsView.Layout`); half a phone's row is 168 pt at 375 and 200 at 440.
-/// So every phone gets the single row at the default type size, and the grid is what
-/// large Dynamic Type steps down to. It was the grid on almost every phone while the
-/// row also carried a Stats pill (196 pt) and, for a while, a Premium crown (244).
-/// The completed screen's two circles are 86 pt, and that screen does not use this
-/// row. None of this is special-cased; it all falls out of the same comparison, which
-/// is why the rule is stated over widths rather than as a size-class check.
-///
-/// **The name can still force the step down**, which is the second term of
-/// `idealWidth`, and with three pills it binds again for a long name: on a 375 pt
-/// phone the single row leaves the name 177 pt, so a longer one takes the header down
-/// to the grid, where it has 225. That is the term doing its job - it is what stops a
-/// long name being squeezed into a sliver beside a pill block that fits the half.
-///
-/// **Two subviews, in order: the text, then the pills.** The first takes what is left
-/// after the second has its own width, which is what "the pills fit in half" is a
-/// statement about. Reading them as first-and-last rather than by index means a
-/// miscount degrades to a drawn row rather than to an empty one.
-struct HalvedPillRow: Layout {
-
-    /// Minimum gap between the name and the pills. Passed in rather than defaulted so
-    /// it sits beside the grid branch's own `spacing:` at the call site, where the two
-    /// arrangements' gaps are visibly the same number.
-    let spacing: CGFloat
-
-    func sizeThatFits(
-        proposal: ProposedViewSize,
-        subviews: Subviews,
-        cache: inout Void
-    ) -> CGSize {
-        let sizes = idealSizes(subviews)
-        let height = max(sizes.text.height, sizes.pills.height)
-        // A concrete width is real placement, where this row spans what it was
-        // offered like any other full-width chrome. An unspecified one is the fit
-        // query - the only moment the doubled figure is wanted, and the only moment
-        // it is ever seen.
-        if let width = proposal.width, width.isFinite {
-            return CGSize(width: width, height: height)
-        }
-        return CGSize(
-            width: Self.idealWidth(
-                text: sizes.text.width,
-                pills: sizes.pills.width,
-                spacing: spacing
-            ),
-            height: height
-        )
-    }
-
-    func placeSubviews(
-        in bounds: CGRect,
-        proposal: ProposedViewSize,
-        subviews: Subviews,
-        cache: inout Void
-    ) {
-        guard let text = subviews.first, let pillsView = subviews.last else { return }
-        // Pills trailing at their own width - they are `.fixedSize` horizontally, so
-        // proposing anything else is proposing a width they will refuse.
-        let pills = min(idealSizes(subviews).pills.width, bounds.width)
-        pillsView.place(
-            at: CGPoint(x: bounds.maxX, y: bounds.midY),
-            anchor: .trailing,
-            proposal: ProposedViewSize(width: pills, height: nil)
-        )
-        // Whatever is left, which is what the name truncates against.
-        text.place(
-            at: CGPoint(x: bounds.minX, y: bounds.midY),
-            anchor: .leading,
-            proposal: ProposedViewSize(
-                width: max(0, bounds.width - pills - spacing),
-                height: nil
-            )
-        )
-    }
-
-    /// The rule itself, over bare widths - `static` and pure so it can be tested
-    /// without standing up a view, in the same style as `QuickStatPillsView.splitIndex`.
-    ///
-    /// Two terms, and the first is the one this type exists for: **twice the pills**,
-    /// which is the arrangement declining any row it cannot have half of. The second
-    /// is the older guard it supersedes - the name's own width beside the block - kept
-    /// because it costs nothing and is the only thing standing between a long name and
-    /// a sliver if the first term ever stops binding.
-    static func idealWidth(text: CGFloat, pills: CGFloat, spacing: CGFloat) -> CGFloat {
-        max(2 * pills, text + spacing + pills)
-    }
-
-    private func idealSizes(_ subviews: Subviews) -> (text: CGSize, pills: CGSize) {
-        guard let text = subviews.first, let pills = subviews.last else {
-            return (.zero, .zero)
-        }
-        return (text.sizeThatFits(.unspecified), pills.sizeThatFits(.unspecified))
     }
 }

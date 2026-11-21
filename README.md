@@ -98,7 +98,7 @@ when there is no tank), **Progress**, **Gallery**, **Settings**.
 - `TankView` is built mid-session when a tank is seated; `tankReportAlreadyMade`
   suppresses the duplicate load report.
 - Other surfaces: walk reminders (sheet from the Reminders pill), HealthSync (no UI),
-  Encyclopedia (long-press creature; "Browse all species" in Gallery nav bar),
+  Encyclopedia (tap the creature for its detail sheet; "Browse all species" in Gallery nav bar),
   onboarding (full-screen, replayable from Settings), paywall, What's New.
 
 ## Feature summaries (full rules in Features §3.x)
@@ -108,7 +108,7 @@ when there is no tank), **Progress**, **Gallery**, **Settings**.
   own water (dark palette, white type), today's walk ring + tank bar. Tap → Tank tab
   (`widget_opened`); adoption `widget_active` once per process at first activation.
   Free within the subscription forever.
-- **§3.2 Animation:** SpriteKit swim cycles, idle behaviour, tap reactions (no takeover).
+- **§3.2 Animation:** SpriteKit swim cycles, idle behaviour, double-tap reactions (no takeover).
 - **§3.3 HealthKit:** reads steps only, writes nothing. Permission is requested in
   onboarding; `HealthSyncFeature.start` only probes (`stepsReadAccess()`, three-valued:
   `.readable` / `.notReadable` / `.unknown` for a locked store) and arms the observer.
@@ -135,7 +135,8 @@ when there is no tank), **Progress**, **Gallery**, **Settings**.
   gendered agreeing with it. Always on and always on screen, resting between visits (a tap on it
   is a `tapped` visit); one visit at a time on the cheer's conditions (readable steps
   not needed: its hello then points at the connect note), peeking over the steps panel, a bit bigger than on
-  the onboarding diver page and close to the right edge, its line centred between the creature and the panel (stats card when completed; under the weather sky the name row keeps clear of it and fades while it talks): daily hello, goal met (high five on the loop),
+  the onboarding diver page and close to the right edge, its line centred between the creature and the panel (stats card when completed): daily hello (opens on
+  "Day N with {name}! Stage: {stage}.", then its hello line in place; a tap skips ahead), goal met (high five on the loop),
   stage-up (one visit per run), completed (stays), and after its hello the tour's widget offer
   (Show me how / Not now buttons; the how-to never opens on its own). Any visit with buttons
   fades the steps panel for them; the diver stays put. Never delays anything;
@@ -166,14 +167,16 @@ when there is no tank), **Progress**, **Gallery**, **Settings**.
 - **§3.12 Naming:** empty field with a per-species suggested name as placeholder
   (`Species.<id>.SuggestedName`); 32-character cap (characters, clamped one turn later,
   never at persistence); "12/32" counter; vertical fields, newlines stripped, Done
-  dismisses. Name button on the tank opens the detail sheet; long-press too.
+  dismisses. A single tap on the creature opens the detail sheet (so does the completed
+  header's name; VoiceOver activates the scene); double tap plays a random reaction (plume
+  included); long press holds a bubble stream.
 - **§3.13 Decor:** deferred; `decorPlacements` stays `[]` in the schema.
 - **§3.14 Encyclopedia:** real species, real facts; every section open to all; species
   entry has a collection strip and a "Raise" nav-bar CTA (hidden mid-tank); each colour
   morph has its own entry with a "Use" CTA.
 - **§3.15 Tank pills:** Reminders · Sound · Share (completed screen: Sound · Share). No
   captions; explicit VoiceOver labels; layout steps between a single row and a two-row
-  grid via `ViewThatFits`. With the weather sky, the name row moves bottom-left.
+  grid via `ViewThatFits`. No name or day line on the tank (removed 2026-11-21).
 - **§3.15.1 Weather sky:** on by default with When-In-Use location; WeatherKit forecast,
   30-minute cache, 8 s bound, neutral "Weather unavailable" sky on failure (tap to
   retry). Apple Weather attribution mandatory. Never send location or weather to
