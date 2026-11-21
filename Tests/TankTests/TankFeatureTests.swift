@@ -4304,6 +4304,9 @@ extension TankFeatureTests {
         // Whether the reader has answered the buddy's sound offer. Answered by default, so the
         // offer stays out of every test that is not about it; the offer's tests pass `false`.
         diverSoundOfferAnswered: Bool = true,
+        // Whether the buddy has shown the creature-tap demo. Shown by default, so the demo stays
+        // out of every test that is not about it; the demo's tests pass `false`.
+        diverCreatureTapDemoShown: Bool = true,
         now: Date = fixedNow,
         // Overrides `now` entirely, for the one thing a fixed instant cannot express: a
         // clock that MOVES. The day-scoped chrome's refresh reports a boundary only when
@@ -4362,7 +4365,8 @@ extension TankFeatureTests {
             diverLineHistory: diverLineHistoryShared ?? Shared(value: diverLineHistory),
             diverHelloOwed: diverHelloOwed,
             diverTapTipSaid: Shared(value: diverTapTipSaid),
-            diverSoundOfferAnswered: Shared(value: diverSoundOfferAnswered)
+            diverSoundOfferAnswered: Shared(value: diverSoundOfferAnswered),
+            diverCreatureTapDemoShown: Shared(value: diverCreatureTapDemoShown)
         )
         configureState(&initialState)
         // A store starts mid-session: a tank already in view has been seen, so only a test's own
@@ -5318,6 +5322,163 @@ extension TankFeatureTests {
         #expect(store.state.diverVisit?.moment == .tapped)
         await store.skipInFlightEffects()
         await store.finish()
+    }
+
+    // MARK: The creature-tap demo
+
+    /// Measures the creature as the scene would, which the demo needs to swim to it.
+    fileprivate static func measureCreature(_ state: inout TankFeature.State) {
+        state.simulation.bandCenterY = 300
+        state.simulation.creatureDisplayHeight = 200
+    }
+
+    /// The tour's step after the sound offer: once the answer's line has been read, the same
+    /// visit says a single tap on the companion opens its details, reads that, and then shows it
+    /// with the diver off its perch, which ends the visit when the demo has played. Shown once.
+    @Test("after the sound answer the buddy shows that a tap opens the details, once")
+    func creatureTapDemoFollowsTheSoundAnswer() async throws {
+        let recorder = RecordingAnalyticsProvider()
+        let clock = TestClock()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            diverSoundOfferAnswered: false,
+            diverCreatureTapDemoShown: false,
+            healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 1_000)),
+            continuousClock: clock,
+            recorder: recorder,
+            configureState: { state in
+                _ = state.reduce(canReadSteps: true)
+                state.isSceneVisible = true
+                Self.measureCreature(&state)
+            }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.diverTapped)
+        let visit = try #require(store.state.diverVisit)
+        #expect(visit.moment == .soundOffer, "the sound offer comes first")
+        await clock.advance(by: TankFeature.diverArrival)
+        await store.receive(\.diverArrived)
+        await store.send(.diverSoundDeclined)
+        await clock.advance(by: Self.diverReadingWait(.soundDeclined))
+        await store.receive(\.diverDepartureDue)
+
+        let demoLine = DiverLine.creatureTapDemo(name: "Goldie")
+        #expect(store.state.diverVisit?.id == visit.id, "the same visit")
+        #expect(store.state.diverVisit?.moment == .creatureTapDemo)
+        #expect(store.state.diverVisit?.line == demoLine)
+        #expect(store.state.diverVisit?.phase == .talking)
+        #expect(store.state.diverVisit?.isDepartureScheduled == true)
+
+        await clock.advance(by: Self.diverReadingWait(demoLine))
+        await store.receive(\.diverDepartureDue)
+        #expect(store.state.diverVisit?.phase == .demonstrating, "read, the line goes and the diver shows it")
+        #expect(!store.state.diverCreatureTapDemoShown, "shown once it has played")
+
+        await store.send(.diverTapped)
+        #expect(store.state.diverVisit?.phase == .demonstrating, "a tap does not interrupt the demo")
+
+        await clock.advance(by: TankFeature.diverTapDemoDuration)
+        await store.receive(\.diverTapDemoFinished)
+        #expect(store.state.diverVisit == nil, "home on its perch, the visit is over")
+        #expect(store.state.diverCreatureTapDemoShown)
+        #expect(store.state.diverWidgetOfferWaitsForNextLook)
+
+        await store.send(.diverTapped)
+        #expect(store.state.diverVisit?.moment == .tapped, "shown once")
+        await store.skipInFlightEffects()
+        await store.finish()
+
+        #expect(await Self.tracked(.diverVisitShown, in: recorder) == [
+            .track(.init(id: .diverVisitShown, properties: Self.diverPayload("sound_offer"))),
+            .track(.init(id: .diverVisitShown, properties: Self.diverPayload("creature_tap_demo"))),
+            .track(.init(id: .diverVisitShown, properties: Self.diverPayload("tapped"))),
+        ])
+    }
+
+    /// A reader with sound already on is never asked about it, so the tour's next talk after the
+    /// tip is the demo.
+    @Test("with sound already on the tour's next talk is the demo")
+    func creatureTapDemoWithSoundAlreadyOn() async {
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            soundEnabled: true,
+            diverSoundOfferAnswered: false,
+            diverCreatureTapDemoShown: false,
+            healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 1_000)),
+            continuousClock: TestClock(),
+            configureState: { state in
+                _ = state.reduce(canReadSteps: true)
+                state.isSceneVisible = true
+                Self.measureCreature(&state)
+            }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.diverTapped)
+        #expect(store.state.diverVisit?.moment == .creatureTapDemo)
+        await store.skipInFlightEffects()
+        await store.finish()
+    }
+
+    /// The demo swims to the creature, so it waits while the creature is not measured.
+    @Test("no demo without a measured creature")
+    func noCreatureTapDemoWithoutACreature() async {
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            diverCreatureTapDemoShown: false,
+            healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 1_000)),
+            continuousClock: TestClock(),
+            configureState: { state in
+                _ = state.reduce(canReadSteps: true)
+                state.isSceneVisible = true
+            }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.diverTapped)
+        #expect(store.state.diverVisit?.moment == .tapped)
+        await store.skipInFlightEffects()
+        await store.finish()
+    }
+
+    /// The demo's choreography starts and ends on the perch with the sheet away, catches the
+    /// diver under the arms, and keeps it there as the sheet lifts it.
+    @Test("the demo starts and ends on the perch and hangs the diver by its armpits")
+    func creatureTapDemoChoreography() {
+        let perch = CGRect(x: 160, y: 600, width: 200, height: 110)
+        let choreography = TankDiverTapDemo.Choreography(
+            perch: perch,
+            creatureCentre: CGPoint(x: 200, y: 260),
+            creatureHeight: 200,
+            size: CGSize(width: 400, height: 900)
+        )
+        typealias C = TankDiverTapDemo.Choreography
+        let first = choreography.frame(at: 0)
+        let last = choreography.frame(at: C.duration)
+        func isHome(_ point: CGPoint) -> Bool {
+            abs(point.x - perch.minX) < 0.001 && abs(point.y - perch.minY) < 0.001
+        }
+        #expect(isHome(first.diverOrigin))
+        #expect(isHome(last.diverOrigin))
+        #expect(first.sheetTop >= 900)
+        #expect(last.sheetTop >= 900)
+        #expect(first.pose == .rest)
+        #expect(last.pose == .rest)
+
+        let socket = DiverReach.socketY(canvasWidth: perch.width)
+        for time in [C.lift.lowerBound, C.lift.upperBound, C.push.lowerBound] {
+            let frame = choreography.frame(at: time)
+            #expect(frame.pose == .hang)
+            #expect(abs(frame.diverOrigin.y + socket - frame.sheetTop) < 0.001, "hanging under the arms at \(time)")
+        }
+        let settled = choreography.frame(at: C.push.lowerBound)
+        #expect(abs(settled.sheetTop - (choreography.catchLine - C.liftHeight)) < 0.001, "lifted a little")
+
+        for time in stride(from: 0.0, through: C.duration, by: 0.5) {
+            let still = choreography.stillFrame(at: time)
+            #expect(still.diverOpacity >= 0 && still.diverOpacity <= 1)
+        }
     }
 
     /// The sound offer is the tour's step before the widget offer: an owed widget offer waits

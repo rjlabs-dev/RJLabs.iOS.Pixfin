@@ -135,3 +135,26 @@ public enum DiverPeek {
         canvasWidth / DiverGeometry.canvasAspect
     }
 }
+
+// MARK: - Reaching
+
+/// Where the diver's shoulders and hands are on its canvas, for a host moving the diver about:
+/// the tank's creature-tap demo puts a hand on the creature, and hangs the diver on an edge by
+/// its armpits. Points are canvas-relative, from its top-left corner, without the idle bob.
+public enum DiverReach {
+
+    /// How far down the canvas the shoulder sockets' centres sit: the armpit line.
+    public static func socketY(canvasWidth: CGFloat) -> CGFloat {
+        DiverLayout(canvasWidth: canvasWidth).onBody(DiverGeometry.rightSocket).centre.y
+    }
+
+    /// The tip of the right hand in `pose`, at rest in the pose (a wave's swing left out).
+    public static func rightHand(canvasWidth: CGFloat, pose: DiverPose) -> CGPoint {
+        let layout = DiverLayout(canvasWidth: canvasWidth)
+        let socket = layout.onBody(DiverGeometry.rightSocket).centre
+        // From the plug's centre to the sprite's top edge, where the fingers end.
+        let reach = DiverGeometry.armPlug.y * layout.armSize.height
+        let radians = pose.rightAngle * .pi / 180
+        return CGPoint(x: socket.x + reach * sin(radians), y: socket.y - reach * cos(radians))
+    }
+}

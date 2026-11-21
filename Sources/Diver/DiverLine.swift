@@ -64,6 +64,11 @@ public enum DiverLine: Hashable, Sendable {
     /// The reader said "Not now" to the offer: "No problem! You can turn the sound on any time
     /// in Settings."
     case soundDeclined
+    /// The onboarding tour's step after the sound offer, to the reader: "One more trick! Tap
+    /// {name} once to open the details. Watch!", `name` being the companion's. The diver then
+    /// shows it: swims to the companion, taps it, and rides a pretend sheet up and pushes it
+    /// away again.
+    case creatureTapDemo(name: String)
     /// The tank visit's daily announcement, said before its hello, to the reader: "Day {day}
     /// with {name}! Stage: {stage}.", `name` being the companion's and `stage` the display name of
     /// the growth stage it is drawn at, already localized. The tank shows neither anywhere else.
@@ -110,6 +115,8 @@ public enum DiverLine: Hashable, Sendable {
             Self.localized("Sound on! You can switch it off any time in Settings.", locale: locale)
         case .soundDeclined:
             Self.localized("No problem! You can turn the sound on any time in Settings.", locale: locale)
+        case let .creatureTapDemo(name):
+            Self.localized("One more trick! Tap \(Self.highlight(name)) once to open the details. Watch!", locale: locale)
         case let .dayAndStage(day, name, stage):
             Self.localized(
                 "Day \(day) with \(Self.highlight(name))! Stage: \(Self.highlight(stage)).",

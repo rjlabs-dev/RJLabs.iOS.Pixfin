@@ -15,6 +15,10 @@ public enum DiverPose: String, CaseIterable, Hashable, Sendable {
     case wave
     /// One arm reaching up and inward for a high five; the other at rest.
     case highFive
+    /// Both arms down and a little out, as hung over an edge by the armpits: the tank's
+    /// creature-tap demo hangs the diver on the top edge of a pretend sheet, the arms draped
+    /// over its front (`DiverView.Parts`).
+    case hang
 
     /// The left arm's turn from upright about its plug, in degrees clockwise; negative turns it
     /// outward, as the arm is the right one mirrored.
@@ -22,6 +26,7 @@ public enum DiverPose: String, CaseIterable, Hashable, Sendable {
         switch self {
         case .rest, .wave, .highFive: -Self.restAngle
         case .raised: -Self.raisedAngle
+        case .hang: -Self.hangAngle
         }
     }
 
@@ -35,6 +40,7 @@ public enum DiverPose: String, CaseIterable, Hashable, Sendable {
         case .wave: 20
         // Up and across toward the helmet, as a hand held up to meet another.
         case .highFive: -14
+        case .hang: Self.hangAngle
         }
     }
 
@@ -48,6 +54,8 @@ public enum DiverPose: String, CaseIterable, Hashable, Sendable {
     private static let restAngle = 130.0
     /// Up and a little out, a cheer.
     private static let raisedAngle = 28.0
+    /// Down and a little out, hanging: the hands just reach the canvas's bottom edge.
+    private static let hangAngle = 150.0
 }
 
 /// The face the diver's eyes make in its viewport. Every change animates: the old face fades out
@@ -87,6 +95,19 @@ public struct DiverView: View {
     let expression: DiverExpression
     let lampBrightness: Double
     let label: Text?
+    let parts: Parts
+
+    /// Which of the diver's parts are drawn. A host that puts something between the body and its
+    /// arms (the creature-tap demo's pretend sheet, which the body hangs behind and the arms
+    /// drape over) draws the diver twice, once for each, at the same frame.
+    public enum Parts: Sendable {
+        /// The whole diver.
+        case all
+        /// The helmet and suit, with the lamps, the face and the bubbles, but no arms.
+        case body
+        /// The arms alone, where they would be under the body.
+        case arms
+    }
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.pixfinCreatureScenesEnabled) private var scenesEnabled
@@ -105,18 +126,20 @@ public struct DiverView: View {
         pose: DiverPose = .rest,
         expression: DiverExpression = .happy,
         lampBrightness: Double = 1,
-        accessibilityLabel: Text? = nil
+        accessibilityLabel: Text? = nil,
+        parts: Parts = .all
     ) {
         self.appearance = appearance
         self.pose = pose
         self.expression = expression
         self.lampBrightness = lampBrightness
         self.label = accessibilityLabel
+        self.parts = parts
     }
 
     public var body: some View {
         let moves = scenesEnabled && !reduceMotion
-        let bubbles = moves && particlesEnabled
+        let bubbles = moves && particlesEnabled && parts != .arms
         GeometryReader { proxy in
             let layout = DiverLayout(canvasWidth: proxy.size.width)
             TimelineView(.animation(paused: !moves)) { timeline in
@@ -150,14 +173,18 @@ public struct DiverView: View {
         let bodyFrame = layout.body
         return ZStack(alignment: .topLeading) {
             // Behind the body, so each plug sits inside its socket.
-            arms(layout: layout, time: time)
-            DiverArt.body
-                .resizable()
-                .diverShellPaint(appearance.suit)
-                .frame(width: bodyFrame.width, height: bodyFrame.height)
-                .position(x: bodyFrame.midX, y: bodyFrame.midY)
-            lamps(layout: layout)
-            face(layout: layout)
+            if parts != .body {
+                arms(layout: layout, time: time)
+            }
+            if parts != .arms {
+                DiverArt.body
+                    .resizable()
+                    .diverShellPaint(appearance.suit)
+                    .frame(width: bodyFrame.width, height: bodyFrame.height)
+                    .position(x: bodyFrame.midX, y: bodyFrame.midY)
+                lamps(layout: layout)
+                face(layout: layout)
+            }
         }
     }
 

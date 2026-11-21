@@ -12691,6 +12691,96 @@
         }
       }
     },
+    "One more trick! Tap %@ once to open the details. Watch!" : {
+      "comment" : "The diving buddy, Pixfin, on the reader's tank, right after it told them where the sound switch is: it tells the reader that one tap on their companion opens its details card, then acts it out (it swims to the companion and taps it). Said to the reader, playful and short. %@ is the name the reader gave their companion creature (a proper noun), drawn in the accent colour; no adjective or article that agrees with it. Pixfin is the diving buddy's own name: never translated, and nothing may agree with it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch ein Trick! Tippe einmal auf %@, dann öffnen sich die Details. Schau zu!"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One more trick! Tap %@ once to open the details. Watch!"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One more trick! Tap %@ once to open the details. Watch!"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One more trick! Tap %@ once to open the details. Watch!"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One more trick! Tap %@ once to open the details. Watch!"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One more trick! Tap %@ once to open the details. Watch!"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Un truco más! Toca a %@ una vez para abrir los detalles. ¡Mira!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encore une astuce ! Touche %@ une fois pour ouvrir la fiche. Regarde !"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encore une astuce! Touche %@ une fois pour ouvrir la fiche. Regarde!"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un altro trucco! Tocca %@ una volta per aprire i dettagli. Guarda!"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "もうひとつコツ！%@を1回タップすると詳しく見られるよ。見ててね！"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mais um truque! Toque em %@ uma vez para abrir os detalhes. Olha só!"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再教你一招！点一下%@就能打开详情。看好啦！"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再教你一招！點一下%@就能打開詳情。看好囉！"
+          }
+        }
+      }
+    },
     "Pixfin says: %@" : {
       "comment" : "VoiceOver only: read for the line the cartoon diving buddy, Pixfin, says beside it on screen. %@ is the whole line, already translated. Pixfin is the buddy's own name: never translated, and nothing may agree with it.",
       "extractionState" : "manual",

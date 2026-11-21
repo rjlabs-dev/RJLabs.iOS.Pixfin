@@ -1953,9 +1953,9 @@ final class OnboardingUITests: PixfinUITestCase {
         declineSoundOfferThenLookAgain(file: file, line: line)
     }
 
-    /// The tour's step after the tip: on the next look Pixfin asks about sound. "Not now" keeps
-    /// the run quiet; Pixfin then says Settings keeps the switch, and the widget offer waits for
-    /// the look after that.
+    /// The tour's steps after the tip: on the next look Pixfin asks about sound. "Not now" keeps
+    /// the run quiet; Pixfin then says Settings keeps the switch, shows that a tap on the
+    /// companion opens its details, and the widget offer waits for the look after that.
     private func declineSoundOfferThenLookAgain(file: StaticString = #filePath, line: UInt = #line) {
         let notNow = app.buttons[AccessibilityID.Tank.diverSoundNotNow]
         XCTAssertTrue(notNow.waitForExistence(timeout: 20),
@@ -1974,6 +1974,19 @@ final class OnboardingUITests: PixfinUITestCase {
                       "After Not now Pixfin should say Settings keeps the sound switch", file: file, line: line)
         XCTAssertFalse(app.buttons[AccessibilityID.Tank.diverWidgetGuideShow].exists,
                        "The widget offer must not follow the sound offer on the same look", file: file, line: line)
+        // Then, in the same visit, the tour's next step: Pixfin says a tap on the companion opens
+        // its details and acts it out. Looking away before it has played would leave it owed.
+        let demoLine = app.descendants(matching: .any).matching(NSPredicate(
+            format: "identifier == %@ AND value CONTAINS %@",
+            AccessibilityID.Tank.diverVisit,
+            "once to open the details"
+        )).firstMatch
+        XCTAssertTrue(demoLine.waitForExistence(timeout: 15),
+                      "After the sound answer Pixfin should show that a tap opens the details", file: file, line: line)
+        XCTAssertTrue(demoLine.waitForNonExistence(timeout: 20),
+                      "Pixfin's line should go as it acts the tap out", file: file, line: line)
+        // The demo itself, from the perch to the creature and home again.
+        Thread.sleep(forTimeInterval: 6.5)
         openTab(AccessibilityID.Tab.progress, label: "Progress", fallbackIndex: 1, file: file, line: line)
         openTab(AccessibilityID.Tab.tank, label: "Tank", fallbackIndex: 0, file: file, line: line)
     }

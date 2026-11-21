@@ -131,6 +131,11 @@ public struct TankFeature {
         /// step after the tap tip, either way. Persisted so it is asked once.
         @Shared var diverSoundOfferAnswered: Bool
 
+        /// Whether the diving buddy has shown that a single tap on the companion opens its
+        /// details, the onboarding tour's step after the sound offer. Persisted so it is shown
+        /// once.
+        @Shared var diverCreatureTapDemoShown: Bool
+
         /// The tap tip has just been said (or made moot by a tap) in the visit still up: the
         /// sound offer waits for the buddy's next talk, a new visit. Cleared when a visit ends.
         var diverSoundOfferWaitsForNextTalk = false
@@ -642,7 +647,8 @@ public struct TankFeature {
             diverLineHistory: Shared<DiverLineHistory> = Shared(wrappedValue: .fresh, .diverLineHistory),
             diverHelloOwed: Bool = true,
             diverTapTipSaid: Shared<Bool> = Shared(wrappedValue: false, .diverTapTipSaid),
-            diverSoundOfferAnswered: Shared<Bool> = Shared(wrappedValue: false, .diverSoundOfferAnswered)
+            diverSoundOfferAnswered: Shared<Bool> = Shared(wrappedValue: false, .diverSoundOfferAnswered),
+            diverCreatureTapDemoShown: Shared<Bool> = Shared(wrappedValue: false, .diverCreatureTapDemoShown)
         ) {
             self._currentTank = currentTank
             self._lifetimeSteps = lifetimeSteps
@@ -661,6 +667,7 @@ public struct TankFeature {
             self.diverHelloOwed = diverHelloOwed
             self._diverTapTipSaid = diverTapTipSaid
             self._diverSoundOfferAnswered = diverSoundOfferAnswered
+            self._diverCreatureTapDemoShown = diverCreatureTapDemoShown
             // Progression shares the same two slices, so the bar and the creature's
             // stage derive from exactly what this feature reads.
             //
@@ -1088,6 +1095,9 @@ public struct TankFeature {
         case diverSoundTurnedOn
         /// "Not now" under the sound offer: the diver says Settings keeps the switch.
         case diverSoundDeclined
+        /// The creature-tap demo has played out and the diver is back on its perch: the visit
+        /// ends.
+        case diverTapDemoFinished(visitID: Int)
         /// The tour's hand-off curtain went up over the app, or has gone (`pixfinHandOffCurtainUp`).
         case handOffCurtainChanged(Bool)
         /// The quiet after the hand-off curtain is over: the diving buddy may speak.
@@ -1926,6 +1936,7 @@ extension TankFeature {
 
         case .diverVisitShown, .diverArrived, .diverDepartureDue, .diverLeft, .diverTapped,
              .diverWidgetGuideTapped, .diverWidgetGuideDeclined, .diverSoundTurnedOn, .diverSoundDeclined,
+             .diverTapDemoFinished,
              .handOffCurtainChanged, .diverHandOffQuietEnded:
             return reduceDiverVisit(state: &state, action: action)
 
@@ -3199,11 +3210,11 @@ extension TankFeature {
             guard let visit = state.diverVisit, visit.phase != .leaving else {
                 guard state.showsDiver, state.canAnimateScene else { return [] }
                 var properties = state.creatureContext
-                let moment: DiverVisit.Moment = state.isDiverSoundOfferDue ? .soundOffer : .tapped
+                let moment: DiverVisit.Moment = state.diverTourStepDue ?? .tapped
                 properties[.moment] = .string(moment.rawValue)
                 return [.track(.init(id: .diverLineTapped, properties: properties))]
             }
-            guard !visit.hasButtons else { return [] }
+            guard !visit.hasButtons, visit.phase != .demonstrating else { return [] }
             return [.track(.init(id: .diverLineTapped, properties: Self.diverVisitProperties(visit, state: state)))]
 
         // The reader's answer to the diver's offer of the widget how-to, guarded like the
@@ -3657,6 +3668,11 @@ public struct TankView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        // The diving buddy's creature-tap demo, over the whole tank: it takes the diver off its
+        // perch to the creature and brings it back.
+        .overlayPreferenceValue(DiverPerchAnchorKey.self) { perch in
+            TankDiverTapDemoHost(store: store, perch: perch)
+        }
         .environment(\.weatherSkyMetrics, WeatherSkyMetrics.current(hinge: hingePosture, size: screenSize))
         .onHingePostureChange { hingePosture = $0 }
         .onGeometryChange(for: CGSize.self) { $0.size } action: { screenSize = $0 }
