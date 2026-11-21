@@ -454,8 +454,6 @@ public enum AccessibilityID {
         #endif
         /// The completed tank's header name button opens the detail sheet.
         public static let creatureName = "tank.creature-name"
-        /// The button that invites the reader to say hi to their first companion.
-        public static let firstTankGreetingPrompt = "tank.first-tank-greeting.prompt"
         /// The diving buddy on a visit, peeking over the steps panel or the completed tank's
         /// stats: a button whose value is its line, and which says another line when tapped.
         public static let diverVisit = "tank.diver-visit"

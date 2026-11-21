@@ -146,8 +146,8 @@ extension TankFeature.State {
     }
 
     /// The daily cheer's conditions, without the walk or its readable steps: a tank somebody
-    /// can see, with nothing over it, once HealthSync has answered either way, and not while the
-    /// first tank's greeting is still waiting to begin.
+    /// can see, with nothing over it, once HealthSync has answered either way, and not in the
+    /// quiet after the tour's hand-off.
     ///
     /// Readable steps are not needed. Without them the buddy still says hello, and its hello is
     /// the one that points at the connect note (`DiverLine.stepsAccessNeeded`); the goal's
@@ -158,7 +158,6 @@ extension TankFeature.State {
             && canAnimateScene
             && isTankUncovered
             && !diverQuietAfterHandOff
-            && (firstTankGreeting == nil || firstTankGreeting?.phase == .prompt)
     }
 
     /// A stage-up is playing on a running tank, or the bar has just stopped at its line to
@@ -171,13 +170,12 @@ extension TankFeature.State {
     }
 
     /// Whether the buddy may offer the widget how-to the tour's placement page asked for
-    /// (`widgetGuideOwed`): a running tank on the visit's conditions, once the first tank's
-    /// greeting is over and with nothing else going on, as for the hello.
+    /// (`widgetGuideOwed`): a running tank on the visit's conditions, with nothing else going
+    /// on, as for the hello.
     var isDiverWidgetSuggestionDue: Bool {
         widgetGuideOwed != nil
             && phase == .active
             && canStartDiverVisit
-            && firstTankGreeting == nil
             && stepsBarTravel == nil
             && !drawnTankLags
             && pendingStageAdvances.isEmpty
@@ -258,13 +256,12 @@ extension TankFeature {
         return beginDiverVisit(.widgetSuggestion, state: &state)
     }
 
-    /// The day's hello: the first look of the day at a running tank, once the first tank's
-    /// greeting is over and with nothing else going on - no travel, no reaction, no stage-up,
-    /// and no met goal waiting to be cheered, whose visit takes the hello's place.
+    /// The day's hello: the first look of the day at a running tank, with nothing else going
+    /// on - no travel, no reaction, no stage-up, and no met goal waiting to be cheered, whose
+    /// visit takes the hello's place.
     private func sayDiverHelloIfDue(state: inout State) -> Effect<Action> {
         guard
             state.canStartDiverVisit,
-            state.firstTankGreeting == nil,
             state.stepsBarTravel == nil,
             !state.drawnTankLags,
             state.pendingStageAdvances.isEmpty,

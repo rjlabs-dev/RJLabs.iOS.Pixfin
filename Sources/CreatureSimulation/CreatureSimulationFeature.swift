@@ -46,7 +46,6 @@ public struct CreatureSimulationFeature {
         public var stepsSegment: Int
         public var journey: Journey?
         public var reduceMotion: Bool
-        var greetsOnTap = false
 
         /// Vertical offset (points, up-positive) applied to the creature's
         /// resting/swim center so it sits centered in the visible water band
@@ -258,8 +257,7 @@ public struct CreatureSimulationFeature {
             growthSegment: Int,
             stepsSegment: Int,
             journey: Journey?,
-            reduceMotion: Bool,
-            greetsOnTap: Bool = false
+            reduceMotion: Bool
         ) {
             if currentTank?.id != tank?.id { bubbleHoldStartedAt = nil }
             self.currentTank = tank
@@ -267,7 +265,6 @@ public struct CreatureSimulationFeature {
             self.stepsSegment = stepsSegment
             self.journey = journey
             self.reduceMotion = reduceMotion
-            self.greetsOnTap = greetsOnTap
             self.recomputeTargets()
         }
 
@@ -308,9 +305,8 @@ public struct CreatureSimulationFeature {
     // MARK: Action
 
     public enum Action: Sendable {
-        /// The scene's single tap on the creature (or VoiceOver's activation of the scene), or
-        /// the greeting button. Plays the welcome while the greeting prompt is visible,
-        /// otherwise opens the creature's detail sheet.
+        /// The scene's single tap on the creature (or VoiceOver's activation of the scene):
+        /// opens the creature's detail sheet.
         case creatureTapped
 
         /// Dispatched by the SKScene's double-tap recognizer. Plays a random reaction from
@@ -469,25 +465,8 @@ public struct CreatureSimulationFeature {
             switch action {
 
             case .creatureTapped:
-                // The first tank's greeting prompt asks for a tap, so while it is up a tap is
-                // its hello. Not while a reaction or a stage transition is already playing -
-                // the scene's SKAction is still in flight, and re-firing would restart it
-                // mid-animation.
-                if state.greetsOnTap {
-                    guard state.activeReaction == nil,
-                          state.activeStageTransition == nil,
-                          state.currentTank?.isCompleted == false,
-                          state.isVisible,
-                          !state.reduceMotion
-                    else { return .none }
-                    state.activeReaction = .welcome
-                    return .run { [duration = Reaction.welcome.duration, clock] send in
-                        try? await clock.sleep(for: duration)
-                        await send(.reactionFinished)
-                    }
-                }
-                // Otherwise a tap opens the creature's detail sheet, whatever the creature is
-                // doing: the reactions are on the double tap.
+                // A tap opens the creature's detail sheet, whatever the creature is doing: the
+                // reactions are on the double tap.
                 presentCreatureDetail(state: &state)
                 return .none
 

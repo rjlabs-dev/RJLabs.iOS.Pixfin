@@ -36,31 +36,6 @@ struct TankFeatureTests {
 
     // MARK: - New-tank confirm
 
-    @Test("only the first premium tank owes a greeting", arguments: [false, true], [0, 1])
-    func newTankOwesGreeting(isPremium: Bool, previouslyStarted: Int) async throws {
-        let store = Self.makeStore(
-            currentTank: nil,
-            lifetimeTanksStarted: previouslyStarted,
-            entitlement: isPremium ? .lifetime : .notSubscribed
-        )
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.newTankConfirmed(
-            theme: .freshwater,
-            journey: BundledJourneyRepository().defaultJourney(for: .freshwater),
-            species: Self.goldfish,
-            name: "Goldie",
-            variantID: nil
-        ))
-        await store.finish()
-
-        let tank = try #require(store.state.currentTank)
-        let owesGreeting = isPremium && previouslyStarted == 0
-        let greeting = owesGreeting ? TankFeature.FirstTankGreeting(tankID: tank.id) : nil
-        #expect(store.state.firstTankGreeting == greeting)
-        #expect(store.state.visibleFirstTankGreeting == nil)
-    }
-
     // MARK: - Colour morphs
 
     /// `morph_applied` rides tank creation when the naming step's sheet picked a
@@ -4013,143 +3988,6 @@ extension TankFeatureTests {
         await store.finish()
     }
 
-    @Test("the prompt waits for a tap and the buddy's widget offer waits for the caption")
-    func firstTankGreetingPrecedesWidgetGuide() async throws {
-        let clock = TestClock()
-        let tank = Self.activeTank()
-        let guide = try #require(WidgetGuide(placements: [.homeScreen]))
-        let store = Self.makeStore(
-            currentTank: tank,
-            healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 1_000)),
-            continuousClock: clock
-        ) {
-            $0.isSceneVisible = true
-            $0.firstTankGreeting = TankFeature.FirstTankGreeting(tankID: tank.id)
-            _ = $0.reduce(canReadSteps: true)
-            $0.reduce(widgetGuideOwed: guide)
-        }
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.externalPresentationChanged(false))
-        #expect(store.state.firstTankGreeting?.phase == .settling)
-        await clock.advance(by: .milliseconds(999))
-        #expect(store.state.firstTankGreeting?.phase == .settling)
-        await clock.advance(by: .milliseconds(1))
-        await store.receive(\.firstTankGreetingPromptDue)
-        #expect(store.state.visibleFirstTankGreeting == .prompt)
-
-        await clock.advance(by: .seconds(30))
-        #expect(store.state.visibleFirstTankGreeting == .prompt)
-        #expect(store.state.simulation.activeReaction == nil)
-        #expect(store.state.diverVisit == nil)
-        #expect(store.state.widgetGuide == nil)
-        #expect(store.state.widgetGuideOwed == guide)
-
-        await store.send(.simulation(.creatureTapped))
-        #expect(store.state.visibleFirstTankGreeting == .caption)
-        #expect(store.state.simulation.activeReaction == .welcome)
-        #expect(store.state.diverVisit == nil)
-
-        await clock.advance(by: Reaction.welcome.duration)
-        await store.receive(\.simulation.reactionFinished)
-        await clock.advance(by: .seconds(3) - Reaction.welcome.duration)
-        await store.receive(\.firstTankGreetingCaptionEnded)
-        #expect(store.state.firstTankGreeting == nil)
-        #expect(store.state.diverVisit?.moment == .widgetSuggestion)
-        #expect(store.state.widgetGuide == nil)
-        await store.skipInFlightEffects()
-        await store.finish()
-    }
-
-    @Test("the prompt waits for a clear tank and survives a cover in the same session")
-    func firstTankGreetingWaitsForVisibilityWithReduceMotion() async {
-        let clock = TestClock()
-        let tank = Self.activeTank()
-        let store = Self.makeStore(currentTank: tank, continuousClock: clock) {
-            $0.isSceneVisible = true
-            $0.externallyCovered = true
-            $0.firstTankGreeting = TankFeature.FirstTankGreeting(tankID: tank.id)
-        }
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.reduceMotionChanged(true))
-        #expect(store.state.firstTankGreeting?.phase == .waiting)
-        await store.send(.externalPresentationChanged(false))
-        await clock.advance(by: .milliseconds(500))
-        await store.send(.externalPresentationChanged(true))
-        await clock.advance(by: .seconds(1))
-        #expect(store.state.firstTankGreeting?.phase == .waiting)
-
-        await store.send(.externalPresentationChanged(false))
-        await clock.advance(by: .seconds(1))
-        await store.receive(\.firstTankGreetingPromptDue)
-        await store.send(.externalPresentationChanged(true))
-        await clock.advance(by: .seconds(10))
-        #expect(store.state.visibleFirstTankGreeting == nil)
-        #expect(store.state.firstTankGreeting?.phase == .prompt)
-
-        await store.send(.externalPresentationChanged(false))
-        #expect(store.state.visibleFirstTankGreeting == .prompt)
-        await store.send(.simulation(.creatureTapped))
-        #expect(store.state.visibleFirstTankGreeting == .caption)
-        #expect(store.state.simulation.activeReaction == nil)
-        await clock.advance(by: .seconds(3))
-        await store.receive(\.firstTankGreetingCaptionEnded)
-        await store.finish()
-    }
-
-    @Test("ignoring the greeting keeps the guide closed and neither returns on relaunch")
-    func ignoredFirstTankGreetingStaysInItsSession() async throws {
-        let clock = TestClock()
-        let tank = Self.activeTank()
-        let guide = try #require(WidgetGuide(placements: [.homeScreen]))
-        let store = Self.makeStore(currentTank: tank, continuousClock: clock) {
-            $0.isSceneVisible = true
-            $0.firstTankGreeting = TankFeature.FirstTankGreeting(tankID: tank.id)
-            $0.reduce(widgetGuideOwed: guide)
-        }
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.externalPresentationChanged(false))
-        await clock.advance(by: .seconds(1))
-        await store.receive(\.firstTankGreetingPromptDue)
-        await clock.advance(by: .seconds(30))
-        #expect(store.state.visibleFirstTankGreeting == .prompt)
-        #expect(store.state.widgetGuide == nil)
-        #expect(store.state.widgetGuideOwed == guide)
-        await store.finish()
-
-        let relaunched = Self.makeStore(currentTank: tank, continuousClock: clock) {
-            $0.isSceneVisible = true
-        }
-        relaunched.exhaustivity = .off(showSkippedAssertions: false)
-        await relaunched.send(.externalPresentationChanged(false))
-        await clock.advance(by: .seconds(10))
-        #expect(relaunched.state.firstTankGreeting == nil)
-        #expect(relaunched.state.visibleFirstTankGreeting == nil)
-        #expect(relaunched.state.widgetGuide == nil)
-        await relaunched.finish()
-    }
-
-    @Test("completing a tank before its first greeting does not release the guide")
-    func abandonedFirstTankGreetingDropsWidgetGuide() async throws {
-        let tank = Self.activeTank(completedAt: Self.fixedNow)
-        let guide = try #require(WidgetGuide(placements: [.homeScreen]))
-        let store = Self.makeStore(currentTank: tank) {
-            $0.isSceneVisible = true
-            $0.firstTankGreeting = TankFeature.FirstTankGreeting(tankID: tank.id, phase: .prompt)
-            $0.reduce(widgetGuideOwed: guide)
-        }
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.externalPresentationChanged(false))
-        #expect(store.state.firstTankGreeting == nil)
-        #expect(store.state.widgetGuideOwed == nil)
-        #expect(store.state.widgetGuide == nil)
-        #expect(store.state.diverVisit == nil)
-        await store.finish()
-    }
-
     /// Owed is not offered yet: the buddy offers the how-to only on a tank, on screen, with
     /// nothing over it. Each of those clearing is an action, and asking after every action is
     /// what brings the offer when the last of them clears.
@@ -5182,16 +5020,11 @@ extension TankFeatureTests {
     }
 
     /// The hello comes on the daily cheer's conditions, readable steps aside, and with nothing
-    /// else on the tank: not before HealthSync has answered, not while the first tank's greeting
-    /// is waiting for its tap, not under a sheet, not twice in a day.
-    @Test("no hello before the access answer, during the first tank's greeting, under a sheet, or twice a day")
+    /// else on the tank: not before HealthSync has answered, not under a sheet, not twice in a day.
+    @Test("no hello before the access answer, under a sheet, or twice a day")
     func helloWaitsForTheCheersConditions() async {
         let cases: [(String, Int, (inout TankFeature.State) -> Void)] = [
             ("no access answer yet", 0, { _ in }),
-            ("first tank's greeting", 0, { state in
-                _ = state.reduce(canReadSteps: true)
-                state.firstTankGreeting = TankFeature.FirstTankGreeting(tankID: Self.tankID, phase: .prompt)
-            }),
             ("a sheet over the tank", 0, { state in
                 _ = state.reduce(canReadSteps: true)
                 state.showsForecast = true

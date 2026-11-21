@@ -69,7 +69,7 @@ enum CreatureReactionAnimation {
                     .moveBy(x: 0, y: -22 * movementScale, duration: 0.3),
                 ]),
             ])
-        case .wiggle, .welcome:
+        case .wiggle:
             // Rapid damped left-right rotation shimmy (net zero).
             return .sequence([
                 .rotate(byAngle: 0.22, duration: 0.07),
@@ -154,21 +154,6 @@ enum CreatureReactionAnimation {
         switch reaction {
         case .fart:
             releaseBurst(Plume(speciesID: speciesID, vent: vent), from: creature, in: parent, scale: scale)
-        case .welcome:
-            let bubbles = ParticleEmitterFactory.make(kind: .bubbles)
-            bubbles.position = CGPoint(
-                x: creature.position.x + creature.size.width * 0.28,
-                y: creature.position.y + creature.size.height * 0.24
-            )
-            bubbles.zPosition = creature.zPosition + 1
-            bubbles.particlePositionRange = CGVector(dx: 18, dy: 8)
-            bubbles.numParticlesToEmit = 6
-            bubbles.particleBirthRate = 20
-            bubbles.particleLifetime = 1.3
-            bubbles.particleLifetimeRange = 0.25
-            bubbles.particleScale = 1.4
-            parent.addChild(bubbles)
-            retireEmitter(bubbles)
         default:
             break
         }

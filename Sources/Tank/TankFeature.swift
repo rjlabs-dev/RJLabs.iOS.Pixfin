@@ -589,9 +589,6 @@ public struct TankFeature {
         /// Held in memory for the session that received the hand-off.
         var widgetGuideOwed: WidgetGuide?
 
-        /// A greeting belongs to the session that created the first tank.
-        var firstTankGreeting: FirstTankGreeting?
-
         public init(
             currentTank: Shared<Tank?> = Shared(wrappedValue: nil, .currentTank),
             lifetimeSteps: Shared<Int> = Shared(wrappedValue: 0, .currentLifetimeSteps),
@@ -892,14 +889,6 @@ public struct TankFeature {
                 && !simulation.isPresentingCreatureDetail
         }
 
-        var canShowFirstTankGreeting: Bool {
-            phase == .active && canAnimateScene && isTankUncovered
-        }
-
-        var visibleFirstTankGreeting: FirstTankGreeting.Phase? {
-            canShowFirstTankGreeting ? firstTankGreeting?.phase : nil
-        }
-
         /// Owes the widget how-to for the places the tour's reader picked, which the diving
         /// buddy offers once the tank is in front of them (`isDiverWidgetSuggestionDue`). Called
         /// by the navigation stack when the tour's hand-off brings back those places.
@@ -913,18 +902,6 @@ public struct TankFeature {
         case empty
         case active
         case completed
-    }
-
-    struct FirstTankGreeting: Equatable {
-        enum Phase: Equatable {
-            case waiting
-            case settling
-            case prompt
-            case caption
-        }
-
-        let tankID: UUID
-        var phase: Phase = .waiting
     }
 
     // MARK: Action
@@ -1056,9 +1033,6 @@ public struct TankFeature {
         /// readable answer arrives and which, being a state method, cannot reach Health
         /// itself.
         case refreshDailyWalk
-
-        case firstTankGreetingPromptDue
-        case firstTankGreetingCaptionEnded
 
         // The diving buddy's visits
         /// A visit began, or the visit on screen took on a new moment. Analytics only: sent by
@@ -1225,7 +1199,6 @@ public struct TankFeature {
             // that don't move any input is a no-op recomputation.
             let effect = self.core(state: &state, action: action)
             self.settleStepsBar(state: &state)
-            let greeting = self.reconcileFirstTankGreeting(state: &state)
             self.pushSimulationInputs(state: &state)
             // Last, because it reads what the two above settle: the cheer waits for the
             // bar to finish travelling and for any stage-up to play out, and asking after
@@ -1239,7 +1212,7 @@ public struct TankFeature {
             // The weather layer follows the sky, the sound switch and whether anybody is
             // looking, all of which several actions move; asked here, it needs none of them.
             let weather = self.updateWeatherAudio(state: &state)
-            return .merge(effect, greeting, cheer, diver, weather)
+            return .merge(effect, cheer, diver, weather)
         }
         .ifLet(\.$paywall,        action: \.paywall)        { PaywallFeature() }
         .ifLet(\.$resubscribeOffer, action: \.resubscribeOffer) { PaywallFeature() }
@@ -1432,9 +1405,6 @@ extension TankFeature {
             // re-derived before the tank screen draws one for the wrong fish.
             state.resolveMorphs(using: variantRepository)
             if let newTank = state.currentTank {
-                if newTank.tankOrdinal == 1 && state.entitlement.isPremium {
-                    state.firstTankGreeting = FirstTankGreeting(tankID: newTank.id)
-                }
                 // The tab's root switches from the flow's theme step to this
                 // tank the instant the slice is written, so `TankView` mounts
                 // fresh and its `.onLoad` fires. `tankStarted` below reports
@@ -1638,11 +1608,6 @@ extension TankFeature {
         case .simulation(.stageTransitionFinished):
             guard state.stepsBarTravel?.isHolding == true else { return .none }
             return advanceStepsBarTravel(state: &state)
-
-        case .simulation(.creatureTapped):
-            guard state.visibleFirstTankGreeting == .prompt else { return .none }
-            state.firstTankGreeting?.phase = .caption
-            return firstTankGreetingTimer(.firstTankGreetingCaptionEnded, after: .seconds(3))
 
         case .simulation:
             return .none
@@ -1919,18 +1884,6 @@ extension TankFeature {
             state.queuedWalkReminderSignature = signature
             return requeueWalkReminders(state: state)
 
-        // MARK: First-tank greeting
-
-        case .firstTankGreetingPromptDue:
-            guard state.visibleFirstTankGreeting == .settling else { return .none }
-            state.firstTankGreeting?.phase = .prompt
-            return .none
-
-        case .firstTankGreetingCaptionEnded:
-            guard state.firstTankGreeting?.phase == .caption else { return .none }
-            state.firstTankGreeting = nil
-            return .none
-
         // MARK: The diving buddy
 
         case .diverVisitShown, .diverArrived, .diverDepartureDue, .diverLeft, .diverTapped,
@@ -2049,7 +2002,6 @@ extension TankFeature {
             state.canReadSteps,
             state.canAnimateScene,
             state.isTankUncovered,
-            state.firstTankGreeting == nil || state.firstTankGreeting?.phase == .prompt,
             state.stepsBarTravel == nil,
             state.simulation.activeReaction == nil,
             state.simulation.activeStageTransition == nil
@@ -2075,40 +2027,6 @@ extension TankFeature {
             .run { [hapticsService] _ in await hapticsService.dailyWalkMet() },
             diver
         )
-    }
-
-    /// Start the brief delay on a clear tank. Once the prompt is shown, keep it through
-    /// tab switches and sheets for the rest of this session, until the player taps it.
-    private func reconcileFirstTankGreeting(state: inout State) -> Effect<Action> {
-        guard let greeting = state.firstTankGreeting else { return .none }
-        guard state.phase == .active, state.currentTank?.id == greeting.tankID else {
-            // Losing the greeting's tank before a tap does not release its guide.
-            if greeting.phase != .caption { state.widgetGuideOwed = nil }
-            state.firstTankGreeting = nil
-            return .cancel(id: CancelID.firstTankGreeting)
-        }
-
-        switch greeting.phase {
-        case .waiting where state.canShowFirstTankGreeting:
-            state.firstTankGreeting?.phase = .settling
-            return firstTankGreetingTimer(.firstTankGreetingPromptDue, after: .seconds(1))
-        case .settling where !state.canShowFirstTankGreeting:
-            state.firstTankGreeting?.phase = .waiting
-            return .cancel(id: CancelID.firstTankGreeting)
-        case .caption where !state.canShowFirstTankGreeting:
-            state.firstTankGreeting = nil
-            return .cancel(id: CancelID.firstTankGreeting)
-        default:
-            return .none
-        }
-    }
-
-    private func firstTankGreetingTimer(_ action: Action, after delay: Duration) -> Effect<Action> {
-        .run { [clock] send in
-            try await clock.sleep(for: delay)
-            await send(action)
-        }
-        .cancellable(id: CancelID.firstTankGreeting, cancelInFlight: true)
     }
 }
 
@@ -2364,7 +2282,6 @@ extension TankFeature {
             journeyRepository.journey(id: tank.journeyID)
                 ?? journeyRepository.defaultJourney(for: tank.companionSpecies.theme)
         }
-        let greetsOnTap = state.visibleFirstTankGreeting == .prompt
         state.simulation.reduce(
             tank: state.currentTank,
             // What the tank DRAWS rather than what its steps have bought: the two differ
@@ -2374,8 +2291,7 @@ extension TankFeature {
             growthSegment: state.displayedGrowthSegment,
             stepsSegment: state.displayedStepsSegment,
             journey: resolvedJourney,
-            reduceMotion: state.reduceMotion,
-            greetsOnTap: greetsOnTap
+            reduceMotion: state.reduceMotion
         )
     }
 
@@ -3357,7 +3273,6 @@ extension TankFeature {
         /// The read of today's walk in flight. Replaced by each read that follows it:
         /// every trigger asks the same question, and the newest answer is the one to keep.
         case dailyWalk
-        case firstTankGreeting
         /// The diving buddy rising into place. One visit at a time, so a new one replaces it.
         case diverArrival
         /// The diving buddy's stay and its ducking back down: one wait at a time, replaced by a
@@ -4063,7 +3978,6 @@ struct ActiveTankScreenContent<Scene: View>: View {
             .accessibilityIdentifier(AccessibilityID.Tank.root)
         }
         .modifier(CanvasFill(fixedHeight: minContentHeight))
-        .overlay { firstTankGreetingOverlay }
         // The buddy starting to talk, or its line starting to go, moves the creature, and so
         // does a new size while it is up at the top.
         .onChange(of: store.diverVisit?.phase) { _, _ in pushCreatureBand() }
@@ -4073,54 +3987,6 @@ struct ActiveTankScreenContent<Scene: View>: View {
     /// The morph button's width and a gap: the room the diving buddy leaves it at the panel's
     /// trailing end.
     static var morphButtonClearance: CGFloat { 56 + 12 }
-
-    private var firstTankGreetingOverlay: some View {
-        GeometryReader { geometry in
-            let waterTop = topChromeBottomY + 8
-            let creatureCenter = store.simulation.bandCenterY ?? waterTop
-            let greetingTop = max(waterTop, creatureCenter - 154)
-            Group {
-                switch store.visibleFirstTankGreeting {
-                case .prompt:
-                    Button {
-                        store.send(.simulation(.creatureTapped))
-                    } label: {
-                        greetingPill(Text("Tank.FirstGreeting.Prompt \(tank.companionName)", bundle: .module))
-                            .contentShape(Capsule())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier(AccessibilityID.Tank.firstTankGreetingPrompt)
-                    .transition(.opacity)
-                case .caption:
-                    greetingPill(Text("Tank.FirstGreeting.Caption \(tank.companionName)", bundle: .module))
-                        .allowsHitTesting(false)
-                        .transition(.opacity)
-                        .onAppear {
-                            AccessibilityNotification.Announcement(
-                                String(localized: "Tank.FirstGreeting.Caption \(tank.companionName)", bundle: .module)
-                            ).post()
-                        }
-                case .waiting, .settling, nil:
-                    EmptyView()
-                }
-            }
-            .padding(.horizontal, 24)
-            .frame(maxWidth: .infinity)
-            .padding(.top, max(0, greetingTop - geometry.frame(in: .global).minY))
-            .animation(.easeInOut(duration: 0.2), value: store.visibleFirstTankGreeting)
-        }
-    }
-
-    private func greetingPill(_ text: Text) -> some View {
-        text
-            .font(.subheadline.weight(.medium))
-            .multilineTextAlignment(.center)
-            .foregroundStyle(.primary)
-            .padding(.horizontal, 16)
-            .padding(.vertical, 8)
-            .frame(minHeight: 44)
-            .background(.regularMaterial, in: Capsule())
-    }
 
     /// Reports the visible water band so the creature can rest centred in it.
     ///

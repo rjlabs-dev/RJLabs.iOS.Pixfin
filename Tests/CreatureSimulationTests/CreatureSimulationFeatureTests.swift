@@ -279,57 +279,15 @@ struct CreatureSimulationFeatureTests {
         ))])
     }
 
-    @Test("the motion pool excludes the plume and the first-tank greeting")
+    @Test("the motion pool excludes the plume")
     func tapReactionsExcludeSpecialReactions() {
-        #expect(Set(Reaction.tapReactions) == Set(Reaction.allCases).subtracting([.fart, .welcome]))
+        #expect(Set(Reaction.tapReactions) == Set(Reaction.allCases).subtracting([.fart]))
     }
 
-    @Test("the double-tap pool is every reaction but the first-tank greeting, the plume included")
+    @Test("the double-tap pool is every reaction, the plume included")
     func doubleTapReactionsIncludeThePlume() {
-        #expect(Set(Reaction.doubleTapReactions) == Set(Reaction.allCases).subtracting([.welcome]))
+        #expect(Set(Reaction.doubleTapReactions) == Set(Reaction.allCases))
     }
-
-    @Test("a tap during the first-tank prompt plays the welcome reaction")
-    func firstTankGreetingPlaysWelcome() async {
-        let clock = TestClock()
-        let recorder = RecordingAnalyticsProvider()
-        var initial = CreatureSimulationFeature.State()
-        initial.reduce(
-            tank: Self.activeTank(species: Self.goldfish),
-            growthSegment: 0,
-            stepsSegment: 0,
-            journey: Self.freshwaterDrift,
-            reduceMotion: false,
-            greetsOnTap: true
-        )
-        let store = TestStore(initialState: initial) {
-            CreatureSimulationFeature()
-        } withDependencies: {
-            $0.continuousClock = clock
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
-
-        await store.send(.creatureTapped) {
-            $0.activeReaction = .welcome
-        }
-        await clock.advance(by: Reaction.welcome.duration)
-        await store.receive(\.reactionFinished) {
-            $0.activeReaction = nil
-        }
-        await store.finish()
-
-        #expect(await recorder.commands == [.track(.init(
-            id: .tankCreatureTapped,
-            properties: [
-                .tankId: .string(Self.tankID.uuidString),
-                .speciesId: .string("goldfish"),
-                .creatureStage: .string("hatchling"),
-                .creatureStageIndex: .int(0),
-            ]
-        ))])
-    }
-
-    // MARK: - .creatureDoubleTapped lifecycle
 
     @Test("creatureDoubleTapped (idle) picks a random reaction from the double-tap pool, sleeps its duration, clears via reactionFinished; tracks the double tap")
     func creatureDoubleTappedFiresReaction() async {
@@ -349,8 +307,8 @@ struct CreatureSimulationFeatureTests {
             $0.continuousClock = clock
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
             // Deterministic (seeded) RNG: the pick is reproducible. We assert the
-            // *contract* (some reaction from the double-tap pool, never the
-            // first-tank welcome) rather than a hard-coded case, so the test is
+            // *contract* (some reaction from the double-tap pool) rather than a
+            // hard-coded case, so the test is
             // robust to the pool order - exhaustivity off for the random `send`,
             // then deterministic lifecycle assertions.
             $0.withRandomNumberGenerator = WithRandomNumberGenerator(LCRNG(seed: 1))
@@ -360,8 +318,7 @@ struct CreatureSimulationFeatureTests {
         await store.send(.creatureDoubleTapped)
         let picked = store.state.activeReaction
         #expect(picked != nil)
-        #expect(picked != .welcome)
-        #expect(Reaction.doubleTapReactions.contains(picked ?? .welcome))
+        #expect(picked.map { Reaction.doubleTapReactions.contains($0) } == true)
         // A double tap never opens the sheet.
         #expect(store.state.creatureDetail == nil)
 

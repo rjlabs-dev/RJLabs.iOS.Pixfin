@@ -5,8 +5,7 @@ import Foundation
 /// **Double tap** picks one of `doubleTapReactions` at random — the same
 /// pool for every creature, `fart` among them, which releases a plume of
 /// bubbles or, for the giant squid, ink. (A single tap opens the creature's
-/// detail sheet; it plays `welcome` only while the first tank's greeting
-/// prompt asks for it.) The reaction lifecycle is
+/// detail sheet.) The reaction lifecycle is
 /// reducer-canonical — the reducer sets `state.activeReaction` on the
 /// gesture, runs an effect that sleeps for `duration`, then dispatches
 /// `.reactionFinished` to clear the flag. The SKScene observes the flag
@@ -38,9 +37,6 @@ public enum Reaction: String, Hashable, Sendable, CaseIterable {
     /// A rapid damped left-right rotation shimmy — a playful "hi".
     case wiggle
 
-    /// The first tank's wiggle with a small trail of bubbles.
-    case welcome
-
     /// An anisotropic squash-and-stretch with a rebound — a satisfying
     /// "boop" when poked.
     case boop
@@ -62,17 +58,16 @@ public enum Reaction: String, Hashable, Sendable, CaseIterable {
     /// and where it leaves the sprite. Plays the `reaction-fart` cue.
     case fart
 
-    /// The motion reactions: everything but the plume and the first-tank welcome. The
-    /// decorative button creatures deal these with the plume added.
+    /// The motion reactions: everything but the plume. The decorative button creatures deal
+    /// these with the plume added.
     public static var tapReactions: [Reaction] {
-        allCases.filter { $0 != .fart && $0 != .welcome }
+        allCases.filter { $0 != .fart }
     }
 
-    /// What a double tap on the tank's creature picks from: every reaction but the
-    /// first-tank welcome, the plume included. The reducer picks from the same pool for
-    /// every creature using an injected RNG.
+    /// What a double tap on the tank's creature picks from: every reaction, the plume
+    /// included. The reducer picks from the same pool for every creature using an injected RNG.
     public static var doubleTapReactions: [Reaction] {
-        allCases.filter { $0 != .welcome }
+        allCases
     }
 
     /// Curated subset played on the periodic "celebration beat" while a tank
@@ -108,7 +103,7 @@ public enum Reaction: String, Hashable, Sendable, CaseIterable {
         case .leap:          return .milliseconds(800)
         case .dart:          return .milliseconds(600)
         case .flip:          return .milliseconds(750)
-        case .wiggle, .welcome: return .milliseconds(600)
+        case .wiggle:        return .milliseconds(600)
         case .boop:          return .milliseconds(600)
         case .startleRecoil: return .milliseconds(900)
         case .curiousTilt:   return .milliseconds(1150)
@@ -130,7 +125,7 @@ public enum Reaction: String, Hashable, Sendable, CaseIterable {
         case .leap:          return "reaction-leap"
         case .dart:          return "reaction-dart"
         case .flip:          return "reaction-flip"
-        case .wiggle, .welcome: return "reaction-wiggle"
+        case .wiggle:        return "reaction-wiggle"
         case .boop:          return "reaction-boop"
         case .startleRecoil: return "reaction-startle-recoil"
         case .curiousTilt:   return "reaction-curious-tilt"
