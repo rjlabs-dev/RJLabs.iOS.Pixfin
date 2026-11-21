@@ -128,15 +128,18 @@ when there is no tank), **Progress**, **Gallery**, **Settings**.
   mechanism (a pre-scheduled local notification).
 - **§3.7.3 Today's walk:** under the steps bar. Goal = 7-day average (recorded days) +
   500, floor 1,000 (`DailyWalkGoal`); starter goal from the onboarding activity answer
-  until 3 recorded days. Time left at ~100 steps/min. Projection names only the next
-  stage (≤6 days out). Met → once-a-day loop-the-loop + `.success`, only when visible
+  until 3 recorded days. Time left at ~100 steps/min. No projection line on the tank
+  (dropped for the buddy's room); the buddy's stage-up tease still reads it. Met → once-a-day loop-the-loop + `.success`, only when visible
   (`dailyWalkCheeredDay`). Steps and goal never leave the device in analytics.
 - **§3.7.4 Diving buddy:** named Pixfin like the app, first person, never translated, nothing
-  gendered agreeing with it. Always on; one visit at a time on the cheer's conditions (readable steps
-  not needed: its hello then points at the connect note), peeking over the steps panel (stats card
-  when completed): daily hello, goal met (high five on the loop),
-  stage-up (one visit per run), completed (stays). Never delays anything; `diver_visit_shown`,
-  `diver_line_tapped` carry `moment`, never the line.
+  gendered agreeing with it. Always on and always on screen, resting between visits (a tap on it
+  is a `tapped` visit); one visit at a time on the cheer's conditions (readable steps
+  not needed: its hello then points at the connect note), peeking over the steps panel, a bit bigger than on
+  the onboarding diver page and close to the right edge, its line centred between the creature and the panel (stats card when completed; under the weather sky the name row keeps clear of it and fades while it talks): daily hello, goal met (high five on the loop),
+  stage-up (one visit per run), completed (stays), and after its hello the tour's widget offer
+  (Show me how / Not now buttons; the how-to never opens on its own). Any visit with buttons
+  fades the steps panel for them; the diver stays put. Never delays anything;
+  `diver_*` events carry `moment`, never the line.
 - **§3.8 Themes:** order Freshwater · Amazon River · Tropical Reef · Satoyama · Deep Sea
   (`SpeciesTheme.allCases`, drives picker, Encyclopedia and Gallery). Nothing is
   preselected on theme, scene or species steps; Continue stays live and raises a

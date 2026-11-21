@@ -34,6 +34,9 @@ final class TankScene: SKScene {
     /// before the tank-size scale is applied. Stored so the displayed size can
     /// be recomputed when the scene resizes without re-resolving the texture.
     private var creatureIntrinsicSize: CGSize = .zero
+    /// The creature's drawn height last reported to the store, so a size that did not change
+    /// sends nothing.
+    private var reportedCreatureHeight: CGFloat = 0
 
     /// Procedural far-plane depth layer (no art): a few faint blobs that
     /// slide as `stepsFraction` grows + drift perpetually, so the journey
@@ -349,6 +352,11 @@ final class TankScene: SKScene {
             width: creatureIntrinsicSize.width * scale,
             height: creatureIntrinsicSize.height * scale
         )
+        let height = creatureNode.size.height
+        if abs(height - reportedCreatureHeight) > 0.5 {
+            reportedCreatureHeight = height
+            store?.send(.creatureDisplayHeightChanged(height))
+        }
     }
 
     /// Builds the procedural far-plane: a handful of large, very-low-alpha

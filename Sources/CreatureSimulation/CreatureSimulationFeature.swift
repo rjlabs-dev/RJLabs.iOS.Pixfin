@@ -86,6 +86,10 @@ public struct CreatureSimulationFeature {
         public var bandCenterY: CGFloat?
         /// The sky layout's measured water limits, in global points. Nil in the original layout.
         public var waterBand: ClosedRange<CGFloat>?
+        /// The creature's drawn height in points, as the scene last sized it (0 until it has):
+        /// with `bandCenterY`, where its resting bottom edge is, which the diving buddy's line
+        /// centres itself under.
+        public var creatureDisplayHeight: CGFloat = 0
 
         // MARK: Derived targets (recomputed in `recomputeTargets()`)
 
@@ -393,6 +397,8 @@ public struct CreatureSimulationFeature {
         /// geometry, and the one that used to guess is out of the loop.
         case bandCenterChanged(CGFloat?)
         case waterBandChanged(top: CGFloat, bottom: CGFloat)
+        /// The scene sized the creature: a new sprite, stage or tank size.
+        case creatureDisplayHeightChanged(CGFloat)
 
         /// Sheet plumbing for the creature detail.
         case creatureDetail(PresentationAction<CreatureDetailFeature.Action>)
@@ -612,6 +618,10 @@ public struct CreatureSimulationFeature {
                 state.waterBand = top...bottom
                 state.bandCenterY = (top + bottom) / 2
                 state.recomputeCreatureVerticalOffset()
+                return .none
+
+            case let .creatureDisplayHeightChanged(height):
+                state.creatureDisplayHeight = height
                 return .none
 
             case let .bandCenterChanged(centerY):

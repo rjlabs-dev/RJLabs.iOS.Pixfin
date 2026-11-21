@@ -953,6 +953,25 @@ struct CreatureSimulationFeatureTests {
         #expect(recorded == [])
     }
 
+    /// The scene's sizing of the creature is stored as reported, for the tank to place the
+    /// diving buddy's line under it; nothing else moves and nothing is tracked.
+    @Test("the creature's drawn height is stored as the scene reports it")
+    func creatureDisplayHeightIsStored() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: CreatureSimulationFeature.State()) {
+            CreatureSimulationFeature()
+        } withDependencies: {
+            $0.continuousClock = ImmediateClock()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.creatureDisplayHeightChanged(180)) {
+            $0.creatureDisplayHeight = 180
+        }
+        await store.finish()
+        #expect(await recorder.commands == [])
+    }
+
     @Test("no band means scene centre - the completed screen's framing")
     func nilBandCentresTheCreature() async {
         var initial = CreatureSimulationFeature.State()

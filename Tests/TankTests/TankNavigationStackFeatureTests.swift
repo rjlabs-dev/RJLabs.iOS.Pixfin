@@ -541,9 +541,9 @@ struct TankNavigationStackFeatureTests {
 
     /// The tour's placement page promised to show the reader how to put their companion where
     /// they said ("We'll show you how"), so the purchase the tour led to owes the tank the widget
-    /// how-to for those places. Owed rather than shown: Tank puts it up once the tank is in
-    /// front of the reader, a beat after the cover comes down on the companion swimming, and in
-    /// this test the tank is never on screen.
+    /// how-to for those places. Owed rather than shown: the diving buddy offers it once the tank
+    /// is in front of the reader, and puts it up only when they answer "Show me how"; in this
+    /// test the tank is never on screen.
     @Test("a purchase made after the tour's placement page owes the widget how-to for the places it hands back")
     func paywallPlacesOweTheWidgetGuide() async throws {
         var initial = TankNavigationStackFeature.State()

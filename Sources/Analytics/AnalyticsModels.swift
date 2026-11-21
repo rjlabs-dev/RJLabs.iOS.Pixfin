@@ -696,8 +696,10 @@ public enum AnalyticsEventId: String, Sendable {
     case tankDailyWalkMet                  = "tank_daily_walk_met"
     /// The diving buddy peeked into the tank, or the buddy already there took on a new moment:
     /// `moment` is `hello` (the first look of the day), `goal_met` (with the daily cheer),
-    /// `stage_up` (one visit through a run of stage-ups) or `completed` (the completed tank,
-    /// where it stays). Carries the creature context the tank's view events share.
+    /// `stage_up` (one visit through a run of stage-ups), `completed` (the completed tank,
+    /// where it stays) or `widget_suggestion` (its offer of the widget how-to the tour's
+    /// placement page asked for, usually right after the hello). Carries the creature context
+    /// the tank's view events share.
     ///
     /// **Never the line, its key, the companion's name or any number a line states** (today's
     /// steps, the days a tank took): the lines are the user's own story, and their numbers are
@@ -710,6 +712,14 @@ public enum AnalyticsEventId: String, Sendable {
     /// visit's `moment` and the creature context, and nothing of what it said. Foreground only,
     /// like the visit it belongs to.
     case diverLineTapped                   = "diver_line_tapped"
+    /// "Show me how" under the diving buddy's offer of the widget how-to, after its hello on the
+    /// tank the onboarding tour handed over to: the how-to goes up on the places the reader
+    /// picked on the tour's placement page. Carries `moment` (`widget_suggestion`) and the
+    /// creature context, like the visit's own events. Foreground only, like the visit.
+    case diverWidgetGuideOpened            = "diver_widget_guide_opened"
+    /// "Not now" under the same offer: the buddy says the how-to stays in Settings and leaves,
+    /// and the offer is not made again. The same properties. Foreground only.
+    case diverWidgetGuideDeclined          = "diver_widget_guide_declined"
     /// The resubscribe banner came on screen: a subscriber who has switched renewal off - a
     /// free trial, a paid month or year, the discounted plan or an offer code's free period -
     /// is still inside the period they have. Counted per appearance of the banner, so read its
@@ -973,9 +983,10 @@ extension AnalyticsEventId {
         // gate diagnostic worth keeping from the background is a paywall asked for,
         // and that depends on a property - see `AnalyticsEvent.isDeliverableInBackground`.
         //
-        // Nor are the diving buddy's two (`diver_visit_shown`, `diver_line_tapped`): a visit
-        // begins only with the tank on screen, in the foreground, so one reported from the
-        // background could only be a visit nobody saw.
+        // Nor are the diving buddy's (`diver_visit_shown`, `diver_line_tapped`, and the widget
+        // offer's `diver_widget_guide_opened` and `diver_widget_guide_declined`): a visit begins
+        // only with the tank on screen, in the foreground, so one reported from the background
+        // could only be a visit nobody saw.
         default:
             return false
         }
@@ -1161,8 +1172,9 @@ public enum AnalyticsParameterId: String, Sendable {
     case tankOrdinal           = "tank_ordinal"
     case creatureStage         = "creature_stage"
     case creatureStageIndex    = "creature_stage_index"
-    /// Which of the tank's moments a diving-buddy visit came for, on `diver_visit_shown` and
-    /// `diver_line_tapped`: `hello`, `goal_met`, `stage_up` or `completed`.
+    /// Which of the tank's moments a diving-buddy visit came for, on `diver_visit_shown`,
+    /// `diver_line_tapped` and the widget offer's two answers: `hello`, `goal_met`, `stage_up`,
+    /// `completed`, `widget_suggestion`, or `tapped` (a tap on the resting diver between visits).
     case moment                = "moment"
     /// Standing state on `tank_viewed`: how many of the steps bar's segments
     /// are lit, `0...tank.growthSegmentsPerBar` - one segment per growth-stage

@@ -565,9 +565,9 @@ public struct TankFeature {
 
         /// The how-to for putting Pixfin outside the app - on the Home Screen, the Lock
         /// Screen, the Apple Watch - over the tank. Settings' sheet (`WidgetGuideSheet`),
-        /// presented here once, after the purchase the onboarding tour led to, on the places
-        /// the reader picked on its placement page. Store-less, so a plain value the sheet's
-        /// binding clears on the way down.
+        /// presented here when the reader answers the diving buddy's offer of it with "Show me
+        /// how", on the places they picked on the onboarding tour's placement page. Store-less,
+        /// so a plain value the sheet's binding clears on the way down.
         public var widgetGuide: WidgetGuide?
 
         /// Whether the Health access guide (`HealthAccessGuideSheet`) is up: how to turn on
@@ -576,16 +576,12 @@ public struct TankFeature {
         /// way forward this screen can offer.
         public var showsHealthAccessGuide = false
 
-        /// The how-to the tour's answers asked for, waiting for the tank to be in front of
-        /// somebody (`isWidgetGuideShowable`). Owed by the purchase that started the tour's
-        /// companion's tank (`reduce(widgetGuideOwed:)`), and paid - moved into `widgetGuide`
-        /// - once any first-tank greeting has played and the tank is clear. Held in memory
-        /// for the session that received the purchase outcome.
+        /// The how-to the tour's answers asked for, which the diving buddy offers once the tank
+        /// is in front of somebody (`isDiverWidgetSuggestionDue`), after its hello. Owed by the
+        /// tour's hand-off to the companion's tank (`reduce(widgetGuideOwed:)`), and settled by
+        /// the reader's answer: "Show me how" moves it into `widgetGuide`, "Not now" drops it.
+        /// Held in memory for the session that received the hand-off.
         var widgetGuideOwed: WidgetGuide?
-
-        /// Whether the beat before an owed how-to goes up is under way, so asking after every
-        /// action starts it once.
-        var isWidgetGuideScheduled = false
 
         /// A greeting belongs to the session that created the first tank.
         var firstTankGreeting: FirstTankGreeting?
@@ -686,6 +682,15 @@ public struct TankFeature {
         /// premium species in v1.
         public var showsMorphButton: Bool {
             phase == .active && !availableMorphs.isEmpty
+        }
+
+        /// Whether the name row over the steps panel (the creature's name, its day line and the
+        /// morph button, where the weather sky puts them) steps aside for the diving buddy: from
+        /// the visit's arrival until it starts to leave, so the diver stands on the panel itself
+        /// and its line has that row's room as well.
+        var diverHidesNameRow: Bool {
+            guard let diverVisit else { return false }
+            return diverVisit.phase != .leaving
         }
 
         /// Re-derive `availableMorphs` from the active tank's species.
@@ -909,27 +914,9 @@ public struct TankFeature {
             canShowFirstTankGreeting ? firstTankGreeting?.phase : nil
         }
 
-        /// Whether an owed widget how-to may go up: a tank, on screen and in front of
-        /// somebody, with nothing over it and nothing playing on it - no travelling bar, no
-        /// reaction, no stage-up. If this tank has a greeting, wait for it to finish.
-        ///
-        /// **The tank first, then the sheet.** The purchase that owes it takes the paywall's
-        /// cover down onto the companion already swimming, and the reader sees that before
-        /// anything slides up over it. It also keeps the sheet off a cover still on its way
-        /// down, which is the paywall's own full-screen presentation.
-        var isWidgetGuideShowable: Bool {
-            currentTank != nil
-                && canAnimateScene
-                && isTankUncovered
-                && stepsBarTravel == nil
-                && simulation.activeReaction == nil
-                && simulation.activeStageTransition == nil
-                && firstTankGreeting == nil
-        }
-
-        /// Owes the widget how-to for the places the tour's reader picked, which goes up once
-        /// the tank is in front of them (`isWidgetGuideShowable`). Called by the navigation
-        /// stack when the purchase the tour led to hands back those places.
+        /// Owes the widget how-to for the places the tour's reader picked, which the diving
+        /// buddy offers once the tank is in front of them (`isDiverWidgetSuggestionDue`). Called
+        /// by the navigation stack when the tour's hand-off brings back those places.
         public mutating func reduce(widgetGuideOwed guide: WidgetGuide) {
             widgetGuideOwed = guide
         }
@@ -1094,11 +1081,6 @@ public struct TankFeature {
         /// itself.
         case refreshDailyWalk
 
-        /// The beat before an owed widget how-to has passed. It goes up if the tank is still
-        /// in front of somebody with nothing over it; if not, it waits for the next moment
-        /// that is true (`isWidgetGuideShowable`).
-        case widgetGuideDue
-
         case firstTankGreetingPromptDue
         case firstTankGreetingCaptionEnded
 
@@ -1115,6 +1097,12 @@ public struct TankFeature {
         case diverLeft(visitID: Int)
         /// The diver was tapped (or activated with VoiceOver): it says another line.
         case diverTapped
+        /// "Show me how" under the diver's offer of the widget how-to: the how-to goes up, and
+        /// the diver ducks away behind it.
+        case diverWidgetGuideTapped
+        /// "Not now" under the diver's offer: it says the how-to stays in Settings, and ducks
+        /// away once that is read.
+        case diverWidgetGuideDeclined
 
         // Effect results
         /// Today's walk came back from Health: today's steps and the day's goal, from one
@@ -1267,13 +1255,12 @@ public struct TankFeature {
             let cheer = self.cheerDailyWalkIfDue(state: &state)
             // The diving buddy, asked the cheer's way and after it: a met goal's visit rides on
             // the cheer, and the day's hello waits for any other moment that is due.
+            // It also offers an owed widget how-to, after its hello.
             let diver = self.reconcileDiverVisit(state: &state)
-            // An owed widget how-to waits for the same moment, asked the same way.
-            let widgetGuide = self.scheduleWidgetGuideIfDue(state: &state)
             // The weather layer follows the sky, the sound switch and whether anybody is
             // looking, all of which several actions move; asked here, it needs none of them.
             let weather = self.updateWeatherAudio(state: &state)
-            return .merge(effect, greeting, cheer, diver, widgetGuide, weather)
+            return .merge(effect, greeting, cheer, diver, weather)
         }
         .ifLet(\.$walkReminders, action: \.walkReminders) { WalkRemindersFeature() }
         .ifLet(\.$paywall,        action: \.paywall)        { PaywallFeature() }
@@ -2057,7 +2044,7 @@ extension TankFeature {
             state.queuedWalkReminderSignature = signature
             return requeueWalkReminders(state: state)
 
-        // MARK: First-tank greeting and widget how-to
+        // MARK: First-tank greeting
 
         case .firstTankGreetingPromptDue:
             guard state.visibleFirstTankGreeting == .settling else { return .none }
@@ -2071,18 +2058,9 @@ extension TankFeature {
 
         // MARK: The diving buddy
 
-        case .diverVisitShown, .diverArrived, .diverDepartureDue, .diverLeft, .diverTapped:
+        case .diverVisitShown, .diverArrived, .diverDepartureDue, .diverLeft, .diverTapped,
+             .diverWidgetGuideTapped, .diverWidgetGuideDeclined:
             return reduceDiverVisit(state: &state, action: action)
-
-        case .widgetGuideDue:
-            state.isWidgetGuideScheduled = false
-            // Checked again rather than trusted from when the beat began: a tab switch, a
-            // backgrounding or a sheet in the meantime puts it off, and asking after every
-            // action starts the beat again once the tank is clear.
-            guard let guide = state.widgetGuideOwed, state.isWidgetGuideShowable else { return .none }
-            state.widgetGuideOwed = nil
-            state.widgetGuide = guide
-            return .none
 
         // MARK: Effect results
 
@@ -2256,32 +2234,6 @@ extension TankFeature {
             await send(action)
         }
         .cancellable(id: CancelID.firstTankGreeting, cancelInFlight: true)
-    }
-
-    /// How long the tank shows before an owed widget how-to slides up over it: long enough
-    /// to see the companion swimming in the tank the purchase started, and for the paywall's
-    /// cover to finish coming down.
-    static let widgetGuideDelay: Duration = .seconds(1.5)
-
-    /// Starts the beat before an owed widget how-to goes up, the first time the tank can be
-    /// seen with nothing over it (`State.isWidgetGuideShowable`).
-    ///
-    /// Asked after every action, the cheer's way, so it needs no hook of its own on each of
-    /// the ways the tank comes into view - the cover coming down, a return to the tab or to
-    /// the foreground, a sheet closing, a reaction ending. The beat is started once, and
-    /// `widgetGuideDue` checks again when it ends.
-    private func scheduleWidgetGuideIfDue(state: inout State) -> Effect<Action> {
-        guard
-            state.widgetGuideOwed != nil,
-            !state.isWidgetGuideScheduled,
-            state.isWidgetGuideShowable
-        else { return .none }
-        state.isWidgetGuideScheduled = true
-        return .run { [clock] send in
-            try await clock.sleep(for: Self.widgetGuideDelay)
-            await send(.widgetGuideDue)
-        }
-        .cancellable(id: CancelID.widgetGuide, cancelInFlight: true)
     }
 }
 
@@ -3420,10 +3372,34 @@ extension TankFeature {
             guard let visit = state.diverVisit, visit.id == visitID else { return [] }
             return [.track(.init(id: .diverVisitShown, properties: Self.diverVisitProperties(visit, state: state)))]
 
-        // Guarded like the reducer, so a tap that drew no line is not counted.
+        // Guarded like the reducer, so a tap that drew no line is not counted. A tap on the
+        // resting diver reports the `tapped` visit it begins.
         case .diverTapped:
-            guard let visit = state.diverVisit, visit.phase != .leaving else { return [] }
+            guard let visit = state.diverVisit, visit.phase != .leaving else {
+                guard state.showsDiver, state.canAnimateScene else { return [] }
+                var properties = state.creatureContext
+                properties[.moment] = .string(DiverVisit.Moment.tapped.rawValue)
+                return [.track(.init(id: .diverLineTapped, properties: properties))]
+            }
+            guard !visit.asksAboutWidgetGuide else { return [] }
             return [.track(.init(id: .diverLineTapped, properties: Self.diverVisitProperties(visit, state: state)))]
+
+        // The reader's answer to the diver's offer of the widget how-to, guarded like the
+        // reducer, so only an answer that did something is counted.
+        case .diverWidgetGuideTapped:
+            guard
+                let visit = state.diverVisit,
+                visit.phase != .leaving,
+                visit.asksAboutWidgetGuide,
+                state.widgetGuideOwed != nil
+            else { return [] }
+            return [.track(.init(id: .diverWidgetGuideOpened, properties: Self.diverVisitProperties(visit, state: state)))]
+
+        case .diverWidgetGuideDeclined:
+            guard let visit = state.diverVisit, visit.phase != .leaving, visit.asksAboutWidgetGuide else {
+                return []
+            }
+            return [.track(.init(id: .diverWidgetGuideDeclined, properties: Self.diverVisitProperties(visit, state: state)))]
 
         default:
             return []
@@ -3542,10 +3518,6 @@ extension TankFeature {
         /// every trigger asks the same question, and the newest answer is the one to keep.
         case dailyWalk
         case firstTankGreeting
-        /// The beat before an owed widget how-to goes up. Started once at a time
-        /// (`State.isWidgetGuideScheduled`), and ending in `widgetGuideDue`, which checks
-        /// the tank is still clear.
-        case widgetGuide
         /// The diving buddy rising into place. One visit at a time, so a new one replaces it.
         case diverArrival
         /// The diving buddy's stay and its ducking back down: one wait at a time, replaced by a
@@ -3912,8 +3884,8 @@ public struct TankView: View {
         .fullScreenCover(item: $store.scope(\.resubscribeOffer, action: \.resubscribeOffer)) { childStore in
             PaywallView(store: childStore)
         }
-        // The widget how-to, once, after the purchase the onboarding tour led to: Settings'
-        // sheet, on the places the reader picked on the tour's placement page.
+        // The widget how-to, from the diving buddy's offer of it after the tour's hand-off:
+        // Settings' sheet, on the places the reader picked on the tour's placement page.
         .sheet(item: $store.widgetGuide) { guide in
             WidgetGuideSheet(guide: guide)
         }
@@ -4389,21 +4361,34 @@ struct ActiveTankScreenContent<Scene: View>: View {
                     // use the steps panel's light ink rather than the top's
                     // journey-based brightness rule.
                     .sceneOverlayBackdrop(brightInLightMode: false)
+                    // With the sky up the name row sits right on the panel, level with the
+                    // diving buddy standing on it: it keeps clear of the diver's body, and
+                    // fades out while the buddy talks, keeping its place so nothing under the
+                    // creature moves, to give the line its room.
+                    .padding(
+                        .trailing,
+                        store.showsDiver
+                            ? TankDiverVisitView.clearance(forAvailableWidth: max(0, geometry.size.width - 40))
+                            : 0
+                    )
+                    .opacity(store.diverHidesNameRow ? 0 : 1)
+                    .allowsHitTesting(!store.diverHidesNameRow)
+                    .accessibilityHidden(store.diverHidesNameRow)
+                    .animation(.easeInOut(duration: 0.25), value: store.diverHidesNameRow)
                     .onGeometryChange(for: CGFloat.self) {
                         $0.frame(in: .global).minY
                     } action: { barsTopY = $0; pushCreatureBand() }
                     bars
-                }
-                // The diving buddy peeks over this whole block rather than over the panel
-                // alone: with the sky up, the name row sits right on the panel, and a line
-                // beside a diver standing on the panel would cover it.
-                .overlay(alignment: .top) {
-                    TankDiverVisitAnchor(store: store, trailingInset: 0)
+                        .modifier(StepsPanelYield(hidden: store.diverHidesStepsPanel))
+                        // The diving buddy peeks over the panel, over the faded name row.
+                        .overlay(alignment: .top) {
+                            TankDiverVisitAnchor(store: store, trailingInset: 0)
+                        }
                 }
             }
             .padding(.horizontal, 20)
             .padding(.top, 8)
-            .padding(.bottom, 30)
+            .padding(.bottom, 20)
         }
     }
 
@@ -4447,6 +4432,7 @@ struct ActiveTankScreenContent<Scene: View>: View {
                     .onGeometryChange(for: CGFloat.self) {
                         $0.frame(in: .global).minY
                     } action: { barsTopY = $0; pushCreatureBand() }
+                    .modifier(StepsPanelYield(hidden: store.diverHidesStepsPanel))
                     // The diving buddy peeks over the panel, beside the morph button where
                     // there is one rather than on it.
                     .overlay(alignment: .top) {
@@ -4459,7 +4445,7 @@ struct ActiveTankScreenContent<Scene: View>: View {
         }
         .padding(.horizontal, 20)
         .padding(.top, 8)
-        .padding(.bottom, 30)
+        .padding(.bottom, 20)
     }
 
     // The creature's name, the day counter, and the quick-stat pills, in whichever
@@ -4768,9 +4754,6 @@ struct ActiveTankScreenContent<Scene: View>: View {
                 // lands, rather than yesterday's numbers as today's.
                 DailyWalkView(
                     walk: walk,
-                    projection: store.dailyWalkProjection,
-                    creatureName: tank.companionName,
-                    now: now,
                     backdropIsBright: backdropIsBright
                 )
                 .accessibilityIdentifier(AccessibilityID.Tank.dailyWalk)

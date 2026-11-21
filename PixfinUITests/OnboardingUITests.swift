@@ -1014,7 +1014,8 @@ final class OnboardingUITests: PixfinUITestCase {
     /// straight to the tank of the companion the tour chose, under the name it gave - the first
     /// tank is free - rather than to the new-tank flow asking the question again. It waits for
     /// the launch restore, which has no iCloud to ask in a DEBUG build and so answers at once.
-    /// Once the reader greets their companion, the how-to slides up for the place they picked.
+    /// Once the reader greets their companion, Pixfin says hello and offers the how-to for the place
+    /// they picked; nothing slides up until they answer "Show me how".
     /// The Reminders pill counts the reminder set during the tour.
     func testFreeOnboardingStartsTheCompanionsTank() {
         launch(onboardingSeen: false, freeTierSubscription: true)
@@ -1024,11 +1025,15 @@ final class OnboardingUITests: PixfinUITestCase {
                        "The new-tank flow must not ask for a companion the tour already chose")
         assertLabel(app.buttons[AccessibilityID.Tank.creatureName], contains: "Pip")
 
-        // The first-tank greeting plays before the Home Screen guide can open.
+        // The first-tank greeting plays before Pixfin can offer the Home Screen guide.
         tapButton(AccessibilityID.Tank.firstTankGreetingPrompt)
         let guide = element(AccessibilityID.Settings.widgetGuideSheet)
-        XCTAssertTrue(guide.waitForExistence(timeout: 10),
-                      "The how-to for the place the tour asked about should slide up over the tank")
+        let showMeHow = app.buttons[AccessibilityID.Tank.diverWidgetGuideShow]
+        XCTAssertTrue(showMeHow.waitForExistence(timeout: 20),
+                      "After its hello Pixfin should offer the how-to for the place the tour asked about")
+        XCTAssertFalse(guide.exists, "The how-to must wait for the reader's answer")
+        showMeHow.tap()
+        XCTAssertTrue(guide.waitForExistence(timeout: 5), "Show me how should put the how-to up")
         XCTAssertTrue(element(AccessibilityID.Settings.widgetGuideSection(WidgetGuide.Place.homeScreen.accessibilityName)).exists,
                       "The how-to should explain the Home Screen the reader ticked")
         // With tabs, a place that is in the guide but not selected has no section on screen
@@ -1052,7 +1057,8 @@ final class OnboardingUITests: PixfinUITestCase {
     /// started all the same, as a purchase at the gate would have started it: the tank of that
     /// companion, under the name the tour gave it, and never the new-tank flow asking for it
     /// again. It waits for the launch restore, which has no iCloud to ask in a DEBUG build and so
-    /// answers at once. The how-to the placement page promised follows the first-tank greeting.
+    /// answers at once. Pixfin offers the how-to the placement page promised after the first-tank
+    /// greeting.
     func testPremiumOnboardingStartsTheCompanionsTank() {
         launch(onboardingSeen: false, premium: true)
         completeByProceeding(name: "Pip")
@@ -1068,8 +1074,11 @@ final class OnboardingUITests: PixfinUITestCase {
 
         tapButton(AccessibilityID.Tank.firstTankGreetingPrompt)
         let guide = element(AccessibilityID.Settings.widgetGuideSheet)
-        XCTAssertTrue(guide.waitForExistence(timeout: 10),
-                      "The how-to for the place the tour asked about should slide up over the tank")
+        let showMeHow = app.buttons[AccessibilityID.Tank.diverWidgetGuideShow]
+        XCTAssertTrue(showMeHow.waitForExistence(timeout: 20),
+                      "After its hello Pixfin should offer the how-to for the place the tour asked about")
+        showMeHow.tap()
+        XCTAssertTrue(guide.waitForExistence(timeout: 5), "Show me how should put the how-to up")
         XCTAssertTrue(element(AccessibilityID.Settings.widgetGuideSection(WidgetGuide.Place.homeScreen.accessibilityName)).exists,
                       "The how-to should explain the Home Screen the reader ticked")
     }

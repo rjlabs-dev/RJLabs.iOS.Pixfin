@@ -464,6 +464,10 @@ public enum AccessibilityID {
         /// The diving buddy on a visit, peeking over the steps panel or the completed tank's
         /// stats: a button whose value is its line, and which says another line when tapped.
         public static let diverVisit = "tank.diver-visit"
+        /// The diving buddy's offer of the widget how-to, after its hello on the tank the tour
+        /// handed over to: "Show me how" opens the how-to, "Not now" turns it down.
+        public static let diverWidgetGuideShow = "tank.diver-visit.widget-guide.show"
+        public static let diverWidgetGuideNotNow = "tank.diver-visit.widget-guide.not-now"
 
         /// The completed-tank celebration scene (root anchor), its "Start a new tank" CTA, and the
         /// Share button (presents the system share sheet) — all shown once the steps bar fills and

@@ -100,6 +100,7 @@ struct DiverAppearanceTests {
         DiverLine.commitHalfway(name: "Pip"),
         DiverLine.commitLetGo(name: "Pip"),
         DiverLine.commitDone(name: "Pip"),
+        DiverLine.widgetSuggestion(name: "Pip"),
     ])
     func linesPickOutTheName(line: DiverLine) throws {
         let text = line.text(locale: Locale(identifier: "en"))
@@ -148,6 +149,10 @@ struct DiverAppearanceTests {
             == "Hold again! Pip was just getting started.")
         #expect(String(DiverLine.commitDone(name: "Pip").text(locale: english).characters)
             == "Pip loves walking with you! Your first walk starts today.")
+        #expect(String(DiverLine.widgetSuggestion(name: "Pip").text(locale: english).characters)
+            == "You wanted Pip outside the app too. Want me to show you how?")
+        #expect(String(DiverLine.widgetSuggestionDeclined.text(locale: english).characters)
+            == "No problem! The how-to is in Settings whenever you want it.")
     }
 
     // MARK: Helpers

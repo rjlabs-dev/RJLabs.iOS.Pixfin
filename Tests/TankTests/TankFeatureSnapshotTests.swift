@@ -263,18 +263,14 @@ struct TankFeatureSnapshotTests {
     }
 
     /// Today's walk under the steps bar, in both of its states: under way, with the time
-    /// left and a projection far enough out to name a weekday, and met, with the check and
-    /// "tomorrow".
+    /// left, and met, with the check. No projection line under them: it was dropped to give the
+    /// diving buddy's lines room.
     ///
     /// What the baselines pin is the fit. The count and the time left share one line where
     /// they fit and stack where they do not, and the longest time-left strings ("noch etwa
     /// 20 Min.", "environ 20 min restantes") beside a grouped count are exactly the pair
     /// that decides which - on the narrowest canvas, in the glass panel the bar sits in,
     /// where every extra line grows the panel into the creature.
-    ///
-    /// The numbers are a first tank at 20,000 and 26,000 steps of 40,000: the next line is
-    /// at 30,000, so 2,900 of a 4,800 goal leaves it two days out (a Tuesday, from
-    /// `fixedNow`'s Sunday) and a met 5,200 leaves it one.
     @Test(arguments: SnapshotLanguage.allCases, [false, true])
     func snapshotActiveStateDailyWalk(language: SnapshotLanguage, met: Bool) {
         for theme in language.themes {
@@ -410,10 +406,28 @@ extension TankFeatureSnapshotTests {
 
     /// A visit on screen for `moment`, in place and talking, saying the line a buddy that has
     /// said nothing yet would pick for it. Picked rather than written out, since a pooled line
-    /// can only come from the picker; the seed fixes which.
+    /// can only come from the picker; the seed fixes which. The widget offer's line is its own,
+    /// with its two buttons under it.
     static func diverVisit(_ moment: TankFeature.DiverVisit.Moment) -> TankFeature.DiverVisit {
+        let lineMoment: DiverMoment
+        switch moment {
+        case .hello: lineMoment = .hello
+        case .goalMet: lineMoment = .goalMet
+        case .stageUp: lineMoment = .stageUp
+        case .completed: lineMoment = .completed
+        case .tapped: lineMoment = .tapped
+        case .widgetSuggestion:
+            return TankFeature.DiverVisit(
+                id: 1,
+                tankID: tankID,
+                moment: moment,
+                line: .widgetSuggestion(name: "Goldie"),
+                phase: .talking,
+                isDepartureScheduled: false
+            )
+        }
         let pick = DiverLinePicker.pick(
-            moment.lineMoment,
+            lineMoment,
             context: DiverLineContext(name: "Goldie", stageName: "Fry", stepsToday: 5_200, daysTogether: 5),
             history: .fresh,
             today: DayKey(fixedNow),
@@ -430,12 +444,13 @@ extension TankFeatureSnapshotTests {
     }
 
     /// The diving buddy visiting the running tank, for each moment it visits one for: the
-    /// day's hello (waving), a met goal (the high five's raised hand) and a stage-up (amazed).
+    /// day's hello (waving), a met goal (the high five's raised hand), a stage-up (amazed) and
+    /// the widget offer (waving, "Show me how" and "Not now" under its line).
     /// It peeks over the steps panel at the trailing side, the panel's top edge cropping it
     /// above the shoulders, its line beside it; the name row, the pills and the panel are
     /// untouched. Drawn in place and still, its line whole, as the creature-scene switch has it.
     @Test(arguments: SnapshotLanguage.allCases, [
-        TankFeature.DiverVisit.Moment.hello, .goalMet, .stageUp,
+        TankFeature.DiverVisit.Moment.hello, .goalMet, .stageUp, .widgetSuggestion,
     ])
     func snapshotActiveStateDiverVisit(language: SnapshotLanguage, moment: TankFeature.DiverVisit.Moment) {
         for theme in language.themes {
@@ -514,8 +529,9 @@ extension TankFeatureSnapshotTests {
         }
     }
 
-    /// The hello under the weather sky, where the name row sits on the panel: the buddy peeks
-    /// over the two together, so its line never covers the name.
+    /// The hello under the weather sky, where the name row sits on the panel: the row fades out
+    /// for the visit (keeping its place) and the buddy stands on the panel, its line taking the
+    /// row's room.
     @Test(arguments: SnapshotLanguage.allCases)
     func snapshotActiveStateDiverVisitUnderTheSky(language: SnapshotLanguage) {
         for theme in language.themes {

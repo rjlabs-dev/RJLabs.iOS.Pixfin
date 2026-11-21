@@ -4207,53 +4207,184 @@ extension TankFeatureTests {
 
 extension TankFeatureTests {
 
-    /// The purchase the onboarding tour led to owes the widget how-to for the places the reader
-    /// picked. It goes up a beat after the tank is in front of them - the cover down, the
-    /// companion swimming - and once: dismissing it leaves nothing owed, so nothing comes back.
-    @Test("an owed widget how-to goes up a beat after the tank is in front of somebody, and only once")
-    func owedWidgetGuideGoesUpAfterABeat() async throws {
+    /// The tour's hand-off owes the widget how-to for the places the reader picked. Nothing
+    /// slides up on its own: the buddy says its hello, and once that line is read it stays and
+    /// offers the how-to in place. The offer waits for an answer - a tap on the diver keeps it -
+    /// and "Show me how" puts the how-to up and sends the buddy away behind it, once.
+    @Test("after its hello the buddy offers the owed widget how-to, and Show me how opens it")
+    func buddyOffersTheWidgetGuideAfterItsHello() async throws {
+        let recorder = RecordingAnalyticsProvider()
         let clock = TestClock()
         let guide = try #require(WidgetGuide(placements: [.homeScreen, .lockScreen]))
         let store = Self.makeStore(
             currentTank: Self.activeTank(),
+            diverHelloDay: 0,
+            healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 1_000)),
             continuousClock: clock,
+            recorder: recorder,
             configureState: {
-                $0.isSceneVisible = true
+                _ = $0.reduce(canReadSteps: true)
                 $0.reduce(widgetGuideOwed: guide)
             }
         )
         store.exhaustivity = .off(showSkippedAssertions: false)
 
-        // Asked after every action: the tank is on screen with nothing over it, so any action
-        // starts the beat.
-        await store.send(.reduceMotionChanged(true))
-        #expect(store.state.isWidgetGuideScheduled)
+        await store.send(.sceneVisibilityChanged(true))
+        let hello = try #require(store.state.diverVisit)
+        #expect(hello.moment == .hello, "the hello comes first")
+        #expect(store.state.widgetGuide == nil, "nothing slides up over the tank on its own")
+        await store.receive(\.diverVisitShown)
+        await clock.advance(by: TankFeature.diverArrival)
+        await store.receive(\.diverArrived)
+
+        await clock.advance(by: Self.diverReadingWait(hello.line))
+        await store.receive(\.diverDepartureDue)
+        let offer = try #require(store.state.diverVisit)
+        #expect(offer.id == hello.id, "the same buddy, staying rather than rising again")
+        #expect(offer.moment == .widgetSuggestion)
+        #expect(offer.line == .widgetSuggestion(name: "Goldie"))
+        #expect(offer.phase == .talking)
+        #expect(offer.asksAboutWidgetGuide)
+        #expect(!offer.isDepartureScheduled)
+        await store.receive(\.diverVisitShown)
+
+        // It waits for the answer, and a tap on the diver keeps the question.
+        await clock.advance(by: .seconds(60))
+        await store.send(.diverTapped)
+        #expect(store.state.diverVisit?.line == .widgetSuggestion(name: "Goldie"))
+        #expect(store.state.diverVisit?.phase == .talking)
         #expect(store.state.widgetGuide == nil)
 
-        let shortOfTheBeat: Duration = .milliseconds(100)
-        await clock.advance(by: TankFeature.widgetGuideDelay - shortOfTheBeat)
-        #expect(store.state.widgetGuide == nil, "the how-to slid up before the tank had been seen")
-
-        await clock.advance(by: shortOfTheBeat)
-        await store.receive(\.widgetGuideDue)
+        await store.send(.diverWidgetGuideTapped)
         #expect(store.state.widgetGuide == guide)
         #expect(store.state.widgetGuideOwed == nil)
-        #expect(!store.state.isTankUncovered, "the how-to covers the tank, so the cheer waits for it")
+        #expect(store.state.diverVisit?.phase == .leaving)
+        await clock.advance(by: TankFeature.diverDeparture)
+        await store.receive(\.diverLeft)
+        #expect(store.state.diverVisit == nil)
 
         await store.send(.binding(.set(\.widgetGuide, nil)))
+        #expect(store.state.diverVisit == nil, "answered, the offer is not made again")
+        await store.finish()
+
+        #expect(await Self.tracked(.diverVisitShown, in: recorder) == [
+            .track(.init(id: .diverVisitShown, properties: Self.diverPayload("hello"))),
+            .track(.init(id: .diverVisitShown, properties: Self.diverPayload("widget_suggestion"))),
+        ])
+        #expect(await Self.tracked(.diverWidgetGuideOpened, in: recorder) == [
+            .track(.init(id: .diverWidgetGuideOpened, properties: Self.diverPayload("widget_suggestion"))),
+        ])
+        #expect(await Self.tracked(.diverLineTapped, in: recorder) == [], "the tap kept the question")
+    }
+
+    /// With the day's hello said, an owed offer rises on its own on the next look, goes when
+    /// nobody is looking and comes back on the look after. "Not now" drops it: the buddy says
+    /// the how-to is in Settings, leaves once that is read, and does not ask again.
+    @Test("the offer comes back on each look until it is answered, and Not now drops it")
+    func buddyWidgetOfferComesBackUntilDeclined() async throws {
+        let recorder = RecordingAnalyticsProvider()
+        let clock = TestClock()
+        let guide = try #require(WidgetGuide(placements: [.watch]))
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 1_000)),
+            continuousClock: clock,
+            recorder: recorder,
+            configureState: {
+                _ = $0.reduce(canReadSteps: true)
+                $0.reduce(widgetGuideOwed: guide)
+                $0.isSceneVisible = false
+            }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.sceneVisibilityChanged(true))
+        #expect(store.state.diverVisit?.moment == .widgetSuggestion)
+        #expect(store.state.diverVisit?.phase == .arriving)
+
+        await store.send(.sceneVisibilityChanged(false))
+        #expect(store.state.diverVisit == nil)
+        #expect(store.state.widgetGuideOwed == guide, "unanswered, the offer is still owed")
+
+        await store.send(.sceneVisibilityChanged(true))
+        let offer = try #require(store.state.diverVisit)
+        #expect(offer.moment == .widgetSuggestion)
+        await clock.advance(by: TankFeature.diverArrival)
+        await store.receive(\.diverArrived)
+        #expect(store.state.diverVisit?.isDepartureScheduled == false, "it stays for an answer")
+
+        await store.send(.diverWidgetGuideDeclined)
+        #expect(store.state.widgetGuideOwed == nil)
         #expect(store.state.widgetGuide == nil)
-        #expect(!store.state.isWidgetGuideScheduled)
+        #expect(store.state.diverVisit?.line == .widgetSuggestionDeclined)
+        #expect(store.state.diverVisit?.asksAboutWidgetGuide == false)
+        #expect(store.state.diverVisit?.isDepartureScheduled == true)
+
+        await clock.advance(by: Self.diverReadingWait(.widgetSuggestionDeclined))
+        await store.receive(\.diverDepartureDue)
+        #expect(store.state.diverVisit?.phase == .leaving)
+        await clock.advance(by: TankFeature.diverDeparture)
+        await store.receive(\.diverLeft)
+        #expect(store.state.diverVisit == nil)
+
+        await store.send(.sceneVisibilityChanged(false))
+        await store.send(.sceneVisibilityChanged(true))
+        #expect(store.state.diverVisit == nil, "turned down, the offer is not made again")
+        await store.finish()
+
+        #expect(await Self.tracked(.diverWidgetGuideDeclined, in: recorder) == [
+            .track(.init(id: .diverWidgetGuideDeclined, properties: Self.diverPayload("widget_suggestion"))),
+        ])
+        #expect(await Self.tracked(.diverWidgetGuideOpened, in: recorder) == [])
+    }
+
+    /// "Not now" said while the diver is still rising: its answer waits for the arrival, and it
+    /// leaves after reading it rather than staying for an answer it already has.
+    @Test("Not now while the buddy is still rising leaves after the answer is read")
+    func declinedWhileArrivingStillLeaves() async throws {
+        let clock = TestClock()
+        let guide = try #require(WidgetGuide(placements: [.homeScreen]))
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 1_000)),
+            continuousClock: clock,
+            configureState: {
+                _ = $0.reduce(canReadSteps: true)
+                $0.reduce(widgetGuideOwed: guide)
+                $0.isSceneVisible = false
+            }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.sceneVisibilityChanged(true))
+        #expect(store.state.diverVisit?.phase == .arriving)
+        await store.send(.diverWidgetGuideDeclined)
+        #expect(store.state.diverVisit?.line == .widgetSuggestionDeclined)
+
+        await clock.advance(by: TankFeature.diverArrival)
+        await store.receive(\.diverArrived)
+        #expect(store.state.diverVisit?.isDepartureScheduled == true)
+        await clock.advance(by: Self.diverReadingWait(.widgetSuggestionDeclined))
+        await store.receive(\.diverDepartureDue)
+        await clock.advance(by: TankFeature.diverDeparture)
+        await store.receive(\.diverLeft)
+        #expect(store.state.diverVisit == nil)
         await store.finish()
     }
 
-    @Test("the prompt waits for a tap and the widget guide waits for the caption")
+    @Test("the prompt waits for a tap and the buddy's widget offer waits for the caption")
     func firstTankGreetingPrecedesWidgetGuide() async throws {
         let clock = TestClock()
         let tank = Self.activeTank()
         let guide = try #require(WidgetGuide(placements: [.homeScreen]))
-        let store = Self.makeStore(currentTank: tank, continuousClock: clock) {
+        let store = Self.makeStore(
+            currentTank: tank,
+            healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 1_000)),
+            continuousClock: clock
+        ) {
             $0.isSceneVisible = true
             $0.firstTankGreeting = TankFeature.FirstTankGreeting(tankID: tank.id)
+            _ = $0.reduce(canReadSteps: true)
             $0.reduce(widgetGuideOwed: guide)
         }
         store.exhaustivity = .off(showSkippedAssertions: false)
@@ -4269,27 +4400,23 @@ extension TankFeatureTests {
         await clock.advance(by: .seconds(30))
         #expect(store.state.visibleFirstTankGreeting == .prompt)
         #expect(store.state.simulation.activeReaction == nil)
+        #expect(store.state.diverVisit == nil)
         #expect(store.state.widgetGuide == nil)
-        #expect(!store.state.isWidgetGuideScheduled)
         #expect(store.state.widgetGuideOwed == guide)
 
         await store.send(.simulation(.creatureTapped))
         #expect(store.state.visibleFirstTankGreeting == .caption)
         #expect(store.state.simulation.activeReaction == .welcome)
-        #expect(!store.state.isWidgetGuideScheduled)
+        #expect(store.state.diverVisit == nil)
 
         await clock.advance(by: Reaction.welcome.duration)
         await store.receive(\.simulation.reactionFinished)
         await clock.advance(by: .seconds(3) - Reaction.welcome.duration)
         await store.receive(\.firstTankGreetingCaptionEnded)
         #expect(store.state.firstTankGreeting == nil)
-        #expect(store.state.isWidgetGuideScheduled)
-
-        await clock.advance(by: TankFeature.widgetGuideDelay)
-        await store.receive(\.widgetGuideDue)
-        #expect(store.state.widgetGuide == guide)
-        await store.send(.binding(.set(\.widgetGuide, nil)))
-        #expect(store.state.firstTankGreeting == nil)
+        #expect(store.state.diverVisit?.moment == .widgetSuggestion)
+        #expect(store.state.widgetGuide == nil)
+        await store.skipInFlightEffects()
         await store.finish()
     }
 
@@ -4378,90 +4505,92 @@ extension TankFeatureTests {
         #expect(store.state.firstTankGreeting == nil)
         #expect(store.state.widgetGuideOwed == nil)
         #expect(store.state.widgetGuide == nil)
-        #expect(!store.state.isWidgetGuideScheduled)
+        #expect(store.state.diverVisit == nil)
         await store.finish()
     }
 
-    /// Owed is not shown: the how-to waits for a tank - the purchase may have started none, on
-    /// an entitlement slice lagging it - for the tank to be on screen, and for nothing to be
-    /// over it. Each of those clearing is an action, and asking after every action is what
-    /// starts the beat when the last of them clears.
-    @Test("an owed widget how-to waits while there is no tank, the tank is out of sight or a sheet is over it")
-    func owedWidgetGuideWaitsForAClearTank() async throws {
+    /// Owed is not offered yet: the buddy offers the how-to only on a tank, on screen, with
+    /// nothing over it. Each of those clearing is an action, and asking after every action is
+    /// what brings the offer when the last of them clears.
+    @Test("the widget offer waits while there is no tank, the tank is out of sight or a sheet is over it")
+    func widgetOfferWaitsForAClearTank() async throws {
         let guide = try #require(WidgetGuide(placements: [.watch]))
 
         let noTank = Self.makeStore(
             currentTank: nil,
             configureState: {
                 $0.isSceneVisible = true
+                _ = $0.reduce(canReadSteps: true)
                 $0.reduce(widgetGuideOwed: guide)
             }
         )
         noTank.exhaustivity = .off(showSkippedAssertions: false)
         await noTank.send(.reduceMotionChanged(true))
-        #expect(!noTank.state.isWidgetGuideScheduled)
+        #expect(noTank.state.diverVisit == nil)
         #expect(noTank.state.widgetGuide == nil)
         #expect(noTank.state.widgetGuideOwed == guide)
         await noTank.finish()
 
         let outOfSight = Self.makeStore(
             currentTank: Self.activeTank(),
+            healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 1_000)),
             configureState: {
                 $0.isSceneVisible = false
+                _ = $0.reduce(canReadSteps: true)
                 $0.reduce(widgetGuideOwed: guide)
             }
         )
         outOfSight.exhaustivity = .off(showSkippedAssertions: false)
         await outOfSight.send(.reduceMotionChanged(true))
-        #expect(!outOfSight.state.isWidgetGuideScheduled)
+        #expect(outOfSight.state.diverVisit == nil)
         await outOfSight.send(.sceneVisibilityChanged(true))
-        await outOfSight.receive(\.widgetGuideDue)
-        #expect(outOfSight.state.widgetGuide == guide)
+        #expect(outOfSight.state.diverVisit?.moment == .widgetSuggestion)
+        #expect(outOfSight.state.widgetGuide == nil, "offered, never put up on its own")
+        await outOfSight.skipInFlightEffects()
         await outOfSight.finish()
 
         let covered = Self.makeStore(
             currentTank: Self.activeTank(),
+            healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 1_000)),
             configureState: {
                 $0.isSceneVisible = true
+                _ = $0.reduce(canReadSteps: true)
                 $0.walkReminders = WalkRemindersFeature.State(reminders: Shared(value: []))
                 $0.reduce(widgetGuideOwed: guide)
             }
         )
         covered.exhaustivity = .off(showSkippedAssertions: false)
         await covered.send(.reduceMotionChanged(true))
-        #expect(!covered.state.isWidgetGuideScheduled)
+        #expect(covered.state.diverVisit == nil)
         await covered.send(.walkReminders(.presented(.delegate(.dismissed))))
-        await covered.receive(\.widgetGuideDue)
-        #expect(covered.state.widgetGuide == guide)
+        #expect(covered.state.diverVisit?.moment == .widgetSuggestion)
+        await covered.skipInFlightEffects()
         await covered.finish()
     }
 
-    /// The beat is checked again when it ends rather than trusted from when it began: a tank that
-    /// left the screen in the meantime keeps the how-to owed, and the next time it is clear the
-    /// beat starts over.
-    @Test("an owed widget how-to whose tank leaves the screen during the beat stays owed")
-    func owedWidgetGuideRechecksAtTheEndOfTheBeat() async throws {
+    /// The buddy has nothing to offer once the how-to is up: "Show me how" with nothing owed (a
+    /// second tap racing the first) changes nothing, and "Show me how" on a visit that is not
+    /// asking (the hello) is not an answer.
+    @Test("Show me how does nothing unless the buddy is asking and the how-to is owed")
+    func showMeHowNeedsAnOffer() async throws {
         let clock = TestClock()
-        let guide = try #require(WidgetGuide(placements: [.homeScreen]))
         let store = Self.makeStore(
             currentTank: Self.activeTank(),
+            diverHelloDay: 0,
+            healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 1_000)),
             continuousClock: clock,
-            configureState: {
-                $0.isSceneVisible = true
-                $0.reduce(widgetGuideOwed: guide)
-            }
+            configureState: { _ = $0.reduce(canReadSteps: true) }
         )
         store.exhaustivity = .off(showSkippedAssertions: false)
 
-        await store.send(.reduceMotionChanged(true))
-        #expect(store.state.isWidgetGuideScheduled)
-        await store.send(.foregroundChanged(false))
-
-        await clock.advance(by: TankFeature.widgetGuideDelay)
-        await store.receive(\.widgetGuideDue)
+        await store.send(.sceneVisibilityChanged(true))
+        #expect(store.state.diverVisit?.moment == .hello)
+        await store.send(.diverWidgetGuideTapped)
+        await store.send(.diverWidgetGuideDeclined)
+        #expect(store.state.diverVisit?.moment == .hello)
+        #expect(store.state.diverVisit?.phase == .arriving)
         #expect(store.state.widgetGuide == nil)
-        #expect(store.state.widgetGuideOwed == guide)
-        #expect(!store.state.isWidgetGuideScheduled)
+        await store.skipInFlightEffects()
         await store.finish()
     }
 }
@@ -5835,6 +5964,29 @@ extension TankFeatureTests {
         ])
     }
 
+    /// The weather sky's name row steps aside for the buddy from its arrival until it starts to
+    /// leave, so the row fades back in as the diver ducks away.
+    @Test("the name row steps aside for the buddy until it starts to leave")
+    func nameRowStepsAsideForTheBuddy() {
+        var state = Self.makeStore(currentTank: Self.activeTank()).state
+        #expect(state.diverHidesNameRow == false)
+
+        for phase in [TankFeature.DiverVisit.Phase.arriving, .talking] {
+            state.diverVisit = TankFeature.DiverVisit(
+                id: 1,
+                tankID: Self.tankID,
+                moment: .hello,
+                line: .greeting,
+                phase: phase,
+                isDepartureScheduled: true
+            )
+            #expect(state.diverHidesNameRow)
+        }
+
+        state.diverVisit?.phase = .leaving
+        #expect(state.diverHidesNameRow == false)
+    }
+
     /// A buddy on screen when the tank completes - a stage-up's, at the last stage - turns to
     /// the completion in place rather than leaving and coming back.
     @Test("a buddy already on screen when the tank completes turns to the completion in place")
@@ -5909,16 +6061,131 @@ extension TankFeatureTests {
 
         await clock.advance(by: Self.diverReadingWait(tapped) - .milliseconds(200))
         await store.receive(\.diverDepartureDue)
-        // On its way out it takes no more taps, and none is counted.
+        #expect(store.state.diverVisit?.phase == .leaving)
+        // The diver stays on screen: a tap while the line fades begins a visit of its own.
         await store.send(.diverTapped)
-        #expect(store.state.diverVisit?.line == tapped)
+        let again = try #require(store.state.diverVisit)
+        #expect(again.id == 2)
+        #expect(again.moment == .tapped)
+        #expect(again.phase == .arriving)
+        await clock.advance(by: TankFeature.diverArrival)
+        await store.receive(\.diverArrived)
+        await clock.advance(by: Self.diverReadingWait(again.line))
+        await store.receive(\.diverDepartureDue)
         await clock.advance(by: TankFeature.diverDeparture)
         await store.receive(\.diverLeft)
+        #expect(store.state.diverVisit == nil)
         await store.finish()
 
         #expect(await Self.tracked(.diverLineTapped, in: recorder) == [
             .track(.init(id: .diverLineTapped, properties: Self.diverPayload("hello"))),
+            .track(.init(id: .diverLineTapped, properties: Self.diverPayload("tapped"))),
         ])
+    }
+
+    /// The diver is always on the tank: a tap on it at rest, between visits, begins a `tapped`
+    /// visit with a line from the taps' pools, which goes like a hello's; both of its events
+    /// carry the `tapped` moment.
+    @Test("a tap on the resting diver begins a tapped visit")
+    func tapOnTheRestingDiverBeginsAVisit() async throws {
+        let recorder = RecordingAnalyticsProvider()
+        let clock = TestClock()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            diverHelloDay: Self.buddyToday.compactValue,
+            continuousClock: clock,
+            recorder: recorder,
+            configureState: { state in
+                _ = state.reduce(canReadSteps: true)
+                state.isSceneVisible = true
+            }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+        #expect(store.state.showsDiver)
+        #expect(store.state.diverVisit == nil)
+
+        await store.send(.diverTapped)
+        let visit = try #require(store.state.diverVisit)
+        #expect(visit.moment == .tapped)
+        #expect(visit.phase == .arriving)
+        await store.receive(\.diverVisitShown)
+        await clock.advance(by: TankFeature.diverArrival)
+        await store.receive(\.diverArrived)
+        await clock.advance(by: Self.diverReadingWait(visit.line))
+        await store.receive(\.diverDepartureDue)
+        await clock.advance(by: TankFeature.diverDeparture)
+        await store.receive(\.diverLeft)
+        #expect(store.state.diverVisit == nil)
+        await store.finish()
+
+        #expect(await Self.tracked(.diverLineTapped, in: recorder) == [
+            .track(.init(id: .diverLineTapped, properties: Self.diverPayload("tapped"))),
+        ])
+        #expect(await Self.tracked(.diverVisitShown, in: recorder) == [
+            .track(.init(id: .diverVisitShown, properties: Self.diverPayload("tapped"))),
+        ])
+    }
+
+    /// The diving buddy's line centres itself under the creature's resting bottom edge: the
+    /// band's middle and half the creature's drawn height, once both are known.
+    @Test("the creature's resting bottom edge needs the band and the creature's height")
+    func creatureRestingBottomNeedsBothMeasures() {
+        var state = Self.makeStore(currentTank: Self.activeTank()).state
+        #expect(state.creatureRestingBottomY == nil)
+
+        state.simulation.bandCenterY = 400
+        #expect(state.creatureRestingBottomY == nil)
+
+        state.simulation.creatureDisplayHeight = 180
+        #expect(state.creatureRestingBottomY == CGFloat(490))
+
+        state.simulation.bandCenterY = nil
+        #expect(state.creatureRestingBottomY == nil)
+    }
+
+    /// The steps panel steps aside whenever the buddy shows buttons (the widget offer today),
+    /// until the line starts to go; a line without buttons, the answer "Not now" brings
+    /// included, leaves the panel up.
+    @Test("the steps panel steps aside while the buddy shows buttons")
+    func stepsPanelStepsAsideForButtons() {
+        var state = Self.makeStore(currentTank: Self.activeTank()).state
+        #expect(state.diverHidesStepsPanel == false)
+
+        state.diverVisit = TankFeature.DiverVisit(
+            id: 1,
+            tankID: Self.tankID,
+            moment: .hello,
+            line: .greeting,
+            phase: .talking,
+            isDepartureScheduled: true
+        )
+        #expect(state.diverHidesStepsPanel == false)
+
+        state.diverVisit = TankFeature.DiverVisit(
+            id: 2,
+            tankID: Self.tankID,
+            moment: .widgetSuggestion,
+            line: .widgetSuggestion(name: "Goldie"),
+            phase: .arriving,
+            isDepartureScheduled: false
+        )
+        #expect(state.diverHidesStepsPanel)
+        state.diverVisit?.phase = .talking
+        #expect(state.diverHidesStepsPanel)
+
+        state.diverVisit?.line = .widgetSuggestionDeclined
+        #expect(state.diverHidesStepsPanel == false)
+
+        state.diverVisit?.line = .widgetSuggestion(name: "Goldie")
+        state.diverVisit?.phase = .leaving
+        #expect(state.diverHidesStepsPanel == false)
+    }
+
+    /// No tank, no diver.
+    @Test("the diver is drawn only on a tank")
+    func diverNeedsATank() {
+        #expect(Self.makeStore(currentTank: nil).state.showsDiver == false)
+        #expect(Self.makeStore(currentTank: Self.activeTank()).state.showsDiver)
     }
 
     /// The weather lines' context, from the sky the tank draws.

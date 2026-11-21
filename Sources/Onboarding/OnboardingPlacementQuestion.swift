@@ -4,7 +4,8 @@ import SwiftUI
 /// The placement page's question, `placement`: where the reader wants their companion to live.
 /// Asked after the source page, under the picture the tour's widget page drew - the companion
 /// on the real home-screen widget - and answered where the reader chooses, not where the app
-/// points: after the purchase, the tank opens the widget how-to for the places ticked here.
+/// points: on the tank the tour hands over to, the diving buddy offers the widget how-to for the
+/// places ticked here.
 ///
 /// **Several answers, which may leave the device.** Where somebody wants a companion to live is
 /// not data about their body, so the page reports which places were ticked, in its own order,

@@ -5,8 +5,8 @@ import SwiftUI
 /// The tour's thirteenth page: "Where should Pip live?", over the reader's own companion on
 /// the real home-screen widget, then a row for each place it can live - the Home Screen, the
 /// Lock Screen, the Apple Watch - and one for just the app. The reference app's questions that
-/// are really feature tours, made a choice the app acts on: after the purchase, the tank opens
-/// the widget how-to for the places ticked here.
+/// are really feature tours, made a choice the app acts on: on the tank the tour hands over to,
+/// the diving buddy offers the widget how-to for the places ticked here.
 ///
 /// **It replaced the widget page, and draws that page's picture**: the shipped widget view
 /// (extra-large on an iPad), four days into a tank, at a stage short of grown - now with the

@@ -331,8 +331,7 @@ public struct AppFeature {
     }
 
     /// How long after the hard gate clears a What's New decision it held is taken: long enough
-    /// for the paywall's cover to finish coming down. The widget how-to waits as long for the
-    /// same reason (`TankFeature.widgetGuideDelay`).
+    /// for the paywall's cover to finish coming down.
     static let whatsNewAfterGateDelay: Duration = .seconds(1.5)
 
     /// Takes the once-per-process What's New decision, if both halves of it are in: the app
@@ -384,7 +383,7 @@ public struct AppFeature {
     /// Starts the beat before a What's New decision the hard gate held is taken, once the
     /// gate is clear and the app is in front.
     ///
-    /// Asked after every action, the way the tank asks its cheer and its widget how-to, so it
+    /// Asked after every action, the way the tank asks its cheer and its diving buddy, so it
     /// needs no hook on each way the gate clears: a purchase, a restore or a redeemed code
     /// taking the paywall down, StoreKit's answer settling a held gate with none, a restored
     /// running tank letting its owner past. A decision still due here can only be one the gate

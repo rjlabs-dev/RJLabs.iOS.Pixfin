@@ -11,9 +11,10 @@ import SwiftUI
 
 extension TankFeature {
 
-    /// The diving buddy's visit to the tank: it peeks in over the steps panel (over the stats
-    /// card on a completed tank), says one line beside it, and leaves. A visitor: the creature
-    /// stays the star, and nothing on the tank waits for the buddy.
+    /// The diving buddy's visit to the tank: the diver, always there peeking over the steps panel
+    /// (over the stats card on a completed tank), turns to its moment's pose and face and says
+    /// one line beside it, and the line goes again. The creature stays the star, and nothing on
+    /// the tank waits for the buddy.
     struct DiverVisit: Equatable {
 
         /// What the buddy came for.
@@ -24,22 +25,18 @@ extension TankFeature {
             case goalMet = "goal_met"
             /// A stage-up starting in front of somebody; one visit stays through a run of them.
             case stageUp = "stage_up"
-            /// The completed tank, from its completion bloom on. The one visit that stays.
+            /// The completed tank, from its completion bloom on. It stays.
             case completed
-
-            /// The picker's moment for this visit's first line.
-            var lineMoment: DiverMoment {
-                switch self {
-                case .hello: .hello
-                case .goalMet: .goalMet
-                case .stageUp: .stageUp
-                case .completed: .completed
-                }
-            }
+            /// The offer of the widget how-to the onboarding tour's placement page asked for, after
+            /// the hello on the tank the tour handed over to: "Show me how" and "Not now" under the
+            /// line. It stays until it is answered.
+            case widgetSuggestion = "widget_suggestion"
+            /// A tap on the resting diver, between visits: another line, which goes like a hello's.
+            case tapped
 
             var pose: DiverPose {
                 switch self {
-                case .hello, .stageUp: .wave
+                case .hello, .stageUp, .widgetSuggestion, .tapped: .wave
                 // An arm up and across, ready for the high five the loop ends on.
                 case .goalMet: .highFive
                 case .completed: .raised
@@ -48,23 +45,20 @@ extension TankFeature {
 
             var expression: DiverExpression {
                 switch self {
-                case .hello, .goalMet: .happy
+                case .hello, .goalMet, .widgetSuggestion, .tapped: .happy
                 case .stageUp: .amazed
                 case .completed: .cheering
                 }
             }
-
-            /// Whether the visit stays rather than leaving once its line is read.
-            var stays: Bool { self == .completed }
         }
 
-        /// Where the visit is.
+        /// Where the visit is. The diver stays on screen through all three and after.
         enum Phase: Equatable, Sendable {
-            /// Rising into place from behind the panel; the line waits for it.
+            /// Turning to its moment, with a small hop; the line waits for it.
             case arriving
-            /// In place, its line coming in and being read.
+            /// Its line coming in and being read.
             case talking
-            /// Ducking back down behind the panel.
+            /// Its line fading out; the diver goes back to rest.
             case leaving
         }
 
@@ -82,21 +76,66 @@ extension TankFeature {
 
         var pose: DiverPose { moment.pose }
         var expression: DiverExpression { moment.expression }
+
+        /// Whether the visit is asking about the widget how-to, its two buttons under the line:
+        /// the widget suggestion's moment, until it is answered. "Not now" changes the line, and
+        /// the visit then leaves like a hello.
+        var asksAboutWidgetGuide: Bool {
+            guard moment == .widgetSuggestion, case .widgetSuggestion = line else { return false }
+            return true
+        }
+
+        /// Whether the visit draws buttons under its line, which hides the steps panel for them.
+        /// The widget offer today; every visit that asks something with buttons belongs here.
+        var hasButtons: Bool { asksAboutWidgetGuide }
+
+        /// Whether the visit stays rather than leaving once its line is read: the completed
+        /// tank's, and a question waiting for its answer.
+        var stays: Bool { moment == .completed || asksAboutWidgetGuide }
     }
 
-    /// How long the diver takes to rise into place; its line waits this long before its first
+    /// How long the diver takes to turn to its moment; its line waits this long before its first
     /// word.
     static let diverArrival: Duration = .milliseconds(700)
-    /// How long it takes to duck back down behind the panel.
+    /// How long its line takes to fade out once read.
     static let diverDeparture: Duration = .milliseconds(450)
-    /// How long a read line stays up before the diver leaves, on top of the shared reveal's own
-    /// reading time.
+    /// How long a read line stays up before it goes, on top of the shared reveal's own reading
+    /// time.
     static let diverHold = 2.0
 }
 
 // MARK: - When a visit may begin
 
 extension TankFeature.State {
+
+    /// Whether the diver is drawn: always on a tank, running or completed, resting between
+    /// visits. Not in marketing capture, which freezes a curated tank without it.
+    var showsDiver: Bool {
+        guard currentTank != nil, phase != .empty else { return false }
+        #if DEBUG
+        if UITestLaunchArgument.screenshotPose.isEnabled { return false }
+        #endif
+        return true
+    }
+
+    /// Whether the steps panel steps aside for the buddy's buttons: from a visit with buttons
+    /// until its line starts to go, so the line and its buttons have the panel's room as well.
+    /// The panel fades and keeps its place, and the diver stays where it stands, on its edge.
+    var diverHidesStepsPanel: Bool {
+        guard let diverVisit else { return false }
+        return diverVisit.hasButtons && diverVisit.phase != .leaving
+    }
+
+    /// Where the creature's bottom edge rests, in global points: the middle of its water band and
+    /// half its drawn height. Nil until the scene has sized it and the band is measured (and in
+    /// the snapshot suites, which draw no scene).
+    var creatureRestingBottomY: CGFloat? {
+        guard
+            let center = simulation.bandCenterY, center > 0,
+            simulation.creatureDisplayHeight > 0
+        else { return nil }
+        return center + simulation.creatureDisplayHeight / 2
+    }
 
     /// The daily cheer's conditions, without the walk or its readable steps: a tank somebody
     /// can see, with nothing over it, once HealthSync has answered either way, and not while the
@@ -122,6 +161,21 @@ extension TankFeature.State {
         return false
     }
 
+    /// Whether the buddy may offer the widget how-to the tour's placement page asked for
+    /// (`widgetGuideOwed`): a running tank on the visit's conditions, once the first tank's
+    /// greeting is over and with nothing else going on, as for the hello.
+    var isDiverWidgetSuggestionDue: Bool {
+        widgetGuideOwed != nil
+            && phase == .active
+            && canStartDiverVisit
+            && firstTankGreeting == nil
+            && stepsBarTravel == nil
+            && !drawnTankLags
+            && pendingStageAdvances.isEmpty
+            && simulation.activeReaction == nil
+            && simulation.activeStageTransition == nil
+    }
+
     /// Whether today's met goal is still to be cheered, which the day's hello waits for so the
     /// goal's visit can take its place.
     func isDailyWalkCheerDue(today: DayKey) -> Bool {
@@ -141,7 +195,10 @@ extension TankFeature {
     /// completed tank's visit once a new tank has started); a completed tank gets its visit;
     /// a stage-up in sight gets one, or keeps the one already there from leaving; a stage-up's
     /// visit starts its wait to leave once the stage-ups are over; and otherwise the day's
-    /// hello, on the first look of the day with nothing else going on.
+    /// hello, on the first look of the day with nothing else going on, or the offer of the
+    /// widget how-to while one is owed. The offer usually follows the hello in place, when the
+    /// hello's line has been read (`diverDepartureDue`); it rises on its own on a later look,
+    /// the hello said, until it is answered.
     func reconcileDiverVisit(state: inout State) -> Effect<Action> {
         if let visit = state.diverVisit,
            visit.tankID != state.currentTank?.id
@@ -187,7 +244,9 @@ extension TankFeature {
             return scheduleDiverDeparture(state: &state)
         }
 
-        return sayDiverHelloIfDue(state: &state)
+        let hello = sayDiverHelloIfDue(state: &state)
+        guard state.diverVisit == nil, state.isDiverWidgetSuggestionDue else { return hello }
+        return beginDiverVisit(.widgetSuggestion, state: &state)
     }
 
     /// The day's hello: the first look of the day at a running tank, once the first tank's
@@ -234,10 +293,16 @@ extension TankFeature {
         // here, where a visit would begin, rather than on every action.
         if UITestLaunchArgument.screenshotPose.isEnabled { return .none }
         #endif
-        guard let tankID = state.currentTank?.id else { return .none }
-        let line = moment == .hello
-            ? diverHelloLine(state: &state)
-            : pickDiverLine(moment.lineMoment, state: &state)
+        guard let tank = state.currentTank else { return .none }
+        let tankID = tank.id
+        let line: DiverLine = switch moment {
+        case .hello: diverHelloLine(state: &state)
+        case .goalMet: pickDiverLine(.goalMet, state: &state)
+        case .stageUp: pickDiverLine(.stageUp, state: &state)
+        case .completed: pickDiverLine(.completed, state: &state)
+        case .widgetSuggestion: .widgetSuggestion(name: tank.companionName)
+        case .tapped: pickDiverLine(.tapped, state: &state)
+        }
 
         if var visit = state.diverVisit, visit.tankID == tankID, visit.phase != .leaving {
             visit.moment = moment
@@ -245,9 +310,10 @@ extension TankFeature {
             visit.isDepartureScheduled = false
             state.diverVisit = visit
             let shown: Effect<Action> = .send(.diverVisitShown(visitID: visit.id))
-            // In place and talking already: a hello or a goal's visit reads its new line and
-            // leaves after it. A stage-up's waits for its stage-ups; a completed tank's stays.
-            guard visit.phase == .talking, moment == .hello || moment == .goalMet else {
+            // In place and talking already: a hello, a goal's or a tap's visit reads its new line
+            // and goes after it. A stage-up's waits for its stage-ups; a completed tank's and the
+            // widget offer stay.
+            guard visit.phase == .talking, moment == .hello || moment == .goalMet || moment == .tapped else {
                 return .merge(shown, .cancel(id: CancelID.diverDeparture))
             }
             return .merge(shown, scheduleDiverDeparture(state: &state))
@@ -278,7 +344,7 @@ extension TankFeature {
     /// in and read it, and a short hold. Replaces a wait already running, which is how a tap's
     /// new line gets its own time.
     func scheduleDiverDeparture(state: inout State) -> Effect<Action> {
-        guard var visit = state.diverVisit, !visit.moment.stays else { return .none }
+        guard var visit = state.diverVisit, !visit.stays else { return .none }
         visit.isDepartureScheduled = true
         state.diverVisit = visit
         let words = RevealedWords(visit.line.text(locale: locale)).count
@@ -294,6 +360,23 @@ extension TankFeature {
             await send(.diverDepartureDue(visitID: id))
         }
         .cancellable(id: CancelID.diverDeparture, cancelInFlight: true)
+    }
+
+    /// Fades the visit's line out, ending the visit once it is gone; the diver stays, at rest.
+    private func leaveDiverVisit(state: inout State) -> Effect<Action> {
+        guard var visit = state.diverVisit else { return .none }
+        visit.phase = .leaving
+        visit.isDepartureScheduled = false
+        state.diverVisit = visit
+        let id = visit.id
+        return .merge(
+            .cancel(id: CancelID.diverArrival),
+            .run { [clock] send in
+                try await clock.sleep(for: Self.diverDeparture)
+                await send(.diverLeft(visitID: id))
+            }
+            .cancellable(id: CancelID.diverDeparture, cancelInFlight: true)
+        )
     }
 
     /// Ends the visit on the spot, with its timers.
@@ -316,25 +399,24 @@ extension TankFeature {
             visit.phase = .talking
             state.diverVisit = visit
             // A stage-up's visit starts its wait when its stage-ups are over, which the check
-            // after this action decides; a completed tank's stays.
-            guard visit.moment == .hello || visit.moment == .goalMet else { return .none }
+            // after this action decides; a completed tank's stays, and so does the widget offer
+            // until it is answered (a "Not now" while it was still rising leaves from here).
+            guard visit.moment != .stageUp, !visit.stays else { return .none }
             return scheduleDiverDeparture(state: &state)
 
         case let .diverDepartureDue(visitID):
             guard
-                var visit = state.diverVisit,
+                let visit = state.diverVisit,
                 visit.id == visitID,
                 visit.phase == .talking,
-                !visit.moment.stays
+                !visit.stays
             else { return .none }
-            visit.phase = .leaving
-            visit.isDepartureScheduled = false
-            state.diverVisit = visit
-            return .run { [clock] send in
-                try await clock.sleep(for: Self.diverDeparture)
-                await send(.diverLeft(visitID: visitID))
+            // The hello said, an owed widget how-to is offered in its place rather than the buddy
+            // ducking away and rising again for it. Not after its own "Not now".
+            if visit.moment != .widgetSuggestion, state.isDiverWidgetSuggestionDue {
+                return beginDiverVisit(.widgetSuggestion, state: &state)
             }
-            .cancellable(id: CancelID.diverDeparture, cancelInFlight: true)
+            return leaveDiverVisit(state: &state)
 
         case let .diverLeft(visitID):
             guard let visit = state.diverVisit, visit.id == visitID, visit.phase == .leaving else {
@@ -344,12 +426,42 @@ extension TankFeature {
             return .none
 
         case .diverTapped:
-            // Not once it is ducking away: its line has been read, and it is already going.
-            guard let visit = state.diverVisit, visit.phase != .leaving else { return .none }
+            // The resting diver, or one whose line is fading: a visit of its own, with another
+            // line. Not while the scene is still, which would end it on the spot.
+            guard let visit = state.diverVisit, visit.phase != .leaving else {
+                guard state.showsDiver, state.canAnimateScene else { return .none }
+                return beginDiverVisit(.tapped, state: &state)
+            }
+            // Not while it asks about the widget how-to: the question stays until a button
+            // answers it.
+            guard !visit.asksAboutWidgetGuide else { return .none }
             let line = pickDiverLine(.tapped, state: &state)
             state.diverVisit?.line = line
             // The wait before it leaves starts over for the new line, where one was running.
             guard visit.isDepartureScheduled else { return .none }
+            return scheduleDiverDeparture(state: &state)
+
+        case .diverWidgetGuideTapped:
+            guard
+                let visit = state.diverVisit,
+                visit.phase != .leaving,
+                visit.asksAboutWidgetGuide,
+                let guide = state.widgetGuideOwed
+            else { return .none }
+            state.widgetGuideOwed = nil
+            state.widgetGuide = guide
+            // Its question answered, its line goes behind the sheet.
+            return leaveDiverVisit(state: &state)
+
+        case .diverWidgetGuideDeclined:
+            guard let visit = state.diverVisit, visit.phase != .leaving, visit.asksAboutWidgetGuide else {
+                return .none
+            }
+            // Turned down for good: Settings' Widgets section keeps the same how-to, which the
+            // buddy's answer points at before its line goes.
+            state.widgetGuideOwed = nil
+            state.diverVisit?.line = .widgetSuggestionDeclined
+            if visit.phase == .arriving { return .none }
             return scheduleDiverDeparture(state: &state)
 
         default:
@@ -434,12 +546,12 @@ extension TankFeature {
 
 // MARK: - The view
 
-/// Where the diving buddy's visit is drawn: hung off the top edge of the view it peeks over (the
-/// steps panel, or the stats card on a completed tank), trailing, its bottom on that edge. An
-/// overlay, so the panel under it never moves.
+/// Where the diving buddy is drawn: hung off the top edge of the view it peeks over (the steps
+/// panel, or the stats card on a completed tank), trailing, its bottom on that edge. An overlay,
+/// so the panel under it never moves.
 ///
-/// A zero-height strip along the edge carries the visit as an overlay aligned to its bottom, so
-/// the visit stands on the edge whatever its height, with no measuring.
+/// A zero-height strip along the edge carries the diver as an overlay aligned to its bottom, so
+/// it stands on the edge whatever its line's height, with no measuring.
 struct TankDiverVisitAnchor: View {
 
     let store: StoreOf<TankFeature>
@@ -452,17 +564,25 @@ struct TankDiverVisitAnchor: View {
             Color.clear
                 .frame(width: geometry.size.width, height: 0)
                 .overlay(alignment: .bottomTrailing) {
-                    if let visit = store.diverVisit {
+                    if store.showsDiver {
                         TankDiverVisitView(
-                            visit: visit,
+                            visit: store.diverVisit,
                             availableWidth: max(0, geometry.size.width - trailingInset),
-                            reduceMotion: store.reduceMotion
-                        ) {
-                            store.send(.diverTapped)
-                        }
-                        // A new visit is a new diver, rising from the panel again.
-                        .id(visit.id)
-                        .padding(.trailing, trailingInset)
+                            lineRoom: store.creatureRestingBottomY.map {
+                                geometry.frame(in: .global).minY - $0
+                            },
+                            // The anchor fills the panel it overlays: its height is the room
+                            // the faded panel gives the line and its buttons.
+                            roomBelowEdge: store.diverHidesStepsPanel ? geometry.size.height : 0,
+                            reduceMotion: store.reduceMotion,
+                            onTap: { store.send(.diverTapped) },
+                            onShowWidgetGuide: { store.send(.diverWidgetGuideTapped) },
+                            onDeclineWidgetGuide: { store.send(.diverWidgetGuideDeclined) }
+                        )
+                        // Into the chrome's side margin: the canvas's empty trailing side
+                        // reaches past the panel's edge, so the diver stands nearer the screen's.
+                        // Beside the morph button it keeps its distance instead, the arms clear.
+                        .padding(.trailing, trailingInset > 0 ? trailingInset : -TankDiverVisitView.edgeOverhang)
                         .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -470,34 +590,50 @@ struct TankDiverVisitAnchor: View {
     }
 }
 
-/// The diving buddy on a visit: the diver peeking over the edge below it, the edge cropping its
-/// body a little above the shoulders so the helmet is big, and its line on its leading side,
-/// centred on the helmet while it fits beside it and growing upward when it is longer, never
-/// down over the edge.
+/// The diving buddy on the tank: the diver always peeking over the edge below it, the edge
+/// cropping its body a little above the shoulders so the helmet is big, at rest between visits;
+/// on a visit it turns to the moment's pose and face, and its line stands on its leading side,
+/// centred in the water between the creature's resting bottom edge and the edge it stands on,
+/// and growing upward from that edge when it is longer than the room, never down over it.
+/// Without a measured creature (the snapshot suites) the line centres on the helmet.
 ///
 /// Built from `DiverWithLine`'s two parts, `DiverLineView` and `DiverView`, rather than from
 /// `DiverWithLine` itself, which centres its line on the helmet whatever its length: a long line
 /// would then reach down past the crop and over the panel.
 ///
-/// **Motion:** rises from behind the edge with a small bounce, its line starting once it has
-/// arrived, and ducks back down to leave. Under Reduce Motion it fades in and out in place.
-/// Drawn in place and still where the creature scenes are switched off (the snapshot suites),
-/// its line whole.
+/// **Motion:** a visit starts with a small hop, its line starting once the diver has turned to
+/// it, and the line fades out when it goes. Under Reduce Motion there is no hop. Drawn still
+/// where the creature scenes are switched off (the snapshot suites), its line whole.
 ///
-/// **VoiceOver:** one button, "Pixfin, your diving buddy", whose value is the line; activating it asks
-/// for another line. The line is announced when the visit starts and when a tap changes it.
+/// **The widget offer** draws two buttons under its line, "Show me how" (accent-tinted, as every
+/// forward control is) and "Not now", which take the line's column and come in with it.
+///
+/// **VoiceOver:** one button, "Pixfin, your diving buddy", whose value is the line while there is
+/// one; activating it asks for another line. The line is announced when a visit starts and when a
+/// tap changes it. The widget offer's two buttons are elements of their own after it.
 struct TankDiverVisitView: View {
 
-    let visit: TankFeature.DiverVisit
-    /// The width the visit may take, line and diver together.
+    /// The visit under way, or nil while the diver rests.
+    let visit: TankFeature.DiverVisit?
+    /// The width the buddy may take, line and diver together.
     let availableWidth: CGFloat
+    /// The height between the creature's resting bottom edge and the edge the diver stands on,
+    /// which the line centres itself in; nil while the creature is not measured.
+    var lineRoom: CGFloat? = nil
+    /// How far below the edge the line may reach: the steps panel's height while it is faded
+    /// for the buddy's buttons, else 0. The diver stays on the edge.
+    var roomBelowEdge: CGFloat = 0
     let reduceMotion: Bool
     let onTap: () -> Void
+    /// The widget offer's "Show me how".
+    var onShowWidgetGuide: () -> Void = {}
+    /// The widget offer's "Not now".
+    var onDeclineWidgetGuide: () -> Void = {}
 
     @Environment(\.pixfinCreatureScenesEnabled) private var scenesEnabled
     @Environment(\.locale) private var locale
-    /// Whether the diver has risen into place.
-    @State private var isUp = false
+    /// Counts the visits begun while this view is up, which each start with a hop.
+    @State private var hops = 0
     /// The lamps' glow, flashed when the goal's high five lands.
     @State private var lampBrightness = 1.0
 
@@ -505,10 +641,23 @@ struct TankDiverVisitView: View {
     /// across the whole panel.
     static let maximumWidth: CGFloat = 520
 
-    /// The diver's canvas width for the room the visit has: about two fifths of it, so the
-    /// helmet reads clearly on the smallest iPhone and the line still has the larger share.
+    /// The diver's canvas width for the room the buddy has: a little over half of it, at most
+    /// 290 pt, a step up from the onboarding diver page's (46%, at most 260 pt), so the buddy
+    /// standing on the tank reads at least as big as the one the tour introduced.
     static func diverWidth(forAvailableWidth width: CGFloat) -> CGFloat {
-        min(200, max(116, width * 0.4))
+        min(290, min(width, maximumWidth) * 0.52)
+    }
+
+    /// How far the diver's canvas reaches past the edge's trailing end into the chrome's 20 pt
+    /// side margin. Only the canvas's empty trailing side (kept for the arms) goes there, so the
+    /// body stands nearer the screen's edge and never touches it.
+    static let edgeOverhang: CGFloat = 16
+
+    /// The room a row level with the peeking diver keeps clear at its trailing end, for the
+    /// buddy `width` has room for: the body's reach, less the overhang, and a gap.
+    static func clearance(forAvailableWidth width: CGFloat) -> CGFloat {
+        DiverPeek.bodyReachFromTrailingEdge(canvasWidth: diverWidth(forAvailableWidth: width))
+            - edgeOverhang + 8
     }
 
     var body: some View {
@@ -517,66 +666,89 @@ struct TankDiverVisitView: View {
         let shown = DiverPeek.shownHeight(canvasWidth: diverWidth)
         let helmet = DiverPeek.helmetHeightAboveEdge(canvasWidth: diverWidth)
         let animates = scenesEnabled
-        let up = !animates || (isUp && visit.phase != .leaving)
-        let fades = reduceMotion || !animates
+        let talking = visit.map { $0.phase != .leaving } ?? false
         HStack(alignment: .bottom, spacing: 8) {
-            DiverLineView(
-                visit.line,
-                reveals: animates,
-                revealDelay: animates ? TankFeature.diverArrival : .zero
-            )
-            // Centred on the helmet while it fits in twice the helmet's height above the edge;
-            // longer, it grows upward from the edge.
-            .frame(minHeight: helmet * 2, alignment: .center)
-            .opacity(up ? 1 : 0)
-            // The water behind the line stays the creature's: only the diver takes a touch.
-            .allowsHitTesting(false)
+            if let visit {
+                VStack(alignment: .leading, spacing: 12) {
+                    DiverLineView(
+                        visit.line,
+                        reveals: animates,
+                        revealDelay: animates ? TankFeature.diverArrival : .zero
+                    )
+                    // The water behind the line stays the creature's: only the diver and the
+                    // offer's buttons take a touch.
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+
+                    if visit.asksAboutWidgetGuide {
+                        widgetGuideButtons
+                            .transition(.opacity)
+                    }
+                }
+                // Centred between the creature and the edge while it fits there (on the helmet,
+                // with no creature measured); longer, it grows upward from the edge.
+                .frame(
+                    minHeight: (lineRoom.map { max(0, $0) } ?? helmet * 2) + roomBelowEdge,
+                    alignment: .center
+                )
+                // The column hangs below the diver's edge by the faded panel's height, so it
+                // centres over both rooms together.
+                .padding(.bottom, -roomBelowEdge)
+                .animation(.easeInOut(duration: 0.25), value: roomBelowEdge)
+                // A new visit is a new line, revealed from its first word again.
+                .id(visit.id)
+                .opacity(talking ? 1 : 0)
+                // The offer's buttons take no touch while the line is fading.
+                .allowsHitTesting(talking)
+                .animation(.easeInOut(duration: 0.25), value: visit.asksAboutWidgetGuide)
+                .animation(animates ? .easeIn(duration: 0.3) : nil, value: talking)
+                .transition(.opacity)
+            }
 
             Button(action: onTap) {
                 DiverView(
                     appearance: .default,
-                    pose: visit.pose,
-                    expression: visit.expression,
+                    pose: visit?.pose ?? .rest,
+                    expression: visit?.expression ?? .happy,
                     lampBrightness: lampBrightness
                 )
                 .frame(width: diverWidth)
-                // Rises from below the edge, which the clip below hides it behind.
-                .offset(y: fades || up ? 0 : shown)
-                .opacity(fades ? (up ? 1 : 0) : 1)
+                .keyframeAnimator(initialValue: 0.0, trigger: hops) { content, lift in
+                    content.offset(y: -lift)
+                } keyframes: { _ in
+                    SpringKeyframe(10, duration: 0.2)
+                    SpringKeyframe(0, duration: 0.5, spring: .bouncy)
+                }
                 .frame(width: diverWidth, height: shown, alignment: .top)
                 .clipped()
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .accessibilityLabel(Text("Tank.Diver.Label", bundle: .module))
+            .accessibilityValue(Text(verbatim: lineString))
+            .accessibilityIdentifier(AccessibilityID.Tank.diverVisit)
+            // Read before the offer's buttons, which stand to its leading side.
+            .accessibilitySortPriority(1)
         }
         .frame(maxWidth: width, alignment: .trailing)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("Tank.Diver.Label", bundle: .module))
-        .accessibilityValue(Text(verbatim: lineString))
-        .accessibilityAddTraits(.isButton)
-        .accessibilityAction { onTap() }
-        .accessibilityIdentifier(AccessibilityID.Tank.diverVisit)
+        .accessibilityElement(children: .contain)
         .onAppear {
+            guard visit != nil else { return }
             AccessibilityNotification.Announcement(lineString).post()
-            guard animates else { return }
-            withAnimation(arrival) { isUp = true }
         }
-        .onChange(of: visit.phase) { _, phase in
-            guard animates else { return }
-            switch phase {
-            case .leaving:
-                withAnimation(reduceMotion ? .easeIn(duration: 0.3) : .easeIn(duration: 0.45)) { isUp = false }
-            case .arriving, .talking:
-                // A stage-up keeping a leaving visit on screen brings it back up.
-                if !isUp { withAnimation(arrival) { isUp = true } }
-            }
+        .onChange(of: visit?.id) { _, id in
+            guard id != nil else { return }
+            AccessibilityNotification.Announcement(lineString).post()
+            if animates, !reduceMotion { hops += 1 }
         }
-        .onChange(of: visit.line) { _, _ in
+        .onChange(of: visit?.line) { old, new in
+            // A new visit's line is announced with the visit; this is a tap's new line.
+            guard old != nil, new != nil else { return }
             AccessibilityNotification.Announcement(lineString).post()
         }
         // The goal's high five lands as the creature's loop-the-loop ends: the lamps flash.
-        .task(id: visit.moment) {
-            guard animates, visit.moment == .goalMet else { return }
+        .task(id: visit?.moment) {
+            guard animates, visit?.moment == .goalMet else { return }
             try? await Task.sleep(for: Reaction.loop.duration)
             guard !Task.isCancelled else { return }
             withAnimation(.easeOut(duration: 0.12)) { lampBrightness = 2 }
@@ -585,13 +757,47 @@ struct TankDiverVisitView: View {
         }
     }
 
-    /// The rise: a spring with a small bounce, or a fade under Reduce Motion.
-    private var arrival: Animation {
-        reduceMotion ? .easeOut(duration: 0.3) : .spring(duration: 0.7, bounce: 0.3)
+    /// The widget offer's answers, stacked full width in the line's column: the forward one first.
+    private var widgetGuideButtons: some View {
+        VStack(spacing: 8) {
+            Button(action: onShowWidgetGuide) {
+                Text("Tank.Diver.WidgetGuide.Show", bundle: .module)
+            }
+            .glassButtonStyle(tint: .accentColor)
+            .contentShape(Capsule())
+            .accessibilityIdentifier(AccessibilityID.Tank.diverWidgetGuideShow)
+
+            Button(action: onDeclineWidgetGuide) {
+                Text("Tank.Diver.WidgetGuide.NotNow", bundle: .module)
+            }
+            .glassButtonStyle()
+            .contentShape(Capsule())
+            .accessibilityIdentifier(AccessibilityID.Tank.diverWidgetGuideNotNow)
+        }
+        // The line's column stops growing at the first accessibility size; so do its buttons.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
-    /// The line as VoiceOver reads it, resolved in the screen's locale.
+    /// The line as VoiceOver reads it, resolved in the screen's locale; empty while the diver
+    /// rests.
     private var lineString: String {
-        String(visit.line.text(locale: locale).characters)
+        guard let visit else { return "" }
+        return String(visit.line.text(locale: locale).characters)
+    }
+}
+
+/// The steps panel stepping aside for the diving buddy's buttons: faded out in its place, so
+/// nothing around it moves, out of VoiceOver and taking no touch. Applied under the buddy's
+/// overlay, which stays.
+struct StepsPanelYield: ViewModifier {
+
+    let hidden: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .opacity(hidden ? 0 : 1)
+            .allowsHitTesting(!hidden)
+            .accessibilityHidden(hidden)
+            .animation(.easeInOut(duration: 0.25), value: hidden)
     }
 }

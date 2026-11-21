@@ -43,6 +43,14 @@ public enum DiverLine: Hashable, Sendable {
     /// The commit page's hold complete: "{name} loves walking with you! Your first walk starts
     /// today."
     case commitDone(name: String)
+    /// The tank visit's offer of the widget how-to, after its hello on the tank the onboarding
+    /// tour handed over to, to the reader: "You wanted {name} outside the app too. Want me to
+    /// show you how?", `name` being the companion's. It answers the tour's placement page, where
+    /// the reader said where they want their companion, and the tank draws two buttons under it.
+    case widgetSuggestion(name: String)
+    /// The reader turned the widget how-to down: "No problem! The how-to is in Settings whenever
+    /// you want it." Never a reproach; Settings' Widgets section opens the same how-to.
+    case widgetSuggestionDeclined
     /// A line from the tank visits' pool, as `DiverLinePicker` picks it.
     case pooled(DiverPooledLine)
 
@@ -70,6 +78,13 @@ public enum DiverLine: Hashable, Sendable {
             Self.localized("Hold again! \(Self.highlight(name)) was just getting started.", locale: locale)
         case let .commitDone(name):
             Self.localized("\(Self.highlight(name)) loves walking with you! Your first walk starts today.", locale: locale)
+        case let .widgetSuggestion(name):
+            Self.localized(
+                "You wanted \(Self.highlight(name)) outside the app too. Want me to show you how?",
+                locale: locale
+            )
+        case .widgetSuggestionDeclined:
+            Self.localized("No problem! The how-to is in Settings whenever you want it.", locale: locale)
         case let .pooled(line):
             line.text(locale: locale)
         }

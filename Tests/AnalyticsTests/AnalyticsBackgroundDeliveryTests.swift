@@ -75,6 +75,8 @@ struct AnalyticsBackgroundDeliveryTests {
             // The diving buddy visits only a tank on screen in the foreground.
             .diverVisitShown,
             .diverLineTapped,
+            .diverWidgetGuideOpened,
+            .diverWidgetGuideDeclined,
         ]
     )
     func ambientEventsAreNotDeliverable(id: AnalyticsEventId) {

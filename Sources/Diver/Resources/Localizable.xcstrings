@@ -12421,6 +12421,96 @@
         }
       }
     },
+    "No problem! The how-to is in Settings whenever you want it." : {
+      "comment" : "The diving buddy, Pixfin, after the reader tapped 'Not now' on its offer to show how to put their companion on the Home Screen, Lock Screen or Apple Watch. Then it ducks away. 'Settings' is Pixfin's own Settings tab, whose Widgets section opens the same how-to: use the tab's name. Friendly, never a reproach. Said to the reader. Pixfin is the diving buddy's own name: never translated, and nothing may agree with it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Problem! Die Anleitung findest du jederzeit in den Einstellungen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No problem! The how-to is in Settings whenever you want it."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No problem! The how-to is in Settings whenever you want it."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No problem! The how-to is in Settings whenever you want it."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No problem! The how-to is in Settings whenever you want it."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No problem! The how-to is in Settings whenever you want it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Sin problema! Tienes la guía en Ajustes cuando quieras."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas de souci ! Le guide t’attend dans Réglages quand tu veux."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas de souci! Le guide t’attend dans Réglages quand tu veux."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun problema! Trovi la guida in Impostazioni quando vuoi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大丈夫！やり方は設定からいつでも見られるよ。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem problema! O passo a passo fica em Ajustes quando você quiser."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没问题！教程随时都在设置里。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒問題！教學隨時都在設定裡。"
+          }
+        }
+      }
+    },
     "Pixfin says: %@" : {
       "comment" : "VoiceOver only: read for the line the cartoon diving buddy, Pixfin, says beside it on screen. %@ is the whole line, already translated. Pixfin is the buddy's own name: never translated, and nothing may agree with it.",
       "extractionState" : "manual",
@@ -12597,6 +12687,96 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "準備好和 %@ 一起走路了嗎？按住按鈕看看！"
+          }
+        }
+      }
+    },
+    "You wanted %@ outside the app too. Want me to show you how?" : {
+      "comment" : "The diving buddy, Pixfin, a cartoon diver peeking over the tank's steps panel, after its hello on the tank the onboarding tour handed over to. In the tour the reader said where they want their companion outside the app (Home Screen, Lock Screen, Apple Watch); Pixfin offers to show how, with two buttons under the line: 'Show me how' and 'Not now'. Said to the reader. Pixfin is the diving buddy's own name (the app's name too): never translated, and nothing may agree with it. %@ is the name the reader gave their companion creature (a proper noun), drawn in the accent colour; no adjective or article that agrees with it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du wolltest %@ auch außerhalb der App sehen. Soll ich dir zeigen, wie das geht?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You wanted %@ outside the app too. Want me to show you how?"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You wanted %@ outside the app too. Want me to show you how?"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You wanted %@ outside the app too. Want me to show you how?"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You wanted %@ outside the app too. Want me to show you how?"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You wanted %@ outside the app too. Want me to show you how?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Querías ver a %@ también fuera de la app. ¿Te enseño cómo?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu voulais voir %@ aussi en dehors de l’app. Je te montre comment ?"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu voulais voir %@ aussi en dehors de l’app. Je te montre comment?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volevi vedere %@ anche fuori dall’app. Ti faccio vedere come?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@をアプリの外でも見たいって言ってたよね。やり方を見せようか？"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você queria ver %@ fora do app também. Quer que eu mostre como?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你说过想在 App 外也能看到%@。要我教你怎么做吗？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你說過想在 App 外也能看到%@。要我教你怎麼做嗎？"
           }
         }
       }
