@@ -171,9 +171,10 @@ extension TankFeature.State {
 
     /// Whether the buddy may offer the widget how-to the tour's placement page asked for
     /// (`widgetGuideOwed`): a running tank on the visit's conditions, with nothing else going
-    /// on, as for the hello.
+    /// on, as for the hello, and not on the look the tap tip was said on.
     var isDiverWidgetSuggestionDue: Bool {
         widgetGuideOwed != nil
+            && !diverWidgetOfferWaitsForNextLook
             && phase == .active
             && canStartDiverVisit
             && stepsBarTravel == nil
@@ -205,8 +206,10 @@ extension TankFeature {
     /// hello, on the first look of the day with nothing else going on, or the offer of the
     /// widget how-to while one is owed. The offer usually follows the hello in place, when the
     /// hello's line has been read (`diverDepartureDue`); it rises on its own on a later look,
-    /// the hello said, until it is answered.
+    /// the hello said, until it is answered. After the tap tip it waits for that later look.
     func reconcileDiverVisit(state: inout State) -> Effect<Action> {
+        // Nobody looking: the next look has come for a widget offer the tap tip held back.
+        if !state.canAnimateScene { state.diverWidgetOfferWaitsForNextLook = false }
         if let visit = state.diverVisit,
            visit.tankID != state.currentTank?.id
             || !state.canAnimateScene
@@ -443,8 +446,18 @@ extension TankFeature {
                 state.diverVisit?.nextLine = nil
                 return scheduleDiverDeparture(state: &state)
             }
+            // The first hello or goal's line read, the buddy says once that a tap on it says
+            // more, then leaves: an owed widget offer waits for the next look rather than
+            // following the tip straight away.
+            if visit.moment == .hello || visit.moment == .goalMet, !state.diverTapTipSaid {
+                state.$diverTapTipSaid.withLock { $0 = true }
+                state.diverWidgetOfferWaitsForNextLook = true
+                state.diverVisit?.line = .tapTip
+                return scheduleDiverDeparture(state: &state)
+            }
             // The hello said, an owed widget how-to is offered in its place rather than the buddy
-            // ducking away and rising again for it. Not after its own "Not now".
+            // ducking away and rising again for it. Not after its own "Not now", nor after the
+            // tap tip, which held it back above.
             if visit.moment != .widgetSuggestion, state.isDiverWidgetSuggestionDue {
                 return beginDiverVisit(.widgetSuggestion, state: &state)
             }
@@ -462,11 +475,13 @@ extension TankFeature {
             // line. Not while the scene is still, which would end it on the spot.
             guard let visit = state.diverVisit, visit.phase != .leaving else {
                 guard state.showsDiver, state.canAnimateScene else { return .none }
+                markDiverTapTipMoot(state: &state)
                 return beginDiverVisit(.tapped, state: &state)
             }
             // Not while it asks about the widget how-to: the question stays until a button
             // answers it.
             guard !visit.asksAboutWidgetGuide else { return .none }
+            markDiverTapTipMoot(state: &state)
             // A tap on the day's announcement moves on to the hello waiting behind it.
             if let next = visit.nextLine {
                 state.diverVisit?.line = next
@@ -525,6 +540,12 @@ extension TankFeature {
         default:
             return .none
         }
+    }
+
+    /// A reader who has tapped the diver knows a tap says more, so the tip is never said.
+    private func markDiverTapTipMoot(state: inout State) {
+        guard !state.diverTapTipSaid else { return }
+        state.$diverTapTipSaid.withLock { $0 = true }
     }
 
     /// The buddy's next line for `moment`, picked against its history, which is written back

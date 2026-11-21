@@ -4292,6 +4292,9 @@ extension TankFeatureTests {
         diverLineHistory: DiverLineHistory = .fresh,
         // A box the test keeps a handle on, to see what the buddy writes back to its history.
         diverLineHistoryShared: Shared<DiverLineHistory>? = nil,
+        // Whether the buddy has said its tap tip. Said by default, so a hello's visit leaves
+        // after its line in every test that is not about the tip; the tip's tests pass `false`.
+        diverTapTipSaid: Bool = true,
         now: Date = fixedNow,
         // Overrides `now` entirely, for the one thing a fixed instant cannot express: a
         // clock that MOVES. The day-scoped chrome's refresh reports a boundary only when
@@ -4348,7 +4351,8 @@ extension TankFeatureTests {
             dailyWalkCheeredDay: Shared(value: dailyWalkCheeredDay),
             onboardingProfile: Shared(value: onboardingProfile),
             diverLineHistory: diverLineHistoryShared ?? Shared(value: diverLineHistory),
-            diverHelloDay: Shared(value: diverHelloDay ?? DayKey(now).compactValue)
+            diverHelloDay: Shared(value: diverHelloDay ?? DayKey(now).compactValue),
+            diverTapTipSaid: Shared(value: diverTapTipSaid)
         )
         configureState(&initialState)
         return TestStore(initialState: initialState) {
@@ -4984,6 +4988,121 @@ extension TankFeatureTests {
         #expect(await recorder.commands == [
             .track(.init(id: .diverVisitShown, properties: Self.diverPayload("hello"))),
         ])
+    }
+
+    /// The tour hands over to a buddy that has never said its tip. Once its first hello has been
+    /// read it says, in the same visit, that a tap on it says more, then ducks away; the tip is
+    /// written down so no later hello says it again.
+    @Test("after its first hello the buddy says the tap tip once, then ducks away")
+    func firstHelloEndsOnTheTapTip() async throws {
+        let recorder = RecordingAnalyticsProvider()
+        let clock = TestClock()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            diverHelloDay: 0,
+            diverTapTipSaid: false,
+            healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 1_000)),
+            continuousClock: clock,
+            recorder: recorder,
+            configureState: { _ = $0.reduce(canReadSteps: true) }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.sceneVisibilityChanged(true))
+        let visit = try #require(store.state.diverVisit)
+        await store.receive(\.diverVisitShown)
+        await clock.advance(by: TankFeature.diverArrival)
+        await store.receive(\.diverArrived)
+
+        let hello = try await Self.readHelloAnnouncement(store, clock: clock)
+        #expect(!store.state.diverTapTipSaid, "the tip waits for the hello to be read")
+        await clock.advance(by: Self.diverReadingWait(hello))
+        await store.receive(\.diverDepartureDue)
+        #expect(store.state.diverVisit?.id == visit.id, "the same visit")
+        #expect(store.state.diverVisit?.moment == .hello)
+        #expect(store.state.diverVisit?.line == .tapTip)
+        #expect(store.state.diverVisit?.phase == .talking)
+        #expect(store.state.diverVisit?.isDepartureScheduled == true)
+        #expect(store.state.diverTapTipSaid)
+
+        await clock.advance(by: Self.diverReadingWait(.tapTip))
+        await store.receive(\.diverDepartureDue)
+        #expect(store.state.diverVisit?.phase == .leaving, "said once, the tip is not followed by another")
+        await clock.advance(by: TankFeature.diverDeparture)
+        await store.receive(\.diverLeft)
+        #expect(store.state.diverVisit == nil)
+        await store.finish()
+
+        #expect(await Self.tracked(.diverVisitShown, in: recorder) == [
+            .track(.init(id: .diverVisitShown, properties: Self.diverPayload("hello"))),
+        ])
+    }
+
+    /// The tour owes the widget how-to, but the tip is the first visit's last word: the offer
+    /// does not follow it, nor rise the moment the buddy has gone. It comes on the next look.
+    @Test("after the tap tip the owed widget offer waits for the next look")
+    func widgetOfferWaitsForTheLookAfterTheTapTip() async throws {
+        let clock = TestClock()
+        let guide = try #require(WidgetGuide(placements: [.homeScreen]))
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            diverHelloDay: 0,
+            diverTapTipSaid: false,
+            healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 1_000)),
+            continuousClock: clock,
+            configureState: {
+                _ = $0.reduce(canReadSteps: true)
+                $0.reduce(widgetGuideOwed: guide)
+            }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.sceneVisibilityChanged(true))
+        await clock.advance(by: TankFeature.diverArrival)
+        await store.receive(\.diverArrived)
+        let hello = try await Self.readHelloAnnouncement(store, clock: clock)
+        await clock.advance(by: Self.diverReadingWait(hello))
+        await store.receive(\.diverDepartureDue)
+        #expect(store.state.diverVisit?.line == .tapTip, "the tip, not the offer, follows the hello")
+
+        await clock.advance(by: Self.diverReadingWait(.tapTip))
+        await store.receive(\.diverDepartureDue)
+        #expect(store.state.diverVisit?.phase == .leaving)
+        await clock.advance(by: TankFeature.diverDeparture)
+        await store.receive(\.diverLeft)
+        #expect(store.state.diverVisit == nil, "the offer does not rise on the same look")
+        await clock.advance(by: .seconds(60))
+        #expect(store.state.diverVisit == nil)
+        #expect(store.state.widgetGuideOwed == guide, "still owed")
+
+        await store.send(.sceneVisibilityChanged(false))
+        await store.send(.sceneVisibilityChanged(true))
+        #expect(store.state.diverVisit?.moment == .widgetSuggestion, "the next look brings the offer")
+        await store.skipInFlightEffects()
+        await store.finish()
+    }
+
+    /// A reader who taps the resting diver has found out what the tip would tell them, so the
+    /// tip is written down as said and the next hello leaves after its own line.
+    @Test("a tap on the diver makes the tap tip moot")
+    func tappingTheDiverMakesTheTapTipMoot() async throws {
+        let clock = TestClock()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            diverTapTipSaid: false,
+            healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 1_000)),
+            continuousClock: clock,
+            configureState: { _ = $0.reduce(canReadSteps: true) }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.sceneVisibilityChanged(true))
+        #expect(store.state.diverVisit == nil, "the day's hello is already said")
+        await store.send(.diverTapped)
+        #expect(store.state.diverVisit?.moment == .tapped)
+        #expect(store.state.diverTapTipSaid)
+        await store.skipInFlightEffects()
+        await store.finish()
     }
 
     /// A hello is owed to the first look, not spent on a tank nobody can see; a visit the screen

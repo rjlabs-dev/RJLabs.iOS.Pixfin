@@ -12691,6 +12691,96 @@
         }
       }
     },
+    "Psst! Tap me any time and I’ll tell you more." : {
+      "comment" : "The diving buddy, Pixfin, the first time it says hello on the reader's tank, right after its hello line: it tells the reader that a tap on the diver makes it say something else. Said to the reader, playful and short. Pixfin is the diving buddy's own name: never translated, and nothing may agree with it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Psst! Tippe mich jederzeit an, dann erzähle ich dir mehr."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Psst! Tap me any time and I’ll tell you more."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Psst! Tap me any time and I’ll tell you more."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Psst! Tap me any time and I’ll tell you more."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Psst! Tap me any time and I’ll tell you more."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Psst! Tap me any time and I’ll tell you more."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Psst! Tócame cuando quieras y te cuento más."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Psst ! Touche-moi quand tu veux, je t’en dirai plus."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Psst! Touche-moi quand tu veux, je t’en dirai plus."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Psst! Toccami quando vuoi e ti racconto di più."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ねえ、いつでもタップしてね。もっとお話しするよ！"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Psiu! Toque em mim quando quiser e eu conto mais."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "嘘！随时点点我，我会告诉你更多。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "噓！隨時點點我，我會告訴你更多。"
+          }
+        }
+      }
+    },
     "Ready to walk with %@? Hold the button and watch!" : {
       "comment" : "A line the cartoon diving buddy Pixfin says on the onboarding page where the reader holds a button to watch their companion creature's tricks, the words appearing one at a time beside it. It speaks to the reader (as 'you') and names the companion in the third person: warm, playful, encouraging, never a reproach. Said as the page opens, before the hold: an invitation to hold the button below. %@ is the name the reader gave their companion creature (a proper noun), drawn in the accent colour; no adjective or article that agrees with it, and nothing that gives the reader or Pixfin a gender.",
       "extractionState" : "manual",

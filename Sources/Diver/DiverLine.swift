@@ -51,6 +51,10 @@ public enum DiverLine: Hashable, Sendable {
     /// The reader turned the widget how-to down: "No problem! The how-to is in Settings whenever
     /// you want it." Never a reproach; Settings' Widgets section opens the same how-to.
     case widgetSuggestionDeclined
+    /// The tip said once, after the first hello the buddy ever says on the tank, to the reader:
+    /// "Psst! Tap me any time and I'll tell you more." A tap on the resting diver is a visit
+    /// with another line, and nothing else on the tank says so.
+    case tapTip
     /// The tank visit's daily announcement, said before its hello, to the reader: "Day {day}
     /// with {name}! Stage: {stage}.", `name` being the companion's and `stage` the display name of
     /// the growth stage it is drawn at, already localized. The tank shows neither anywhere else.
@@ -89,6 +93,8 @@ public enum DiverLine: Hashable, Sendable {
             )
         case .widgetSuggestionDeclined:
             Self.localized("No problem! The how-to is in Settings whenever you want it.", locale: locale)
+        case .tapTip:
+            Self.localized("Psst! Tap me any time and I’ll tell you more.", locale: locale)
         case let .dayAndStage(day, name, stage):
             Self.localized(
                 "Day \(day) with \(Self.highlight(name))! Stage: \(Self.highlight(stage)).",

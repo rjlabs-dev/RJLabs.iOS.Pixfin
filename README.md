@@ -138,8 +138,9 @@ when there is no tank), **Progress**, **Gallery**, **Settings**.
   the onboarding diver page and close to the right edge, while it talks the creature rises to the top of the water and its line centres between the
   creature and the panel, 16 pt clear of each (stats card when completed, creature unmoved): daily hello (opens on
   "Day N with {name}! Stage: {stage}.", then its hello line in place; a tap skips ahead), goal met (high five on the loop),
-  stage-up (one visit per run), completed (stays), and after its hello the tour's widget offer
-  (Show me how / Not now buttons; the how-to never opens on its own). Any visit with buttons
+  stage-up (one visit per run), completed (stays), a once-ever tap tip ending the first hello
+  ("Psst! Tap me any time…", `diverTapTipSaid`), and the tour's widget offer after a hello
+  (on the next look after the tip; Show me how / Not now buttons; the how-to never opens on its own). Any visit with buttons
   fades the steps panel for them; the diver stays put. Never delays anything;
   `diver_*` events carry `moment`, never the line.
 - **§3.8 Themes:** order Freshwater · Amazon River · Tropical Reef · Satoyama · Deep Sea

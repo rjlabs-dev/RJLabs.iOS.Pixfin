@@ -109,6 +109,15 @@ public struct TankFeature {
         /// too, since that visit takes the hello's place.
         @Shared var diverHelloDay: Int
 
+        /// Whether the diving buddy has said its tap tip, or the reader has tapped it already,
+        /// which makes the tip moot. Said once, after the first hello or goal's line.
+        @Shared var diverTapTipSaid: Bool
+
+        /// The tap tip has just been said: the owed widget offer waits for the next look at the
+        /// tank, so the tip is not followed straight away by a question. In memory, cleared
+        /// once nobody is looking (`canAnimateScene` off).
+        var diverWidgetOfferWaitsForNextLook = false
+
         /// The diving buddy's visit, while it is on screen; `nil` the rest of the time. At most
         /// one at a time, and nothing else on the tank waits on it: the bar's travel, a stage-up,
         /// the completion bloom, archival and every control go ahead as if it were not there.
@@ -614,7 +623,8 @@ public struct TankFeature {
                 .onboardingProfile
             ),
             diverLineHistory: Shared<DiverLineHistory> = Shared(wrappedValue: .fresh, .diverLineHistory),
-            diverHelloDay: Shared<Int> = Shared(wrappedValue: 0, .diverHelloDay)
+            diverHelloDay: Shared<Int> = Shared(wrappedValue: 0, .diverHelloDay),
+            diverTapTipSaid: Shared<Bool> = Shared(wrappedValue: false, .diverTapTipSaid)
         ) {
             self._currentTank = currentTank
             self._lifetimeSteps = lifetimeSteps
@@ -631,6 +641,7 @@ public struct TankFeature {
             self._onboardingProfile = onboardingProfile
             self._diverLineHistory = diverLineHistory
             self._diverHelloDay = diverHelloDay
+            self._diverTapTipSaid = diverTapTipSaid
             // Progression shares the same two slices, so the bar and the creature's
             // stage derive from exactly what this feature reads.
             //

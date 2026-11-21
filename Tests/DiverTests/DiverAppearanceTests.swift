@@ -153,6 +153,8 @@ struct DiverAppearanceTests {
             == "You wanted Pip outside the app too. Want me to show you how?")
         #expect(String(DiverLine.widgetSuggestionDeclined.text(locale: english).characters)
             == "No problem! The how-to is in Settings whenever you want it.")
+        #expect(String(DiverLine.tapTip.text(locale: english).characters)
+            == "Psst! Tap me any time and I’ll tell you more.")
         #expect(String(DiverLine.dayAndStage(day: 3, name: "Pip", stage: "Fry").text(locale: english).characters)
             == "Day 3 with Pip! Stage: Fry.")
     }

@@ -365,6 +365,16 @@ extension SharedReaderKey where Self == AppStorageKey<Int>.Default {
     }
 }
 
+extension SharedReaderKey where Self == AppStorageKey<Bool>.Default {
+
+    /// Whether the diving buddy has told the reader that a tap on it says another line, or the
+    /// reader found that out by tapping it. Said once, after its first hello on the tank the
+    /// tour hands over to; persisted so a relaunch never says it again.
+    public static var diverTapTipSaid: Self {
+        Self[.appStorage("diverTapTipSaid"), default: false]
+    }
+}
+
 // Identical in both configs (no DEBUG/#else split): the tour's answers record one
 // install's run through onboarding, not the user's progress, so they are never
 // CloudKit-mirrored. A reinstall or a second device runs its own tour, and a restored
