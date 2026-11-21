@@ -325,13 +325,9 @@ struct OnboardingScreenContent: View {
                 onGrowthAdjusted: { store.send(.meetGrowthAdjusted($0)) },
                 focusedStep: $focusedStep
             )
-        case .companionShare:
-            OnboardingCompanionShareScreen(
-                introduction: store.companionIntroduction,
-                focusedStep: $focusedStep
-            )
         case .diver:
-            // The diving buddy greeting the companion by the name the tour kept. It makes its
+            // The diving buddy greeting the reader, the sentence under it naming the companion by
+            // the name the tour kept. It makes its
             // entrance on the way forward, as the reader's first look at the page; a return to it
             // and VoiceOver get it in place with its line whole.
             OnboardingDiverScreen(
@@ -526,13 +522,14 @@ struct OnboardingScreenContent: View {
         case .commit:
             // The companion and its name as the tour kept them, grown up in the tank the
             // paywall's free trial opens on, at that page's size: a third of the whole screen at
-            // most, as the carousel's tanks are. The plume follows the hold button, and the
-            // reducer says when the hold is complete.
+            // most, as the carousel's tanks are. The plume follows the hold button, Pixfin follows
+            // the hold's ring, and the reducer says when the hold is complete.
             OnboardingCommitScreen(
                 companion: store.keptCompanion,
                 name: store.keptCompanionName,
                 emitsPlume: isCommitHolding,
                 isFull: store.commitHold.isFull,
+                water: commitWater,
                 reduceMotion: reduceMotion,
                 screenHeight: fullScreenHeight,
                 focusedStep: $focusedStep
@@ -1097,36 +1094,6 @@ struct OnboardingStepControls: View {
             // takes, whatever its button says.
             OnboardingForwardButton(
                 titleKey: "Onboarding.Meet.LetsGo",
-                accessibilityID: AccessibilityID.Onboarding.continueButton,
-                species: store.companion,
-                reduceMotion: reduceMotion
-            ) {
-                forwardTaps += 1
-                store.send(.nextTapped)
-            }
-        case .companionShare:
-            Button {
-                store.send(.shareCompanionTapped)
-            } label: {
-                Label {
-                    if let introduction = store.companionIntroduction {
-                        Text("Onboarding.CompanionShare.Action \(introduction.name)", bundle: .module)
-                    } else {
-                        Text("Onboarding.CompanionShare.Action.NoName", bundle: .module)
-                    }
-                } icon: {
-                    Image(systemName: "square.and.arrow.up")
-                }
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-            }
-            .glassButtonStyle()
-            .sceneOverlayForegroundStyle()
-            .disabled(store.companionIntroduction == nil)
-            .accessibilityIdentifier(AccessibilityID.Onboarding.companionShare)
-
-            OnboardingForwardButton(
-                titleKey: "Onboarding.Common.Continue",
                 accessibilityID: AccessibilityID.Onboarding.continueButton,
                 species: store.companion,
                 reduceMotion: reduceMotion

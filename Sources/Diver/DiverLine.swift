@@ -7,40 +7,69 @@ import SwiftUI
 /// a line never calls it "the diver". The name is never translated, and no word in any language
 /// may agree with it, so nothing gives it a gender.
 ///
+/// The diver talks to the reader, never to the companion: the companion is someone the two of them
+/// look after, named in a line as the one it is about.
+///
 /// Each line is resolved as an attributed string with its hero - here the companion's name -
 /// in the accent colour, so one value gives both the text drawn and the words the shared reveal
 /// counts and lands larger (`RevealedWords`). It is resolved when it is drawn, in the locale the
 /// view is drawn in, never stored resolved.
 public enum DiverLine: Hashable, Sendable {
 
-    /// The greeting on the "Meet Pixfin" page: "Hi {name}! I'm Pixfin, your diving buddy.",
-    /// `name` being the companion's. Its catalog key is the line it was first written as and stays
-    /// that, frozen; the catalog holds today's words under it.
-    case greeting(name: String)
+    /// The greeting on the "Meet Pixfin" page, to the reader: "Hi! I'm Pixfin, your diving
+    /// buddy." It names no one: the companion is named in the sentence under it.
+    case greeting
     /// The first line on the building page: "Let's grow {name} together. I'll be here for every
     /// milestone.", `name` being the companion's.
     case growTogether(name: String)
-    /// The tank visit's hello while the tank cannot read steps: "Hi {name}! Your steps aren't
-    /// reaching the tank yet. The note below shows how to fix that.", `name` being the
+    /// The tank visit's hello while the tank cannot read steps, to the reader: "Hi! Your steps
+    /// aren't reaching {name} yet. The note below shows how to fix that.", `name` being the
     /// companion's. It points at the connect note under the steps bar rather than naming a
     /// place in Settings, since that note says what to do on each device (an iPad has no step
     /// counter of its own).
     case stepsAccessNeeded(name: String)
+    /// The onboarding commit page, before the hold: "Ready to walk with {name}? Hold the button
+    /// and watch!"
+    case commitReady(name: String)
+    /// The commit page's hold, its first stretch: "Keep holding! {name} is warming up."
+    case commitHolding(name: String)
+    /// The commit page's hold, past a third: "Look at {name} go! Don't let go."
+    case commitHalfway(name: String)
+    /// The commit page's hold, its last stretch: "Almost there! Hold on tight!"
+    case commitAlmost
+    /// The commit page's hold let go before it was complete: "Hold again! {name} was just getting
+    /// started." Never a reproach: the hold simply runs back.
+    case commitLetGo(name: String)
+    /// The commit page's hold complete: "{name} loves walking with you! Your first walk starts
+    /// today."
+    case commitDone(name: String)
     /// A line from the tank visits' pool, as `DiverLinePicker` picks it.
     case pooled(DiverPooledLine)
 
     /// The line in `locale`, its hero in the accent.
     public func text(locale: Locale) -> AttributedString {
         switch self {
-        case let .greeting(name):
-            Self.localized("Hi \(Self.highlight(name))! I’m your new diving buddy.", locale: locale)
+        case .greeting:
+            Self.localized("Hi! I’m Pixfin, your diving buddy.", locale: locale)
         case let .growTogether(name):
             Self.localized("Let’s grow \(Self.highlight(name)) together. I’ll be here for every milestone.", locale: locale)
         case let .stepsAccessNeeded(name):
             Self.localized(
-                "Hi \(Self.highlight(name))! Your steps aren’t reaching the tank yet. The note below shows how to fix that.",
+                "Hi! Your steps aren’t reaching \(Self.highlight(name)) yet. The note below shows how to fix that.",
                 locale: locale
             )
+        case let .commitReady(name):
+            Self.localized("Ready to walk with \(Self.highlight(name))? Hold the button and watch!", locale: locale)
+        case let .commitHolding(name):
+            Self.localized("Keep holding! \(Self.highlight(name)) is warming up.", locale: locale)
+        case let .commitHalfway(name):
+            Self.localized("Look at \(Self.highlight(name)) go! Don’t let go.", locale: locale)
+        case .commitAlmost:
+            Self.localized("Almost there! Hold on tight!", locale: locale)
+        case let .commitLetGo(name):
+            Self.localized("Hold again! \(Self.highlight(name)) was just getting started.", locale: locale)
+        case let .commitDone(name):
+            Self.localized("\(Self.highlight(name)) loves walking with you! Your first walk starts today.", locale: locale)
         case let .pooled(line):
             line.text(locale: locale)
         }

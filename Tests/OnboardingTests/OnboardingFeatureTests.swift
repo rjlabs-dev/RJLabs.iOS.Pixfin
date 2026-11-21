@@ -3445,7 +3445,7 @@ struct OnboardingFeatureTests {
     }
 
     /// Every arrival at the meet page starts its growth afresh, as its bar's fill starts afresh
-    /// with the page: back from the sharing page, the bar is empty again, the companion at its first
+    /// with the page: back from the diving buddy's page, the bar is empty again, the companion at its first
     /// stage, and a drag counts as the first of a new visit.
     @Test("each visit to the meet page starts the growth afresh, and counts its own first drag")
     func meetGrowthStartsAfreshEachVisit() async {
@@ -3470,19 +3470,10 @@ struct OnboardingFeatureTests {
         await clock.advance(by: hold)
         await store.receive(\.meetGrowthStageUpFinished) { $0.meetGrowth.isGrowing = false }
 
-        // An explored preview leads to sharing. The growth is left as it was, so the meet
-        // page slides away as the reader left it, and the introduction keeps their companion.
+        // An explored preview leads to the diving buddy's page, as a direct Let's go does. The
+        // growth is left as it was, so the meet page slides away as the reader left it.
         await store.send(.nextTapped) {
-            $0.step = .companionShare
-            $0.companionIntroduction = CompanionIntroductionShareData(
-                name: "Pip",
-                species: Self.jellyfish,
-                scene: BundledJourneyRepository().scene(
-                    journeyID: "bioluminescent-drift",
-                    theme: Self.jellyfish.theme,
-                    progress: 0
-                )
-            )
+            $0.step = .diver
             $0.watchPairing = .asking
         }
         await store.receive(\.watchPairingResolved) { $0.watchPairing = .notPaired }
@@ -3653,38 +3644,21 @@ struct OnboardingFeatureTests {
 
     // MARK: - The diving buddy's page
 
-    /// The jellyfish's introduction as the meet page's Let's go keeps it after an explored
-    /// growth bar, which puts the sharing page on the path ahead of the diving buddy's page.
-    fileprivate static var pipIntroduction: CompanionIntroductionShareData {
-        CompanionIntroductionShareData(
-            name: "Pip",
-            species: Self.jellyfish,
-            scene: BundledJourneyRepository().scene(
-                journeyID: "bioluminescent-drift",
-                theme: Self.jellyfish.theme,
-                progress: 0
-            )
-        )
-    }
-
     /// The diving buddy's page as the meet page's Let's go leaves it: the jellyfish kept and
-    /// named Pip, and - after an explored growth bar - the introduction that put the sharing page
-    /// on the path before it. Value-backed through `meetPage`, so the answers reach no other test.
-    fileprivate static func diverPage(afterSharing: Bool = false) -> OnboardingFeature.State {
+    /// named Pip. Value-backed through `meetPage`, so the answers reach no other test.
+    fileprivate static func diverPage() -> OnboardingFeature.State {
         var state = Self.meetPage(Self.jellyfish, name: "Pip")
         state.step = .diver
-        if afterSharing { state.companionIntroduction = Self.pipIntroduction }
         return state
     }
 
     /// The page shows the diver and asks for nothing, so its Continue is the page's forward tap,
     /// reported as the meet page reports its Let's go. It leads into the questions, which open on
-    /// the goal page, whether or not the sharing page came before it.
-    @Test("Continue on the diving buddy's page moves on to the goal page; tracks onboarding_next_tapped with step diver",
-          arguments: [false, true])
-    func diverContinueMovesOn(afterSharing: Bool) async {
+    /// the goal page.
+    @Test("Continue on the diving buddy's page moves on to the goal page; tracks onboarding_next_tapped with step diver")
+    func diverContinueMovesOn() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: Self.diverPage(afterSharing: afterSharing)) {
+        let store = TestStore(initialState: Self.diverPage()) {
             OnboardingFeature()
         } withDependencies: {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -3698,31 +3672,9 @@ struct OnboardingFeatureTests {
         ])
     }
 
-    /// The sharing page's Continue leads to the diving buddy's page rather than straight into the
-    /// questions: every new reader meets the diver, after the sharing page when it joined.
-    @Test("Continue on the sharing page moves on to the diving buddy's page; tracks onboarding_next_tapped with the sharing page")
-    func companionShareContinueLeadsToTheDiver() async {
-        let recorder = RecordingAnalyticsProvider()
-        var initial = Self.diverPage(afterSharing: true)
-        initial.step = .companionShare
-        let store = TestStore(initialState: initial) {
-            OnboardingFeature()
-        } withDependencies: {
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
-
-        await store.send(.nextTapped) { $0.step = .diver }
-
-        await store.finish()
-        #expect(await recorder.commands == [
-            .track(.init(id: .onboardingNextTapped, properties: [.step: .string("companion_share"), .isReplay: .bool(false)])),
-        ])
-    }
-
     /// The page draws the back arrow, which leads to the page before it on the reader's path:
-    /// the meet page, its growth starting afresh, or the sharing page when an explored bar put it
-    /// on the path. The arrival is the view's to report.
-    @Test("back from the diving buddy's page is the meet page, or the sharing page when it joined; not tracked")
+    /// the meet page, its growth starting afresh. The arrival is the view's to report.
+    @Test("back from the diving buddy's page is the meet page; not tracked")
     func backFromTheDiverPage() async {
         let recorder = RecordingAnalyticsProvider()
         let direct = TestStore(initialState: Self.diverPage()) {
@@ -3736,17 +3688,6 @@ struct OnboardingFeatureTests {
             $0.meetGrowth = OnboardingFeature.MeetGrowth()
         }
         await direct.finish()
-
-        let sharing = TestStore(initialState: Self.diverPage(afterSharing: true)) {
-            OnboardingFeature()
-        } withDependencies: {
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
-        await sharing.send(.backTapped) {
-            $0.step = .companionShare
-            $0.moveDirection = .back
-        }
-        await sharing.finish()
 
         #expect(await recorder.commands == [])
     }

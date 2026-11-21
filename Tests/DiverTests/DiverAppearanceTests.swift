@@ -90,12 +90,16 @@ struct DiverAppearanceTests {
 
     // MARK: The lines
 
-    /// Each line's hero is the companion's name, in the accent, and the reveal lands that word
-    /// and no other as a hero.
+    /// Each line that names the companion makes its name the hero, in the accent, and the reveal
+    /// lands that word and no other as a hero.
     @Test("each line picks out the companion's name as its hero", arguments: [
-        DiverLine.greeting(name: "Pip"),
         DiverLine.growTogether(name: "Pip"),
         DiverLine.stepsAccessNeeded(name: "Pip"),
+        DiverLine.commitReady(name: "Pip"),
+        DiverLine.commitHolding(name: "Pip"),
+        DiverLine.commitHalfway(name: "Pip"),
+        DiverLine.commitLetGo(name: "Pip"),
+        DiverLine.commitDone(name: "Pip"),
     ])
     func linesPickOutTheName(line: DiverLine) throws {
         let text = line.text(locale: Locale(identifier: "en"))
@@ -113,15 +117,37 @@ struct DiverAppearanceTests {
         #expect(words.heroes == [nameWord])
     }
 
+    /// The greeting is to the reader and names no one, so nothing in it is a hero.
+    @Test("the greeting names no one and has no hero")
+    func greetingHasNoHero() {
+        let text = DiverLine.greeting.text(locale: Locale(identifier: "en"))
+        let accented = text.runs[AttributeScopes.SwiftUIAttributes.ForegroundColorAttribute.self]
+            .filter { color, _ in color == Color.accentColor }
+        #expect(accented.isEmpty)
+        #expect(RevealedWords(text).heroes.isEmpty)
+    }
+
     @Test("the lines read as written in English")
     func englishLines() {
         let english = Locale(identifier: "en")
-        #expect(String(DiverLine.greeting(name: "Pip").text(locale: english).characters)
-            == "Hi Pip! I’m Pixfin, your diving buddy.")
+        #expect(String(DiverLine.greeting.text(locale: english).characters)
+            == "Hi! I’m Pixfin, your diving buddy.")
         #expect(String(DiverLine.growTogether(name: "Pip").text(locale: english).characters)
             == "Let’s grow Pip together. I’ll be here for every milestone.")
         #expect(String(DiverLine.stepsAccessNeeded(name: "Pip").text(locale: english).characters)
-            == "Hi Pip! Your steps aren’t reaching the tank yet. The note below shows how to fix that.")
+            == "Hi! Your steps aren’t reaching Pip yet. The note below shows how to fix that.")
+        #expect(String(DiverLine.commitReady(name: "Pip").text(locale: english).characters)
+            == "Ready to walk with Pip? Hold the button and watch!")
+        #expect(String(DiverLine.commitHolding(name: "Pip").text(locale: english).characters)
+            == "Keep holding! Pip is warming up.")
+        #expect(String(DiverLine.commitHalfway(name: "Pip").text(locale: english).characters)
+            == "Look at Pip go! Don’t let go.")
+        #expect(String(DiverLine.commitAlmost.text(locale: english).characters)
+            == "Almost there! Hold on tight!")
+        #expect(String(DiverLine.commitLetGo(name: "Pip").text(locale: english).characters)
+            == "Hold again! Pip was just getting started.")
+        #expect(String(DiverLine.commitDone(name: "Pip").text(locale: english).characters)
+            == "Pip loves walking with you! Your first walk starts today.")
     }
 
     // MARK: Helpers

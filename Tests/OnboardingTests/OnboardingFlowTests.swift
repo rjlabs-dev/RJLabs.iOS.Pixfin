@@ -72,16 +72,6 @@ struct OnboardingFlowTests {
         #expect(OnboardingFlow.path(isReplay: true) == [.concept, .healthKit, .weather, .plan])
         #expect(OnboardingFlow.path(isReplay: true, answers: Self.yesKept) == [.concept, .healthKit, .weather, .plan])
         #expect(OnboardingFlow.path(isReplay: true, answers: Self.timeKept) == [.concept, .healthKit, .weather, .plan])
-
-        // Exploring growth inserts sharing between meet and the diving buddy's page; the default
-        // paths above keep the direct route. Replays and returning subscribers never gain that page.
-        let sharing = OnboardingFlow.path(isReplay: false, answers: Self.yesKept, includesCompanionShare: true)
-        #expect(OnboardingFlow.page(after: .meet, on: sharing) == .companionShare)
-        #expect(OnboardingFlow.page(after: .companionShare, on: sharing) == .diver)
-        #expect(OnboardingFlow.page(before: .diver, on: sharing) == .companionShare)
-        #expect(OnboardingFlow.page(before: .companionShare, on: sharing) == .meet)
-        #expect(!OnboardingFlow.path(isReplay: true, includesCompanionShare: true).contains(.companionShare))
-        #expect(!OnboardingFlow.path(isReplay: false, isReturningSubscriber: true, includesCompanionShare: true).contains(.companionShare))
     }
 
     /// The how-it-helps page hands back each obstacle the reader kept, so it is on the path
@@ -143,12 +133,11 @@ struct OnboardingFlowTests {
     }
 
     /// The diving buddy's page introduces a new reader to the diver who will celebrate their
-    /// companion's milestones, right after they meet the companion: after the meet page, or after
-    /// the sharing page when exploring the growth bar put that on the path, and before the first
-    /// question either way, whatever the answers hold. The Settings replay and a returning
+    /// companion's milestones, right after they meet the companion: after the meet page and before
+    /// the first question, whatever the answers hold. The Settings replay and a returning
     /// subscriber are introduced to nothing, so it is on neither of their paths. It draws the top
     /// chrome, as the pages around it do, and no companion's disc, since it asks nothing.
-    @Test("the diving buddy's page follows the meet page, or the sharing page after it, on every new reader's path, before the first question, and is on neither the replay's path nor a returning subscriber's")
+    @Test("the diving buddy's page follows the meet page on every new reader's path, before the first question, and is on neither the replay's path nor a returning subscriber's")
     func diverFollowsTheCompanionsMeeting() {
         for answers in [OnboardingProfile(), Self.obstaclesKept, Self.yesKept, Self.noKept, Self.timeKept] {
             let direct = OnboardingFlow.path(isReplay: false, answers: answers)
@@ -156,41 +145,28 @@ struct OnboardingFlowTests {
             #expect(OnboardingFlow.page(before: .diver, on: direct) == .meet)
             #expect(OnboardingFlow.page(after: .diver, on: direct) == .goal)
             #expect(OnboardingFlow.page(before: .goal, on: direct) == .diver)
-            #expect(!direct.contains(.companionShare))
 
-            let sharing = OnboardingFlow.path(isReplay: false, answers: answers, includesCompanionShare: true)
-            #expect(OnboardingFlow.page(after: .meet, on: sharing) == .companionShare)
-            #expect(OnboardingFlow.page(after: .companionShare, on: sharing) == .diver)
-            #expect(OnboardingFlow.page(before: .diver, on: sharing) == .companionShare)
-            #expect(OnboardingFlow.page(after: .diver, on: sharing) == .goal)
-            #expect(OnboardingFlow.page(before: .goal, on: sharing) == .diver)
-            #expect(sharing.count == direct.count + 1)
-
-            for includesCompanionShare in [false, true] {
-                #expect(!OnboardingFlow.path(isReplay: true, answers: answers, includesCompanionShare: includesCompanionShare).contains(.diver))
-                #expect(!OnboardingFlow.path(isReplay: false, isReturningSubscriber: true, answers: answers, includesCompanionShare: includesCompanionShare).contains(.diver))
-            }
+            #expect(!OnboardingFlow.path(isReplay: true, answers: answers).contains(.diver))
+            #expect(!OnboardingFlow.path(isReplay: false, isReturningSubscriber: true, answers: answers).contains(.diver))
         }
         #expect(!OnboardingFlow.replayPages.contains(.diver))
         #expect(!OnboardingFlow.returningPages.contains(.diver))
         #expect(OnboardingFlow.isOnPath(.diver, answers: OnboardingProfile()))
-        #expect(OnboardingFlow.isOnPath(.diver, answers: OnboardingProfile(), includesCompanionShare: true))
         #expect(OnboardingFlow.showsTopChrome(on: .diver))
         #expect(!OnboardingFlow.showsCompanionBadge(on: .diver))
         // In the declared order too, which an arrival's direction is read from.
-        #expect(Step.allCases.firstIndex(of: .diver) == Step.allCases.firstIndex(of: .companionShare).map { $0 + 1 })
+        #expect(Step.allCases.firstIndex(of: .diver) == Step.allCases.firstIndex(of: .meet).map { $0 + 1 })
         #expect(Step.allCases.firstIndex(of: .goal) == Step.allCases.firstIndex(of: .diver).map { $0 + 1 })
     }
 
-    /// Apart from sharing after an explored preview and the three pages shown only after an
-    /// answer, every page is on the path whatever the answers
+    /// Apart from the three pages shown only after an answer, every page is on the path whatever the answers
     /// say - the different page among them, which leads with the page's first three when there
     /// is no reason to answer, the source, placement and walk-time pages, which every new
     /// reader is asked, the loader, which builds every new reader's plan, and the commit page, where
     /// every new reader holds for their companion's tricks and is asked for a rating.
     @Test("no other page waits on an answer")
     func noOtherPageWaitsOnAnAnswer() {
-        for step in Step.allCases where step != .companionShare && step != .howItHelps && step != .otherAppsReason && step != .reminders {
+        for step in Step.allCases where step != .howItHelps && step != .otherAppsReason && step != .reminders {
             #expect(OnboardingFlow.isOnPath(step, answers: OnboardingProfile()), "\(step)")
             #expect(OnboardingFlow.isOnPath(step, answers: Self.yesKept), "\(step)")
             #expect(OnboardingFlow.isOnPath(step, answers: Self.noKept), "\(step)")
@@ -630,8 +606,8 @@ struct OnboardingFlowTests {
     /// difference between the two, so a page's ids can be read off its analytics name.
     @Test("a page's accessibility name is its analytics name, hyphenated")
     func accessibilityNames() {
-        #expect(Step.allCases.map(\.accessibilityName) == ["concept", "companion", "naming", "meet", "companion-share", "diver", "goal", "activity", "obstacles", "how-it-helps", "other-apps", "other-apps-reason", "different", "source", "placement", "health-kit", "walk-time", "weather", "reminders", "building", "plan", "commit"])
-        #expect(Step.allCases.map(\.analyticsName) == ["concept", "companion", "naming", "meet", "companion_share", "diver", "goal", "activity", "obstacles", "how_it_helps", "other_apps", "other_apps_reason", "different", "source", "placement", "health_kit", "walk_time", "weather", "reminders", "building", "plan", "commit"])
+        #expect(Step.allCases.map(\.accessibilityName) == ["concept", "companion", "naming", "meet", "diver", "goal", "activity", "obstacles", "how-it-helps", "other-apps", "other-apps-reason", "different", "source", "placement", "health-kit", "walk-time", "weather", "reminders", "building", "plan", "commit"])
+        #expect(Step.allCases.map(\.analyticsName) == ["concept", "companion", "naming", "meet", "diver", "goal", "activity", "obstacles", "how_it_helps", "other_apps", "other_apps_reason", "different", "source", "placement", "health_kit", "walk_time", "weather", "reminders", "building", "plan", "commit"])
     }
 
     /// Still Water is saturated in both appearances, so the text over it stays white. A

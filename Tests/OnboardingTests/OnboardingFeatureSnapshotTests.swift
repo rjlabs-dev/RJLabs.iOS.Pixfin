@@ -1083,10 +1083,11 @@ struct OnboardingFeatureSnapshotTests {
 
     /// The commit page's other states, the hold pinned through the shell's `forcedFillFraction`
     /// rather than caught wherever a hold had got it to: held half way, the ring round the hold
-    /// button half full; complete, "Pip loves walking with you" over "Your first walk with Pip
-    /// starts today.", and Let's go in the hold button's place; and no name kept, the page's
-    /// no-name copy. The step-by-step test draws the page as it opens, the hold not begun under
-    /// "Pip". Snapshots draw the grown-up jellyfish at rest - its tricks are SpriteKit, and the
+    /// button half full and Pixfin, arms up and amazed, saying "Look at Pip go! Don't let go.";
+    /// complete, Pixfin cheering "Pip loves walking with you! Your first walk starts today.", and
+    /// Let's go in the hold button's place; and no name kept, Pixfin waving without a line. The
+    /// step-by-step test draws the page as it opens, the hold not begun, Pixfin waving "Ready to
+    /// walk with Pip? Hold the button and watch!". Snapshots draw the grown-up jellyfish at rest - its tricks are SpriteKit, and the
     /// suite's Reduce Motion plays none - and glass as its opaque stand-in.
     @Test(arguments: SnapshotLanguage.allCases)
     func snapshotCommitStates(language: SnapshotLanguage) {
@@ -2235,7 +2236,8 @@ private enum BuildingVariant: CaseIterable, Sendable {
     /// Part of the way through, after a yes, the streak, a source, a place, Health's yes, a lunch
     /// walk at 12:30 and the reminder set: "Building Pip's plan" over 60%, the Health and pace rows
     /// ticked, the goal row being worked on and named on the line under the bar, and the reminder
-    /// and tank rows waiting, in the jellyfish Pip's water. Drawn by the step-by-step test rather
+    /// and tank rows waiting, and the diving buddy already in the corner under the checklist, as it
+    /// is for the whole build, in the jellyfish Pip's water. Drawn by the step-by-step test rather
     /// than here.
     case opening
     /// Every row ticked and the bar at 100%, "Your plan is ready" on the line, under a name at the
@@ -2250,7 +2252,8 @@ private enum BuildingVariant: CaseIterable, Sendable {
     case readyWithDiver
     /// The page's first frame: 0%, nothing begun, and the line naming the first row. Health
     /// declined and "It changes day to day", so there is no Health row and no reminder row, and no
-    /// name kept. Over the arapaima's Blackwater Night.
+    /// name kept, so the diving buddy, there from the first frame, waves without a line. Over the
+    /// arapaima's Blackwater Night.
     case startNoName
 
     static let jellyfish = CreatureCarouselRoster.species(id: "jellyfish")!
@@ -2593,7 +2596,6 @@ extension OnboardingFeature.Step {
         case .companion:       return "companion"
         case .naming:          return "naming"
         case .meet:            return "meet"
-        case .companionShare:  return "companionShare"
         case .diver:           return "diver"
         case .goal:            return "goal"
         case .activity:        return "activity"

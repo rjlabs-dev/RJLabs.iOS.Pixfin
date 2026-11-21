@@ -148,9 +148,8 @@ final class OnboardingUITests: PixfinUITestCase {
 
     /// The bar under the companion grows it as it is dragged: pressed at its start and drawn to
     /// its end, it reads a first tank's whole budget - the steps at which the companion takes its
-    /// last stage, which the bar's value names - and Let's go opens the sharing page after that
-    /// interaction, whether or not the companion has finished its stage-ups by then. Sharing is
-    /// optional: Continue leads on to the diving buddy's page without opening the share sheet.
+    /// last stage, which the bar's value names - and Let's go leads on to the diving buddy's page
+    /// after that interaction, whether or not the companion has finished its stage-ups by then.
     ///
     /// **Read through the bar's value, in numbers only**, so it holds in every language and for
     /// whichever creature the carousel gave: the bar, its thumb and the line under it are one
@@ -183,21 +182,8 @@ final class OnboardingUITests: PixfinUITestCase {
 
         // Let's go is enabled throughout, the companion's stage-ups still playing or not.
         meetCompanion()
-        XCTAssertTrue(companionSharePage.waitForExistence(timeout: 5),
-                      "Let's go should open the sharing page after exploring the growth bar")
-        // The two pages share Continue's id, so wait for the outgoing button to leave.
-        XCTAssertTrue(meetPage.waitForNonExistence(timeout: 5), "The meet page did not leave")
-        XCTAssertTrue(element(AccessibilityID.Onboarding.companionSharePreview).waitForExistence(timeout: 5),
-                      "The sharing page should preview the companion's introduction")
-        XCTAssertTrue(app.buttons[AccessibilityID.Onboarding.companionShare].isEnabled,
-                      "The companion's introduction should be available to share")
-        XCTAssertTrue(continueButton.isEnabled, "Continue should allow moving on without sharing")
-        continueButton.tap()
-        XCTAssertTrue(diverPage.waitForExistence(timeout: 5),
-                      "Continue should lead on to the diving buddy's page without requiring a share")
-        XCTAssertTrue(companionSharePage.waitForNonExistence(timeout: 5), "The sharing page did not leave")
         // And the buddy's Continue on into the questions.
-        passDiver(after: companionSharePage)
+        passDiver()
         waitForGoalPage()
     }
 
@@ -1263,8 +1249,6 @@ final class OnboardingUITests: PixfinUITestCase {
     /// The meet page's bar. Type-agnostic: it is one adjustable element, its thumb and the line
     /// under it part of it.
     private var meetGrowthBar: XCUIElement { element(AccessibilityID.Onboarding.meetGrowthBar) }
-    /// The optional sharing page after the reader interacts with the meet page's growth bar.
-    private var companionSharePage: XCUIElement { element(AccessibilityID.Onboarding.page("companion-share")) }
     /// The diving buddy's page's root, which the shell puts on it. Type-agnostic: it is a container.
     private var diverPage: XCUIElement { element(AccessibilityID.Onboarding.page("diver")) }
     /// The diving buddy with its line on its page. Type-agnostic: it is a container.
@@ -1452,13 +1436,13 @@ final class OnboardingUITests: PixfinUITestCase {
                       file: file, line: line)
     }
 
-    /// Passes the diving buddy's page with its Continue, once `previous` - the meet page, or the
-    /// sharing page after an explored bar - has gone, for `meetCompanion`'s reason: their forward
-    /// buttons take the same id and cross-fade in the pinned bar while the pages slide.
-    private func passDiver(after previous: XCUIElement? = nil, file: StaticString = #filePath, line: UInt = #line) {
+    /// Passes the diving buddy's page with its Continue, once the meet page has gone, for
+    /// `meetCompanion`'s reason: their forward buttons take the same id and cross-fade in the
+    /// pinned bar while the pages slide.
+    private func passDiver(file: StaticString = #filePath, line: UInt = #line) {
         XCTAssertTrue(diverPage.waitForExistence(timeout: 5), "The diving buddy's page did not appear",
                       file: file, line: line)
-        XCTAssertTrue((previous ?? meetPage).waitForNonExistence(timeout: 5), "The page before the diving buddy's did not leave",
+        XCTAssertTrue(meetPage.waitForNonExistence(timeout: 5), "The page before the diving buddy's did not leave",
                       file: file, line: line)
         XCTAssertTrue(diverBuddy.waitForExistence(timeout: 5), "The page should draw the diving buddy",
                       file: file, line: line)

@@ -5852,7 +5852,7 @@ extension TankFeatureTests {
                     id: 1,
                     tankID: Self.tankID,
                     moment: .stageUp,
-                    line: .greeting(name: "Goldie"),
+                    line: .greeting,
                     phase: .talking,
                     isDepartureScheduled: true
                 )

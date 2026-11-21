@@ -22,7 +22,7 @@ enum OnboardingFlow {
     /// Every built page, in tour order. `Step.allCases` holds the same pages in the same
     /// order, which an arrival's `direction` is read from; `OnboardingFlowTests` pins the
     /// two together.
-    static let pages: [Step] = [.concept, .companion, .naming, .meet, .companionShare, .diver, .goal, .activity, .obstacles, .howItHelps, .otherApps, .otherAppsReason, .different, .source, .placement, .healthKit, .walkTime, .weather, .reminders, .building, .plan, .commit]
+    static let pages: [Step] = [.concept, .companion, .naming, .meet, .diver, .goal, .activity, .obstacles, .howItHelps, .otherApps, .otherAppsReason, .different, .source, .placement, .healthKit, .walkTime, .weather, .reminders, .building, .plan, .commit]
 
     /// The Settings replay's pages: the hook, Apple's Health sheet for someone who never
     /// saw it, the weather page's location prompt for the same reason - the replay is the only
@@ -60,8 +60,6 @@ enum OnboardingFlow {
     /// The pages this reader walks, in order. A returning subscriber is never a replay - the
     /// replay omits the first page's Skip ahead link - so the two never meet.
     ///
-    /// `includesCompanionShare` is kept on departure from meet, after a drag or a VoiceOver
-    /// adjustment, so the introduction page joins ahead without moving progress mid-drag.
     /// `answers` are the ones the tour has kept (`OnboardingProfile`), which is what a page
     /// shown only after an answer waits for; none by default, which is a reader who has
     /// answered nothing yet. Neither the replay nor a returning subscriber asks a question, so
@@ -69,12 +67,11 @@ enum OnboardingFlow {
     static func path(
         isReplay: Bool,
         isReturningSubscriber: Bool = false,
-        answers: OnboardingProfile = OnboardingProfile(),
-        includesCompanionShare: Bool = false
+        answers: OnboardingProfile = OnboardingProfile()
     ) -> [Step] {
         if isReplay { return pages.filter(replayPages.contains) }
         if isReturningSubscriber { return pages.filter(returningPages.contains) }
-        return pages.filter { isOnPath($0, answers: answers, includesCompanionShare: includesCompanionShare) }
+        return pages.filter { isOnPath($0, answers: answers) }
     }
 
     /// Whether a page is on the path of a reader who has kept `answers`. True of every page
@@ -123,19 +120,13 @@ enum OnboardingFlow {
     /// ticked would lengthen the path under them, and the bar would empty a little on the page
     /// they are on.
     ///
-    /// The sharing page joins only when Let's go keeps an explored growth preview. It never
-    /// changes the path while the slider is being dragged, and neither shorter tour includes it.
-    ///
-    /// **The diving buddy's page waits for nothing**: every new reader meets the diver right after
-    /// meeting their companion, after the sharing page when that joined and straight after the
-    /// meet page when it did not. The replay and a returning subscriber never meet it, which their
-    /// own sets of pages decide.
+    /// **The diving buddy's page waits for nothing**: every new reader meets the diver straight after
+    /// the meet page. The replay and a returning subscriber never meet it, which their own sets
+    /// of pages decide.
     ///
     /// A switch rather than a set, so a page added later has to say which it is.
-    static func isOnPath(_ step: Step, answers: OnboardingProfile, includesCompanionShare: Bool = false) -> Bool {
+    static func isOnPath(_ step: Step, answers: OnboardingProfile) -> Bool {
         switch step {
-        case .companionShare:
-            includesCompanionShare
         case .howItHelps:
             !(answers.obstacles ?? []).isEmpty
         case .otherAppsReason:
@@ -186,7 +177,7 @@ enum OnboardingFlow {
     static func showsTopChrome(on step: Step) -> Bool {
         switch step {
         case .concept, .building, .plan, .commit: false
-        case .companion, .naming, .meet, .companionShare, .diver, .goal, .activity, .obstacles, .howItHelps, .otherApps, .otherAppsReason, .different,
+        case .companion, .naming, .meet, .diver, .goal, .activity, .obstacles, .howItHelps, .otherApps, .otherAppsReason, .different,
              .source, .placement, .healthKit, .walkTime, .weather, .reminders:
             true
         }
@@ -211,7 +202,7 @@ enum OnboardingFlow {
         switch step {
         case .goal, .activity, .obstacles, .otherApps, .otherAppsReason, .source, .walkTime:
             true
-        case .concept, .companion, .naming, .meet, .companionShare, .diver, .howItHelps, .different, .placement, .healthKit, .weather, .reminders, .building,
+        case .concept, .companion, .naming, .meet, .diver, .howItHelps, .different, .placement, .healthKit, .weather, .reminders, .building,
              .plan, .commit:
             false
         }

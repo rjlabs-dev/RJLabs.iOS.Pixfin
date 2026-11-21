@@ -4,8 +4,9 @@ import SharedUI
 import SwiftUI
 
 /// The tour's page after the companion is met: "Meet Pixfin", the cartoon diver who drops in on
-/// the tank to celebrate the companion's milestones, waving and greeting the companion by name
-/// ("Hi Pip! I'm Pixfin, your diving buddy."), with one sentence under it saying what it does.
+/// the tank to celebrate the companion's milestones, waving and greeting the reader
+/// ("Hi! I'm Pixfin, your diving buddy."), with one sentence under it saying what it does and
+/// naming the companion. The diver talks to the reader, never to the companion.
 /// Pixfin is the app's own name and the diver is the app's face; this page is where the app
 /// introduces it, so it is "Pixfin, your diving buddy" here and just "Pixfin" everywhere after.
 ///
@@ -25,8 +26,7 @@ import SwiftUI
 /// the sentence.
 ///
 /// **No name kept** - a state the tour cannot reach, since the naming page's Continue waits for a
-/// name - draws the diver waving without a line, since its greeting is to the companion by name,
-/// and the sentence's no-name copy.
+/// name - draws the same greeting over the sentence's no-name copy.
 ///
 /// **Laid out like the how-it-helps page**: the title at the top leading edge
 /// (`OnboardingPageHeader`), the diver and the sentence centred in the room left, scrolling when
@@ -108,29 +108,16 @@ struct OnboardingDiverScreen: View {
     private func diver(contentWidth: CGFloat) -> some View {
         let diverWidth = Self.diverWidth(forContentWidth: contentWidth)
         let inPlace = hasEntered || !entersOnArrival
-        Group {
-            if let name {
-                DiverWithLine(
-                    line: .greeting(name: name),
-                    appearance: .default,
-                    pose: .wave,
-                    expression: .happy,
-                    reveals: entersOnArrival,
-                    diverWidth: diverWidth,
-                    diverAccessibilityLabel: diverLabel,
-                    revealDelay: Self.lineDelay
-                )
-            } else {
-                DiverView(
-                    appearance: .default,
-                    pose: .wave,
-                    expression: .happy,
-                    accessibilityLabel: diverLabel
-                )
-                .frame(width: diverWidth)
-                .frame(maxWidth: .infinity, alignment: .trailing)
-            }
-        }
+        DiverWithLine(
+            line: .greeting,
+            appearance: .default,
+            pose: .wave,
+            expression: .happy,
+            reveals: entersOnArrival,
+            diverWidth: diverWidth,
+            diverAccessibilityLabel: diverLabel,
+            revealDelay: Self.lineDelay
+        )
         // Rises from below into its place, which the layout keeps for it from the start, so
         // nothing else on the page moves as it arrives. Under Reduce Motion it only fades in.
         .offset(y: inPlace || reduceMotion ? 0 : Self.riseDistance)

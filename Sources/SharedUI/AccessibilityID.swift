@@ -58,8 +58,6 @@ public enum AccessibilityID {
         /// question tour takes it, whatever its button says; the pages the tour had before its
         /// questions keep their own ids below.
         public static let continueButton = "onboarding.continue"
-        public static let companionShare = "onboarding.companion-share.share"
-        public static let companionSharePreview = "onboarding.companion-share.preview"
         /// The diving buddy on its own page (`onboarding.diver`, the page's root), with its line
         /// beside it: one container, the diver described and then its line. Type-agnostic.
         public static let diver = "onboarding.diver.buddy"

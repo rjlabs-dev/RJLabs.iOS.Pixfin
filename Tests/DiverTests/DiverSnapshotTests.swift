@@ -136,7 +136,7 @@ enum LineFixture: String, CaseIterable, Sendable {
 
     var line: DiverLine {
         switch self {
-        case .greeting: .greeting(name: "Pip")
+        case .greeting: .greeting
         case .growTogether: .growTogether(name: "Pip")
         }
     }

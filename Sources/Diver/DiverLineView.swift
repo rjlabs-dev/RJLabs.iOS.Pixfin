@@ -94,6 +94,7 @@ public struct DiverWithLine: View {
     let diverWidth: CGFloat
     let diverLabel: Text?
     let revealDelay: Duration
+    let reservedLines: [DiverLine]
 
     /// - Parameters:
     ///   - line: What the diver says.
@@ -104,6 +105,8 @@ public struct DiverWithLine: View {
     ///     to leave the diver out as decoration and let the line speak for both. Given, the diver
     ///     is read first and then what it says.
     ///   - revealDelay: How long a revealed line waits before its first word (`DiverLineView`).
+    ///   - reservesRoomFor: Lines the host will switch to in the same place. The line's room is
+    ///     kept as tall as the tallest of them, so nothing around it moves as the lines change.
     public init(
         line: DiverLine,
         appearance: DiverAppearance = .default,
@@ -113,7 +116,8 @@ public struct DiverWithLine: View {
         reveals: Bool = true,
         diverWidth: CGFloat = 200,
         diverAccessibilityLabel: Text? = nil,
-        revealDelay: Duration = .zero
+        revealDelay: Duration = .zero,
+        reservesRoomFor reservedLines: [DiverLine] = []
     ) {
         self.line = line
         self.appearance = appearance
@@ -124,12 +128,21 @@ public struct DiverWithLine: View {
         self.diverWidth = diverWidth
         self.diverLabel = diverAccessibilityLabel
         self.revealDelay = revealDelay
+        self.reservedLines = reservedLines
     }
 
     public var body: some View {
         HStack(alignment: .diverHelmet, spacing: 8) {
-            DiverLineView(line, reveals: reveals, revealDelay: revealDelay)
-                .alignmentGuide(.diverHelmet) { $0[VerticalAlignment.center] }
+            ZStack(alignment: .leading) {
+                // Laid out but never drawn or read: they only hold the room open.
+                ForEach(Array(reservedLines.enumerated()), id: \.offset) { _, reserved in
+                    DiverLineView(reserved, reveals: false)
+                        .hidden()
+                        .accessibilityHidden(true)
+                }
+                DiverLineView(line, reveals: reveals, revealDelay: revealDelay)
+            }
+            .alignmentGuide(.diverHelmet) { $0[VerticalAlignment.center] }
             DiverView(
                 appearance: appearance,
                 pose: pose,

@@ -51,8 +51,7 @@ struct DiverNameTests {
         ("Onboarding", "Onboarding.Building.Diver.Says %@", "Pixfin says: %@"),
         ("Tank", "Tank.Diver.Label", "Pixfin, your diving buddy"),
         ("Diver", "Pixfin says: %@", "Pixfin says: %@"),
-        // The onboarding greeting keeps the key it was first written under.
-        ("Diver", "Hi %@! I’m your new diving buddy.", "Hi %@! I’m Pixfin, your diving buddy."),
+        ("Diver", "Hi! I’m Pixfin, your diving buddy.", "Hi! I’m Pixfin, your diving buddy."),
     ]
 
     // MARK: Naming the buddy
@@ -130,12 +129,18 @@ struct DiverNameTests {
         "zh-Hant": ["這個潛水員", "這位潛水員"],
     ]
 
-    /// Every line the diver says: the pool's and the three it says outside it.
+    /// Every line the diver says: the pool's and the nine it says outside it.
     private static func diverLineKeys(in strings: [String: Any]) -> [String] {
         strings.keys.filter { $0.hasPrefix("Diver.Line.") } + [
-            "Hi %@! I’m your new diving buddy.",
+            "Hi! I’m Pixfin, your diving buddy.",
             "Let’s grow %@ together. I’ll be here for every milestone.",
-            "Hi %@! Your steps aren’t reaching the tank yet. The note below shows how to fix that.",
+            "Hi! Your steps aren’t reaching %@ yet. The note below shows how to fix that.",
+            "Ready to walk with %@? Hold the button and watch!",
+            "Keep holding! %@ is warming up.",
+            "Look at %@ go! Don’t let go.",
+            "Almost there! Hold on tight!",
+            "Hold again! %@ was just getting started.",
+            "%@ loves walking with you! Your first walk starts today.",
         ]
     }
 
@@ -179,10 +184,10 @@ struct DiverNameTests {
 
     // MARK: Drawn
 
-    @Test("the onboarding greeting introduces Pixfin to the companion by name")
+    @Test("the onboarding greeting introduces Pixfin to the reader")
     func greetingSaysPixfin() {
         let english = Locale(identifier: "en")
-        #expect(String(DiverLine.greeting(name: "Pip").text(locale: english).characters)
-            == "Hi Pip! I’m Pixfin, your diving buddy.")
+        #expect(String(DiverLine.greeting.text(locale: english).characters)
+            == "Hi! I’m Pixfin, your diving buddy.")
     }
 }

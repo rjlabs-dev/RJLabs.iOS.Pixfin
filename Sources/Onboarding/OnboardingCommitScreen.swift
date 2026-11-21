@@ -1,5 +1,6 @@
 import CreatureCarousel
 import CreatureSimulation
+import Diver
 import Models
 import SharedUI
 import SwiftUI
@@ -126,11 +127,11 @@ extension OnboardingCommitWater {
 
 // MARK: - The page
 
-/// The tour's last page for a new reader: "Ready to walk with Pip?" under the companion grown up,
-/// floating in the page's water, with a round button the reader holds down to release the
-/// companion's plume. Held to the end, the phone plays the tank's completion
-/// haptic, the page says "Pip loves walking with you", and a second later Apple's own rating
-/// dialog is asked for. Let's go then takes the button's place and finishes the tour - into the
+/// The tour's last page for a new reader: the companion grown up, floating in the page's water,
+/// with Pixfin the diving buddy under it talking the reader through a round button they hold down
+/// to release the companion's plume (`OnboardingCommitDiverBeat`). Held to the end, the phone plays
+/// the tank's completion haptic, Pixfin cheers "Pip loves walking with you!", and a second later
+/// Apple's own rating dialog is asked for. Let's go then takes the button's place and finishes the tour - into the
 /// paywall, whose walk page carries the companion in its tank on its card.
 ///
 /// **It is the tour's rating moment as well as its last small act of commitment.** A page of its
@@ -161,9 +162,11 @@ struct OnboardingCommitScreen: View {
     let name: String?
     /// Whether the companion is releasing its plume during the hold.
     let emitsPlume: Bool
-    /// Whether the hold is complete, the reducer's word: the page says "Pip loves walking with
-    /// you".
+    /// Whether the hold is complete, the reducer's word: Pixfin says "Pip loves walking with
+    /// you!".
     let isFull: Bool
+    /// The hold as the shell moves it, which Pixfin follows a frame at a time while it moves.
+    let water: OnboardingCommitWater
     let reduceMotion: Bool
     /// The height of the whole screen, its safe areas included, which the companion's square is
     /// at most a third of: the carousel tank's size.
@@ -190,7 +193,7 @@ struct OnboardingCommitScreen: View {
                     displayScale: displayScale
                 ) {
                     picture
-                    copy
+                    copy(pageWidth: viewport.size.width)
                 }
             }
             .scrollBounceBehavior(.basedOnSize)
@@ -198,8 +201,8 @@ struct OnboardingCommitScreen: View {
         }
         .onChange(of: isFull) { _, full in
             // The hold button VoiceOver was on goes as the hold completes, and Let's go takes its
-            // place: VoiceOver moves to the title instead, which now says "Pip loves walking with
-            // you".
+            // place: VoiceOver moves to Pixfin instead, who now says "Pip loves walking with
+            // you!".
             if full { focusedStep.wrappedValue = .commit }
         }
     }
@@ -232,7 +235,7 @@ struct OnboardingCommitScreen: View {
                     )
                 }
             }
-            // Decorative to VoiceOver: the title names the companion, and the hold button says
+            // Decorative to VoiceOver: Pixfin's line names the companion, and the hold button says
             // what it does.
             .accessibilityHidden(true)
         } else {
@@ -240,90 +243,144 @@ struct OnboardingCommitScreen: View {
         }
     }
 
-    // MARK: The copy
+    // MARK: Pixfin
 
-    /// The headline and the line under it, centred: as the hold completes, "Ready to walk with
-    /// Pip?" becomes "Pip loves walking with you".
+    /// Pixfin under the companion, its line on its leading side, following the hold a frame at a
+    /// time while it moves (`OnboardingCommitDiverBeat`): its words, arms and face change with how
+    /// far the hold has got, its lamps brighten as it fills, and it hops, faster as the ring
+    /// fills, the whole time the button is held.
     ///
-    /// **As tall as the taller of the two from the start**, both laid out hidden under the one on
-    /// screen, so nothing on the page moves when the words change - the companion above them least
-    /// of all, whose size is the room they leave it.
-    private var copy: some View {
-        ZStack(alignment: .top) {
-            copyBlock(full: false, focus: nil)
-                .hidden()
-            copyBlock(full: true, focus: nil)
-                .hidden()
-            copyBlock(full: isFull, focus: focusedStep)
+    /// **As tall as its tallest line from the start** (`reservesRoomFor`), so nothing on the page
+    /// moves as the lines change - the companion above least of all, whose size is the room they
+    /// leave it.
+    ///
+    /// **VoiceOver** reads it as one header, "Pixfin says: …", where focus lands as the page
+    /// arrives and again once the hold is complete. With no name kept, which the tour cannot
+    /// reach, Pixfin waves without a line.
+    private func copy(pageWidth: CGFloat) -> some View {
+        let contentWidth = max(0, pageWidth - 2 * CreatureCarouselTankLayout.Metrics.horizontalMargin)
+        let diverWidth = Self.diverWidth(forContentWidth: contentWidth)
+        return TimelineView(.animation(paused: !water.isMoving)) { timeline in
+            let level = water.level(at: timeline.date)
+            let beat = OnboardingCommitDiverBeat(level: level, motion: water.motion, isFull: isFull)
+            let time = timeline.date.timeIntervalSinceReferenceDate
+            diver(beat: beat, level: level, time: time, diverWidth: diverWidth)
         }
-        .frame(maxWidth: .infinity)
-        .animation(.easeInOut(duration: 0.3), value: isFull)
+        .padding(.horizontal, CreatureCarouselTankLayout.Metrics.horizontalMargin)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+        .accessibilityFocused(focusedStep, equals: .commit)
     }
 
-    /// The copy for the hold not yet complete or `full`. Only the one on screen carries the focus
-    /// the shell moves to the title as the page arrives; the two laid out hidden carry none.
-    private func copyBlock(
-        full: Bool,
-        focus: AccessibilityFocusState<OnboardingFeature.Step?>.Binding?
-    ) -> some View {
-        VStack(spacing: 12) {
-            title(full: full)
-                .font(.largeTitle.bold())
-                .sceneOverlayForegroundStyle()
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-                .contentTransition(.opacity)
-                .padding(.horizontal, CreatureCarouselTankLayout.Metrics.horizontalMargin)
-                .accessibilityAddTraits(.isHeader)
-                .modifier(OnboardingCommitTitleFocus(focus: focus))
-
-            line(full: full)
-                .font(.body)
-                .sceneOverlayForegroundStyle(secondary: true)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-                .contentTransition(.opacity)
-                .padding(.horizontal, CreatureCarouselTankLayout.Metrics.lineMargin)
+    @ViewBuilder
+    private func diver(beat: OnboardingCommitDiverBeat, level: Double, time: Double, diverWidth: CGFloat) -> some View {
+        let lamps = OnboardingCommitDiverBeat.lampBrightness(level: level, isFull: isFull, time: time, moves: !reduceMotion)
+        Group {
+            if let name {
+                DiverWithLine(
+                    line: beat.line(name: name),
+                    pose: beat.pose,
+                    expression: beat.expression,
+                    lampBrightness: lamps,
+                    reveals: !reduceMotion,
+                    diverWidth: diverWidth,
+                    reservesRoomFor: OnboardingCommitDiverBeat.allCases.map { $0.line(name: name) }
+                )
+            } else {
+                DiverView(pose: beat.pose, expression: beat.expression, lampBrightness: lamps)
+                    .frame(width: diverWidth)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+            }
         }
+        .offset(y: reduceMotion ? 0 : -OnboardingCommitDiverBeat.hop(level: level, motion: water.motion, time: time))
+        .animation(.spring(duration: 0.35, bounce: 0.3), value: beat)
     }
 
-    /// "Ready to walk with Pip?", or with no name kept "Ready to start walking?"; once the hold is
-    /// complete "Pip loves walking with you", or with no name "Let's go!". The name is the
-    /// reader's own text, so it goes in as an argument, never as part of a key.
-    private func title(full: Bool) -> Text {
-        switch (full, name) {
-        case (false, let name?): Text("Onboarding.Commit.Title \(name)", bundle: .module)
-        case (false, nil):       Text("Onboarding.Commit.Title.NoName", bundle: .module)
-        case (true, let name?):  Text("Onboarding.Commit.Done.Title \(name)", bundle: .module)
-        case (true, nil):        Text("Onboarding.Commit.Done.Title", bundle: .module)
-        }
-    }
-
-    /// "Hold to see what Pip can do.", or "Hold to see a few tricks."; once the hold is complete,
-    /// "Your first walk with Pip starts today.", or "Your first walk starts today."
-    private func line(full: Bool) -> Text {
-        switch (full, name) {
-        case (false, let name?): Text("Onboarding.Commit.Line \(name)", bundle: .module)
-        case (false, nil):       Text("Onboarding.Commit.Line.NoName", bundle: .module)
-        case (true, let name?):  Text("Onboarding.Commit.Done.Line \(name)", bundle: .module)
-        case (true, nil):        Text("Onboarding.Commit.Done.Line.NoName", bundle: .module)
-        }
+    /// Pixfin's canvas: about a third of the room under the companion, held to a small corner's
+    /// worth on a large phone or an iPad, so its line keeps most of the width.
+    static func diverWidth(forContentWidth width: CGFloat) -> CGFloat {
+        min(width * 0.34, 150)
     }
 }
 
-/// Puts the shell's focus on the commit page's title - on the copy on screen, and not on the two
-/// laid out hidden under it to size the block. Which one a copy is never changes while it is
-/// drawn, so neither ever gains or loses the modifier.
-private struct OnboardingCommitTitleFocus: ViewModifier {
+// MARK: - Pixfin's beats
 
-    let focus: AccessibilityFocusState<OnboardingFeature.Step?>.Binding?
+/// What Pixfin says and does at a moment of the commit page's hold, read from the hold's level and
+/// how it is moving. It talks to the reader and names the companion in the third person.
+///
+/// - **ready**: the hold not begun. Waving: "Ready to walk with Pip? Hold the button and watch!"
+/// - **holding**, **halfway**, **almost**: the hold under way (or pinned there in a snapshot), by
+///   the thirds of the ring - "Keep holding! Pip is warming up.", "Look at Pip go! Don't let
+///   go.", "Almost there! Hold on tight!" - both arms up, the face going from happy to amazed to
+///   cheering.
+/// - **letGo**: the button let go before the hold was complete, while the ring runs back and
+///   after. Waving, never a reproach: "Hold again! Pip was just getting started."
+/// - **done**: the hold complete. Cheering, arms up: "Pip loves walking with you! Your first walk
+///   starts today."
+enum OnboardingCommitDiverBeat: CaseIterable, Hashable, Sendable {
+    case ready, holding, halfway, almost, letGo, done
 
-    func body(content: Content) -> some View {
-        if let focus {
-            content.accessibilityFocused(focus, equals: .commit)
+    init(level: Double, motion: OnboardingCommitWater.Motion, isFull: Bool) {
+        if isFull {
+            self = .done
+        } else if motion == .draining {
+            self = .letGo
+        } else if motion == .still, level <= 0 {
+            self = .ready
+        } else if level < Self.halfwayLevel {
+            self = .holding
+        } else if level < Self.almostLevel {
+            self = .halfway
         } else {
-            content
+            self = .almost
         }
+    }
+
+    /// Where the ring has to get for the hold's second line, and for its last.
+    static let halfwayLevel = 1.0 / 3
+    static let almostLevel = 2.0 / 3
+
+    func line(name: String) -> DiverLine {
+        switch self {
+        case .ready:   .commitReady(name: name)
+        case .holding: .commitHolding(name: name)
+        case .halfway: .commitHalfway(name: name)
+        case .almost:  .commitAlmost
+        case .letGo:   .commitLetGo(name: name)
+        case .done:    .commitDone(name: name)
+        }
+    }
+
+    var pose: DiverPose {
+        switch self {
+        case .ready, .letGo: .wave
+        case .holding, .halfway, .almost, .done: .raised
+        }
+    }
+
+    var expression: DiverExpression {
+        switch self {
+        case .ready, .holding, .letGo: .happy
+        case .halfway: .amazed
+        case .almost, .done: .cheering
+        }
+    }
+
+    /// The lamps: their usual glow before the hold, brightening with the ring as it fills and
+    /// flickering while it moves, and at their brightest once it is complete. Steady under Reduce
+    /// Motion (`moves: false`).
+    static func lampBrightness(level: Double, isFull: Bool, time: Double, moves: Bool) -> Double {
+        if isFull { return 2 }
+        let flicker = moves && level > 0 ? 0.15 * sin(time * 2 * .pi * 3) : 0
+        return min(2, max(0, 1 + 0.8 * level + flicker))
+    }
+
+    /// How high Pixfin hops, in points, while the button is held: a bounce that quickens and
+    /// rises as the ring fills. Nothing while the hold is not rising.
+    static func hop(level: Double, motion: OnboardingCommitWater.Motion, time: Double) -> Double {
+        guard motion == .rising else { return 0 }
+        let beatsPerSecond = 1.5 + 2 * level
+        return abs(sin(time * .pi * beatsPerSecond)) * (4 + 6 * level)
     }
 }
 

@@ -25,10 +25,11 @@ import SwiftUI
 /// scroll view whose content is at least the screen's height lays the page out once and
 /// centres it the same way.
 ///
-/// **The diving buddy peeks in once the plan is ready** (`OnboardingBuildingBuddy`): at the page's
-/// bottom trailing corner, in the room under the checklist, saying "Let's grow Pip together". It is
-/// an overlay, so nothing on the page moves for it, and it waits on nothing: the page is ready, and
-/// moves on, exactly when it would without it.
+/// **The diving buddy keeps the reader company while the plan is built** (`OnboardingBuildingBuddy`):
+/// it peeks in as the page arrives, at its bottom trailing corner, in the room under the checklist,
+/// saying "Let's grow Pip together", and stays until the page moves on. It is an overlay, so nothing
+/// on the page moves for it, and it waits on nothing: the page is ready, and moves on, exactly when
+/// it would without it.
 struct OnboardingBuildingScreen: View {
 
     /// Where the loader is: which rows tick, and how far the bar and the count have got.
@@ -74,14 +75,14 @@ struct OnboardingBuildingScreen: View {
             }
             .scrollBounceBehavior(.basedOnSize)
             .coordinateSpace(.named(Self.coordinateSpace))
-            // Over the page rather than in it, so its arrival moves nothing.
+            // Over the page rather than in it, so its arrival moves nothing. Drawn for the whole
+            // build, from the page's arrival: it waits until the checklist is measured, and the
+            // room under it known, before it peeks in.
             .overlay(alignment: .bottomTrailing) {
-                if loader.isFinished {
-                    OnboardingBuildingBuddy(
-                        name: name,
-                        room: CGSize(width: proxy.size.width, height: proxy.size.height - checklistBottom)
-                    )
-                }
+                OnboardingBuildingBuddy(
+                    name: name,
+                    room: CGSize(width: proxy.size.width, height: proxy.size.height - checklistBottom)
+                )
             }
         }
         // "Your plan is ready", once, when the last row ticks: the rows tick where VoiceOver's
@@ -190,9 +191,9 @@ struct OnboardingBuildingScreen: View {
     nonisolated private static let coordinateSpace = "onboarding.building"
 }
 
-/// The diving buddy on the building page: once the plan is ready it peeks in at the page's bottom
+/// The diving buddy on the building page: as the page arrives it peeks in at the page's bottom
 /// trailing corner, waving, and says "Let's grow Pip together. I'll be here for every milestone."
-/// It stays while the page is up.
+/// It stays while the page is up, the whole build long.
 ///
 /// **In the room under the checklist, and never over anything.** It is drawn at its natural size
 /// where that room allows and smaller where it does not, down to `minimumScale` - the smallest
@@ -269,7 +270,8 @@ struct OnboardingBuildingBuddy: View {
         }
     }
 
-    /// A beat after the page is ready, so its size is measured before it moves, then the rise.
+    /// A beat after the push lands, as the diving buddy's own page enters, so the rise is seen
+    /// rather than lost in the slide and its size is measured before it moves.
     private func peekIn() async {
         guard scenesEnabled, !hasPeekedIn else { return }
         do {
@@ -314,7 +316,7 @@ struct OnboardingBuildingBuddy: View {
     static let minimumScale: CGFloat = 0.45
     /// How far below its place the buddy starts its peek.
     static let peekDistance: CGFloat = 48
-    static let beat: Duration = .milliseconds(80)
+    static let beat: Duration = OnboardingTypewriter.leadIn
     static let peekDuration = 0.6
     static let fadeDuration = 0.4
     /// How long after it appears the buddy's line starts: the beat, then the peek.
@@ -474,7 +476,7 @@ extension OnboardingFeature {
     /// The building page's loader: the rows it ticks, how far its clock has got, and how far
     /// the bar has filled.
     ///
-    /// **About six seconds, and the plan's read really runs in them.** The page opens with the
+    /// **Ten seconds, and the plan's read really runs in them.** The page opens with the
     /// reader's week being read from Apple Health (`loadPace`); a clock holds the bar at 0 for
     /// `startHold`, gives each row an equal share of `rowsMilliseconds` - a row begins on one beat
     /// and ticks on the next, when the row after it begins - then holds at 100% for
@@ -642,9 +644,10 @@ extension OnboardingFeature {
         /// arrives lands without animating, a lesson page one's growing betta taught.
         static let startHold: Duration = .milliseconds(400)
 
-        /// The rows' time, shared out equally, so the loader takes the same six seconds
-        /// with three rows as with five.
-        static let rowsMilliseconds = 4_800
+        /// The rows' time, shared out equally, so the loader takes the same ten seconds
+        /// with three rows as with five. A multiple of 60, so three, four and five rows each
+        /// get a whole number of milliseconds and add back up to it.
+        static let rowsMilliseconds = 8_400
 
         /// How long each of `rowCount` rows is worked on.
         static func rowDuration(rowCount: Int) -> Duration {
@@ -657,8 +660,9 @@ extension OnboardingFeature {
         }
 
         /// How long the page holds at 100% before the plan page: long enough to see every row
-        /// ticked, and for VoiceOver to say the plan is ready before its focus moves on.
-        static let finishHold: Duration = .milliseconds(800)
+        /// ticked, and for VoiceOver to say the plan is ready before its focus moves on. With
+        /// `startHold` and `rowsMilliseconds`, ten seconds in all.
+        static let finishHold: Duration = .milliseconds(1_200)
 
         /// How much of the last row's share of the bar fills while it is worked on. The rest
         /// fills as it ticks, which the read may hold up.
