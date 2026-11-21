@@ -53,6 +53,24 @@ struct TankWeatherTests {
         #expect(!state.showsSky)
     }
 
+    /// The tour's hand-off curtain waits for this: the tank on screen with the sky it will keep,
+    /// so nothing changes its sky or its light and dark after the bubbles clear.
+    @Test("The tank has settled once it is on screen with its forecast in, failed, or not wanted",
+          arguments: FetchState.allCases)
+    func settledOnScreen(fetch: FetchState) {
+        var state = Self.state()
+        state.locationAuthorization = .allowed
+        state.forecast = fetch == .loaded ? Self.forecast : nil
+        state.weatherUnavailable = fetch == .failed
+        state.isSceneVisible = false
+        #expect(!state.isSettledOnScreen)
+        state.isSceneVisible = true
+        #expect(state.isSettledOnScreen == (fetch != .notAnswered))
+        // No forecast wanted: nothing to wait for.
+        state.$weatherEnabled.withLock { $0 = false }
+        #expect(state.isSettledOnScreen)
+    }
+
     @Test("A retry tap draws Updating… over the neutral sky, even once its forecast has arrived")
     func retryHoldsTheUnavailableSky() {
         var state = Self.unavailableState()

@@ -44,10 +44,11 @@ public struct RootFeature {
         @Presents var onboardingGift: PaywallFeature.State?
         /// Kept until StoreKit has answered the subscription check.
         var pendingHomeScreenGift = false
-        /// How many times the tour has started its hand-off to the companion's tank: each one
-        /// plays the bubble curtain over the whole app (`RootView`), which the tour finishes
-        /// under, so the curtain rises on over the tank.
-        var handOffCurtain = 0
+        /// The bubble curtain of the tour's hand-off to the companion's tank, drawn over the
+        /// whole app (`RootView`) while it is set. The tour finishes under it once it covers the
+        /// screen, and it keeps streaming over the tank until the tank has settled, then rises
+        /// clear and is dropped.
+        var handOffCurtain: BubbleCurtain.Run?
 
         public init() {
             #if DEBUG
@@ -77,11 +78,30 @@ public struct RootFeature {
         /// The launch entitlement reconcile has answered: StoreKit's record is in
         /// `@Shared(.iapEntitlements)`, and `@Shared(.entitlementResolved)` says so.
         case entitlementReconciled(startedAt: ContinuousClock.Instant)
+        /// The tank is on screen with its sky settled (`TankSettledPreferenceKey`): the
+        /// hand-off curtain may let go of it.
+        case handOffTankSettled
+        /// The hand-off curtain lets go: the tank has settled, or it has been held as long as
+        /// it ever is (`handOffCurtainLongestHold`).
+        case handOffCurtainReleased
+        /// The released curtain has risen clear over the top.
+        case handOffCurtainCleared
     }
+
+    /// How long the hand-off curtain waits once the tank has settled, so the frame that drew
+    /// the settled tank is up before the bubbles start leaving.
+    static let handOffSettleBeat: Duration = .milliseconds(200)
+    /// The longest the hand-off curtain is held over the tank once it covers the screen, so a
+    /// slow forecast never keeps the reader under bubbles.
+    static let handOffCurtainLongestHold: Duration = .seconds(4)
+
+    enum CancelID { case handOffRelease }
 
     @Dependency(\.subscriptionService) var subscriptionService
     @Dependency(\.analyticsService) var analyticsService
     @Dependency(\.homeScreenQuickActionService) var homeScreenQuickActionService
+    @Dependency(\.continuousClock) var clock
+    @Dependency(\.date.now) var now
 
     public var body: some ReducerOf<Self> {
         core
@@ -232,7 +252,39 @@ public struct RootFeature {
                 return .none
 
             case .screen(.onboarding(.delegate(.handOffStarted))):
-                state.handOffCurtain += 1
+                // Once: a curtain already up is not started again.
+                guard state.handOffCurtain == nil else { return .none }
+                state.handOffCurtain = BubbleCurtain.Run(startedAt: now)
+                return .run { [clock] send in
+                    try await clock.sleep(for: .seconds(BubbleCurtain.coverTime) + Self.handOffCurtainLongestHold)
+                    await send(.handOffCurtainReleased)
+                }
+                .cancellable(id: CancelID.handOffRelease, cancelInFlight: true)
+
+            case .handOffTankSettled:
+                guard let run = state.handOffCurtain, run.releasedAt == nil else { return .none }
+                return .run { [clock] send in
+                    try await clock.sleep(for: Self.handOffSettleBeat)
+                    await send(.handOffCurtainReleased)
+                }
+                .cancellable(id: CancelID.handOffRelease, cancelInFlight: true)
+
+            case .handOffCurtainReleased:
+                guard var run = state.handOffCurtain, run.releasedAt == nil else { return .none }
+                run.releasedAt = now
+                state.handOffCurtain = run
+                // It never lets go before it has covered the screen, so it is gone `clearTime`
+                // after whichever comes later.
+                let clearsAfter = (run.releasedAfter ?? BubbleCurtain.coverTime) + BubbleCurtain.clearTime
+                let remaining = max(0, clearsAfter - now.timeIntervalSince(run.startedAt))
+                return .run { [clock] send in
+                    try await clock.sleep(for: .seconds(remaining))
+                    await send(.handOffCurtainCleared)
+                }
+                .cancellable(id: CancelID.handOffRelease, cancelInFlight: true)
+
+            case .handOffCurtainCleared:
+                state.handOffCurtain = nil
                 return .none
 
             case .screen(.onboarding(.delegate(.completed))):
@@ -284,6 +336,7 @@ public struct RootView: View {
 
     @Bindable var store: StoreOf<RootFeature>
     @State private var tankAtNight = false
+    @State private var tankSettled = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public init(store: StoreOf<RootFeature>) {
@@ -320,10 +373,16 @@ public struct RootView: View {
             #endif
         }
         // The hand-off from the tour's last page to the companion's tank: a curtain of bubbles
-        // over the whole app, which the tour finishes under as it covers the screen, so it rises
-        // on over the tank. Under Reduce Motion it draws nothing and the swap cross-fades.
+        // over the whole app, which the tour finishes under as it covers the screen, and which
+        // keeps streaming over the tank until the tank has settled. Under Reduce Motion it draws
+        // nothing and the swap cross-fades.
+        .environment(\.pixfinHandOffCurtainUp, store.handOffCurtain != nil)
         .overlay {
-            BubbleCurtain(trigger: store.handOffCurtain, duration: OnboardingFeature.handOffCurtainDuration)
+            BubbleCurtain(run: store.handOffCurtain)
+        }
+        .onPreferenceChange(TankSettledPreferenceKey.self) { tankSettled = $0 }
+        .onChange(of: tankSettled && store.handOffCurtain?.releasedAt == nil, initial: true) { _, release in
+            if release, store.handOffCurtain != nil { store.send(.handOffTankSettled) }
         }
         .animation(.easeInOut(duration: reduceMotion ? 0.4 : 0.15), value: store.screen.isApp)
         .fullScreenCover(item: $store.scope(\.onboardingGift, action: \.onboardingGift)) { childStore in

@@ -274,6 +274,12 @@ public struct TankFeature {
         public var showsForecast = false
         public var isSharingForecastTank = false
         public var externallyCovered = false
+        /// The tour's hand-off curtain of bubbles is over the app (`pixfinHandOffCurtainUp`):
+        /// nothing celebrates under it, as under a sheet.
+        public var handOffCurtainUp = false
+        /// The hand-off curtain has just gone: the diving buddy keeps quiet a moment
+        /// (`diverHandOffQuiet`), so the reader takes in their tank before it speaks.
+        public var diverQuietAfterHandOff = false
 
         /// What the weather part of the active tank draws, in one place for the view,
         /// analytics and tests.
@@ -309,6 +315,16 @@ public struct TankFeature {
         public var isWeatherUnavailable: Bool {
             if case .unavailable = weatherSky { return true }
             return false
+        }
+
+        /// On screen with the sky it will keep: the forecast in, the fetch failed, or no
+        /// forecast wanted (weather off, location refused - which turns weather off - a
+        /// journey with its own weather, or a completed tank). What the tour's hand-off
+        /// curtain waits for before it lets the tank be seen.
+        public var isSettledOnScreen: Bool {
+            guard isSceneVisible else { return false }
+            guard isWeatherWanted, phase == .active else { return true }
+            return forecast != nil || weatherUnavailable
         }
 
         /// The accessibility environment, also forwarded to the creature simulation.
@@ -897,7 +913,8 @@ public struct TankFeature {
         /// presents, nor the creature's detail sheet. The cheer waits for this: a loop
         /// played behind a sheet is a loop nobody saw.
         var isTankUncovered: Bool {
-            !externallyCovered && !showsForecast && !isSharingForecastTank && walkReminders == nil
+            !externallyCovered && !handOffCurtainUp
+                && !showsForecast && !isSharingForecastTank && walkReminders == nil
                 && paywall == nil
                 && resubscribeOffer == nil
                 && morphSheet == nil
@@ -1103,6 +1120,10 @@ public struct TankFeature {
         /// "Not now" under the diver's offer: it says the how-to stays in Settings, and ducks
         /// away once that is read.
         case diverWidgetGuideDeclined
+        /// The tour's hand-off curtain went up over the app, or has gone (`pixfinHandOffCurtainUp`).
+        case handOffCurtainChanged(Bool)
+        /// The quiet after the hand-off curtain is over: the diving buddy may speak.
+        case diverHandOffQuietEnded
 
         // Effect results
         /// Today's walk came back from Health: today's steps and the day's goal, from one
@@ -2059,7 +2080,7 @@ extension TankFeature {
         // MARK: The diving buddy
 
         case .diverVisitShown, .diverArrived, .diverDepartureDue, .diverLeft, .diverTapped,
-             .diverWidgetGuideTapped, .diverWidgetGuideDeclined:
+             .diverWidgetGuideTapped, .diverWidgetGuideDeclined, .handOffCurtainChanged, .diverHandOffQuietEnded:
             return reduceDiverVisit(state: &state, action: action)
 
         // MARK: Effect results
@@ -3523,6 +3544,8 @@ extension TankFeature {
         /// The diving buddy's stay and its ducking back down: one wait at a time, replaced by a
         /// tap's new line, and cancelled when a stage-up keeps the visit on screen.
         case diverDeparture
+        /// The diving buddy's quiet after the tour's hand-off curtain.
+        case diverHandOffQuiet
     }
 }
 
@@ -3775,6 +3798,7 @@ public struct TankView: View {
     /// simulation's swim-param math reads it through Tank's pushSimulationInputs.
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.pixfinTankExternallyCovered) private var externallyCovered
+    @Environment(\.pixfinHandOffCurtainUp) private var handOffCurtainUp
 
     /// Foreground/background observed at the Tank level so the ambient loops
     /// stop when the app backgrounds and resume when it returns.
@@ -3901,6 +3925,9 @@ public struct TankView: View {
         .onChange(of: externallyCovered, initial: true) { _, value in
             store.send(.externalPresentationChanged(value))
         }
+        .onChange(of: handOffCurtainUp, initial: true) { _, value in
+            store.send(.handOffCurtainChanged(value))
+        }
         .onChange(of: reduceMotion, initial: true) { _, new in
             store.send(.reduceMotionChanged(new))
         }
@@ -3923,6 +3950,7 @@ public struct TankView: View {
         .onLoad { store.send(.onLoad) }
         .modifier(TankWeatherAppearance(forecast: store.loadedForecast,
                                            isVisible: store.isSceneVisible))
+        .preference(key: TankSettledPreferenceKey.self, value: store.isSettledOnScreen)
     }
 }
 

@@ -102,6 +102,11 @@ extension TankFeature {
     /// How long a read line stays up before it goes, on top of the shared reveal's own reading
     /// time.
     static let diverHold = 2.0
+    /// How long after the tour's hand-off curtain has gone the diving buddy's first word comes:
+    /// the reader takes in their tank first. Its visit starts `diverArrival` before that.
+    static let diverFirstWordAfterHandOff: Duration = .seconds(2)
+    /// How long the buddy keeps quiet once the hand-off curtain has gone before a visit may start.
+    static var diverHandOffQuiet: Duration { diverFirstWordAfterHandOff - diverArrival }
 }
 
 // MARK: - When a visit may begin
@@ -149,6 +154,7 @@ extension TankFeature.State {
         hasStepsAccessAnswer
             && canAnimateScene
             && isTankUncovered
+            && !diverQuietAfterHandOff
             && (firstTankGreeting == nil || firstTankGreeting?.phase == .prompt)
     }
 
@@ -452,6 +458,25 @@ extension TankFeature {
             state.widgetGuide = guide
             // Its question answered, its line goes behind the sheet.
             return leaveDiverVisit(state: &state)
+
+        case let .handOffCurtainChanged(up):
+            guard up != state.handOffCurtainUp else { return .none }
+            state.handOffCurtainUp = up
+            // Up again before the quiet ended: the quiet starts over once it goes.
+            guard !up else {
+                state.diverQuietAfterHandOff = false
+                return .cancel(id: CancelID.diverHandOffQuiet)
+            }
+            state.diverQuietAfterHandOff = true
+            return .run { [clock] send in
+                try await clock.sleep(for: Self.diverHandOffQuiet)
+                await send(.diverHandOffQuietEnded)
+            }
+            .cancellable(id: CancelID.diverHandOffQuiet, cancelInFlight: true)
+
+        case .diverHandOffQuietEnded:
+            state.diverQuietAfterHandOff = false
+            return .none
 
         case .diverWidgetGuideDeclined:
             guard let visit = state.diverVisit, visit.phase != .leaving, visit.asksAboutWidgetGuide else {

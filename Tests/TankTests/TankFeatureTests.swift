@@ -5565,6 +5565,58 @@ extension TankFeatureTests {
         ])
     }
 
+    /// The tour hands the reader over under a curtain of bubbles. The buddy says nothing under
+    /// it, and its first word comes two seconds after it has gone, so the reader takes in their
+    /// tank first; the visit rises its arrival's length before that.
+    @Test("after the tour's hand-off curtain the buddy's first word comes two seconds after it has gone")
+    func helloWaitsTwoSecondsAfterTheHandOffCurtain() async {
+        let recorder = RecordingAnalyticsProvider()
+        let clock = TestClock()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            diverHelloDay: 0,
+            healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 1_000)),
+            continuousClock: clock,
+            recorder: recorder,
+            configureState: { state in
+                _ = state.reduce(canReadSteps: true)
+                state.isSceneVisible = false
+            }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        // The tank appears under the curtain: no hello there.
+        await store.send(.handOffCurtainChanged(true))
+        await store.send(.sceneVisibilityChanged(true))
+        #expect(store.state.diverVisit == nil)
+        // Reported again unchanged: nothing.
+        await store.send(.handOffCurtainChanged(true))
+
+        // The curtain goes: still quiet, until its quiet is over.
+        await store.send(.handOffCurtainChanged(false))
+        #expect(store.state.diverQuietAfterHandOff)
+        #expect(store.state.diverVisit == nil)
+        await clock.advance(by: TankFeature.diverHandOffQuiet - .milliseconds(1))
+        #expect(store.state.diverVisit == nil)
+        await clock.advance(by: .milliseconds(1))
+        await store.receive(\.diverHandOffQuietEnded)
+        #expect(store.state.diverVisit?.moment == .hello)
+        #expect(store.state.diverVisit?.phase == .arriving)
+
+        // Its line starts coming in two seconds after the curtain went.
+        await clock.advance(by: TankFeature.diverArrival)
+        await store.receive(\.diverArrived)
+        #expect(store.state.diverVisit?.phase == .talking)
+        #expect(TankFeature.diverHandOffQuiet + TankFeature.diverArrival == .seconds(2))
+
+        await store.skipInFlightEffects()
+        await store.skipReceivedActions()
+        // The curtain's comings and goings are untracked; only the visit is reported.
+        #expect(await recorder.commands == [
+            .track(.init(id: .diverVisitShown, properties: Self.diverPayload("hello"))),
+        ])
+    }
+
     /// A hello is owed to the first look, not spent on a tank nobody can see; a visit the screen
     /// stops showing ends there; and the day's hello is the day's only one.
     @Test("the hello waits for somebody to look, ends when they look away, and comes once a day")

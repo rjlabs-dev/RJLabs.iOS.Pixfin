@@ -7380,7 +7380,7 @@ struct OnboardingFeatureTests {
     ) async {
         await store.send(.nextTapped) { $0.isHandingOff = true }
         await store.receive(\.delegate.handOffStarted)
-        await clock.advance(by: .seconds(BubbleCurtain.cover(duration: OnboardingFeature.handOffCurtainDuration)))
+        await clock.advance(by: .seconds(BubbleCurtain.coverTime))
         await store.receive(\.handOffCovered)
     }
 
@@ -7888,7 +7888,7 @@ struct OnboardingFeatureTests {
         // Tapped again while the curtain rises: nothing.
         await store.send(.nextTapped)
         // Not finished until the curtain covers the screen.
-        let cover = Duration.seconds(BubbleCurtain.cover(duration: OnboardingFeature.handOffCurtainDuration))
+        let cover = Duration.seconds(BubbleCurtain.coverTime)
         await clock.advance(by: cover - .milliseconds(1))
         await clock.advance(by: .milliseconds(1))
         await store.receive(\.handOffCovered)

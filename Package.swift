@@ -900,6 +900,7 @@ let package = Package(
             dependencies: [
                 "Root",
                 "Onboarding",
+                "SharedUI",
                 "AppRoot",
                 "AppDependencies",
                 "AppTesting",

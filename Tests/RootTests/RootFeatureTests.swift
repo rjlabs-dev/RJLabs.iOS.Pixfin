@@ -5,6 +5,7 @@ import ComposableArchitecture
 import Foundation
 import Models
 import Onboarding
+import SharedUI
 import Sharing
 import Testing
 
@@ -248,27 +249,127 @@ struct RootFeatureTests {
 
     // MARK: - Onboarding completion
 
-    /// The tour's Let's go starts the hand-off: Root counts it, which plays the bubble curtain over
-    /// the whole app, and leaves the tour on screen until it finishes under the curtain.
-    @Test("the tour starting its hand-off plays the bubble curtain and keeps the tour up until it completes")
-    func handOffStartedPlaysTheCurtain() async {
+    /// The tour's Let's go starts the hand-off: Root puts the bubble curtain up over the whole
+    /// app, once, and leaves the tour on screen until it finishes under the curtain.
+    @Test("the tour starting its hand-off puts the bubble curtain up once and keeps the tour up")
+    func handOffStartedPutsTheCurtainUp() async {
         let recorder = RecordingAnalyticsProvider()
+        let clock = TestClock()
+        let start = Date(timeIntervalSince1970: 1_000)
         await withDependencies {
             $0.defaultAppStorage = UserDefaults(suiteName: Self.uniqueSuite())!
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+            $0.continuousClock = clock
+            $0.date = .constant(start)
         } operation: {
             let store = TestStore(initialState: RootFeature.State()) {
                 RootFeature()
             }
 
             await store.send(.screen(.onboarding(.delegate(.handOffStarted)))) {
-                $0.handOffCurtain = 1
+                $0.handOffCurtain = BubbleCurtain.Run(startedAt: start)
             }
+            // A second start meanwhile is not a second curtain.
+            await store.send(.screen(.onboarding(.delegate(.handOffStarted))))
             #expect(store.state.screen.is(\.onboarding))
             #expect(store.state.hasSeenOnboarding == false)
 
+            await store.skipInFlightEffects()
+            #expect(await recorder.commands == [])
+        }
+    }
+
+    /// The curtain keeps streaming over the tank until the tank has settled, lets go a beat
+    /// later, and is dropped once it has risen clear: it rises in once and out once.
+    @Test("the curtain lets go once the tank has settled and is dropped once it has risen clear")
+    func curtainLetsGoOnceTheTankSettles() async {
+        let recorder = RecordingAnalyticsProvider()
+        let clock = TestClock()
+        let start = Date(timeIntervalSince1970: 1_000)
+        let now = LockIsolated(start)
+        await withDependencies {
+            $0.defaultAppStorage = UserDefaults(suiteName: Self.uniqueSuite())!
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+            $0.continuousClock = clock
+            $0.date = DateGenerator { now.value }
+        } operation: {
+            let store = TestStore(initialState: RootFeature.State()) {
+                RootFeature()
+            }
+            store.exhaustivity = .off(showSkippedAssertions: false)
+
+            await store.send(.screen(.onboarding(.delegate(.handOffStarted))))
+            // The tank settles well after the cover.
+            now.setValue(start.addingTimeInterval(2))
+            await clock.advance(by: .seconds(2))
+            await store.send(.handOffTankSettled)
+            #expect(store.state.handOffCurtain?.releasedAt == nil)
+
+            now.setValue(start.addingTimeInterval(2.2))
+            await clock.advance(by: RootFeature.handOffSettleBeat)
+            await store.receive(\.handOffCurtainReleased) {
+                $0.handOffCurtain = BubbleCurtain.Run(startedAt: start, releasedAt: start.addingTimeInterval(2.2))
+            }
+            // Settling again changes nothing once it has let go.
+            await store.send(.handOffTankSettled)
+
+            await clock.advance(by: .seconds(BubbleCurtain.clearTime))
+            await store.receive(\.handOffCurtainCleared) {
+                $0.handOffCurtain = nil
+            }
             await store.finish()
             #expect(await recorder.commands == [])
+        }
+    }
+
+    /// A tank that never settles - a forecast that takes its full limit - is not waited for
+    /// past the longest hold.
+    @Test("the curtain lets go after its longest hold when the tank never settles")
+    func curtainLetsGoAfterItsLongestHold() async {
+        let clock = TestClock()
+        let start = Date(timeIntervalSince1970: 1_000)
+        let now = LockIsolated(start)
+        await withDependencies {
+            $0.defaultAppStorage = UserDefaults(suiteName: Self.uniqueSuite())!
+            $0.analyticsService = AnalyticsServiceImpl(providers: [RecordingAnalyticsProvider()])
+            $0.continuousClock = clock
+            $0.date = DateGenerator { now.value }
+        } operation: {
+            let store = TestStore(initialState: RootFeature.State()) {
+                RootFeature()
+            }
+
+            await store.send(.screen(.onboarding(.delegate(.handOffStarted)))) {
+                $0.handOffCurtain = BubbleCurtain.Run(startedAt: start)
+            }
+            let longest = Duration.seconds(BubbleCurtain.coverTime) + RootFeature.handOffCurtainLongestHold
+            await clock.advance(by: longest - .milliseconds(1))
+            now.setValue(start.addingTimeInterval(BubbleCurtain.coverTime + 4))
+            await clock.advance(by: .milliseconds(1))
+            await store.receive(\.handOffCurtainReleased) {
+                $0.handOffCurtain?.releasedAt = start.addingTimeInterval(BubbleCurtain.coverTime + 4)
+            }
+            await clock.advance(by: .seconds(BubbleCurtain.clearTime))
+            await store.receive(\.handOffCurtainCleared) {
+                $0.handOffCurtain = nil
+            }
+            await store.finish()
+        }
+    }
+
+    /// Settling with no curtain up - any tank appearing outside the tour's hand-off - does
+    /// nothing.
+    @Test("the tank settling with no curtain up does nothing")
+    func tankSettlingWithoutACurtainDoesNothing() async {
+        await withDependencies {
+            $0.defaultAppStorage = UserDefaults(suiteName: Self.uniqueSuite())!
+            $0.analyticsService = AnalyticsServiceImpl(providers: [RecordingAnalyticsProvider()])
+        } operation: {
+            let store = TestStore(initialState: RootFeature.State()) {
+                RootFeature()
+            }
+            await store.send(.handOffTankSettled)
+            await store.send(.handOffCurtainReleased)
         }
     }
 

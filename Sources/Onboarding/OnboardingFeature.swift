@@ -520,8 +520,8 @@ public struct OnboardingFeature {
         /// it took (`onboarding_commit_completed`). Named for the tank the hold used to fill.
         case commitFilled
         /// The bubble curtain Let's go started on the commit page has covered the screen
-        /// (`handOffCurtainDuration`'s half): the tour finishes under it, and the companion's tank
-        /// takes its place before the curtain rises clear. Sent by the hand-off's own clock.
+        /// (`BubbleCurtain.coverTime`): the tour finishes under it, and the companion's tank takes
+        /// its place while the bubbles keep streaming. Sent by the hand-off's own clock.
         case handOffCovered
         /// Forward on a page that shows something rather than asking for anything: Get
         /// started on the first, Let's go on the meet page, Continue on the how-it-helps and
@@ -639,8 +639,8 @@ public struct OnboardingFeature {
     public enum Delegate: Equatable, Sendable {
         case completed(OnboardingResult)
         /// Let's go on the commit page has started the hand-off to the companion's tank: the parent
-        /// plays the bubble curtain over the whole app (`handOffCurtainDuration`), and `completed`
-        /// follows as it covers the screen.
+        /// plays the bubble curtain over the whole app and holds it until the tank has settled,
+        /// and `completed` follows as it covers the screen (`BubbleCurtain.coverTime`).
         case handOffStarted
         /// The user closed a replayed tour without completing it (only reachable when
         /// `showsCloseButton` is true). The parent dismisses; no result is produced.
@@ -933,7 +933,7 @@ public struct OnboardingFeature {
                     state.isHandingOff = true
                     // The curtain's sound swells to its loudest `handOffSoundPeak` in, so it starts
                     // that long before the bubbles cover the screen.
-                    let cover = BubbleCurtain.cover(duration: Self.handOffCurtainDuration)
+                    let cover = BubbleCurtain.coverTime
                     return .merge(
                         .send(.delegate(.handOffStarted)),
                         .run { [clock, soundEffectService] send in
@@ -2362,9 +2362,6 @@ extension OnboardingFeature.Step {
 
 extension OnboardingFeature {
 
-    /// How long the bubble curtain from the commit page's Let's go to the companion's tank takes
-    /// to rise through the screen: the tour finishes at its half, where it covers everything.
-    public static let handOffCurtainDuration = 1.2
     /// How far into the bubble curtain's sound (`bubble-curtain.m4a`) it is at its loudest.
     static let handOffSoundPeak = 0.3
 
