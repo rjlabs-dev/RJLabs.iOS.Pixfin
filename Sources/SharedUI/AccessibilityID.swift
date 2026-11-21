@@ -461,6 +461,9 @@ public enum AccessibilityID {
         /// handed over to: "Show me how" opens the how-to, "Not now" turns it down.
         public static let diverWidgetGuideShow = "tank.diver-visit.widget-guide.show"
         public static let diverWidgetGuideNotNow = "tank.diver-visit.widget-guide.not-now"
+        /// The diving buddy's sound offer, the tour's step after the tap tip.
+        public static let diverSoundTurnOn = "tank.diver-visit.sound.turn-on"
+        public static let diverSoundNotNow = "tank.diver-visit.sound.not-now"
 
         /// The completed-tank celebration scene (root anchor), its "Start a new tank" CTA, and the
         /// Share button (presents the system share sheet) — all shown once the steps bar fills and

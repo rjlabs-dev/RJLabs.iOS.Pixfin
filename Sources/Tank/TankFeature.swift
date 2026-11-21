@@ -127,6 +127,14 @@ public struct TankFeature {
         /// once nobody is looking (`canAnimateScene` off).
         var diverWidgetOfferWaitsForNextLook = false
 
+        /// Whether the reader has answered the diving buddy's sound offer, the onboarding tour's
+        /// step after the tap tip, either way. Persisted so it is asked once.
+        @Shared var diverSoundOfferAnswered: Bool
+
+        /// The tap tip has just been said (or made moot by a tap) in the visit still up: the
+        /// sound offer waits for the buddy's next talk, a new visit. Cleared when a visit ends.
+        var diverSoundOfferWaitsForNextTalk = false
+
         /// The diving buddy's visit, while it is on screen; `nil` the rest of the time. At most
         /// one at a time, and nothing else on the tank waits on it: the bar's travel, a stage-up,
         /// the completion bloom, archival and every control go ahead as if it were not there.
@@ -633,7 +641,8 @@ public struct TankFeature {
             ),
             diverLineHistory: Shared<DiverLineHistory> = Shared(wrappedValue: .fresh, .diverLineHistory),
             diverHelloOwed: Bool = true,
-            diverTapTipSaid: Shared<Bool> = Shared(wrappedValue: false, .diverTapTipSaid)
+            diverTapTipSaid: Shared<Bool> = Shared(wrappedValue: false, .diverTapTipSaid),
+            diverSoundOfferAnswered: Shared<Bool> = Shared(wrappedValue: false, .diverSoundOfferAnswered)
         ) {
             self._currentTank = currentTank
             self._lifetimeSteps = lifetimeSteps
@@ -651,6 +660,7 @@ public struct TankFeature {
             self._diverLineHistory = diverLineHistory
             self.diverHelloOwed = diverHelloOwed
             self._diverTapTipSaid = diverTapTipSaid
+            self._diverSoundOfferAnswered = diverSoundOfferAnswered
             // Progression shares the same two slices, so the bar and the creature's
             // stage derive from exactly what this feature reads.
             //
@@ -1073,6 +1083,11 @@ public struct TankFeature {
         /// "Not now" under the diver's offer: it says the how-to stays in Settings, and ducks
         /// away once that is read.
         case diverWidgetGuideDeclined
+        /// "Turn on sound" under the diver's sound offer: sound goes on, and the diver says
+        /// Settings keeps the switch.
+        case diverSoundTurnedOn
+        /// "Not now" under the sound offer: the diver says Settings keeps the switch.
+        case diverSoundDeclined
         /// The tour's hand-off curtain went up over the app, or has gone (`pixfinHandOffCurtainUp`).
         case handOffCurtainChanged(Bool)
         /// The quiet after the hand-off curtain is over: the diving buddy may speak.
@@ -1910,7 +1925,8 @@ extension TankFeature {
         // MARK: The diving buddy
 
         case .diverVisitShown, .diverArrived, .diverDepartureDue, .diverLeft, .diverTapped,
-             .diverWidgetGuideTapped, .diverWidgetGuideDeclined, .handOffCurtainChanged, .diverHandOffQuietEnded:
+             .diverWidgetGuideTapped, .diverWidgetGuideDeclined, .diverSoundTurnedOn, .diverSoundDeclined,
+             .handOffCurtainChanged, .diverHandOffQuietEnded:
             return reduceDiverVisit(state: &state, action: action)
 
         // MARK: Effect results
@@ -3178,15 +3194,16 @@ extension TankFeature {
             return [.track(.init(id: .diverVisitShown, properties: Self.diverVisitProperties(visit, state: state)))]
 
         // Guarded like the reducer, so a tap that drew no line is not counted. A tap on the
-        // resting diver reports the `tapped` visit it begins.
+        // resting diver reports the visit it begins: `tapped`, or the tour's `sound_offer`.
         case .diverTapped:
             guard let visit = state.diverVisit, visit.phase != .leaving else {
                 guard state.showsDiver, state.canAnimateScene else { return [] }
                 var properties = state.creatureContext
-                properties[.moment] = .string(DiverVisit.Moment.tapped.rawValue)
+                let moment: DiverVisit.Moment = state.isDiverSoundOfferDue ? .soundOffer : .tapped
+                properties[.moment] = .string(moment.rawValue)
                 return [.track(.init(id: .diverLineTapped, properties: properties))]
             }
-            guard !visit.asksAboutWidgetGuide else { return [] }
+            guard !visit.hasButtons else { return [] }
             return [.track(.init(id: .diverLineTapped, properties: Self.diverVisitProperties(visit, state: state)))]
 
         // The reader's answer to the diver's offer of the widget how-to, guarded like the
@@ -3205,6 +3222,15 @@ extension TankFeature {
                 return []
             }
             return [.track(.init(id: .diverWidgetGuideDeclined, properties: Self.diverVisitProperties(visit, state: state)))]
+
+        // The reader's answer to the diver's sound offer, guarded like the reducer.
+        case .diverSoundTurnedOn, .diverSoundDeclined:
+            guard let visit = state.diverVisit, visit.phase != .leaving, visit.asksAboutSound else {
+                return []
+            }
+            let id: AnalyticsEventId
+            if case .diverSoundTurnedOn = action { id = .diverSoundTurnedOn } else { id = .diverSoundDeclined }
+            return [.track(.init(id: id, properties: Self.diverVisitProperties(visit, state: state)))]
 
         default:
             return []

@@ -32,6 +32,12 @@ extension TankFeature {
             /// the hello on the tank the tour handed over to: "Show me how" and "Not now" under the
             /// line. It stays until it is answered.
             case widgetSuggestion = "widget_suggestion"
+            /// The onboarding tour's next step after the tap tip: on the next time the buddy speaks
+            /// (a tap, the tank coming into view, a hello's line read) it asks whether the reader
+            /// wants sound, "Turn on sound" and "Not now" under the line. It stays until it is
+            /// answered; either answer says where Settings keeps the switch, and the visit then
+            /// leaves like a hello.
+            case soundOffer = "sound_offer"
             /// A tap on the resting diver, between visits: another line, which goes like a hello's.
             case tapped
             /// The tank coming into view with the app already open - a tab switch back, a sheet
@@ -40,7 +46,7 @@ extension TankFeature {
 
             var pose: DiverPose {
                 switch self {
-                case .hello, .stageUp, .widgetSuggestion, .tapped, .revealed: .wave
+                case .hello, .stageUp, .widgetSuggestion, .soundOffer, .tapped, .revealed: .wave
                 // An arm up and across, ready for the high five the loop ends on.
                 case .goalMet: .highFive
                 case .completed: .raised
@@ -49,7 +55,7 @@ extension TankFeature {
 
             var expression: DiverExpression {
                 switch self {
-                case .hello, .goalMet, .widgetSuggestion, .tapped, .revealed: .happy
+                case .hello, .goalMet, .widgetSuggestion, .soundOffer, .tapped, .revealed: .happy
                 case .stageUp: .amazed
                 case .completed: .cheering
                 }
@@ -92,13 +98,21 @@ extension TankFeature {
             return true
         }
 
+        /// Whether the visit is asking whether the reader wants sound, its two buttons under the
+        /// line: the sound offer's moment, until it is answered. Either answer changes the line
+        /// to where Settings keeps the switch, and the visit then leaves like a hello.
+        var asksAboutSound: Bool {
+            guard moment == .soundOffer, case .soundOffer = line else { return false }
+            return true
+        }
+
         /// Whether the visit draws buttons under its line, which hides the steps panel for them.
-        /// The widget offer today; every visit that asks something with buttons belongs here.
-        var hasButtons: Bool { asksAboutWidgetGuide }
+        /// Every visit that asks something with buttons belongs here.
+        var hasButtons: Bool { asksAboutWidgetGuide || asksAboutSound }
 
         /// Whether the visit stays rather than leaving once its line is read: the completed
         /// tank's, and a question waiting for its answer.
-        var stays: Bool { moment == .completed || asksAboutWidgetGuide }
+        var stays: Bool { moment == .completed || hasButtons }
     }
 
     /// How long the diver takes to turn to its moment; its line waits this long before its first
@@ -173,19 +187,45 @@ extension TankFeature.State {
         return false
     }
 
-    /// Whether the buddy may offer the widget how-to the tour's placement page asked for
-    /// (`widgetGuideOwed`): a running tank on the visit's conditions, with nothing else going
-    /// on, as for the hello, and not on the look the tap tip was said on.
-    var isDiverWidgetSuggestionDue: Bool {
-        widgetGuideOwed != nil
-            && !diverWidgetOfferWaitsForNextLook
-            && phase == .active
-            && canStartDiverVisit
+    /// Whether the tank has nothing else going on for the buddy to speak over: no travel, no
+    /// reaction and no stage-up, on the visit's conditions.
+    var isDiverQuietMoment: Bool {
+        canStartDiverVisit
             && stepsBarTravel == nil
             && !drawnTankLags
             && pendingStageAdvances.isEmpty
             && simulation.activeReaction == nil
             && simulation.activeStageTransition == nil
+    }
+
+    /// Whether the buddy may offer the widget how-to the tour's placement page asked for
+    /// (`widgetGuideOwed`): a running tank on the visit's conditions, with nothing else going
+    /// on, as for the hello, not on the look the tap tip or the sound offer was said on, and
+    /// never ahead of the sound offer, the tour's step before it.
+    var isDiverWidgetSuggestionDue: Bool {
+        widgetGuideOwed != nil
+            && !diverWidgetOfferWaitsForNextLook
+            && !isDiverSoundOfferOwed
+            && phase == .active
+            && isDiverQuietMoment
+    }
+
+    /// Whether the buddy still owes the onboarding tour's sound offer: the tap tip has been said
+    /// (or made moot by a tap), the offer has not been answered, and sound is still off. A
+    /// reader who switched sound on in Settings has nothing to be offered.
+    var isDiverSoundOfferOwed: Bool {
+        diverTapTipSaid && !diverSoundOfferAnswered && !soundEnabled
+    }
+
+    /// Whether the buddy's next words are the sound offer: owed, on a running tank with nothing
+    /// else going on, and not in the visit the tap tip was said in. Never a visit of its own: it
+    /// takes the place of the next thing the buddy would say - a tap's line, a reveal's line, or
+    /// what follows a hello's line.
+    var isDiverSoundOfferDue: Bool {
+        isDiverSoundOfferOwed
+            && !diverSoundOfferWaitsForNextTalk
+            && phase == .active
+            && isDiverQuietMoment
     }
 
     /// Whether today's met goal is still to be cheered, which an owed hello waits for so the
@@ -211,7 +251,8 @@ extension TankFeature {
     /// on, the offer of the widget how-to while one is owed, or a line for a tank that has just
     /// come into view. The offer usually follows the hello in place, when the hello's line has
     /// been read (`diverDepartureDue`); it rises on its own on a later look, the hello said,
-    /// until it is answered. After the tap tip it waits for that later look.
+    /// until it is answered. After the tap tip it waits for that later look, and for the sound
+    /// offer, which takes the place of the buddy's next line after the tip.
     func reconcileDiverVisit(state: inout State) -> Effect<Action> {
         // Nobody looking: the next look has come for a widget offer the tap tip held back.
         if !state.canAnimateScene { state.diverWidgetOfferWaitsForNextLook = false }
@@ -285,32 +326,22 @@ extension TankFeature {
         }
     }
 
-    /// Whether the tank has nothing else going on for the buddy to speak over: no travel, no
-    /// reaction and no stage-up, on the visit's conditions.
-    private func isDiverQuietMomentDue(state: State) -> Bool {
-        state.canStartDiverVisit
-            && state.stepsBarTravel == nil
-            && !state.drawnTankLags
-            && state.pendingStageAdvances.isEmpty
-            && state.simulation.activeReaction == nil
-            && state.simulation.activeStageTransition == nil
-    }
-
     /// The owed hello: the first look at a running tank after a launch or a return from the
     /// background, with nothing else going on - no travel, no reaction, no stage-up, and no met
     /// goal waiting to be cheered, whose visit takes the hello's place.
     private func sayDiverHelloIfDue(state: inout State) -> Effect<Action> {
-        guard state.diverHelloOwed, isDiverQuietMomentDue(state: state) else { return .none }
+        guard state.diverHelloOwed, state.isDiverQuietMoment else { return .none }
         // Read last, once everything cheaper has said yes.
         guard !state.isDailyWalkCheerDue(today: DayKey(now)) else { return .none }
         state.diverHelloOwed = false
         return beginDiverVisit(.hello, state: &state)
     }
 
-    /// The line owed to a tank that has just come into view, once nothing else is going on.
+    /// The line owed to a tank that has just come into view, once nothing else is going on: the
+    /// sound offer while it is due, else a line.
     private func sayDiverRevealLineIfDue(state: inout State) -> Effect<Action> {
-        guard state.diverRevealOwed, isDiverQuietMomentDue(state: state) else { return .none }
-        return beginDiverVisit(.revealed, state: &state)
+        guard state.diverRevealOwed, state.isDiverQuietMoment else { return .none }
+        return beginDiverVisit(state.isDiverSoundOfferDue ? .soundOffer : .revealed, state: &state)
     }
 
     /// The hello's line: the story's next part, or - while the connect note is under the bar,
@@ -353,6 +384,7 @@ extension TankFeature {
         case .stageUp: pickDiverLine(.stageUp, state: &state)
         case .completed: pickDiverLine(.completed, state: &state)
         case .widgetSuggestion: .widgetSuggestion(name: tank.companionName)
+        case .soundOffer: .soundOffer
         case .tapped: pickDiverLine(.tapped, state: &state)
         case .revealed: pickDiverLine(.called, state: &state)
         }
@@ -375,7 +407,7 @@ extension TankFeature {
             let shown: Effect<Action> = .send(.diverVisitShown(visitID: visit.id))
             // In place and talking already: a hello, a goal's, a tap's or a reveal's visit reads
             // its new line and goes after it. A stage-up's waits for its stage-ups; a completed
-            // tank's and the widget offer stay.
+            // tank's and the two offers stay.
             let leavesAfterLine = moment == .hello || moment == .goalMet || moment == .tapped || moment == .revealed
             guard visit.phase == .talking, leavesAfterLine else {
                 return .merge(shown, .cancel(id: CancelID.diverDeparture))
@@ -447,6 +479,8 @@ extension TankFeature {
     /// Ends the visit on the spot, with its timers.
     private func endDiverVisit(state: inout State) -> Effect<Action> {
         state.diverVisit = nil
+        // Whatever the buddy says next is a new talk: the sound offer may take its place.
+        state.diverSoundOfferWaitsForNextTalk = false
         return .merge(.cancel(id: CancelID.diverArrival), .cancel(id: CancelID.diverDeparture))
     }
 
@@ -464,8 +498,8 @@ extension TankFeature {
             visit.phase = .talking
             state.diverVisit = visit
             // A stage-up's visit starts its wait when its stage-ups are over, which the check
-            // after this action decides; a completed tank's stays, and so does the widget offer
-            // until it is answered (a "Not now" while it was still rising leaves from here).
+            // after this action decides; a completed tank's stays, and so do the two offers
+            // until they are answered (an answer while one was still rising leaves from here).
             guard visit.moment != .stageUp, !visit.stays else { return .none }
             return scheduleDiverDeparture(state: &state)
 
@@ -488,12 +522,18 @@ extension TankFeature {
             if visit.moment == .hello || visit.moment == .goalMet, !state.diverTapTipSaid {
                 state.$diverTapTipSaid.withLock { $0 = true }
                 state.diverWidgetOfferWaitsForNextLook = true
+                state.diverSoundOfferWaitsForNextTalk = true
                 state.diverVisit?.line = .tapTip
                 return scheduleDiverDeparture(state: &state)
             }
+            // A line read on the tour's next talk after the tip - a hello's, a goal's - and the
+            // sound offer follows it in place.
+            if visit.moment != .soundOffer, state.isDiverSoundOfferDue {
+                return beginDiverVisit(.soundOffer, state: &state)
+            }
             // The hello said, an owed widget how-to is offered in its place rather than the buddy
             // ducking away and rising again for it. Not after its own "Not now", nor after the
-            // tap tip, which held it back above.
+            // tap tip or the sound offer, which held it back.
             if visit.moment != .widgetSuggestion, state.isDiverWidgetSuggestionDue {
                 return beginDiverVisit(.widgetSuggestion, state: &state)
             }
@@ -504,6 +544,8 @@ extension TankFeature {
                 return .none
             }
             state.diverVisit = nil
+            // Whatever the buddy says next is a new talk: the sound offer may take its place.
+            state.diverSoundOfferWaitsForNextTalk = false
             return .none
 
         case .diverTapped:
@@ -511,20 +553,24 @@ extension TankFeature {
             // line. Not while the scene is still, which would end it on the spot.
             guard let visit = state.diverVisit, visit.phase != .leaving else {
                 guard state.showsDiver, state.canAnimateScene else { return .none }
+                // The tour's next talk after the tap tip: the tap is answered with the sound offer.
+                if state.isDiverSoundOfferDue { return beginDiverVisit(.soundOffer, state: &state) }
                 markDiverTapTipMoot(state: &state)
                 return beginDiverVisit(.tapped, state: &state)
             }
-            // Not while it asks about the widget how-to: the question stays until a button
-            // answers it.
-            guard !visit.asksAboutWidgetGuide else { return .none }
-            markDiverTapTipMoot(state: &state)
+            // Not while it asks something: the question stays until a button answers it.
+            guard !visit.hasButtons else { return .none }
             // A tap on the day's announcement moves on to the hello waiting behind it.
             if let next = visit.nextLine {
+                markDiverTapTipMoot(state: &state)
                 state.diverVisit?.line = next
                 state.diverVisit?.nextLine = nil
                 guard visit.isDepartureScheduled else { return .none }
                 return scheduleDiverDeparture(state: &state)
             }
+            // The tour's next talk after the tap tip, in place: the sound offer.
+            if state.isDiverSoundOfferDue { return beginDiverVisit(.soundOffer, state: &state) }
+            markDiverTapTipMoot(state: &state)
             let line = pickDiverLine(.tapped, state: &state)
             state.diverVisit?.line = line
             // The wait before it leaves starts over for the new line, where one was running.
@@ -573,15 +619,34 @@ extension TankFeature {
             if visit.phase == .arriving { return .none }
             return scheduleDiverDeparture(state: &state)
 
+        case .diverSoundTurnedOn, .diverSoundDeclined:
+            guard let visit = state.diverVisit, visit.phase != .leaving, visit.asksAboutSound else {
+                return .none
+            }
+            let turnedOn: Bool
+            if case .diverSoundTurnedOn = action { turnedOn = true } else { turnedOn = false }
+            // Answered for good, either way. Sound is the same switch Settings' Sound section
+            // flips; the tank's view hears the change and starts the water's loop.
+            state.$diverSoundOfferAnswered.withLock { $0 = true }
+            if turnedOn { state.$soundEnabled.withLock { $0 = true } }
+            // The buddy's answer says where the switch is, and an owed widget offer waits for the
+            // next look rather than following one question with another.
+            state.diverWidgetOfferWaitsForNextLook = true
+            state.diverVisit?.line = turnedOn ? .soundTurnedOn : .soundDeclined
+            if visit.phase == .arriving { return .none }
+            return scheduleDiverDeparture(state: &state)
+
         default:
             return .none
         }
     }
 
-    /// A reader who has tapped the diver knows a tap says more, so the tip is never said.
+    /// A reader who has tapped the diver knows a tap says more, so the tip is never said. The
+    /// tour carries on as after the tip: the sound offer waits for the next talk.
     private func markDiverTapTipMoot(state: inout State) {
         guard !state.diverTapTipSaid else { return }
         state.$diverTapTipSaid.withLock { $0 = true }
+        state.diverSoundOfferWaitsForNextTalk = true
     }
 
     /// The buddy's next line for `moment`, picked against its history, which is written back
@@ -692,7 +757,9 @@ struct TankDiverVisitAnchor: View {
                             reduceMotion: store.reduceMotion,
                             onTap: { store.send(.diverTapped) },
                             onShowWidgetGuide: { store.send(.diverWidgetGuideTapped) },
-                            onDeclineWidgetGuide: { store.send(.diverWidgetGuideDeclined) }
+                            onDeclineWidgetGuide: { store.send(.diverWidgetGuideDeclined) },
+                            onTurnOnSound: { store.send(.diverSoundTurnedOn) },
+                            onDeclineSound: { store.send(.diverSoundDeclined) }
                         )
                         // Into the chrome's side margin: the canvas's empty trailing side
                         // reaches past the panel's edge, so the diver stands nearer the screen's.
@@ -721,11 +788,12 @@ struct TankDiverVisitAnchor: View {
 /// where the creature scenes are switched off (the snapshot suites), its line whole.
 ///
 /// **The widget offer** draws two buttons under its line, "Show me how" (accent-tinted, as every
-/// forward control is) and "Not now", which take the line's column and come in with it.
+/// forward control is) and "Not now", which take the line's column and come in with it. **The
+/// sound offer** draws "Turn on sound" and "Not now" the same way.
 ///
 /// **VoiceOver:** one button, "Pixfin, your diving buddy", whose value is the line while there is
 /// one; activating it asks for another line. The line is announced when a visit starts and when a
-/// tap changes it. The widget offer's two buttons are elements of their own after it.
+/// tap changes it. An offer's two buttons are elements of their own after it.
 struct TankDiverVisitView: View {
 
     /// The visit under way, or nil while the diver rests.
@@ -744,6 +812,10 @@ struct TankDiverVisitView: View {
     var onShowWidgetGuide: () -> Void = {}
     /// The widget offer's "Not now".
     var onDeclineWidgetGuide: () -> Void = {}
+    /// The sound offer's "Turn on sound".
+    var onTurnOnSound: () -> Void = {}
+    /// The sound offer's "Not now".
+    var onDeclineSound: () -> Void = {}
 
     @Environment(\.pixfinCreatureScenesEnabled) private var scenesEnabled
     @Environment(\.locale) private var locale
@@ -795,6 +867,9 @@ struct TankDiverVisitView: View {
                     if visit.asksAboutWidgetGuide {
                         widgetGuideButtons
                             .transition(.opacity)
+                    } else if visit.asksAboutSound {
+                        soundButtons
+                            .transition(.opacity)
                     }
                 }
                 // Clear of the creature above and the panel below, so a line long enough to fill
@@ -815,7 +890,7 @@ struct TankDiverVisitView: View {
                 .opacity(talking ? 1 : 0)
                 // The offer's buttons take no touch while the line is fading.
                 .allowsHitTesting(talking)
-                .animation(.easeInOut(duration: 0.25), value: visit.asksAboutWidgetGuide)
+                .animation(.easeInOut(duration: 0.25), value: visit.hasButtons)
                 .animation(animates ? .easeIn(duration: 0.3) : nil, value: talking)
                 .transition(.opacity)
             }
@@ -890,6 +965,26 @@ struct TankDiverVisitView: View {
             .accessibilityIdentifier(AccessibilityID.Tank.diverWidgetGuideNotNow)
         }
         // The line's column stops growing at the first accessibility size; so do its buttons.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+    }
+
+    /// The sound offer's answers, drawn like the widget offer's: the forward one first.
+    private var soundButtons: some View {
+        VStack(spacing: 8) {
+            Button(action: onTurnOnSound) {
+                Text("Tank.Diver.Sound.TurnOn", bundle: .module)
+            }
+            .glassButtonStyle(tint: .accentColor)
+            .contentShape(Capsule())
+            .accessibilityIdentifier(AccessibilityID.Tank.diverSoundTurnOn)
+
+            Button(action: onDeclineSound) {
+                Text("Tank.Diver.Sound.NotNow", bundle: .module)
+            }
+            .glassButtonStyle()
+            .contentShape(Capsule())
+            .accessibilityIdentifier(AccessibilityID.Tank.diverSoundNotNow)
+        }
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 

@@ -362,6 +362,12 @@ extension SharedReaderKey where Self == AppStorageKey<Bool>.Default {
     public static var diverTapTipSaid: Self {
         Self[.appStorage("diverTapTipSaid"), default: false]
     }
+
+    /// Whether the reader has answered the diving buddy's sound offer, the onboarding tour's
+    /// step after the tap tip. Persisted so it is asked once.
+    public static var diverSoundOfferAnswered: Self {
+        Self[.appStorage("diverSoundOfferAnswered"), default: false]
+    }
 }
 
 // Identical in both configs (no DEBUG/#else split): the tour's answers record one

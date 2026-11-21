@@ -55,6 +55,15 @@ public enum DiverLine: Hashable, Sendable {
     /// "Psst! Tap me any time and I'll tell you more." A tap on the resting diver is a visit
     /// with another line, and nothing else on the tank says so.
     case tapTip
+    /// The onboarding tour's step after the tap tip, to the reader: "Want to hear the water? I
+    /// can turn the sound on." The tank draws two buttons under it.
+    case soundOffer
+    /// The reader turned sound on from the offer: "Sound on! You can switch it off any time in
+    /// Settings."
+    case soundTurnedOn
+    /// The reader said "Not now" to the offer: "No problem! You can turn the sound on any time
+    /// in Settings."
+    case soundDeclined
     /// The tank visit's daily announcement, said before its hello, to the reader: "Day {day}
     /// with {name}! Stage: {stage}.", `name` being the companion's and `stage` the display name of
     /// the growth stage it is drawn at, already localized. The tank shows neither anywhere else.
@@ -95,6 +104,12 @@ public enum DiverLine: Hashable, Sendable {
             Self.localized("No problem! The how-to is in Settings whenever you want it.", locale: locale)
         case .tapTip:
             Self.localized("Psst! Tap me any time and I’ll tell you more.", locale: locale)
+        case .soundOffer:
+            Self.localized("Want to hear the water? I can turn the sound on.", locale: locale)
+        case .soundTurnedOn:
+            Self.localized("Sound on! You can switch it off any time in Settings.", locale: locale)
+        case .soundDeclined:
+            Self.localized("No problem! You can turn the sound on any time in Settings.", locale: locale)
         case let .dayAndStage(day, name, stage):
             Self.localized(
                 "Day \(day) with \(Self.highlight(name))! Stage: \(Self.highlight(stage)).",

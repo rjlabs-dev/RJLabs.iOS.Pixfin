@@ -155,6 +155,12 @@ struct DiverAppearanceTests {
             == "No problem! The how-to is in Settings whenever you want it.")
         #expect(String(DiverLine.tapTip.text(locale: english).characters)
             == "Psst! Tap me any time and I’ll tell you more.")
+        #expect(String(DiverLine.soundOffer.text(locale: english).characters)
+            == "Want to hear the water? I can turn the sound on.")
+        #expect(String(DiverLine.soundTurnedOn.text(locale: english).characters)
+            == "Sound on! You can switch it off any time in Settings.")
+        #expect(String(DiverLine.soundDeclined.text(locale: english).characters)
+            == "No problem! You can turn the sound on any time in Settings.")
         #expect(String(DiverLine.dayAndStage(day: 3, name: "Pip", stage: "Fry").text(locale: english).characters)
             == "Day 3 with Pip! Stage: Fry.")
     }

@@ -141,8 +141,10 @@ when there is no tank), **Progress**, **Gallery**, **Settings**.
   skips ahead), a reveal line whenever the tank comes back into view with the app open (tab switch, sheet closed;
   `revealed`), goal met (high five on the loop),
   stage-up (one visit per run), completed (stays), a once-ever tap tip ending the first hello
-  ("Psst! Tap me any time…", `diverTapTipSaid`), and the tour's widget offer after a hello
-  (on the next look after the tip; Show me how / Not now buttons; the how-to never opens on its own). Any visit with buttons
+  ("Psst! Tap me any time…", `diverTapTipSaid`), the tour's sound offer in place of its next
+  line after the tip (tap, reveal or after a hello; Turn on sound / Not now, then where Settings
+  keeps the switch; asked once, `diverSoundOfferAnswered`), and the tour's widget offer after a hello
+  (on the next look after the sound offer; Show me how / Not now buttons; the how-to never opens on its own). Any visit with buttons
   fades the steps panel for them; the diver stays put. Never delays anything;
   `diver_*` events carry `moment`, never the line.
 - **§3.8 Themes:** order Freshwater · Amazon River · Tropical Reef · Satoyama · Deep Sea

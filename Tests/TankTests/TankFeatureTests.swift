@@ -4301,6 +4301,9 @@ extension TankFeatureTests {
         // Whether the buddy has said its tap tip. Said by default, so a hello's visit leaves
         // after its line in every test that is not about the tip; the tip's tests pass `false`.
         diverTapTipSaid: Bool = true,
+        // Whether the reader has answered the buddy's sound offer. Answered by default, so the
+        // offer stays out of every test that is not about it; the offer's tests pass `false`.
+        diverSoundOfferAnswered: Bool = true,
         now: Date = fixedNow,
         // Overrides `now` entirely, for the one thing a fixed instant cannot express: a
         // clock that MOVES. The day-scoped chrome's refresh reports a boundary only when
@@ -4358,7 +4361,8 @@ extension TankFeatureTests {
             onboardingProfile: Shared(value: onboardingProfile),
             diverLineHistory: diverLineHistoryShared ?? Shared(value: diverLineHistory),
             diverHelloOwed: diverHelloOwed,
-            diverTapTipSaid: Shared(value: diverTapTipSaid)
+            diverTapTipSaid: Shared(value: diverTapTipSaid),
+            diverSoundOfferAnswered: Shared(value: diverSoundOfferAnswered)
         )
         configureState(&initialState)
         // A store starts mid-session: a tank already in view has been seen, so only a test's own
@@ -5112,6 +5116,246 @@ extension TankFeatureTests {
         await store.send(.diverTapped)
         #expect(store.state.diverVisit?.moment == .tapped)
         #expect(store.state.diverTapTipSaid)
+        await store.skipInFlightEffects()
+        await store.finish()
+    }
+
+    // MARK: The sound offer
+
+    /// The tour's step after the tip: the next tap on the resting diver is answered with the sound
+    /// offer, which stays until a button answers it. "Turn on sound" switches sound on, the buddy
+    /// says Settings keeps the switch, and it leaves once that is read; the offer is never made
+    /// again.
+    @Test("after the tip a tap brings the sound offer, and Turn on sound switches sound on")
+    func tapAfterTheTipBringsTheSoundOffer() async throws {
+        let recorder = RecordingAnalyticsProvider()
+        let clock = TestClock()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            diverSoundOfferAnswered: false,
+            healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 1_000)),
+            continuousClock: clock,
+            recorder: recorder,
+            configureState: { state in
+                _ = state.reduce(canReadSteps: true)
+                state.isSceneVisible = true
+            }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.diverTapped)
+        let visit = try #require(store.state.diverVisit)
+        #expect(visit.moment == .soundOffer)
+        #expect(visit.line == .soundOffer)
+        #expect(visit.asksAboutSound)
+        #expect(visit.hasButtons)
+        #expect(store.state.diverHidesStepsPanel)
+        await store.receive(\.diverVisitShown)
+        await clock.advance(by: TankFeature.diverArrival)
+        await store.receive(\.diverArrived)
+        await clock.advance(by: .seconds(60))
+        #expect(store.state.diverVisit?.asksAboutSound == true, "the question stays until it is answered")
+
+        await store.send(.diverTapped)
+        #expect(store.state.diverVisit?.line == .soundOffer, "a tap keeps the question")
+
+        await store.send(.diverSoundTurnedOn)
+        #expect(store.state.soundEnabled)
+        #expect(store.state.diverSoundOfferAnswered)
+        #expect(store.state.diverVisit?.line == .soundTurnedOn)
+        #expect(store.state.diverVisit?.hasButtons == false)
+        #expect(store.state.diverVisit?.isDepartureScheduled == true)
+        await clock.advance(by: Self.diverReadingWait(.soundTurnedOn))
+        await store.receive(\.diverDepartureDue)
+        await clock.advance(by: TankFeature.diverDeparture)
+        await store.receive(\.diverLeft)
+        #expect(store.state.diverVisit == nil)
+
+        await store.send(.diverTapped)
+        #expect(store.state.diverVisit?.moment == .tapped, "asked once")
+        await store.skipInFlightEffects()
+        await store.finish()
+
+        #expect(await Self.tracked(.diverSoundTurnedOn, in: recorder) == [
+            .track(.init(id: .diverSoundTurnedOn, properties: Self.diverPayload("sound_offer"))),
+        ])
+        #expect(await Self.tracked(.diverLineTapped, in: recorder) == [
+            .track(.init(id: .diverLineTapped, properties: Self.diverPayload("sound_offer"))),
+            .track(.init(id: .diverLineTapped, properties: Self.diverPayload("tapped"))),
+        ])
+    }
+
+    /// The tank coming back into view after the tip is the buddy's next talk too: the reveal's
+    /// line is the sound offer. "Not now" leaves sound off and the buddy says where Settings
+    /// keeps the switch.
+    @Test("after the tip a reveal brings the sound offer, and Not now leaves sound off")
+    func revealAfterTheTipBringsTheSoundOffer() async throws {
+        let recorder = RecordingAnalyticsProvider()
+        let clock = TestClock()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            diverSoundOfferAnswered: false,
+            healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 1_000)),
+            continuousClock: clock,
+            recorder: recorder,
+            configureState: { state in
+                _ = state.reduce(canReadSteps: true)
+                state.isSceneVisible = true
+                state.showsForecast = true
+            }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.forecastClosed)
+        #expect(store.state.diverVisit?.moment == .soundOffer)
+        await store.receive(\.diverVisitShown)
+        await clock.advance(by: TankFeature.diverArrival)
+        await store.receive(\.diverArrived)
+
+        await store.send(.diverSoundDeclined)
+        #expect(!store.state.soundEnabled)
+        #expect(store.state.diverSoundOfferAnswered)
+        #expect(store.state.diverVisit?.line == .soundDeclined)
+        await clock.advance(by: Self.diverReadingWait(.soundDeclined))
+        await store.receive(\.diverDepartureDue)
+        await clock.advance(by: TankFeature.diverDeparture)
+        await store.receive(\.diverLeft)
+        #expect(store.state.diverVisit == nil)
+        await store.skipInFlightEffects()
+        await store.finish()
+
+        #expect(await Self.tracked(.diverVisitShown, in: recorder) == [
+            .track(.init(id: .diverVisitShown, properties: Self.diverPayload("sound_offer"))),
+        ])
+        #expect(await Self.tracked(.diverSoundDeclined, in: recorder) == [
+            .track(.init(id: .diverSoundDeclined, properties: Self.diverPayload("sound_offer"))),
+        ])
+    }
+
+    /// The tip is the first visit's last word: the sound offer does not follow it in the same
+    /// visit, but the buddy's next talk, a tap once it has gone, brings it.
+    @Test("the sound offer waits for the talk after the tip's visit")
+    func soundOfferWaitsForTheTalkAfterTheTip() async throws {
+        let clock = TestClock()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            diverHelloOwed: true,
+            diverTapTipSaid: false,
+            diverSoundOfferAnswered: false,
+            healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 1_000)),
+            continuousClock: clock,
+            configureState: { _ = $0.reduce(canReadSteps: true) }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.sceneVisibilityChanged(true))
+        await clock.advance(by: TankFeature.diverArrival)
+        await store.receive(\.diverArrived)
+        let hello = try await Self.readHelloAnnouncement(store, clock: clock)
+        await clock.advance(by: Self.diverReadingWait(hello))
+        await store.receive(\.diverDepartureDue)
+        #expect(store.state.diverVisit?.line == .tapTip)
+        await clock.advance(by: Self.diverReadingWait(.tapTip))
+        await store.receive(\.diverDepartureDue)
+        #expect(store.state.diverVisit?.phase == .leaving, "the offer does not follow the tip")
+        await clock.advance(by: TankFeature.diverDeparture)
+        await store.receive(\.diverLeft)
+        #expect(store.state.diverVisit == nil)
+
+        await store.send(.diverTapped)
+        #expect(store.state.diverVisit?.moment == .soundOffer, "the next talk brings it")
+        await store.skipInFlightEffects()
+        await store.finish()
+    }
+
+    /// The tour's later hellos carry the offer too: once a hello's line has been read, the offer
+    /// follows it in place.
+    @Test("the sound offer follows a hello's line in place")
+    func soundOfferFollowsAHello() async throws {
+        let clock = TestClock()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            diverHelloOwed: true,
+            diverSoundOfferAnswered: false,
+            healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 1_000)),
+            continuousClock: clock,
+            configureState: { _ = $0.reduce(canReadSteps: true) }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.sceneVisibilityChanged(true))
+        let visit = try #require(store.state.diverVisit)
+        #expect(visit.moment == .hello, "the hello comes first")
+        await clock.advance(by: TankFeature.diverArrival)
+        await store.receive(\.diverArrived)
+        let hello = try await Self.readHelloAnnouncement(store, clock: clock)
+        await clock.advance(by: Self.diverReadingWait(hello))
+        await store.receive(\.diverDepartureDue)
+        #expect(store.state.diverVisit?.id == visit.id, "the same visit")
+        #expect(store.state.diverVisit?.moment == .soundOffer)
+        #expect(store.state.diverVisit?.asksAboutSound == true)
+        await store.skipInFlightEffects()
+        await store.finish()
+    }
+
+    /// Sound already on, there is nothing to offer: a tap says a line.
+    @Test("no sound offer while sound is on")
+    func noSoundOfferWhileSoundIsOn() async {
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            soundEnabled: true,
+            diverSoundOfferAnswered: false,
+            healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 1_000)),
+            continuousClock: TestClock(),
+            configureState: { state in
+                _ = state.reduce(canReadSteps: true)
+                state.isSceneVisible = true
+            }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.diverTapped)
+        #expect(store.state.diverVisit?.moment == .tapped)
+        await store.skipInFlightEffects()
+        await store.finish()
+    }
+
+    /// The sound offer is the tour's step before the widget offer: an owed widget offer waits
+    /// while the sound offer is owed, and once it is answered, for the next look.
+    @Test("the widget offer waits for the sound offer, then for the next look")
+    func widgetOfferWaitsForTheSoundOffer() async throws {
+        let clock = TestClock()
+        let guide = try #require(WidgetGuide(placements: [.homeScreen]))
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            diverSoundOfferAnswered: false,
+            healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 1_000)),
+            continuousClock: clock,
+            configureState: { state in
+                _ = state.reduce(canReadSteps: true)
+                state.reduce(widgetGuideOwed: guide)
+                state.isSceneVisible = true
+                state.showsForecast = true
+            }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.forecastClosed)
+        #expect(store.state.diverVisit?.moment == .soundOffer, "the sound offer first")
+        await clock.advance(by: TankFeature.diverArrival)
+        await store.receive(\.diverArrived)
+        await store.send(.diverSoundDeclined)
+        await clock.advance(by: Self.diverReadingWait(.soundDeclined))
+        await store.receive(\.diverDepartureDue)
+        #expect(store.state.diverVisit?.phase == .leaving, "no question follows the answer")
+        await clock.advance(by: TankFeature.diverDeparture)
+        await store.receive(\.diverLeft)
+        #expect(store.state.diverVisit == nil)
+        #expect(store.state.widgetGuideOwed == guide, "still owed")
+
+        await store.send(.sceneVisibilityChanged(false))
+        await store.send(.sceneVisibilityChanged(true))
+        #expect(store.state.diverVisit?.moment == .widgetSuggestion, "the next look brings the widget offer")
         await store.skipInFlightEffects()
         await store.finish()
     }

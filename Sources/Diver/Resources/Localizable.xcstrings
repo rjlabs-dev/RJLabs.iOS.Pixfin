@@ -12601,6 +12601,96 @@
         }
       }
     },
+    "No problem! You can turn the sound on any time in Settings." : {
+      "comment" : "The diving buddy, Pixfin, after the reader tapped 'Not now' under its offer to turn the tank's sound on: Pixfin's own Settings tab has the switch (its Sound section). Use the tab's name. Friendly, never a reproach. Then it ducks away. Said to the reader. Pixfin is the diving buddy's own name: never translated, and nothing may agree with it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Problem! Den Ton kannst du jederzeit in den Einstellungen einschalten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No problem! You can turn the sound on any time in Settings."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No problem! You can turn the sound on any time in Settings."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No problem! You can turn the sound on any time in Settings."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No problem! You can turn the sound on any time in Settings."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No problem! You can turn the sound on any time in Settings."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Sin problema! Puedes activar el sonido cuando quieras en Ajustes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas de souci ! Tu peux activer le son quand tu veux dans Réglages."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas de souci! Tu peux activer le son quand tu veux dans Réglages."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun problema! Puoi attivare i suoni quando vuoi in Impostazioni."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大丈夫！サウンドは設定からいつでもオンにできるよ。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem problema! Você pode ligar o som quando quiser em Ajustes."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没问题！随时可以在设置里打开声音。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒問題！隨時可以在設定裡打開聲音。"
+          }
+        }
+      }
+    },
     "Pixfin says: %@" : {
       "comment" : "VoiceOver only: read for the line the cartoon diving buddy, Pixfin, says beside it on screen. %@ is the whole line, already translated. Pixfin is the buddy's own name: never translated, and nothing may agree with it.",
       "extractionState" : "manual",
@@ -12867,6 +12957,186 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "準備好和 %@ 一起走路了嗎？按住按鈕看看！"
+          }
+        }
+      }
+    },
+    "Sound on! You can switch it off any time in Settings." : {
+      "comment" : "The diving buddy, Pixfin, after the reader tapped 'Turn on sound' under its offer: the sound is now on, and Pixfin's own Settings tab has the switch (its Sound section). Use the tab's name. Then it ducks away. Said to the reader. Pixfin is the diving buddy's own name: never translated, and nothing may agree with it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton ist an! Du kannst ihn jederzeit in den Einstellungen ausschalten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sound on! You can switch it off any time in Settings."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sound on! You can switch it off any time in Settings."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sound on! You can switch it off any time in Settings."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sound on! You can switch it off any time in Settings."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sound on! You can switch it off any time in Settings."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Sonido activado! Puedes desactivarlo cuando quieras en Ajustes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son activé ! Tu peux le couper quand tu veux dans Réglages."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son activé! Tu peux le couper quand tu veux dans Réglages."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suoni attivi! Puoi disattivarli quando vuoi in Impostazioni."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サウンドをオンにしたよ！設定からいつでもオフにできるよ。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Som ligado! Você pode desligar quando quiser em Ajustes."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "声音已打开！随时可以在设置里关掉。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "聲音已打開！隨時可以在設定裡關掉。"
+          }
+        }
+      }
+    },
+    "Want to hear the water? I can turn the sound on." : {
+      "comment" : "The diving buddy, Pixfin, on the reader's tank, the next time it speaks after its tap tip: it asks whether the reader wants the tank's ambient sound (the water's soundscape) on. Two buttons under it: 'Turn on sound' and 'Not now'. Said to the reader, friendly and short. Pixfin is the diving buddy's own name: never translated, and nothing may agree with it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Willst du das Wasser hören? Ich kann den Ton einschalten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Want to hear the water? I can turn the sound on."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Want to hear the water? I can turn the sound on."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Want to hear the water? I can turn the sound on."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Want to hear the water? I can turn the sound on."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Want to hear the water? I can turn the sound on."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Quieres oír el agua? Puedo activar el sonido."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu veux entendre l’eau ? Je peux activer le son."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu veux entendre l’eau? Je peux activer le son."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuoi sentire l’acqua? Posso attivare i suoni."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水の音、聞いてみる？サウンドをオンにできるよ。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quer ouvir a água? Posso ligar o som."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "想听听水声吗？我可以帮你打开声音。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "想聽聽水聲嗎？我可以幫你打開聲音。"
           }
         }
       }
