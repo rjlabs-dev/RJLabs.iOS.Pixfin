@@ -887,7 +887,7 @@ struct AppFeatureTests {
         let recorder = RecordingAnalyticsProvider()
         let store = Self.makeStore(recorder: recorder, configure: { state in
             Self.seedActiveTank(&state)
-            Self.seedTodaysDiverHello(&state)
+            Self.seedDiverHelloSaid(&state)
             // The tank tab on screen in the foreground, as it is when the launch probe lands.
             state.tank.tank.isSceneVisible = true
         })
@@ -910,7 +910,7 @@ struct AppFeatureTests {
         let recorder = RecordingAnalyticsProvider()
         let store = Self.makeStore(recorder: recorder, configure: { state in
             Self.seedActiveTank(&state)
-            Self.seedTodaysDiverHello(&state)
+            Self.seedDiverHelloSaid(&state)
             state.tank.tank.isSceneVisible = false
         })
 
@@ -921,8 +921,14 @@ struct AppFeatureTests {
         ])
 
         await store.send(.tabAppeared(.tank))
+        // The tank coming back into view also brings the diving buddy's line for it, which is
+        // the tank's own business, pinned in `TankFeatureTests`: left out of the count here.
+        await store.skipInFlightEffects()
         await store.finish()
-        let commands = await recorder.commands
+        let commands = await recorder.commands.filter { command in
+            guard case let .track(event) = command else { return true }
+            return event.id != .diverVisitShown
+        }
         let trackedIDs = commands.compactMap { command -> AnalyticsEventId? in
             guard case let .track(event) = command else { return nil }
             return event.id
@@ -932,12 +938,13 @@ struct AppFeatureTests {
     }
 
     /// The diving buddy's hello is the tank's own business, pinned in `TankFeatureTests`. The
-    /// connect prompt's cases above say it was already said today, so a denied answer on a tank
-    /// in view - which now brings the buddy's hello about the missing steps - adds no visit of
-    /// its own to the events they count, nor a rise still waiting on this suite's test clock.
-    private static func seedTodaysDiverHello(_ state: inout AppFeature.State) {
-        let today = DayKey(tankStart.addingTimeInterval(3600)).compactValue
-        state.tank.tank.$diverHelloDay.withLock { $0 = today }
+    /// connect prompt's cases above say it was already said, on the tank as it is seeded, so a
+    /// denied answer on a tank in view - which would bring the buddy's hello about the missing
+    /// steps - adds no visit of its own to the events they count, nor a rise still waiting on
+    /// this suite's test clock.
+    private static func seedDiverHelloSaid(_ state: inout AppFeature.State) {
+        state.tank.tank.diverHelloOwed = false
+        state.tank.tank.diverTankWasInView = true
     }
 
     /// The access answer reaches the tank through the app root, as a push rather than a tank

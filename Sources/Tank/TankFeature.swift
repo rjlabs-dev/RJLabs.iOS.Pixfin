@@ -104,10 +104,19 @@ public struct TankFeature {
         /// taps. Written with every line it picks, so a relaunch carries on where it was.
         @Shared var diverLineHistory: DiverLineHistory
 
-        /// The last day the diving buddy said hello, as `DayKey.compactValue`. What keeps the
-        /// hello to the first look of each day across relaunches; a met goal's visit writes it
-        /// too, since that visit takes the hello's place.
-        @Shared var diverHelloDay: Int
+        /// The diving buddy owes its hello: the progress update and a line after it. Owed at
+        /// every launch and on every return from the background, and paid on the first look at
+        /// a running tank after it; a met goal's high five pays it too, taking its place.
+        var diverHelloOwed: Bool
+
+        /// The tank has come into view with the app already open (a tab switch back, a sheet or
+        /// cover gone) and the buddy owes it a line. Dropped when the tank goes out of view
+        /// again, and paid by any visit that begins.
+        var diverRevealOwed = false
+
+        /// Whether the tank was in view at the last check, so a reveal is told from a tank that
+        /// stayed in view.
+        var diverTankWasInView = false
 
         /// Whether the diving buddy has said its tap tip, or the reader has tapped it already,
         /// which makes the tip moot. Said once, after the first hello or goal's line.
@@ -623,7 +632,7 @@ public struct TankFeature {
                 .onboardingProfile
             ),
             diverLineHistory: Shared<DiverLineHistory> = Shared(wrappedValue: .fresh, .diverLineHistory),
-            diverHelloDay: Shared<Int> = Shared(wrappedValue: 0, .diverHelloDay),
+            diverHelloOwed: Bool = true,
             diverTapTipSaid: Shared<Bool> = Shared(wrappedValue: false, .diverTapTipSaid)
         ) {
             self._currentTank = currentTank
@@ -640,7 +649,7 @@ public struct TankFeature {
             self._dailyWalkCheeredDay = dailyWalkCheeredDay
             self._onboardingProfile = onboardingProfile
             self._diverLineHistory = diverLineHistory
-            self._diverHelloDay = diverHelloDay
+            self.diverHelloOwed = diverHelloOwed
             self._diverTapTipSaid = diverTapTipSaid
             // Progression shares the same two slices, so the bar and the creature's
             // stage derive from exactly what this feature reads.
@@ -1217,8 +1226,9 @@ public struct TankFeature {
             // on each of the ways a travel or a flourish can end.
             let cheer = self.cheerDailyWalkIfDue(state: &state)
             // The diving buddy, asked the cheer's way and after it: a met goal's visit rides on
-            // the cheer, and the day's hello waits for any other moment that is due.
-            // It also offers an owed widget how-to, after its hello.
+            // the cheer, and an owed hello waits for any other moment that is due. It also
+            // offers an owed widget how-to after its hello, and says a line for a tank that has
+            // just come into view.
             let diver = self.reconcileDiverVisit(state: &state)
             // The weather layer follows the sky, the sound switch and whether anybody is
             // looking, all of which several actions move; asked here, it needs none of them.
@@ -1566,6 +1576,8 @@ extension TankFeature {
             )
 
         case let .foregroundChanged(foreground):
+            // Back from the background: the diving buddy owes its hello again.
+            if foreground && !state.isForeground { state.diverHelloOwed = true }
             state.isForeground = foreground
             // The first activation settles an owed launch report: the analytics map has
             // already delivered it off the pre-base flag, or left it to the reveal when a
@@ -2027,11 +2039,9 @@ extension TankFeature {
         if UITestLaunchArgument.screenshotPose.isEnabled { return .none }
         #endif
         state.$dailyWalkCheeredDay.withLock { $0 = walk.day.compactValue }
-        // The diving buddy comes in for a high five as the loop starts. Its visit is the day's
-        // hello as well, so no hello follows it today; one already on screen turns into it.
-        if state.diverHelloDay != walk.day.compactValue {
-            state.$diverHelloDay.withLock { $0 = walk.day.compactValue }
-        }
+        // The diving buddy comes in for a high five as the loop starts. Its visit pays an owed
+        // hello as well, so no hello follows it; one already on screen turns into it.
+        state.diverHelloOwed = false
         let diver = beginDiverVisit(.goalMet, state: &state)
         return .merge(
             .send(.simulation(.dailyWalkMet)),

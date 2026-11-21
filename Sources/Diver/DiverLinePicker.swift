@@ -3,7 +3,8 @@ import Models
 
 /// When the diver speaks.
 public enum DiverMoment: Hashable, Sendable {
-    /// The day's first visit.
+    /// The first visit after a launch or a return from the background, after its progress
+    /// update.
     case hello
     /// Today's walk goal is met.
     case goalMet
@@ -13,7 +14,7 @@ public enum DiverMoment: Hashable, Sendable {
     case completed
     /// The reader tapped the diver.
     case tapped
-    /// The reader called the diver in.
+    /// The reader called the diver in, or the tank came into view with the app already open.
     case called
 }
 

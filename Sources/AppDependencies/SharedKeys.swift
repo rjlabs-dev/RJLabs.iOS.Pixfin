@@ -354,17 +354,6 @@ extension SharedReaderKey where Self == FileStorageKey<DiverLineHistory>.Default
     }
 }
 
-extension SharedReaderKey where Self == AppStorageKey<Int>.Default {
-
-    /// The last day the diving buddy said hello on the tank, as `DayKey.compactValue`
-    /// (`20261120`); `0` when it never has. Persisted so the hello is the first look of the
-    /// day's and not every relaunch's. A met goal's visit writes it too, since that visit
-    /// takes the day's hello's place.
-    public static var diverHelloDay: Self {
-        Self[.appStorage("diverHelloDay"), default: 0]
-    }
-}
-
 extension SharedReaderKey where Self == AppStorageKey<Bool>.Default {
 
     /// Whether the diving buddy has told the reader that a tap on it says another line, or the

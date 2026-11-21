@@ -19,7 +19,8 @@ extension TankFeature {
 
         /// What the buddy came for.
         enum Moment: String, Equatable, Sendable {
-            /// The first look of the day at a running tank.
+            /// The first look at a running tank after a launch or a return from the background:
+            /// the progress update, then a line.
             case hello
             /// Today's walking goal met, with the creature's loop-the-loop.
             case goalMet = "goal_met"
@@ -33,10 +34,13 @@ extension TankFeature {
             case widgetSuggestion = "widget_suggestion"
             /// A tap on the resting diver, between visits: another line, which goes like a hello's.
             case tapped
+            /// The tank coming into view with the app already open - a tab switch back, a sheet
+            /// or cover gone - with nothing else to say: one line, which goes like a hello's.
+            case revealed
 
             var pose: DiverPose {
                 switch self {
-                case .hello, .stageUp, .widgetSuggestion, .tapped: .wave
+                case .hello, .stageUp, .widgetSuggestion, .tapped, .revealed: .wave
                 // An arm up and across, ready for the high five the loop ends on.
                 case .goalMet: .highFive
                 case .completed: .raised
@@ -45,7 +49,7 @@ extension TankFeature {
 
             var expression: DiverExpression {
                 switch self {
-                case .hello, .goalMet, .widgetSuggestion, .tapped: .happy
+                case .hello, .goalMet, .widgetSuggestion, .tapped, .revealed: .happy
                 case .stageUp: .amazed
                 case .completed: .cheering
                 }
@@ -184,7 +188,7 @@ extension TankFeature.State {
             && simulation.activeStageTransition == nil
     }
 
-    /// Whether today's met goal is still to be cheered, which the day's hello waits for so the
+    /// Whether today's met goal is still to be cheered, which an owed hello waits for so the
     /// goal's visit can take its place.
     func isDailyWalkCheerDue(today: DayKey) -> Bool {
         guard let walk = dailyWalk else { return false }
@@ -202,14 +206,16 @@ extension TankFeature {
     /// In order: a visit nobody can see any more goes (a tank out of sight, a different tank, a
     /// completed tank's visit once a new tank has started); a completed tank gets its visit;
     /// a stage-up in sight gets one, or keeps the one already there from leaving; a stage-up's
-    /// visit starts its wait to leave once the stage-ups are over; and otherwise the day's
-    /// hello, on the first look of the day with nothing else going on, or the offer of the
-    /// widget how-to while one is owed. The offer usually follows the hello in place, when the
-    /// hello's line has been read (`diverDepartureDue`); it rises on its own on a later look,
-    /// the hello said, until it is answered. After the tap tip it waits for that later look.
+    /// visit starts its wait to leave once the stage-ups are over; and otherwise an owed hello,
+    /// on the first look after a launch or a return from the background with nothing else going
+    /// on, the offer of the widget how-to while one is owed, or a line for a tank that has just
+    /// come into view. The offer usually follows the hello in place, when the hello's line has
+    /// been read (`diverDepartureDue`); it rises on its own on a later look, the hello said,
+    /// until it is answered. After the tap tip it waits for that later look.
     func reconcileDiverVisit(state: inout State) -> Effect<Action> {
         // Nobody looking: the next look has come for a widget offer the tap tip held back.
         if !state.canAnimateScene { state.diverWidgetOfferWaitsForNextLook = false }
+        noteDiverTankInView(state: &state)
         if let visit = state.diverVisit,
            visit.tankID != state.currentTank?.id
             || !state.canAnimateScene
@@ -255,30 +261,56 @@ extension TankFeature {
         }
 
         let hello = sayDiverHelloIfDue(state: &state)
-        guard state.diverVisit == nil, state.isDiverWidgetSuggestionDue else { return hello }
-        return beginDiverVisit(.widgetSuggestion, state: &state)
+        guard state.diverVisit == nil else { return hello }
+        if state.isDiverWidgetSuggestionDue {
+            return beginDiverVisit(.widgetSuggestion, state: &state)
+        }
+        return sayDiverRevealLineIfDue(state: &state)
     }
 
-    /// The day's hello: the first look of the day at a running tank, with nothing else going
-    /// on - no travel, no reaction, no stage-up, and no met goal waiting to be cheered, whose
-    /// visit takes the hello's place.
+    /// Notes the tank coming into view or going out of it. Coming into view with the app
+    /// already open owes a line; a return from the background owes the hello instead, and a
+    /// visit still up has had its say on this look already.
+    private func noteDiverTankInView(state: inout State) {
+        let inView = state.canAnimateScene && state.isTankUncovered
+        guard inView != state.diverTankWasInView else { return }
+        state.diverTankWasInView = inView
+        guard inView else {
+            state.diverRevealOwed = false
+            return
+        }
+        let visitUp = state.diverVisit.map { $0.phase != .leaving } ?? false
+        if !state.diverHelloOwed, !visitUp {
+            state.diverRevealOwed = true
+        }
+    }
+
+    /// Whether the tank has nothing else going on for the buddy to speak over: no travel, no
+    /// reaction and no stage-up, on the visit's conditions.
+    private func isDiverQuietMomentDue(state: State) -> Bool {
+        state.canStartDiverVisit
+            && state.stepsBarTravel == nil
+            && !state.drawnTankLags
+            && state.pendingStageAdvances.isEmpty
+            && state.simulation.activeReaction == nil
+            && state.simulation.activeStageTransition == nil
+    }
+
+    /// The owed hello: the first look at a running tank after a launch or a return from the
+    /// background, with nothing else going on - no travel, no reaction, no stage-up, and no met
+    /// goal waiting to be cheered, whose visit takes the hello's place.
     private func sayDiverHelloIfDue(state: inout State) -> Effect<Action> {
-        guard
-            state.canStartDiverVisit,
-            state.stepsBarTravel == nil,
-            !state.drawnTankLags,
-            state.pendingStageAdvances.isEmpty,
-            state.simulation.activeReaction == nil,
-            state.simulation.activeStageTransition == nil
-        else { return .none }
+        guard state.diverHelloOwed, isDiverQuietMomentDue(state: state) else { return .none }
         // Read last, once everything cheaper has said yes.
-        let today = DayKey(now)
-        guard
-            state.diverHelloDay != today.compactValue,
-            !state.isDailyWalkCheerDue(today: today)
-        else { return .none }
-        state.$diverHelloDay.withLock { $0 = today.compactValue }
+        guard !state.isDailyWalkCheerDue(today: DayKey(now)) else { return .none }
+        state.diverHelloOwed = false
         return beginDiverVisit(.hello, state: &state)
+    }
+
+    /// The line owed to a tank that has just come into view, once nothing else is going on.
+    private func sayDiverRevealLineIfDue(state: inout State) -> Effect<Action> {
+        guard state.diverRevealOwed, isDiverQuietMomentDue(state: state) else { return .none }
+        return beginDiverVisit(.revealed, state: &state)
     }
 
     /// The hello's line: the story's next part, or - while the connect note is under the bar,
@@ -322,9 +354,12 @@ extension TankFeature {
         case .completed: pickDiverLine(.completed, state: &state)
         case .widgetSuggestion: .widgetSuggestion(name: tank.companionName)
         case .tapped: pickDiverLine(.tapped, state: &state)
+        case .revealed: pickDiverLine(.called, state: &state)
         }
-        // The day's hello opens on what day it is and the stage the creature is at, the one
-        // place the tank says either, and says its hello once that has been read.
+        // Whatever the buddy says now is its say on this look.
+        state.diverRevealOwed = false
+        // The hello opens on the progress - what day it is and the stage the creature is at, the
+        // one place the tank says either - and says its hello line once that has been read.
         var nextLine: DiverLine?
         if moment == .hello, let announcement = diverDayAndStageLine(state: state) {
             nextLine = line
@@ -338,10 +373,11 @@ extension TankFeature {
             visit.isDepartureScheduled = false
             state.diverVisit = visit
             let shown: Effect<Action> = .send(.diverVisitShown(visitID: visit.id))
-            // In place and talking already: a hello, a goal's or a tap's visit reads its new line
-            // and goes after it. A stage-up's waits for its stage-ups; a completed tank's and the
-            // widget offer stay.
-            guard visit.phase == .talking, moment == .hello || moment == .goalMet || moment == .tapped else {
+            // In place and talking already: a hello, a goal's, a tap's or a reveal's visit reads
+            // its new line and goes after it. A stage-up's waits for its stage-ups; a completed
+            // tank's and the widget offer stay.
+            let leavesAfterLine = moment == .hello || moment == .goalMet || moment == .tapped || moment == .revealed
+            guard visit.phase == .talking, leavesAfterLine else {
                 return .merge(shown, .cancel(id: CancelID.diverDeparture))
             }
             return .merge(shown, scheduleDiverDeparture(state: &state))

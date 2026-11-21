@@ -760,7 +760,8 @@ extension TankFeatureSnapshotTests {
             // Value-backed, like the walk: both are persisted slices, and a baseline that
             // depends on what the recording machine has on disk is not a baseline.
             diverLineHistory: Shared(value: .fresh),
-            diverHelloDay: Shared(value: 0)
+            diverHelloOwed: true,
+            diverTapTipSaid: Shared(value: true)
         )
         state.forecast = forecast
         state.diverVisit = diverVisit

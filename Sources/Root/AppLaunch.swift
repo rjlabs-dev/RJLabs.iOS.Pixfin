@@ -707,7 +707,6 @@ public enum AppLaunch {
         Shared(wrappedValue: 0, .dailyWalkGoal).withLock { $0 = 0 }
         Shared(wrappedValue: 0, .dailyWalkCheeredDay).withLock { $0 = 0 }
         Shared(wrappedValue: DiverLineHistory.fresh, .diverLineHistory).withLock { $0 = .fresh }
-        Shared(wrappedValue: 0, .diverHelloDay).withLock { $0 = 0 }
         Shared(wrappedValue: false, .diverTapTipSaid).withLock { $0 = false }
         // Reminders aren't in `SharedKeys.swift` — the key is defined inline in
         // `WalkRemindersFeature` as `.fileStorage(URL.walkReminders)`, which still points at

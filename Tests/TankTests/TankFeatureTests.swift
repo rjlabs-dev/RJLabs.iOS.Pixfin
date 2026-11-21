@@ -3833,7 +3833,7 @@ extension TankFeatureTests {
         let guide = try #require(WidgetGuide(placements: [.homeScreen, .lockScreen]))
         let store = Self.makeStore(
             currentTank: Self.activeTank(),
-            diverHelloDay: 0,
+            diverHelloOwed: true,
             healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 1_000)),
             continuousClock: clock,
             recorder: recorder,
@@ -3879,13 +3879,18 @@ extension TankFeatureTests {
         await store.receive(\.diverLeft)
         #expect(store.state.diverVisit == nil)
 
+        // The how-to closed, the tank is back in view: the buddy says a line for it, and the
+        // answered offer is not made again.
         await store.send(.binding(.set(\.widgetGuide, nil)))
-        #expect(store.state.diverVisit == nil, "answered, the offer is not made again")
+        #expect(store.state.diverVisit?.moment == .revealed, "answered, the offer is not made again")
+        await store.receive(\.diverVisitShown)
+        await store.skipInFlightEffects()
         await store.finish()
 
         #expect(await Self.tracked(.diverVisitShown, in: recorder) == [
             .track(.init(id: .diverVisitShown, properties: Self.diverPayload("hello"))),
             .track(.init(id: .diverVisitShown, properties: Self.diverPayload("widget_suggestion"))),
+            .track(.init(id: .diverVisitShown, properties: Self.diverPayload("revealed"))),
         ])
         #expect(await Self.tracked(.diverWidgetGuideOpened, in: recorder) == [
             .track(.init(id: .diverWidgetGuideOpened, properties: Self.diverPayload("widget_suggestion"))),
@@ -3945,7 +3950,8 @@ extension TankFeatureTests {
 
         await store.send(.sceneVisibilityChanged(false))
         await store.send(.sceneVisibilityChanged(true))
-        #expect(store.state.diverVisit == nil, "turned down, the offer is not made again")
+        #expect(store.state.diverVisit?.moment == .revealed, "turned down, the offer is not made again")
+        await store.skipInFlightEffects()
         await store.finish()
 
         #expect(await Self.tracked(.diverWidgetGuideDeclined, in: recorder) == [
@@ -4055,7 +4061,7 @@ extension TankFeatureTests {
         let clock = TestClock()
         let store = Self.makeStore(
             currentTank: Self.activeTank(),
-            diverHelloDay: 0,
+            diverHelloOwed: true,
             healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 1_000)),
             continuousClock: clock,
             configureState: { _ = $0.reduce(canReadSteps: true) }
@@ -4283,10 +4289,10 @@ extension TankFeatureTests {
         // Value-backed as well: a persisted file, and an answer to the tour left behind by
         // another test would move the goal a thin week starts from.
         onboardingProfile: OnboardingProfile = OnboardingProfile(),
-        // The day the diving buddy last said hello. Today's (`now`'s) by default, so the day's
-        // hello stays out of every test that is not about it: a hello is a visit, with its own
-        // state, timers and event. The buddy's tests pass `0`, a buddy that has never said one.
-        diverHelloDay: Int? = nil,
+        // Whether the diving buddy owes its hello. Paid by default, so the hello stays out of
+        // every test that is not about it: a hello is a visit, with its own state, timers and
+        // event. The buddy's tests pass `true`, the state a launch leaves.
+        diverHelloOwed: Bool = false,
         // Value-backed: a persisted file, and lines left used by another test would change the
         // line the buddy picks.
         diverLineHistory: DiverLineHistory = .fresh,
@@ -4351,10 +4357,13 @@ extension TankFeatureTests {
             dailyWalkCheeredDay: Shared(value: dailyWalkCheeredDay),
             onboardingProfile: Shared(value: onboardingProfile),
             diverLineHistory: diverLineHistoryShared ?? Shared(value: diverLineHistory),
-            diverHelloDay: Shared(value: diverHelloDay ?? DayKey(now).compactValue),
+            diverHelloOwed: diverHelloOwed,
             diverTapTipSaid: Shared(value: diverTapTipSaid)
         )
         configureState(&initialState)
+        // A store starts mid-session: a tank already in view has been seen, so only a test's own
+        // actions bring it into view and owe the buddy's line for it.
+        initialState.diverTankWasInView = initialState.canAnimateScene && initialState.isTankUncovered
         return TestStore(initialState: initialState) {
             TankFeature()
         } withDependencies: {
@@ -4877,18 +4886,18 @@ extension TankFeatureTests {
         )
     }
 
-    /// The whole hello: the first look of the day brings it, the diver rises, says what day it is
-    /// and the creature's stage, then its hello line, each read and held, and ducks away - with
-    /// the story's first part written to the persisted history, the day written down, and one
+    /// The whole hello: the first look after a launch brings it, the diver rises, says what day
+    /// it is and the creature's stage, then its hello line, each read and held, and ducks away -
+    /// with the story's first part written to the persisted history, the hello paid, and one
     /// `diver_visit_shown` and nothing else reported.
-    @Test("the first look of the day brings the buddy's hello: it rises, says the day and the stage, then its hello, and ducks away")
-    func helloVisitsOnTheFirstLookOfTheDay() async throws {
+    @Test("the first look after a launch brings the buddy's hello: it rises, says the day and the stage, then its hello, and ducks away")
+    func helloVisitsOnTheFirstLookAfterALaunch() async throws {
         let recorder = RecordingAnalyticsProvider()
         let clock = TestClock()
         let history = Shared(value: DiverLineHistory.fresh)
         let store = Self.makeStore(
             currentTank: Self.activeTank(),
-            diverHelloDay: 0,
+            diverHelloOwed: true,
             diverLineHistoryShared: history,
             healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 1_000)),
             continuousClock: clock,
@@ -4907,7 +4916,7 @@ extension TankFeatureTests {
         #expect(visit.line == Self.helloAnnouncement)
         #expect(visit.nextLine == first.line)
         #expect(history.wrappedValue == first.history)
-        #expect(store.state.diverHelloDay == Self.buddyToday.compactValue)
+        #expect(!store.state.diverHelloOwed)
         await store.receive(\.diverVisitShown)
 
         await clock.advance(by: TankFeature.diverArrival)
@@ -4947,7 +4956,7 @@ extension TankFeatureTests {
         let clock = TestClock()
         let store = Self.makeStore(
             currentTank: Self.activeTank(),
-            diverHelloDay: 0,
+            diverHelloOwed: true,
             healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 1_000)),
             continuousClock: clock,
             recorder: recorder,
@@ -4999,7 +5008,7 @@ extension TankFeatureTests {
         let clock = TestClock()
         let store = Self.makeStore(
             currentTank: Self.activeTank(),
-            diverHelloDay: 0,
+            diverHelloOwed: true,
             diverTapTipSaid: false,
             healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 1_000)),
             continuousClock: clock,
@@ -5046,7 +5055,7 @@ extension TankFeatureTests {
         let guide = try #require(WidgetGuide(placements: [.homeScreen]))
         let store = Self.makeStore(
             currentTank: Self.activeTank(),
-            diverHelloDay: 0,
+            diverHelloOwed: true,
             diverTapTipSaid: false,
             healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 1_000)),
             continuousClock: clock,
@@ -5092,12 +5101,14 @@ extension TankFeatureTests {
             diverTapTipSaid: false,
             healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 1_000)),
             continuousClock: clock,
-            configureState: { _ = $0.reduce(canReadSteps: true) }
+            configureState: { state in
+                _ = state.reduce(canReadSteps: true)
+                state.isSceneVisible = true
+            }
         )
         store.exhaustivity = .off(showSkippedAssertions: false)
 
-        await store.send(.sceneVisibilityChanged(true))
-        #expect(store.state.diverVisit == nil, "the day's hello is already said")
+        #expect(store.state.diverVisit == nil, "the hello is already said")
         await store.send(.diverTapped)
         #expect(store.state.diverVisit?.moment == .tapped)
         #expect(store.state.diverTapTipSaid)
@@ -5105,14 +5116,16 @@ extension TankFeatureTests {
         await store.finish()
     }
 
-    /// A hello is owed to the first look, not spent on a tank nobody can see; a visit the screen
-    /// stops showing ends there; and the day's hello is the day's only one.
-    @Test("the hello waits for somebody to look, ends when they look away, and comes once a day")
-    func helloWaitsForALookAndComesOncePerDay() async {
+    /// A hello is owed to the first look, not spent on a tank nobody can see, and a visit the
+    /// screen stops showing ends there. The tank coming back into view with the app open (a tab
+    /// switch back) brings one line instead of the hello; a return from the background owes the
+    /// hello again.
+    @Test("the hello waits for a look and ends when they look away; a tab return brings a line, a return from the background the hello")
+    func helloWaitsForALookAndComesBackFromTheBackground() async {
         let clock = TestClock()
         let store = Self.makeStore(
             currentTank: Self.activeTank(),
-            diverHelloDay: 0,
+            diverHelloOwed: true,
             healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 1_000)),
             continuousClock: clock,
             configureState: { state in
@@ -5125,35 +5138,88 @@ extension TankFeatureTests {
         await store.send(.refreshDailyWalk)
         await store.receive(\.dailyWalkLoaded)
         #expect(store.state.diverVisit == nil)
-        #expect(store.state.diverHelloDay == 0)
+        #expect(store.state.diverHelloOwed)
 
         await store.send(.sceneVisibilityChanged(true))
         #expect(store.state.diverVisit?.moment == .hello)
+        #expect(!store.state.diverHelloOwed)
 
         await store.send(.sceneVisibilityChanged(false))
         #expect(store.state.diverVisit == nil)
 
+        // Another tab and back: a line, not the hello again.
         await store.send(.sceneVisibilityChanged(true))
+        #expect(store.state.diverVisit?.moment == .revealed)
+        #expect(!store.state.diverHelloOwed)
+
+        // Away to the background and back: the hello again.
+        await store.send(.foregroundChanged(false))
         #expect(store.state.diverVisit == nil)
+        await store.send(.foregroundChanged(true))
+        #expect(store.state.diverVisit?.moment == .hello)
+        #expect(!store.state.diverHelloOwed)
+        await store.skipInFlightEffects()
         await store.finish()
     }
 
+    /// A sheet over the tank takes it out of view, so its closing brings the tank back into view
+    /// with the app open: the buddy says one line for it, reported as the `revealed` moment, and
+    /// ducks away like a hello.
+    @Test("a sheet closing over the tank brings one line")
+    func revealLineComesOnceTheTankIsUncovered() async throws {
+        let recorder = RecordingAnalyticsProvider()
+        let clock = TestClock()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 1_000)),
+            continuousClock: clock,
+            recorder: recorder,
+            configureState: { state in
+                _ = state.reduce(canReadSteps: true)
+                state.isSceneVisible = true
+                state.showsForecast = true
+            }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+        #expect(store.state.diverVisit == nil, "nothing over a covered tank")
+
+        await store.send(.forecastClosed)
+        let visit = try #require(store.state.diverVisit)
+        #expect(visit.moment == .revealed)
+        #expect(visit.pose == .wave)
+        #expect(visit.expression == .happy)
+        #expect(!store.state.diverRevealOwed, "said, the line is paid")
+        await store.receive(\.diverVisitShown)
+        await clock.advance(by: TankFeature.diverArrival)
+        await store.receive(\.diverArrived)
+        await clock.advance(by: Self.diverReadingWait(visit.line))
+        await store.receive(\.diverDepartureDue)
+        await clock.advance(by: TankFeature.diverDeparture)
+        await store.receive(\.diverLeft)
+        #expect(store.state.diverVisit == nil, "one line, then it ducks away")
+        await store.skipInFlightEffects()
+        await store.finish()
+
+        #expect(await Self.tracked(.diverVisitShown, in: recorder) == [
+            .track(.init(id: .diverVisitShown, properties: Self.diverPayload("revealed"))),
+        ])
+    }
+
     /// The hello comes on the daily cheer's conditions, readable steps aside, and with nothing
-    /// else on the tank: not before HealthSync has answered, not under a sheet, not twice in a day.
-    @Test("no hello before the access answer, under a sheet, or twice a day")
+    /// else on the tank: not before HealthSync has answered, and not under a sheet.
+    @Test("no hello before the access answer or under a sheet")
     func helloWaitsForTheCheersConditions() async {
-        let cases: [(String, Int, (inout TankFeature.State) -> Void)] = [
-            ("no access answer yet", 0, { _ in }),
-            ("a sheet over the tank", 0, { state in
+        let cases: [(String, (inout TankFeature.State) -> Void)] = [
+            ("no access answer yet", { _ in }),
+            ("a sheet over the tank", { state in
                 _ = state.reduce(canReadSteps: true)
                 state.showsForecast = true
             }),
-            ("already said today", Self.buddyToday.compactValue, { _ = $0.reduce(canReadSteps: true) }),
         ]
-        for (name, helloDay, configure) in cases {
+        for (name, configure) in cases {
             let store = Self.makeStore(
                 currentTank: Self.activeTank(),
-                diverHelloDay: helloDay,
+                diverHelloOwed: true,
                 healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 1_000)),
                 configureState: { state in
                     configure(&state)
@@ -5164,7 +5230,7 @@ extension TankFeatureTests {
 
             await store.send(.sceneVisibilityChanged(true))
             #expect(store.state.diverVisit == nil, "\(name)")
-            #expect(store.state.diverHelloDay == helloDay, "\(name)")
+            #expect(store.state.diverHelloOwed, "\(name)")
             await store.finish()
         }
     }
@@ -5180,7 +5246,7 @@ extension TankFeatureTests {
         let history = Shared(value: DiverLineHistory.fresh)
         let store = Self.makeStore(
             currentTank: Self.activeTank(),
-            diverHelloDay: 0,
+            diverHelloOwed: true,
             diverLineHistoryShared: history,
             continuousClock: clock,
             recorder: recorder,
@@ -5199,7 +5265,7 @@ extension TankFeatureTests {
         #expect(visit.line == Self.helloAnnouncement)
         #expect(visit.nextLine == .stepsAccessNeeded(name: "Goldie"))
         #expect(history.wrappedValue == .fresh)
-        #expect(store.state.diverHelloDay == Self.buddyToday.compactValue)
+        #expect(!store.state.diverHelloOwed)
         await store.receive(\.diverVisitShown)
 
         await clock.advance(by: TankFeature.diverArrival)
@@ -5217,16 +5283,15 @@ extension TankFeatureTests {
         ])
     }
 
-    /// The story carries on from the history the last launch persisted: tomorrow's hello is its
+    /// The story carries on from the history the last launch persisted: the next hello is its
     /// second part, not its first again.
-    @Test("the next day's hello tells the story's next part, from the persisted history")
+    @Test("the next hello tells the story's next part, from the persisted history")
     func helloStoryCarriesOnFromThePersistedHistory() async throws {
         let told = Self.firstHello().history
-        let yesterday = try #require(Self.buddyToday.adding(days: -1, in: .current))
         let clock = TestClock()
         let store = Self.makeStore(
             currentTank: Self.activeTank(),
-            diverHelloDay: yesterday.compactValue,
+            diverHelloOwed: true,
             diverLineHistory: told,
             healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 1_000)),
             continuousClock: clock,
@@ -5248,9 +5313,9 @@ extension TankFeatureTests {
         await store.finish()
     }
 
-    /// A goal met before the day's first look is both moments due at once: the cheer goes, the
-    /// buddy comes for the high five with it, and that visit is the day's hello.
-    @Test("a goal met before the day's first look brings the high five in the hello's place")
+    /// A goal met before the first look after a launch is both moments due at once: the cheer
+    /// goes, the buddy comes for the high five with it, and that visit pays the hello.
+    @Test("a goal met before the first look brings the high five in the hello's place")
     func goalMetTakesTheHellosPlace() async throws {
         let recorder = RecordingAnalyticsProvider()
         let clock = TestClock()
@@ -5258,7 +5323,7 @@ extension TankFeatureTests {
             currentTank: Self.activeTank(),
             dailyWalkGoal: 4_800,
             dailyWalk: DailyWalk(day: Self.buddyToday, steps: 5_200, goal: 4_800),
-            diverHelloDay: 0,
+            diverHelloOwed: true,
             healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 5_200)),
             continuousClock: clock,
             recorder: recorder,
@@ -5275,7 +5340,7 @@ extension TankFeatureTests {
         #expect(visit.pose == .highFive)
         #expect(visit.expression == .happy)
         #expect(store.state.dailyWalkCheeredDay == Self.buddyToday.compactValue)
-        #expect(store.state.diverHelloDay == Self.buddyToday.compactValue)
+        #expect(!store.state.diverHelloOwed)
         // The loop the high five lands on starts with it.
         await store.receive(\.simulation.dailyWalkMet)
         #expect(store.state.simulation.activeReaction == .loop)
@@ -5300,7 +5365,7 @@ extension TankFeatureTests {
         let store = Self.makeStore(
             currentTank: Self.activeTank(),
             dailyWalkGoal: 4_800,
-            diverHelloDay: 0,
+            diverHelloOwed: true,
             healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 5_200)),
             continuousClock: clock,
             recorder: recorder,
@@ -5548,7 +5613,7 @@ extension TankFeatureTests {
         let history = Shared(value: DiverLineHistory.fresh)
         let store = Self.makeStore(
             currentTank: Self.activeTank(),
-            diverHelloDay: 0,
+            diverHelloOwed: true,
             diverLineHistoryShared: history,
             healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 1_000)),
             continuousClock: clock,
@@ -5608,7 +5673,7 @@ extension TankFeatureTests {
         let history = Shared(value: DiverLineHistory.fresh)
         let store = Self.makeStore(
             currentTank: Self.activeTank(),
-            diverHelloDay: 0,
+            diverHelloOwed: true,
             diverLineHistoryShared: history,
             healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 1_000)),
             continuousClock: clock,
@@ -5653,7 +5718,6 @@ extension TankFeatureTests {
         let clock = TestClock()
         let store = Self.makeStore(
             currentTank: Self.activeTank(),
-            diverHelloDay: Self.buddyToday.compactValue,
             continuousClock: clock,
             recorder: recorder,
             configureState: { state in
