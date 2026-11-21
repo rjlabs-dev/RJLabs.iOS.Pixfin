@@ -164,19 +164,9 @@ public enum AnalyticsEventId: String, Sendable {
     /// "Open Settings" on the same page, which opens Pixfin's page in iOS Settings. A return
     /// with location allowed leads on, which `onboarding_completed`'s `location_granted` says.
     case onboardingLocationSettingsOpened  = "onboarding_location_settings_opened"
-    /// Apple's rating dialog was asked for, a second after the reader's hold on the commit page
-    /// completed - the page after the plan, before any price. At most once per run of the tour,
-    /// and never when the reader tapped Let's go inside that second. Through 3.1.3 it was asked a
-    /// second after a rating page of its own arrived, so rows from then were asked before the
-    /// reader had done anything on the page. Carries `is_replay` alone, which is
-    /// always false: the Settings replay never reaches the page.
-    ///
-    /// **Requested, never shown.** Apple says nothing about whether its dialog appeared - it
-    /// shows it at most three times a year per app, not at all once the reader has turned
-    /// in-app rating requests off, and never in TestFlight - and a backgrounded app has no
-    /// scene to present it in. So this counts the asks, and the result it exists to move is the
-    /// ratings count in App Store Connect, week by week, before and after the release.
-    case onboardingReviewRequested         = "onboarding_review_requested"
+    // `onboarding_review_requested` is retired with the commit page's rating ask (2026-11-21),
+    // on the never-to-be-reused rule: Apple's rating dialog was asked for a second after the hold
+    // completed, and the tour asks for none now. Rows recorded before keep it.
     /// The first press on the commit page's hold button - the tour's last page, where the
     /// reader holds a button down to fill their companion's tank before the price. Carries
     /// `is_replay` alone, which is always false: the Settings replay never reaches the page.
@@ -682,14 +672,15 @@ public enum AnalyticsEventId: String, Sendable {
     case tankCreated                       = "tank_created"
     case tankArchivedToGallery             = "tank_archived_to_gallery"
     /// Apple's rating dialog was asked for as a tank completed: a first tank, after at least
-    /// three active days. The second of Pixfin's two asks, after onboarding's
-    /// (`onboarding_review_requested`), and the one a subscriber meets when their creature grows
-    /// up. Carries `tank_id` and `tank_ordinal`.
+    /// three active days. Pixfin's one ask since onboarding's (`onboarding_review_requested`, now
+    /// retired) went. Carries `tank_id` and `tank_ordinal`.
     ///
     /// Declared long before it was sent: until onboarding's ask arrived nothing emitted it, so
-    /// the only rating prompt there was went unmeasured. **Requested, never shown**, for the
-    /// reasons its onboarding twin gives - and a completion landed off a background step
-    /// delivery asks with no scene to present in, which the background gate drops with it.
+    /// the only rating prompt there was went unmeasured. **Requested, never shown**: Apple says
+    /// nothing about whether its dialog appeared - at most three times a year per app, not at all
+    /// once the reader has turned in-app rating requests off, never in TestFlight - and a
+    /// completion landed off a background step delivery asks with no scene to present in, which
+    /// the background gate drops with it.
     case tankReviewPromptRequested         = "tank_review_prompt_requested"
     case tankCompletionShareTapped         = "tank_completion_share_tapped"
     case tankProgressShareTapped           = "tank_progress_share_tapped"

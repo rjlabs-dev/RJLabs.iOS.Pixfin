@@ -43,7 +43,8 @@ public enum SoundEffectID {
     /// walk reminder landed with it, was removed (2026-11-20).
     public static let notificationAlert = "notification-alert"
     /// A rush of bubbles swelling to the middle and clearing: the trail the companion leaves as
-    /// it swims off at the end of its farewell above the paywall's prices.
+    /// it swims off at the end of its farewell above the paywall's prices, and the bubble curtain
+    /// that hands the onboarding tour over to the companion's tank. Loudest about 0.3 s in.
     public static let bubbleCurtain = "bubble-curtain"
 }
 

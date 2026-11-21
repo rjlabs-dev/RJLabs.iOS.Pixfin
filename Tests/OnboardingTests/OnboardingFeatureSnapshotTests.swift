@@ -1202,7 +1202,6 @@ private enum CommitVariant: CaseIterable, Sendable {
             companionJourneyID: CreatureCarouselRoster.journeyID(of: Self.jellyfish.id),
             companionName: self == .noName ? nil : "Pip"
         ))
-        state.reviewPromptRequested = true
         if self == .full {
             state.commitHold = OnboardingFeature.CommitHold(presses: 1, isHolding: false, isFull: true)
         }

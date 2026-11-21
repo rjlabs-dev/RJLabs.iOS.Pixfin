@@ -157,8 +157,8 @@ when there is no tank), **Progress**, **Gallery**, **Settings**.
   then straight to the chosen companion's tank (no paywall; the first tank is free). Rules: every answer comes back somewhere; permission pages end
   in Continue that presents the system prompt (no skip before it, App Store 5.1.1(iv));
   every way off a page leads forward; HealthKit numbers and body answers never leave
-  the device; no adjective agreeing with the companion's name; rating via
-  `AppStore.requestReview` after the commit hold only; only honest numbers.
+  the device; no adjective agreeing with the companion's name; no rating ask
+  (the tank's first completion is the app's one ask); only honest numbers.
 - **§3.11 Accessibility:** Dynamic Type, VoiceOver, high contrast (see Conventions §6.8-6.9).
 - **§3.12 Naming:** empty field with a per-species suggested name as placeholder
   (`Species.<id>.SuggestedName`); 32-character cap (characters, clamped one turn later,

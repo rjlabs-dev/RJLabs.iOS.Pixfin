@@ -937,7 +937,7 @@ struct OnboardingFeatureTests {
         } withDependencies: {
             $0.locationService = StubLocationService()
             $0.healthKitService = StubHealthKitService(authorizationError: ViewServiceHostSessionError())
-            $0.reviewPromptService = RecordingReviewPromptService()
+            $0.reviewPromptService = UnimplementedReviewPromptService()
             $0.hapticsService = RecordingHapticsService()
             $0.date.now = Self.fixedNow
             $0.continuousClock = clock
@@ -1027,7 +1027,6 @@ struct OnboardingFeatureTests {
             ])),
             .track(.init(id: .onboardingCommitStarted, properties: [.isReplay: .bool(false)])),
             .track(.init(id: .onboardingCommitCompleted, properties: [.attempts: .int(1), .isReplay: .bool(false)])),
-            .track(.init(id: .onboardingReviewRequested, properties: [.isReplay: .bool(false)])),
             .track(.init(id: .onboardingCompleted, properties: [
                 .healthKitGranted: .bool(false), .locationGranted: .bool(true), .isReplay: .bool(false),
             ])),
@@ -2305,11 +2304,10 @@ struct OnboardingFeatureTests {
 
     // MARK: - End-to-end happy path
 
-    @Test("full happy-path: 20 screens with a companion chosen, named and met, a goal ticked, an activity chosen, obstacles ticked and answered, other apps tried and a reason for stopping given and answered, a source given, a place ticked, Health granted, a time to walk chosen and moved, location allowed in its prompt, notifications allowed with the reminder set, the plan built, the week's plan on the plan page, the hold completed on the commit page and Apple's rating dialog asked for after it, and Let's go ends in delegate(.completed); tracks the full event sequence")
+    @Test("full happy-path: 20 screens with a companion chosen, named and met, a goal ticked, an activity chosen, obstacles ticked and answered, other apps tried and a reason for stopping given and answered, a source given, a place ticked, Health granted, a time to walk chosen and moved, location allowed in its prompt, notifications allowed with the reminder set, the plan built, the week's plan on the plan page, the hold completed on the commit page with no rating asked for, and Let's go ends in delegate(.completed); tracks the full event sequence")
     func fullHappyPathCompletes() async {
         let recorder = RecordingAnalyticsProvider()
         let notifications = StubNotificationsService()
-        let reviewPrompt = RecordingReviewPromptService()
         let haptics = RecordingHapticsService()
         let clock = TestClock()
         let store = TestStore(initialState: OnboardingFeature.State()) {
@@ -2323,7 +2321,8 @@ struct OnboardingFeatureTests {
             $0.notificationsService = notifications
             // Never asked: the weather page's Continue presents the prompt, and it is allowed.
             $0.locationService = StubLocationService(status: .notDetermined, answer: .allowed)
-            $0.reviewPromptService = reviewPrompt
+            // Proves the tour asks for no rating.
+            $0.reviewPromptService = UnimplementedReviewPromptService()
             $0.hapticsService = haptics
             $0.date.now = Self.fixedNow
             $0.continuousClock = clock
@@ -2497,16 +2496,13 @@ struct OnboardingFeatureTests {
         }
         await Self.walkThePlanLoader(store, on: clock)
         // The plan's Continue leads on to the commit page, where a hold plays the companion's
-        // tricks, Apple's rating dialog is asked for a second after the last, and Let's go
-        // finishes the tour: it is the last page.
+        // tricks and Let's go finishes the tour: it is the last page.
         await Self.leaveThePlanThroughTheLastPages(store, on: clock)
         await store.receive(\.delegate.completed, expectedResult)
 
         await store.finish()
         // The reminder reached the schedule the tank's reminders sheet keeps, and was queued.
         #expect(notifications.scheduled.value.last?.reminderIDs == [Self.tourReminder.id])
-        // Asked for once, before any price.
-        #expect(await reviewPrompt.requests == 1)
         // The completion haptic once, as the hold completed.
         #expect(await haptics.calls == [.celebrate])
         let recorded = await recorder.commands
@@ -2556,13 +2552,11 @@ struct OnboardingFeatureTests {
             .track(.init(id: .onboardingLocationResolved, properties: [.granted: .bool(true), .isReplay: .bool(false)])),
             .track(.init(id: .onboardingRemindersPrompted, properties: [.isReplay: .bool(false)])),
             .track(.init(id: .onboardingRemindersResolved, properties: [.granted: .bool(true), .isReplay: .bool(false)])),
-            // The plan's Continue, moving on to the commit page, whose hold reports itself, and then
-            // the rating ask; the commit page's Let's go, finishing the tour, reports nothing of its
-            // own.
+            // The plan's Continue, moving on to the commit page, whose hold reports itself; the
+            // commit page's Let's go, finishing the tour, reports nothing of its own.
             .track(.init(id: .onboardingNextTapped, properties: [.step: .string("plan"), .isReplay: .bool(false)])),
             .track(.init(id: .onboardingCommitStarted, properties: [.isReplay: .bool(false)])),
             .track(.init(id: .onboardingCommitCompleted, properties: [.attempts: .int(1), .isReplay: .bool(false)])),
-            .track(.init(id: .onboardingReviewRequested, properties: [.isReplay: .bool(false)])),
             .track(.init(
                 id: .onboardingCompleted,
                 properties: [
@@ -6955,7 +6949,7 @@ struct OnboardingFeatureTests {
             OnboardingFeature()
         } withDependencies: {
             $0.notificationsService = notifications
-            $0.reviewPromptService = RecordingReviewPromptService()
+            $0.reviewPromptService = UnimplementedReviewPromptService()
             $0.hapticsService = RecordingHapticsService()
             $0.healthKitService = StubHealthKitService(dailyStepsValue: Self.ordinaryWeek)
             $0.date.now = Self.fixedNow
@@ -6989,7 +6983,6 @@ struct OnboardingFeatureTests {
             .track(.init(id: .onboardingNextTapped, properties: [.step: .string("plan"), .isReplay: .bool(false)])),
             .track(.init(id: .onboardingCommitStarted, properties: [.isReplay: .bool(false)])),
             .track(.init(id: .onboardingCommitCompleted, properties: [.attempts: .int(1), .isReplay: .bool(false)])),
-            .track(.init(id: .onboardingReviewRequested, properties: [.isReplay: .bool(false)])),
             .track(.init(id: .onboardingCompleted, properties: [
                 .healthKitGranted: .bool(true),
                 .remindersGranted: .bool(false),
@@ -7022,7 +7015,7 @@ struct OnboardingFeatureTests {
                 opened.withValue { $0.append(url) }
                 return true
             }
-            $0.reviewPromptService = RecordingReviewPromptService()
+            $0.reviewPromptService = UnimplementedReviewPromptService()
             $0.hapticsService = RecordingHapticsService()
             $0.date.now = Self.fixedNow
             $0.continuousClock = clock
@@ -7078,7 +7071,6 @@ struct OnboardingFeatureTests {
             .track(.init(id: .onboardingNextTapped, properties: [.step: .string("plan"), .isReplay: .bool(false)])),
             .track(.init(id: .onboardingCommitStarted, properties: [.isReplay: .bool(false)])),
             .track(.init(id: .onboardingCommitCompleted, properties: [.attempts: .int(1), .isReplay: .bool(false)])),
-            .track(.init(id: .onboardingReviewRequested, properties: [.isReplay: .bool(false)])),
             .track(.init(id: .onboardingCompleted, properties: [
                 .healthKitGranted: .bool(true),
                 .remindersGranted: .bool(turnedOn),
@@ -7367,23 +7359,33 @@ struct OnboardingFeatureTests {
         await store.receive(\.planLoaderFinished) { $0.step = .plan }
     }
 
-    /// Uses Continue on the plan page, completes the commit hold, waits for the rating request,
-    /// and taps Let's go. The caller receives the completion. The store needs review prompt and
-    /// haptics services that return.
+    /// Uses Continue on the plan page, completes the commit hold, and taps Let's go, playing the
+    /// hand-off to the curtain's cover. The caller receives the completion. The store needs a
+    /// haptics service that returns.
     fileprivate static func leaveThePlanThroughTheLastPages(
         _ store: TestStoreOf<OnboardingFeature>,
         on clock: TestClock<Duration>
     ) async {
         await store.send(.continueTapped) { $0.step = .commit }
         await Self.fillTheTank(store)
-        await clock.advance(by: OnboardingFeature.reviewPromptDelay)
-        await store.receive(\.reviewPromptRequested) { $0.reviewPromptRequested = true }
-        await store.send(.nextTapped)
+        await Self.letsGo(store, on: clock)
+    }
+
+    /// Taps Let's go on a commit page whose hold is complete, and plays the hand-off to the
+    /// tank as far as the curtain covering the screen: the parent is told to play the bubble
+    /// curtain, and the tour finishes under it. The caller receives the completion.
+    fileprivate static func letsGo(
+        _ store: TestStoreOf<OnboardingFeature>,
+        on clock: TestClock<Duration>
+    ) async {
+        await store.send(.nextTapped) { $0.isHandingOff = true }
+        await store.receive(\.delegate.handOffStarted)
+        await clock.advance(by: .seconds(BubbleCurtain.cover(duration: OnboardingFeature.handOffCurtainDuration)))
+        await store.receive(\.handOffCovered)
     }
 
     /// Completes the commit page's hold on `store` with one press, as the page reports it: the
-    /// button going down, then the ring filling. On a page whose rating is still to be asked for,
-    /// that ask is then waiting on the store's clock.
+    /// button going down, then the ring filling.
     fileprivate static func fillTheTank(_ store: TestStoreOf<OnboardingFeature>) async {
         await store.send(.commitHoldBegan) {
             $0.commitHold.isHolding = true
@@ -7791,17 +7793,14 @@ struct OnboardingFeatureTests {
     }
 
     /// The commit page as the plan page's Continue leaves it for that reader: the jellyfish kept
-    /// under Pip, and the hold not begun. `asked` marks Apple's rating dialog as already asked for
-    /// in this run, so a test about the hold alone starts no ask, and needs no clock.
-    fileprivate static func commitPage(asked: Bool = true) -> OnboardingFeature.State {
+    /// under Pip, and the hold not begun.
+    fileprivate static func commitPage() -> OnboardingFeature.State {
         var state = Self.planPage()
         state.step = .commit
-        state.reviewPromptRequested = asked
         return state
     }
 
-    /// Continue advances to the commit page regardless of step access. The rating waits for
-    /// the hold.
+    /// Continue advances to the commit page regardless of step access.
     @Test("Continue on the plan moves to the commit page with or without steps and tracks the advance",
           arguments: [false, true])
     func planControlsOpenTheCommitPage(stepsReadable: Bool) async {
@@ -7834,97 +7833,75 @@ struct OnboardingFeatureTests {
         ])
     }
 
-    /// The rating dialog lands on the peak the reader has just made: a second after the hold
-    /// completes, once the finale has played. The hold's completion plays the tank's completion
-    /// haptic, and the ask is reported once it has been made.
-    @Test("completing the hold plays the completion haptic and asks for Apple's rating dialog a second later, once; tracks commit_completed, then review_requested")
-    func completingTheHoldAsksForARating() async {
+    /// The tour asks for no rating (from 2026-11-21): the hold's completion plays the tank's
+    /// completion haptic and reports itself, and Apple's rating dialog is never asked for, however
+    /// long the page stays up.
+    @Test("completing the hold plays the completion haptic and asks for no rating; tracks commit_started and commit_completed only")
+    func completingTheHoldAsksForNoRating() async {
         let recorder = RecordingAnalyticsProvider()
-        let reviewPrompt = RecordingReviewPromptService()
         let haptics = RecordingHapticsService()
         let clock = TestClock()
-        let store = TestStore(initialState: Self.commitPage(asked: false)) {
+        let store = TestStore(initialState: Self.commitPage()) {
             OnboardingFeature()
         } withDependencies: {
-            $0.reviewPromptService = reviewPrompt
+            // Proves nothing is asked.
+            $0.reviewPromptService = UnimplementedReviewPromptService()
             $0.hapticsService = haptics
             $0.continuousClock = clock
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await Self.fillTheTank(store)
-        // The completion celebration gets a moment before the dialog.
-        await clock.advance(by: OnboardingFeature.reviewPromptDelay - .milliseconds(1))
-        #expect(await reviewPrompt.requests == 0)
-        await clock.advance(by: .milliseconds(1))
-        await store.receive(\.reviewPromptRequested) { $0.reviewPromptRequested = true }
-        #expect(await reviewPrompt.requests == 1)
+        await clock.advance(by: .seconds(5))
 
         await store.finish()
         #expect(await haptics.calls == [.celebrate])
         #expect(await recorder.commands == [
             .track(.init(id: .onboardingCommitStarted, properties: [.isReplay: .bool(false)])),
             .track(.init(id: .onboardingCommitCompleted, properties: [.attempts: .int(1), .isReplay: .bool(false)])),
-            .track(.init(id: .onboardingReviewRequested, properties: [.isReplay: .bool(false)])),
         ])
     }
 
-    /// A reader already on their way meets no dialog: Let's go inside the second cancels the ask,
-    /// so nothing is asked and nothing reported, and the tour finishes as it does after the dialog.
-    @Test("Let's go inside the second after the hold cancels the ask and finishes the tour: no dialog, and no review_requested")
-    func leavingBeforeTheAskAsksNothing() async {
+    /// Let's go hands the reader over to the tank under a curtain of bubbles: the parent is told
+    /// to play it over the whole app, its sound plays, and the tour finishes only once it covers
+    /// the screen, so the tank is in place when the bubbles rise clear. A second tap meanwhile
+    /// starts nothing.
+    @Test("Let's go starts the bubble curtain and finishes the tour as it covers the screen, once; tracks the hold and the completion")
+    func letsGoHandsOffUnderTheCurtain() async {
         let recorder = RecordingAnalyticsProvider()
+        let soundEffects = RecordingSoundEffectService()
         let clock = TestClock()
-        let store = TestStore(initialState: Self.commitPage(asked: false)) {
+        let store = TestStore(initialState: Self.commitPage()) {
             OnboardingFeature()
         } withDependencies: {
             $0.healthKitService = UnimplementedHealthKitService()
-            // Proves nothing was asked.
             $0.reviewPromptService = UnimplementedReviewPromptService()
             $0.hapticsService = RecordingHapticsService()
+            $0.soundEffectService = soundEffects
             $0.continuousClock = clock
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await Self.fillTheTank(store)
-        await clock.advance(by: .milliseconds(500))
+        await store.send(.nextTapped) { $0.isHandingOff = true }
+        await store.receive(\.delegate.handOffStarted)
+        // Tapped again while the curtain rises: nothing.
         await store.send(.nextTapped)
+        // Not finished until the curtain covers the screen.
+        let cover = Duration.seconds(BubbleCurtain.cover(duration: OnboardingFeature.handOffCurtainDuration))
+        await clock.advance(by: cover - .milliseconds(1))
+        await clock.advance(by: .milliseconds(1))
+        await store.receive(\.handOffCovered)
         await store.receive(\.delegate.completed, OnboardingFeature.OnboardingResult(healthKitGranted: true))
-        // Long past the second: the ask is gone, not waiting.
-        await clock.advance(by: .seconds(5))
 
         await store.finish()
-        #expect(store.state.reviewPromptRequested == false)
+        #expect(await soundEffects.calls == [.play(name: "stage-up"), .play(name: "bubble-curtain")])
         #expect(await recorder.commands == [
             .track(.init(id: .onboardingCommitStarted, properties: [.isReplay: .bool(false)])),
             .track(.init(id: .onboardingCommitCompleted, properties: [.attempts: .int(1), .isReplay: .bool(false)])),
             .track(.init(id: .onboardingCompleted, properties: [
                 .healthKitGranted: .bool(true), .isReplay: .bool(false),
             ])),
-        ])
-    }
-
-    /// Once per run: a hold completing with the dialog already asked for asks nothing again.
-    @Test("a hold completing after the dialog was asked for asks nothing again; tracks only the hold")
-    func theRatingIsAskedOncePerRun() async {
-        let recorder = RecordingAnalyticsProvider()
-        let clock = TestClock()
-        let store = TestStore(initialState: Self.commitPage(asked: true)) {
-            OnboardingFeature()
-        } withDependencies: {
-            $0.reviewPromptService = UnimplementedReviewPromptService()
-            $0.hapticsService = RecordingHapticsService()
-            $0.continuousClock = clock
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
-
-        await Self.fillTheTank(store)
-        await clock.advance(by: .seconds(5))
-
-        await store.finish()
-        #expect(await recorder.commands == [
-            .track(.init(id: .onboardingCommitStarted, properties: [.isReplay: .bool(false)])),
-            .track(.init(id: .onboardingCommitCompleted, properties: [.attempts: .int(1), .isReplay: .bool(false)])),
         ])
     }
 
@@ -7973,11 +7950,13 @@ struct OnboardingFeatureTests {
     @Test("Let's go moves nobody before the hold is complete, and finishes the tour once it is; reports only the hold and the completion")
     func letsGoWaitsForACompleteHold() async {
         let recorder = RecordingAnalyticsProvider()
+        let clock = TestClock()
         let store = TestStore(initialState: Self.commitPage()) {
             OnboardingFeature()
         } withDependencies: {
             $0.healthKitService = UnimplementedHealthKitService()
             $0.hapticsService = RecordingHapticsService()
+            $0.continuousClock = clock
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
@@ -7985,7 +7964,7 @@ struct OnboardingFeatureTests {
         await store.send(.nextTapped)
 
         await Self.fillTheTank(store)
-        await store.send(.nextTapped)
+        await Self.letsGo(store, on: clock)
         await store.receive(\.delegate.completed, OnboardingFeature.OnboardingResult(healthKitGranted: true))
 
         await store.finish()
@@ -8007,25 +7986,27 @@ struct OnboardingFeatureTests {
         let recorder = RecordingAnalyticsProvider()
         let haptics = RecordingHapticsService()
         let soundEffects = RecordingSoundEffectService()
+        let clock = TestClock()
         let store = TestStore(initialState: Self.commitPage()) {
             OnboardingFeature()
         } withDependencies: {
             $0.healthKitService = UnimplementedHealthKitService()
             $0.hapticsService = haptics
             $0.soundEffectService = soundEffects
+            $0.continuousClock = clock
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.commitFilled) {
             $0.commitHold.isFull = true
         }
-        await store.send(.nextTapped)
+        await Self.letsGo(store, on: clock)
         await store.receive(\.delegate.completed, OnboardingFeature.OnboardingResult(healthKitGranted: true))
 
         await store.finish()
         #expect(store.state.commitHold.presses == 0)
         #expect(await haptics.calls == [.celebrate])
-        #expect(await soundEffects.calls == [.play(name: "stage-up")])
+        #expect(await soundEffects.calls == [.play(name: "stage-up"), .play(name: "bubble-curtain")])
         #expect(await recorder.commands == [
             .track(.init(id: .onboardingCommitCompleted, properties: [.attempts: .int(0), .isReplay: .bool(false)])),
             .track(.init(id: .onboardingCompleted, properties: [

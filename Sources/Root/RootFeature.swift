@@ -44,6 +44,10 @@ public struct RootFeature {
         @Presents var onboardingGift: PaywallFeature.State?
         /// Kept until StoreKit has answered the subscription check.
         var pendingHomeScreenGift = false
+        /// How many times the tour has started its hand-off to the companion's tank: each one
+        /// plays the bubble curtain over the whole app (`RootView`), which the tour finishes
+        /// under, so the curtain rises on over the tank.
+        var handOffCurtain = 0
 
         public init() {
             #if DEBUG
@@ -227,6 +231,10 @@ public struct RootFeature {
                 state.screen = .app(.init())
                 return .none
 
+            case .screen(.onboarding(.delegate(.handOffStarted))):
+                state.handOffCurtain += 1
+                return .none
+
             case .screen(.onboarding(.delegate(.completed))):
                 state.$hasSeenOnboarding.withLock { $0 = true }
                 var app = AppFeature.State()
@@ -265,12 +273,18 @@ public struct RootFeature {
     }
 }
 
-extension RootFeature.Screen.State: Equatable {}
+extension RootFeature.Screen.State: Equatable {
+    /// Whether the app is up rather than the tour: what the swap between them animates on.
+    var isApp: Bool {
+        if case .app = self { true } else { false }
+    }
+}
 
 public struct RootView: View {
 
     @Bindable var store: StoreOf<RootFeature>
     @State private var tankAtNight = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public init(store: StoreOf<RootFeature>) {
         self.store = store
@@ -305,6 +319,13 @@ public struct RootView: View {
             screen
             #endif
         }
+        // The hand-off from the tour's last page to the companion's tank: a curtain of bubbles
+        // over the whole app, which the tour finishes under as it covers the screen, so it rises
+        // on over the tank. Under Reduce Motion it draws nothing and the swap cross-fades.
+        .overlay {
+            BubbleCurtain(trigger: store.handOffCurtain, duration: OnboardingFeature.handOffCurtainDuration)
+        }
+        .animation(.easeInOut(duration: reduceMotion ? 0.4 : 0.15), value: store.screen.isApp)
         .fullScreenCover(item: $store.scope(\.onboardingGift, action: \.onboardingGift)) { childStore in
             PaywallView(store: childStore)
         }
@@ -337,10 +358,12 @@ public struct RootView: View {
         case .onboarding:
             if let store = store.scope(\.screen.onboarding, action: \.screen.onboarding) {
                 OnboardingView(store: store)
+                    .transition(.opacity)
             }
         case .app:
             if let store = store.scope(\.screen.app, action: \.screen.app) {
                 AppView(store: store)
+                    .transition(.opacity)
             }
         }
     }

@@ -248,6 +248,30 @@ struct RootFeatureTests {
 
     // MARK: - Onboarding completion
 
+    /// The tour's Let's go starts the hand-off: Root counts it, which plays the bubble curtain over
+    /// the whole app, and leaves the tour on screen until it finishes under the curtain.
+    @Test("the tour starting its hand-off plays the bubble curtain and keeps the tour up until it completes")
+    func handOffStartedPlaysTheCurtain() async {
+        let recorder = RecordingAnalyticsProvider()
+        await withDependencies {
+            $0.defaultAppStorage = UserDefaults(suiteName: Self.uniqueSuite())!
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        } operation: {
+            let store = TestStore(initialState: RootFeature.State()) {
+                RootFeature()
+            }
+
+            await store.send(.screen(.onboarding(.delegate(.handOffStarted)))) {
+                $0.handOffCurtain = 1
+            }
+            #expect(store.state.screen.is(\.onboarding))
+            #expect(store.state.hasSeenOnboarding == false)
+
+            await store.finish()
+            #expect(await recorder.commands == [])
+        }
+    }
+
     /// The tour no longer ends on the paywall: a fresh install has never started a tank, and
     /// the first one is free (`PremiumGate`), so a free reader goes from the tour's last page
     /// straight to the tank, owed the tank of the companion the tour chose.

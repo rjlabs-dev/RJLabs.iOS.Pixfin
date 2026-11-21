@@ -130,14 +130,12 @@ extension OnboardingCommitWater {
 /// The tour's last page for a new reader: the companion grown up, floating in the page's water,
 /// with Pixfin the diving buddy under it talking the reader through a round button they hold down
 /// to release the companion's plume (`OnboardingCommitDiverBeat`). Held to the end, the phone plays
-/// the tank's completion haptic, Pixfin cheers "Pip loves walking with you!", and a second later
-/// Apple's own rating dialog is asked for. Let's go then takes the button's place and finishes the tour - into the
-/// paywall, whose walk page carries the companion in its tank on its card.
+/// the tank's completion haptic and Pixfin cheers "Pip loves walking with you!". Let's go then
+/// takes the button's place and finishes the tour, into the companion's tank.
 ///
-/// **It is the tour's rating moment as well as its last small act of commitment.** A page of its
-/// own asked for the rating until 3.1.3, a second after it arrived and before the reader had done
-/// anything there: the dialog covered a page with nothing happening on it. Now the dialog follows
-/// a peak the reader has just made happen (`OnboardingFeature`'s `askForRating`).
+/// **It asks for no rating** (from 2026-11-21). Apple's rating dialog was asked for a second after
+/// the hold completed, and through 3.1.3 on a page of its own before this one; the tour now asks
+/// for none.
 ///
 /// **No tank around it.** The companion floats in the page's water, which is the water of its
 /// carousel tank, in the square the carousel's tank would take (`CreatureCarouselTankLayout`),

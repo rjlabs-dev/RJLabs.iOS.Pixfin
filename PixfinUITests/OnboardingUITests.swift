@@ -1878,9 +1878,7 @@ final class OnboardingUITests: PixfinUITestCase {
     /// The commit page, where the plan's Continue leads a new reader: there, with no
     /// back arrow and no progress bar, and no Let's go until its hold is complete. Holding its
     /// button completes the hold, Let's go takes the button's place, and Let's go finishes the
-    /// tour, as the new reader's last page. Apple's rating dialog never opens over it here: a
-    /// UI-test launch swaps in a rating prompt that shows nothing, since a development build would
-    /// show it on every run.
+    /// tour, as the new reader's last page. The page asks for no rating.
     private func passCommit(file: StaticString = #filePath, line: UInt = #line) {
         XCTAssertTrue(commitPage.waitForExistence(timeout: 5),
                       "The plan should lead on to the commit page", file: file, line: line)
@@ -1903,7 +1901,7 @@ final class OnboardingUITests: PixfinUITestCase {
     /// has no companion page and asks no questions - the replay is there to reach Health and
     /// re-read the plan - so the first page's Next leads straight to the Health page, and the
     /// Health page straight to the plan, with no question about when the reader can walk. Nor
-    /// does it reach the commit page's tricks and rating, so the plan is its last page and Continue
+    /// does it reach the commit page's tricks, so the plan is its last page and Continue
     /// closes it.
     private func completeReplayByProceeding() {
         XCTAssertTrue(conceptNext.waitForExistence(timeout: 5), "The replay did not appear")
