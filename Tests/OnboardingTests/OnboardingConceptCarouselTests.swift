@@ -655,7 +655,7 @@ struct OnboardingConceptCarouselTests {
     }
 
     /// The creature rests where the tank would rest it on this screen: halfway down the water
-    /// between the top row and the steps panel, at the tank's own size for a screen that big,
+    /// between the top of the content and the steps panel, at the tank's own size for a screen that big,
     /// centred across.
     @Test("the creature on page one's device rests in the tank's band, at the tank's size", arguments: MockupDevice.allCases)
     func tankCreatureRestsInTheBand(device: MockupDevice) {
@@ -664,14 +664,14 @@ struct OnboardingConceptCarouselTests {
         let frame = OnboardingConceptTankScreen.creatureFrame(in: chrome)
         let side = CreatureShowcaseView.tankCreatureLongestEdge(onScreenOfSize: screen)
         let tank = OnboardingConceptTankScreen.TankChrome.self
-        let topRowBottom = tank.topRowBottom(in: chrome)
+        let waterTop = tank.waterTop(in: chrome)
         let panelTop = tank.panelTop(in: chrome)
         #expect(abs(frame.width * screen.width - side) < 0.000_1)
         #expect(abs(frame.height * screen.height - side) < 0.000_1)
         #expect(abs(frame.midX - 0.5) < 0.000_1)
-        #expect(abs(frame.midY * screen.height - (topRowBottom + panelTop) / 2) < 0.000_1)
-        // The whole square is water: below the top row and above the panel.
-        #expect(frame.minY * screen.height > topRowBottom)
+        #expect(abs(frame.midY * screen.height - (waterTop + panelTop) / 2) < 0.000_1)
+        // The whole square is water: below the top of the content and above the panel.
+        #expect(frame.minY * screen.height > waterTop)
         #expect(frame.maxY * screen.height < panelTop)
     }
 
@@ -708,7 +708,7 @@ struct OnboardingConceptCarouselTests {
 
     /// The open Duo's tabs are laid out where screenshots of the app on the Simulator's iPhone Duo
     /// put them: in the regular layout, but under a tab bar floating 401 pt wide over the foot of
-    /// the screen, 21 pt up, the tank's top row ending 156 pt down and its panel 30 pt over the
+    /// the screen, 21 pt up, the tank's content starting 90 pt down and its panel 30 pt over the
     /// tab bar, and the tab's buttons centred 48 pt down with the last one's middle 501 pt in.
     @Test("the tabs on page one's open Duo are laid out where the app lays them out")
     func openDuoIsLaidOutAsTheAppsIs() {
@@ -716,7 +716,7 @@ struct OnboardingConceptCarouselTests {
         #expect(chrome.tabBar == .bottom(width: 401))
         #expect(chrome.bottomTabBarCentre.y + OnboardingConceptChrome.BottomTabBar.height / 2 == 930)
         let tank = OnboardingConceptTankScreen.TankChrome.self
-        #expect(tank.topRowBottom(in: chrome) == 156)
+        #expect(tank.waterTop(in: chrome) == 90)
         #expect(tank.panelTop(in: chrome) + tank.panelHeight == 838)
         #expect(chrome.toolbar.centreY == 48)
         #expect(chrome.toolbar.buttonDiameter == 48)
@@ -725,7 +725,7 @@ struct OnboardingConceptCarouselTests {
 
     /// The folded Duo's tabs are laid out where screenshots of the app on the Simulator's iPhone Duo
     /// put them: in the regular layout left of a column down the right side, the content ending
-    /// 383 pt in, the tank's name 26 pt down and its panel ending 610 pt down, the large titles'
+    /// 383 pt in, the tank's content starting 8 pt down and its panel ending 610 pt down, the large titles'
     /// band starting 30 pt down, the tab's buttons stacked from 197 pt centred 419 pt in, and the
     /// tab bar upright at the column's foot, from 394 to 442 pt across and 439 to 650 pt down.
     @Test("the tabs on page one's folded Duo are laid out where the app lays them out")
@@ -733,7 +733,7 @@ struct OnboardingConceptCarouselTests {
         let chrome = OnboardingConceptChrome.duoFolded
         #expect(chrome.contentWidth == 383)
         let tank = OnboardingConceptTankScreen.TankChrome.self
-        #expect(tank.topRowBottom(in: chrome) == 74)
+        #expect(tank.waterTop(in: chrome) == 8)
         #expect(tank.panelTop(in: chrome) + tank.panelHeight == 610)
         #expect(chrome.largeTitleTop == 30)
         #expect(chrome.toolbar.axis == .vertical)
@@ -754,23 +754,24 @@ struct OnboardingConceptCarouselTests {
     }
 
     /// The tank on an iPad is laid out where screenshots of the app on the Simulator's iPad Pro
-    /// 13-inch (M5) put it: the top row ending 160 pt down, under the tab bar's row, the steps
-    /// panel starting 1,211 pt down, 50 pt above the foot of the screen, and the creature resting
-    /// within a point of 684.6 pt down, where the screenshots have it. On the phone the top row
-    /// still ends 136 pt down, as it did before an iPad was drawn.
+    /// 13-inch (M5) put it: the content starting 94 pt down, under the tab bar's row, and the
+    /// steps panel starting 1,211 pt down, 50 pt above the foot of the screen. The creature rests
+    /// halfway between, 652.5 pt down: it rested at 684.6 in the screenshots while the tank had a
+    /// 66 pt top row (name, day line and pills), removed 2026-11-21. On the phone the content
+    /// starts 70 pt down.
     @Test("the tank on page one's iPad is laid out where the app lays it out")
     func padTankIsLaidOutAsTheAppsIs() {
         let tank = OnboardingConceptTankScreen.TankChrome.self
-        let padTopRowBottom: CGFloat = 160
+        let padWaterTop: CGFloat = 94
         let padPanelTop: CGFloat = 1_211
-        let phoneTopRowBottom: CGFloat = 136
-        #expect(tank.topRowBottom(in: .pad) == padTopRowBottom)
+        let phoneWaterTop: CGFloat = 70
+        #expect(tank.waterTop(in: .pad) == padWaterTop)
         #expect(tank.panelTop(in: .pad) == padPanelTop)
-        #expect(tank.topRowBottom(in: .phone) == phoneTopRowBottom)
+        #expect(tank.waterTop(in: .phone) == phoneWaterTop)
 
         let screen = OnboardingConceptChrome.pad.screen
         let restingY = OnboardingConceptTankScreen.creatureFrame(in: .pad).midY * screen.height
-        #expect(abs(restingY - 684.6) < 1.0, "the creature rests \(restingY) pt down")
+        #expect(abs(restingY - 652.5) < 1.0, "the creature rests \(restingY) pt down")
     }
 
     /// The iPad's tab bar sits in the middle of the row across the top of its screen, and the

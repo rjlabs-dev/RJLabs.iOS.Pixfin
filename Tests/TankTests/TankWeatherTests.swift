@@ -10,7 +10,6 @@ import Models
 import SharedUI
 import Sharing
 import Testing
-import WalkReminders
 import WeatherKit
 
 @testable import Tank
@@ -613,14 +612,13 @@ struct TankWeatherTests {
         #expect(await recorder.commands == [])
     }
 
-    @Test("Presentations still cover the tank while its quick pills remain mounted")
+    @Test("Presentations over the sky layout still cover the tank")
     func presentationsCoverTheTank() {
         var state = Self.skyState()
         #expect(state.isTankUncovered)
         state.showsForecast = true; #expect(!state.isTankUncovered); state.showsForecast = false
-        state.isSharingForecastTank = true; #expect(!state.isTankUncovered); state.isSharingForecastTank = false
         state.showsHealthAccessGuide = true; #expect(!state.isTankUncovered); state.showsHealthAccessGuide = false
-        state.walkReminders = WalkRemindersFeature.State(reminders: Shared(value: []), dailyWalkGoal: Shared(value: 0)); #expect(!state.isTankUncovered)
+        state.externallyCovered = true; #expect(!state.isTankUncovered)
     }
 
     @Test("Internal weather actions never report weather information")
@@ -628,7 +626,7 @@ struct TankWeatherTests {
         let actions: [TankFeature.Action] = [.refreshWeather, .weatherAuthorizationResolved(.allowed, requestID: 1),
             .forecastLoaded(.success(Self.forecast), requestID: 1), .forecastLoaded(.failure(WeatherServiceError.unavailable), requestID: 1),
             .weatherRequestTimedOut(requestID: 1), .weatherRetryTapped, .weatherRetryMinimumElapsed, .appBackgrounded,
-            .forecastClosed, .forecastTankShareFinished, .externalPresentationChanged(true)]
+            .forecastClosed, .externalPresentationChanged(true)]
         for state in [Self.skyState(), Self.unavailableState()] {
             for action in actions { #expect(TankFeature.mapAnalytics(state: state, action: action) == []) }
         }

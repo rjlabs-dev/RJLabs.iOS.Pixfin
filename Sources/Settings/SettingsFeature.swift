@@ -7,6 +7,7 @@ import Models
 import Onboarding
 import SharedUI
 import SwiftUI
+import WalkReminders
 import WhatsNew
 import WidgetGuideUI
 #if canImport(UIKit)
@@ -49,9 +50,8 @@ public struct SettingsFeature {
         var debugWeatherEnabled: Bool { debugWeather.isEnabled ?? locationAllowed }
         #endif
         var notificationsAuthorized: Bool
-        /// Whether the ambient soundscape plays. Mirrors the in-scene tank
-        /// speaker toggle through the shared `.soundEnabled` key — flipping it
-        /// here updates the tank's toggle and vice versa.
+        /// Whether the ambient soundscape plays: the shared `.soundEnabled` key,
+        /// which the tank reads. This switch is the only place it is flipped.
         @Shared var soundEnabled: Bool
         /// Whether the active tank draws the weather sky. Shared with the tank through the
         /// `.weatherEnabled` key, which gates its `showsSky` and stops it reading location.
@@ -82,6 +82,12 @@ public struct SettingsFeature {
         @Presents var onboarding: OnboardingFeature.State?
         /// The feedback sheet (bug report / idea → support email), or `nil`.
         @Presents var feedback: FeedbackFeature.State?
+        /// The walk-reminders schedule, opened from its row - the schedule's only door.
+        @Presents var walkReminders: WalkRemindersFeature.State?
+        /// The reminders schedule, read for the row's count. The App Group file the sheet
+        /// writes, through a second `Shared` on the same key, so an edit in the sheet lands
+        /// on the row without a delegate to carry it.
+        @SharedReader var reminderSchedule: [WalkReminder]
         var widgetGuidePresented: Bool
         /// Whether the Health access guide (`HealthAccessGuideSheet`) is up: how to turn on
         /// Steps for Pixfin in iOS Settings, from the Apple Health row while steps cannot be
@@ -130,9 +136,15 @@ public struct SettingsFeature {
         public init(
             soundEnabled: Shared<Bool> = Shared(wrappedValue: false, .soundEnabled),
             weatherEnabled: Shared<Bool> = Shared(wrappedValue: true, .weatherEnabled),
-            appearanceMode: Shared<AppearanceMode> = Shared(wrappedValue: .system, .appearanceMode)
+            appearanceMode: Shared<AppearanceMode> = Shared(wrappedValue: .system, .appearanceMode),
+            reminderSchedule: SharedReader<[WalkReminder]> = SharedReader(
+                wrappedValue: [],
+                .fileStorage(URL.walkReminders)
+            )
         ) {
             self._soundEnabled = soundEnabled
+            self._reminderSchedule = reminderSchedule
+            self.walkReminders = nil
             self._weatherEnabled = weatherEnabled
             self._appearanceMode = appearanceMode
             self.stepsAccessible = nil
@@ -157,6 +169,12 @@ public struct SettingsFeature {
         /// stays off there, so the switch says what the tank is doing.
         var weatherSwitchIsOn: Bool {
             weatherEnabled && !isWeatherBlockedByJourney
+        }
+
+        /// Walk reminders that will actually fire - the row's count. Enabled rather than
+        /// total: a switched-off reminder does not remind anybody.
+        var enabledReminderCount: Int {
+            reminderSchedule.lazy.filter(\.isEnabled).count
         }
 
         /// Whether the changelog has a release the reader has not been shown.
@@ -241,6 +259,8 @@ public struct SettingsFeature {
         case widgetPreviewTapped(WidgetFamilyKind)
         case replayOnboardingRowTapped
         case feedbackRowTapped
+        /// The Walk reminders row: presents the reminders schedule.
+        case walkRemindersRowTapped
 
         case whatsNewRowTapped
         case websiteRowTapped
@@ -272,6 +292,7 @@ public struct SettingsFeature {
 
         case onboarding(PresentationAction<OnboardingFeature.Action>)
         case feedback(PresentationAction<FeedbackFeature.Action>)
+        case walkReminders(PresentationAction<WalkRemindersFeature.Action>)
 
         #if DEBUG
         /// The DEBUG section's tank rows (`SettingsDebugSection`). Each is handed to the app
@@ -412,12 +433,17 @@ public struct SettingsFeature {
                 #if DEBUG
                 state.debugWeather = DebugWeatherSettings.load()
                 #endif
-                return .run { [healthKitService, notificationsService, locationService] send in
+                let status: Effect<Action> = .run { [healthKitService, notificationsService, locationService] send in
                     async let steps = healthKitService.stepsReadAccess()
                     async let notifications = notificationsService.isAuthorized()
                     async let location = locationService.authorizationStatus()
                     await send(.statusResolved(stepsAccess: steps, notifications: notifications, location: location))
                 }
+                // The reminders sheet's denied card sends the user to iOS Settings and back to a
+                // sheet that loaded once, so a return re-reads its permission too. Guarded on
+                // presence: a presented action sent to a nil child is a runtime warning.
+                guard case .refreshStatus = action, state.walkReminders != nil else { return status }
+                return .merge(status, .send(.walkReminders(.presented(.refreshAuthStatus))))
 
             case .locationRowTapped:
                 guard !state.isCheckingWeatherAuthorization else { return .none }
@@ -573,6 +599,22 @@ public struct SettingsFeature {
                 state.feedback = FeedbackFeature.State()
                 return .none
 
+            case .walkRemindersRowTapped:
+                // Today's walk and the running tank's creature, read from the slices the tank
+                // writes, so a reminder added here says what the tank's would. The schedule and
+                // the goal are the sheet's own file-storage defaults, the same stores the tank
+                // and the launch re-queue read.
+                @Dependency(\.date.now) var now
+                let walk = state.dailyWalk.flatMap { $0.day == DayKey(now) ? $0 : nil }
+                state.walkReminders = WalkRemindersFeature.State(
+                    dailyWalk: walk,
+                    companion: WalkReminderCompanion(
+                        tank: state.currentTank,
+                        lifetimeSteps: state.currentLifetimeSteps
+                    )
+                )
+                return .none
+
             case .whatsNewRowTapped:
                 // Snapshot *before* recording: the screen marks against what the
                 // reader had seen a moment ago, while the badge behind them
@@ -697,6 +739,9 @@ public struct SettingsFeature {
             case .feedback(.dismiss):
                 return .send(.screenReappeared)
 
+            case .walkReminders(.dismiss):
+                return .send(.screenReappeared)
+
             // The replay's own swipe owes the announcement too, and the parent its close as
             // well: a permission granted inside the tour is just as live however the sheet went.
             case .onboarding(.dismiss):
@@ -709,6 +754,7 @@ public struct SettingsFeature {
                 let closesReplay = state.onboarding != nil
                 state.onboarding = nil
                 state.feedback = nil
+                state.walkReminders = nil
                 state.widgetGuidePresented = false
                 state.healthAccessGuidePresented = false
                 state.weatherLocationAlert = nil
@@ -736,6 +782,13 @@ public struct SettingsFeature {
                 return .send(.screenReappeared)
 
             case .feedback:
+                return .none
+
+            case .walkReminders(.presented(.delegate(.dismissed))):
+                state.walkReminders = nil
+                return .send(.screenReappeared)
+
+            case .walkReminders:
                 return .none
 
             #if DEBUG
@@ -776,198 +829,217 @@ public struct SettingsFeature {
         }
         .ifLet(\.$onboarding, action: \.onboarding) { OnboardingFeature() }
         .ifLet(\.$feedback, action: \.feedback) { FeedbackFeature() }
+        .ifLet(\.$walkReminders, action: \.walkReminders) { WalkRemindersFeature() }
         .ifLet(\.$weatherLocationAlert, action: \.weatherLocationAlert)
         .ifLet(\.$weatherJourneyAlert, action: \.weatherJourneyAlert)
-        .analytics { state, action in
-            switch action {
-            case .onLoad:
-                return [
-                    .screen(.settings),
-                    .track(.init(
-                        id: .settingsViewed,
-                        properties: [.isPremium: .bool(state.entitlement.isPremium)]
-                    )),
-                ]
+        .analytics(Self.mapAnalytics)
+    }
 
-            case .tabReappeared:
-                // The track without the screen: the tab announces that itself, and this only
-                // re-reports what is on it. Unguarded by anything, unlike the other two tabs:
-                // Settings pushes only legal documents, which announce no screen of their
-                // own, so `$screen_name` reads `settings` the whole time one is open and
-                // reporting Settings agrees with it.
-                return [.track(.init(
+    /// What each action reports. A static function rather than an inline closure: the body's
+    /// result-builder chain is type-checked as one expression, and with this switch inline it
+    /// grew past what the compiler would check in reasonable time.
+    static func mapAnalytics(state: State, action: Action) -> [AnalyticsCommand] {
+        switch action {
+        case .onLoad:
+            return [
+                .screen(.settings),
+                .track(.init(
                     id: .settingsViewed,
                     properties: [.isPremium: .bool(state.entitlement.isPremium)]
-                ))]
+                )),
+            ]
 
-            case .healthKitRowTapped:
-                guard !state.isCheckingHealthAuthorization else { return [] }
-                // `granted` reports steps access - the one thing Pixfin asks Health
-                // for. Absent rather than `false` while the answer is unknown:
-                // the row said "Checking…", and reporting a denial nobody saw would
-                // count a tap made over an open question as a tap to fix access.
-                var properties: [AnalyticsParameterId: AnalyticsValue] = [:]
-                if let granted = state.stepsAccessible {
-                    properties[.granted] = .bool(granted)
-                }
-                return [.track(.init(id: .settingsHealthKitTapped, properties: properties))]
+        case .tabReappeared:
+            // The track without the screen: the tab announces that itself, and this only
+            // re-reports what is on it. Unguarded by anything, unlike the other two tabs:
+            // Settings pushes only legal documents, which announce no screen of their
+            // own, so `$screen_name` reads `settings` the whole time one is open and
+            // reporting Settings agrees with it.
+            return [.track(.init(
+                id: .settingsViewed,
+                properties: [.isPremium: .bool(state.entitlement.isPremium)]
+            ))]
 
-            case .healthAccessGuideGoToSettingsTapped:
-                return [.track(.init(id: .settingsHealthGuideSettingsTapped))]
+        case .healthKitRowTapped:
+            guard !state.isCheckingHealthAuthorization else { return [] }
+            // `granted` reports steps access - the one thing Pixfin asks Health
+            // for. Absent rather than `false` while the answer is unknown:
+            // the row said "Checking…", and reporting a denial nobody saw would
+            // count a tap made over an open question as a tap to fix access.
+            var properties: [AnalyticsParameterId: AnalyticsValue] = [:]
+            if let granted = state.stepsAccessible {
+                properties[.granted] = .bool(granted)
+            }
+            return [.track(.init(id: .settingsHealthKitTapped, properties: properties))]
 
-            case let .healthKitPromptAnswered(access):
-                // Whether steps read after Apple's sheet: the only answer Health gives for a
-                // read-only type. Nothing when the sheet could not be shown, or the store was
-                // locked - neither says anything about the reader's choice.
-                guard state.isCheckingHealthAuthorization, let access, access != .unknown else { return [] }
+        case .healthAccessGuideGoToSettingsTapped:
+            return [.track(.init(id: .settingsHealthGuideSettingsTapped))]
+
+        case let .healthKitPromptAnswered(access):
+            // Whether steps read after Apple's sheet: the only answer Health gives for a
+            // read-only type. Nothing when the sheet could not be shown, or the store was
+            // locked - neither says anything about the reader's choice.
+            guard state.isCheckingHealthAuthorization, let access, access != .unknown else { return [] }
+            return [.track(.init(
+                id: .settingsHealthKitResolved,
+                properties: [.granted: .bool(access == .readable)]
+            ))]
+
+        case .locationRowTapped:
+            guard !state.isCheckingWeatherAuthorization else { return [] }
+            return [.track(.init(id: .settingsLocationTapped, properties: [.granted: .bool(state.locationAllowed)]))]
+
+        case .notificationsRowTapped:
+            guard !state.isCheckingNotificationAuthorization else { return [] }
+            return [.track(.init(
+                id: .settingsNotificationsTapped,
+                properties: [.granted: .bool(state.notificationsAuthorized)]
+            ))]
+
+        case let .notificationsPromptAnswered(granted):
+            guard state.isCheckingNotificationAuthorization else { return [] }
+            return [.track(.init(
+                id: .settingsNotificationsResolved,
+                properties: [.granted: .bool(granted == true)]
+            ))]
+
+
+        // The feedback sheet's outcome on the gesture path, for the same reason. The
+        // third sheet this body presents, the onboarding replay, needs no twin: it has
+        // no dismissal event at all.
+        case .feedback(.dismiss):
+            return [FeedbackFeature.dismissedCommand()]
+
+        // The reminders sheet's swipe-down is absorbed by the `ifLet` and never reaches
+        // its own reducer, so its dismissal event is reported from here; a close button
+        // is reported by the sheet itself.
+        case .walkReminders(.dismiss):
+            guard let reminders = state.walkReminders else { return [] }
+            return [WalkRemindersFeature.dismissedCommand(state: reminders)]
+
+        // A sheet closing reveals this screen again, so announce it again.
+        //
+        // PostHog derives `$screen_name` from the most recent `$screen` event and stamps
+        // it onto everything that follows, so without this every event recorded after a
+        // sheet closes is attributed to the sheet. That is not theoretical: three
+        // `settings_*` events from the App Review session on 2026-08-30 arrived carrying
+        // `screen: paywall`, minutes after the paywall had gone.
+        //
+        // The cases below mirror, exactly, the ones the reducer nils the presentation on,
+        // plus `.dismiss` for the interactive swipe that `ifLet` handles on its behalf.
+        // Keep the two lists in step: a route that closes a sheet without appearing here
+        // silently resumes the bug, which is why each is covered by a test case.
+        case .screenReappeared:
+            // The view event rides with the screen. `settings_viewed` has to mean the
+            // same thing however Settings came back - a tab switch or a sheet closing -
+            // or its count can't be read against `$screen`, which fires on both. It
+            // could not before: a single session that dismissed the onboarding replay
+            // and the paywall logged four `screen: settings` against two
+            // `settings_viewed`.
+            return [
+                .screen(.settings),
+                .track(.init(
+                    id: .settingsViewed,
+                    properties: [.isPremium: .bool(state.entitlement.isPremium)]
+                )),
+            ]
+
+        case .widgetsHowToAddTapped:
+            return [.track(.init(id: .settingsWidgetsHowToAddTapped))]
+
+        case let .widgetPreviewTapped(family):
+            return [.track(.init(
+                id: .settingsWidgetPreviewTapped,
+                properties: [.family: .string(family.rawValue)]
+            ))]
+
+        case let .appearanceModeSelected(mode):
+            return [.track(.init(
+                id: .settingsAppearanceChanged,
+                properties: [.mode: .string(mode.rawValue)]
+            ))]
+
+        case .languageRowTapped:
+            return [.track(.init(id: .settingsLanguageTapped))]
+
+        case .soundToggled:
+            // `enabled` is the state the tap RESULTS in, so it's the
+            // negation of what's read here: this closure runs ahead of the
+            // reducer that flips the flag, so `state.soundEnabled` is still
+            // the old value.
+            return [.track(.init(
+                id: .settingsSoundToggled,
+                properties: [.enabled: .bool(!state.soundEnabled)]
+            ))]
+
+        case .weatherToggled:
+            if let tank = state.currentTank, tank.blocksWeather {
                 return [.track(.init(
-                    id: .settingsHealthKitResolved,
-                    properties: [.granted: .bool(access == .readable)]
+                    id: .settingsWeatherBlockedByJourney,
+                    properties: [.journeyId: .string(tank.journeyID)]
                 ))]
+            }
+            // Turning on is reported only after the permission check succeeds.
+            guard state.weatherEnabled else { return [] }
+            return [.track(.init(
+                id: .settingsWeatherToggled,
+                properties: [.enabled: .bool(false)]
+            ))]
 
-            case .locationRowTapped:
-                guard !state.isCheckingWeatherAuthorization else { return [] }
-                return [.track(.init(id: .settingsLocationTapped, properties: [.granted: .bool(state.locationAllowed)]))]
+        case .weatherEnableAuthorizationResolved(.allowed):
+            guard state.isCheckingWeatherAuthorization else { return [] }
+            return [.track(.init(
+                id: .settingsWeatherToggled,
+                properties: [.enabled: .bool(true)]
+            ))]
 
-            case .notificationsRowTapped:
-                guard !state.isCheckingNotificationAuthorization else { return [] }
-                return [.track(.init(
-                    id: .settingsNotificationsTapped,
-                    properties: [.granted: .bool(state.notificationsAuthorized)]
-                ))]
-
-            case let .notificationsPromptAnswered(granted):
-                guard state.isCheckingNotificationAuthorization else { return [] }
-                return [.track(.init(
-                    id: .settingsNotificationsResolved,
-                    properties: [.granted: .bool(granted == true)]
-                ))]
-
-
-            // The feedback sheet's outcome on the gesture path, for the same reason. The
-            // third sheet this body presents, the onboarding replay, needs no twin: it has
-            // no dismissal event at all.
-            case .feedback(.dismiss):
-                return [FeedbackFeature.dismissedCommand()]
-
-            // A sheet closing reveals this screen again, so announce it again.
-            //
-            // PostHog derives `$screen_name` from the most recent `$screen` event and stamps
-            // it onto everything that follows, so without this every event recorded after a
-            // sheet closes is attributed to the sheet. That is not theoretical: three
-            // `settings_*` events from the App Review session on 2026-08-30 arrived carrying
-            // `screen: paywall`, minutes after the paywall had gone.
-            //
-            // The cases below mirror, exactly, the ones the reducer nils the presentation on,
-            // plus `.dismiss` for the interactive swipe that `ifLet` handles on its behalf.
-            // Keep the two lists in step: a route that closes a sheet without appearing here
-            // silently resumes the bug, which is why each is covered by a test case.
-            case .screenReappeared:
-                // The view event rides with the screen. `settings_viewed` has to mean the
-                // same thing however Settings came back - a tab switch or a sheet closing -
-                // or its count can't be read against `$screen`, which fires on both. It
-                // could not before: a single session that dismissed the onboarding replay
-                // and the paywall logged four `screen: settings` against two
-                // `settings_viewed`.
-                return [
-                    .screen(.settings),
-                    .track(.init(
-                        id: .settingsViewed,
-                        properties: [.isPremium: .bool(state.entitlement.isPremium)]
-                    )),
-                ]
-
-            case .widgetsHowToAddTapped:
-                return [.track(.init(id: .settingsWidgetsHowToAddTapped))]
-
-            case let .widgetPreviewTapped(family):
-                return [.track(.init(
-                    id: .settingsWidgetPreviewTapped,
-                    properties: [.family: .string(family.rawValue)]
-                ))]
-
-            case let .appearanceModeSelected(mode):
-                return [.track(.init(
-                    id: .settingsAppearanceChanged,
-                    properties: [.mode: .string(mode.rawValue)]
-                ))]
-
-            case .languageRowTapped:
-                return [.track(.init(id: .settingsLanguageTapped))]
-
-            case .soundToggled:
-                // `enabled` is the state the tap RESULTS in, so it's the
-                // negation of what's read here: this closure runs ahead of the
-                // reducer that flips the flag, so `state.soundEnabled` is still
-                // the old value.
-                return [.track(.init(
-                    id: .settingsSoundToggled,
-                    properties: [.enabled: .bool(!state.soundEnabled)]
-                ))]
-
-            case .weatherToggled:
-                if let tank = state.currentTank, tank.blocksWeather {
-                    return [.track(.init(
-                        id: .settingsWeatherBlockedByJourney,
-                        properties: [.journeyId: .string(tank.journeyID)]
-                    ))]
-                }
-                // Turning on is reported only after the permission check succeeds.
-                guard state.weatherEnabled else { return [] }
-                return [.track(.init(
-                    id: .settingsWeatherToggled,
-                    properties: [.enabled: .bool(false)]
-                ))]
-
-            case .weatherEnableAuthorizationResolved(.allowed):
-                guard state.isCheckingWeatherAuthorization else { return [] }
-                return [.track(.init(
+        case let .weatherLocationPromptAnswered(answer):
+            guard state.isCheckingWeatherAuthorization else { return [] }
+            let granted = answer == .allowed
+            var commands: [AnalyticsCommand] = [.track(.init(
+                id: .settingsWeatherLocationResolved,
+                properties: [.granted: .bool(granted)]
+            ))]
+            if granted, !state.isWeatherBlockedByJourney {
+                commands.append(.track(.init(
                     id: .settingsWeatherToggled,
                     properties: [.enabled: .bool(true)]
-                ))]
-
-            case let .weatherLocationPromptAnswered(answer):
-                guard state.isCheckingWeatherAuthorization else { return [] }
-                let granted = answer == .allowed
-                var commands: [AnalyticsCommand] = [.track(.init(
-                    id: .settingsWeatherLocationResolved,
-                    properties: [.granted: .bool(granted)]
-                ))]
-                if granted, !state.isWeatherBlockedByJourney {
-                    commands.append(.track(.init(
-                        id: .settingsWeatherToggled,
-                        properties: [.enabled: .bool(true)]
-                    )))
-                }
-                return commands
-
-            case .replayOnboardingRowTapped:
-                return [.track(.init(id: .settingsReplayOnboardingTapped))]
-
-            case .feedbackRowTapped:
-                return [.track(.init(id: .settingsFeedbackTapped))]
-
-            case .whatsNewRowTapped:
-                return [.track(.init(id: .settingsWhatsNewTapped))]
-
-            case .websiteRowTapped:
-                return [.track(.init(id: .settingsWebsiteTapped))]
-
-            case .websiteShareTapped:
-                return [.track(.init(id: .settingsWebsiteShareTapped))]
-
-            case .privacyTapped:
-                return [.track(.init(id: .settingsPrivacyTapped))]
-
-            case .termsTapped:
-                return [.track(.init(id: .settingsTermsTapped))]
-
-            case .writeReviewRowTapped:
-                return [.track(.init(id: .settingsWriteReviewTapped))]
-
-            default:
-                return []
+                )))
             }
+            return commands
+
+        case .replayOnboardingRowTapped:
+            return [.track(.init(id: .settingsReplayOnboardingTapped))]
+
+        case .feedbackRowTapped:
+            return [.track(.init(id: .settingsFeedbackTapped))]
+
+        case .walkRemindersRowTapped:
+            return [.track(.init(
+                id: .settingsWalkRemindersTapped,
+                properties: [.enabledCount: .int(state.enabledReminderCount)]
+            ))]
+
+        case .whatsNewRowTapped:
+            return [.track(.init(id: .settingsWhatsNewTapped))]
+
+        case .websiteRowTapped:
+            return [.track(.init(id: .settingsWebsiteTapped))]
+
+        case .websiteShareTapped:
+            return [.track(.init(id: .settingsWebsiteShareTapped))]
+
+        case .privacyTapped:
+            return [.track(.init(id: .settingsPrivacyTapped))]
+
+        case .termsTapped:
+            return [.track(.init(id: .settingsTermsTapped))]
+
+        case .writeReviewRowTapped:
+            return [.track(.init(id: .settingsWriteReviewTapped))]
+
+        default:
+            return []
         }
     }
 }
@@ -1137,6 +1209,9 @@ public struct SettingsView: View {
         .sheet(item: $store.scope(\.feedback, action: \.feedback)) { childStore in
             FeedbackView(store: childStore)
         }
+        .sheet(item: $store.scope(\.walkReminders, action: \.walkReminders)) { childStore in
+            WalkRemindersView(store: childStore)
+        }
         // How to turn on Steps in iOS Settings, from the Apple Health row while steps
         // cannot be read.
         .sheet(isPresented: $store.healthAccessGuidePresented) {
@@ -1187,6 +1262,7 @@ struct SettingsScreenContent: View {
                 onWidgetTapped: { store.send(.widgetPreviewTapped($0)) }
             )
             permissionsSection
+            remindersSection
             appearanceSection
             soundSection
             helpSection
@@ -1251,6 +1327,31 @@ struct SettingsScreenContent: View {
                     .foregroundStyle(store.locationAllowed ? .green : .secondary)
             }
             .accessibilityIdentifier(AccessibilityID.Settings.locationRow)
+        }
+    }
+
+    // MARK: Reminders
+
+    /// The walk reminders' only door: the schedule, with the number switched on beside it,
+    /// or "Off" with none.
+    private var remindersSection: some View {
+        SettingsSection(headerKey: "Settings.Section.Reminders") {
+            SettingsRow(
+                icon: "figure.walk",
+                titleKey: "Settings.Reminders.Row.Title",
+                onTap: { store.send(.walkRemindersRowTapped) }
+            ) {
+                Group {
+                    if store.enabledReminderCount > 0 {
+                        Text(store.enabledReminderCount.formatted())
+                    } else {
+                        Text("Settings.Reminders.Row.Off", bundle: .module)
+                    }
+                }
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+            }
+            .accessibilityIdentifier(AccessibilityID.Settings.walkRemindersRow)
         }
     }
 

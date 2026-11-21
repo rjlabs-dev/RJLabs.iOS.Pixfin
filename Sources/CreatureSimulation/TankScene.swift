@@ -668,8 +668,8 @@ final class TankScene: SKScene {
         swimResidual = Self.decayed(swimResidual, over: delta)
 
         // `restPoint` (inside `pose`) shifts the resting/swim centre up so the
-        // creature sits centred in the visible water band between the pills and
-        // the progress bars, not at the full-bleed scene's centre.
+        // creature sits centred in the visible water band between the top chrome
+        // and the progress bars, not at the full-bleed scene's centre.
         creatureNode.position = CGPoint(
             x: pose.position.x + swimResidual.position.x,
             y: pose.position.y + swimResidual.position.y

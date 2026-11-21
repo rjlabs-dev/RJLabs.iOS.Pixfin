@@ -78,7 +78,7 @@ Instagram, creator seeding, ASO); no paid ads.
 - **Completion** (Features §3.7.1): archival waits for the travel to reach full and the
   last stage-up; in-scene bloom (no push); `tank_archived_to_gallery` is the canonical
   completion event (build funnels on it, not `progression_tank_completed`); completed
-  screen keeps the live scene with stats grid, Share pill and "Start a new tank"; no
+  screen keeps the live scene with stats grid, a Share circle beside "Start a new tank"; no
   auto-advance. A full bar found at launch is reconciled (`tankCompletedOnLaunch`).
   First completion + ≥3 active days asks for a review after the gallery animation.
 - **Mid-tank abandonment is forbidden**; theme and species are locked; name and colour
@@ -97,7 +97,7 @@ when there is no tank), **Progress**, **Gallery**, **Settings**.
   and the gate brings the Tank tab forward. The colour-morph sheet is also on the stack.
 - `TankView` is built mid-session when a tank is seated; `tankReportAlreadyMade`
   suppresses the duplicate load report.
-- Other surfaces: walk reminders (sheet from the Reminders pill), HealthSync (no UI),
+- Other surfaces: walk reminders (sheet from Settings' Walk reminders row), HealthSync (no UI),
   Encyclopedia (tap the creature for its detail sheet; "Browse all species" in Gallery nav bar),
   onboarding (full-screen, replayable from Settings), paywall, What's New.
 
@@ -153,8 +153,9 @@ when there is no tank), **Progress**, **Gallery**, **Settings**.
   flash-synced one-shot, not part of a loop.
 - **§3.9 Gallery:** grid is the bundled catalog (32 species, 5 biome sections), one cell
   per species (collected / dimmed undiscovered). Collected cell → species roster;
-  roster row → archived-creature entry. Name frozen at archive. Share cards: day-N
-  progress (Home), creature portrait, whole roster. Header: species and habitats
+  roster row → archived-creature entry. Name frozen at archive. Share cards: creature
+  portrait (completed tank, gallery), whole roster; the day-N progress card has no door
+  since the tank's pills went. Header: species and habitats
   collected, nudge line, creatures raised, days active.
 - **§3.10 Onboarding:** a 21-page question tour (concept → companion → naming → meet →
   diver ("Meet Pixfin") → questions → Health → walk time → weather → reminders → building → plan → commit),
@@ -174,16 +175,17 @@ when there is no tank), **Progress**, **Gallery**, **Settings**.
 - **§3.14 Encyclopedia:** real species, real facts; every section open to all; species
   entry has a collection strip and a "Raise" nav-bar CTA (hidden mid-tank); each colour
   morph has its own entry with a "Use" CTA.
-- **§3.15 Tank pills:** Reminders · Sound · Share (completed screen: Sound · Share). No
-  captions; explicit VoiceOver labels; layout steps between a single row and a two-row
-  grid via `ViewThatFits`. No name or day line on the tank (removed 2026-11-21).
+- **§3.15 Tank chrome:** no quick-stat pills, name or day line (all removed 2026-11-21):
+  the active tank is the water, the morph button and the steps panel. Reminders live in
+  Settings, sound in Settings' Sound switch, sharing on the completed screen.
 - **§3.15.1 Weather sky:** on by default with When-In-Use location; WeatherKit forecast,
   30-minute cache, 8 s bound, neutral "Weather unavailable" sky on failure (tap to
   retry). Apple Weather attribution mandatory. Never send location or weather to
   analytics.
 - **§3.16 Paywall:** see Monetization below.
 - **§3.17 Settings:** Widgets (live previews → how-to sheet), Permissions (Health,
-  Notifications, Location: never-asked rows present the system prompt), Appearance
+  Notifications, Location: never-asked rows present the system prompt), Reminders (Walk
+  reminders row → the schedule sheet, its only door; count on, or "Off"), Appearance
   (System/Light/Dark, weather switch, theme, language deep link), Sound, Help (replay
   tour, feedback), About (What's New, Website, Privacy, Terms at
   `rjlabs.app/pixfin/v2/`, Write a Review, Version), DEBUG section in dev builds.

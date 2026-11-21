@@ -14,8 +14,8 @@ import SharedUI
 import Sharing
 import SwiftUI
 import TankBackground
-// For the walk-reminders schedule the Reminders pill opens, and the goal its
-// notifications state.
+// For re-queueing the walk reminders (opened from Settings) when the goal their
+// notifications state moves.
 import WalkReminders
 import WidgetGuideUI
 
@@ -30,9 +30,8 @@ import WidgetGuideUI
 /// `TankNavigationStackFeature`'s path as three separate destinations; this
 /// feature emits `.delegate(.openNewTankFlow)` to request the first push and
 /// exposes `confirmNewTank(theme:journey:species:name:)` so the parent can
-/// commit the result of the final step. `WalkRemindersFeature`,
-/// `PaywallFeature` and `MorphFeature` are presented as
-/// sheets on this feature. The simulation feature owns the `CreatureDetailFeature`
+/// commit the result of the final step. `PaywallFeature` and `MorphFeature`
+/// are presented as sheets on this feature. The simulation feature owns the `CreatureDetailFeature`
 /// sheet so the scene's interaction lifecycle stays self-contained.
 ///
 /// View phases are derived from `currentTank`:
@@ -55,15 +54,10 @@ public struct TankFeature {
         @Shared public var galleryRecords: [GalleryRecord]
         @Shared public var daysActive: Set<DayKey>
 
-        /// The user's walk-reminder schedule, read to put a count on the Reminders
-        /// pill and to re-queue the reminders when the day's goal moves.
-        ///
-        /// The same App Group file `WalkRemindersFeature` writes, reached through a
-        /// second `Shared` on the same key rather than by lifting the value out of the
-        /// presented child - two `Shared`s on one file storage key resolve to one
-        /// underlying store, so an edit made in the sheet lands on the pill without a
-        /// delegate to carry it, and the count is still right when the sheet has never
-        /// been opened at all.
+        /// The user's walk-reminder schedule, read to re-queue the reminders when the day's
+        /// goal moves. The same App Group file `WalkRemindersFeature` writes from Settings,
+        /// reached through a second `Shared` on the same key: two `Shared`s on one file
+        /// storage key resolve to one underlying store.
         @Shared public var reminderSchedule: [WalkReminder]
 
         /// Today's walk - today's steps against the day's goal - as last read from Health,
@@ -272,7 +266,6 @@ public struct TankFeature {
         public var weatherRequestID: Int?
         public var weatherRequestSequence = 0
         public var showsForecast = false
-        public var isSharingForecastTank = false
         public var externallyCovered = false
         /// The tour's hand-off curtain of bubbles is over the app (`pixfinHandOffCurtainUp`):
         /// nothing celebrates under it, as under a sheet.
@@ -523,9 +516,6 @@ public struct TankFeature {
             }
         }
 
-        /// The walk-reminders schedule, presented straight from the tank's
-        /// Reminders pill - the schedule's only entry point.
-        @Presents public var walkReminders: WalkRemindersFeature.State?
         /// The hard paywall - the door, presented over everything.
         ///
         /// It lives on Tank rather than at the root for one concrete reason:
@@ -793,7 +783,6 @@ public struct TankFeature {
                 && isForeground
                 && isSceneVisible
                 && !launchReportOwed
-                && walkReminders == nil
                 && paywall == nil
                 && resubscribeOffer == nil
                 && morphSheet == nil
@@ -842,7 +831,7 @@ public struct TankFeature {
         /// works even when the archived record can't be found — e.g. DEBUG's
         /// in-memory gallery resets to its seed on relaunch while the completed
         /// tank persists, so `completedRecord` is nil while the completed scene
-        /// (and its Share pill) are still on screen. The derived record is
+        /// (and its Share button) are still on screen. The derived record is
         /// render-only, never persisted: `id`/`seed` key off the tank id and
         /// `dailyEffort` stays empty (the portrait card doesn't use it).
         public var shareableRecord: GalleryRecord? {
@@ -869,17 +858,6 @@ public struct TankFeature {
             )
         }
 
-        /// Walk reminders that will actually fire - the number on the Reminders pill.
-        ///
-        /// Enabled rather than total, because a switched-off reminder does not remind
-        /// you, and a pill reporting three while none of them fires is worse than no
-        /// pill. The pill draws it only from one upward - at zero it is the bell alone -
-        /// but zero is still a real answer for analytics: `tank_pill_reminders_tapped`
-        /// reports it, and it is what tells a tap from somebody with no reminders apart.
-        public var enabledReminderCount: Int {
-            reminderSchedule.lazy.filter(\.isEnabled).count
-        }
-
         /// What keeping today's walk up buys the creature - the next stage, and the day it
         /// arrives - or `nil` when there is nothing honest to say (`DailyWalkProjection`).
         /// Read off the live count, like every other statement about the tank rather than
@@ -900,12 +878,12 @@ public struct TankFeature {
             )
         }
 
-        /// Nothing is presented over the tank - none of the four sheets this feature
+        /// Nothing is presented over the tank - none of the sheets this feature
         /// presents, nor the creature's detail sheet. The cheer waits for this: a loop
         /// played behind a sheet is a loop nobody saw.
         var isTankUncovered: Bool {
             !externallyCovered && !handOffCurtainUp
-                && !showsForecast && !isSharingForecastTank && walkReminders == nil
+                && !showsForecast
                 && paywall == nil
                 && resubscribeOffer == nil
                 && morphSheet == nil
@@ -965,7 +943,6 @@ public struct TankFeature {
         case forecastLoaded(Result<TankForecast, Error>, requestID: Int)
         case forecastTapped
         case forecastClosed
-        case forecastTankShareFinished
         /// "Weather unavailable" was tapped: fetch again, past the 30-minute floor.
         case weatherRetryTapped
         /// The retry spinner has been up long enough to come down.
@@ -1005,9 +982,6 @@ public struct TankFeature {
         /// launches, because `.onLoad` is `@State`-backed and a tab view is never destroyed.
         /// Two denominators for one tab is a trap; this makes them the same number.
         case tabReappeared
-        /// The Reminders pill was tapped - presents the walk-reminders schedule,
-        /// which this pill is the only door to.
-        case remindersPillTapped
         /// The connect prompt under the steps bar was tapped: puts up the Health access
         /// guide, which explains the switch in iOS Settings before sending the user there.
         case connectAppleHealthTapped
@@ -1020,11 +994,8 @@ public struct TankFeature {
         /// because the answer arrives as a push from the parent rather than as an action this
         /// feature's analytics could see.
         case stepsConnectPromptAppeared
+        /// The completed screen's Share button: shares the finished creature's portrait.
         case shareCompletionTapped
-        /// Share the ACTIVE tank as a day-N progress report (the Share pill on
-        /// the in-progress screen). Distinct from `shareCompletionTapped`,
-        /// which shares the finished creature's trophy portrait.
-        case shareProgressTapped
 
         // SwiftUI environment changes propagated into the reducer
         case reduceMotionChanged(Bool)
@@ -1071,9 +1042,6 @@ public struct TankFeature {
         /// was confirmed) without a visibility/foreground transition. Sent from
         /// the view on `currentTank.journeyID` change.
         case ambientAudioReevaluate
-        /// The in-scene speaker toggle was tapped — flips `soundEnabled` and
-        /// starts/stops the soundscape accordingly.
-        case soundToggled
         /// The morph button on the bottom row was tapped — opens the morph
         /// sheet on a running tank, which is the surface the naming step's row
         /// cannot be: that step opens once per tank, and a tank runs a fortnight.
@@ -1154,7 +1122,6 @@ public struct TankFeature {
         // Child reducers / presentations
         case progression(ProgressionFeature.Action)
         case simulation(CreatureSimulationFeature.Action)
-        case walkReminders(PresentationAction<WalkRemindersFeature.Action>)
         case paywall(PresentationAction<PaywallFeature.Action>)
         case resubscribeOffer(PresentationAction<PaywallFeature.Action>)
         case morphSheet(PresentationAction<MorphFeature.Action>)
@@ -1274,7 +1241,6 @@ public struct TankFeature {
             let weather = self.updateWeatherAudio(state: &state)
             return .merge(effect, greeting, cheer, diver, weather)
         }
-        .ifLet(\.$walkReminders, action: \.walkReminders) { WalkRemindersFeature() }
         .ifLet(\.$paywall,        action: \.paywall)        { PaywallFeature() }
         .ifLet(\.$resubscribeOffer, action: \.resubscribeOffer) { PaywallFeature() }
         .ifLet(\.$morphSheet,     action: \.morphSheet)     { MorphFeature() }
@@ -1361,7 +1327,7 @@ extension TankFeature {
         switch action {
 
         case .refreshWeather, .weatherAuthorizationResolved, .weatherRequestTimedOut, .forecastLoaded,
-             .forecastTapped, .forecastClosed, .forecastTankShareFinished,
+             .forecastTapped, .forecastClosed,
              .weatherRetryTapped, .weatherRetryMinimumElapsed, .weatherRetryResolved, .appBackgrounded,
              .externalPresentationChanged:
             return .none
@@ -1574,11 +1540,6 @@ extension TankFeature {
 
         // MARK: Sheet reveals
 
-        // The interactive swipe: `ifLet` has already nil'd the presentation, so there is
-        // nothing to clear - only the announcement is owed.
-        case .walkReminders(.dismiss):
-            return .send(.screenReappeared)
-
         case .cloudRestoreCompleted:
             // A restore seats a tank the tab did not have, so the root switches
             // from the flow's theme step to this view and `.onLoad` fires again.
@@ -1591,29 +1552,6 @@ extension TankFeature {
             return .none
 
         case .tabReappeared:
-            return .none
-
-        // MARK: WalkReminders sheet
-
-        case .remindersPillTapped:
-            // Handed this feature's own `Shared`s rather than letting the child build them
-            // from the same keys. Both resolve to one store in production either way, so
-            // this changes no behaviour there - what it buys is that the link is stated
-            // instead of coincidental, and that it holds in a test, where an injected
-            // schedule would otherwise reach the pill and not the sheet.
-            state.walkReminders = WalkRemindersFeature.State(
-                reminders: state.$reminderSchedule,
-                dailyWalkGoal: state.$dailyWalkGoal,
-                dailyWalk: state.dailyWalk,
-                companion: state.walkReminderCompanion
-            )
-            return .none
-
-        case .walkReminders(.presented(.delegate(.dismissed))):
-            state.walkReminders = nil
-            return .send(.screenReappeared)
-
-        case .walkReminders:
             return .none
 
         // MARK: Reduce motion (env → reducer → simulation push)
@@ -1658,18 +1596,6 @@ extension TankFeature {
             // the tab switch gives.
             let foregroundBar = syncStepsBar(state: &state)
             let foregroundAudio = updateAmbientAudio(state: &state)
-            // Routed through here rather than observed by the sheet's own view:
-            // this reducer already carries the signal and owns the presentation,
-            // which keeps the edge where a test can see it. Guarded on presence,
-            // because a presented action sent to a nil child is a runtime warning.
-            //
-            // The sheet sends the user out of the app to iOS Settings to fix the
-            // notification permission, and back to a screen that loaded once. (The
-            // Progress tab, which does the same for steps, was a sheet here too; as a
-            // tab it is re-probed by the app root, whichever tab is showing.)
-            let remindersRefresh: Effect<Action> = foreground && state.walkReminders != nil
-                ? .send(.walkReminders(.presented(.refreshAuthStatus)))
-                : .none
             // A return is where a walk taken away from the app lands, and where the day may
             // have turned while the app was suspended - the midnight tick does not run in
             // the background.
@@ -1678,7 +1604,6 @@ extension TankFeature {
                 foregroundBar,
                 foregroundAudio,
                 resumeParkedTransformation(state: &state),
-                remindersRefresh,
                 foregroundWalk
             )
 
@@ -1691,10 +1616,6 @@ extension TankFeature {
             return .merge(dayTick(state: state), readDailyWalk(state: state))
 
         case .ambientAudioReevaluate:
-            return updateAmbientAudio(state: &state)
-
-        case .soundToggled:
-            state.$soundEnabled.withLock { $0.toggle() }
             return updateAmbientAudio(state: &state)
 
         // MARK: Simulation child (the simulation reducer handles its own actions
@@ -1726,7 +1647,7 @@ extension TankFeature {
         case .simulation:
             return .none
 
-        // MARK: Pill taps
+        // MARK: Steps access
 
         case .stepsConnectPromptAppeared:
             // Reported, not acted on - see the analytics map.
@@ -1765,63 +1686,6 @@ extension TankFeature {
                 await sharingService.share(
                     .creaturePortrait(record, stageIndex: matureIndex, scene: completionScene)
                 )
-            }
-
-        case .shareProgressTapped:
-            // Share the ACTIVE tank as a day-N progress report. Unlike the
-            // completion share this is postable on any day of the tank, which
-            // is the point: a trophy fires once per finished tank, a progress
-            // report fires whenever the user feels like it.
-            //
-            // The payload is packed from the values the Home tab's bar comes to
-            // rest on (the progression count and the tank's snapshotted segment
-            // count), so the card can't disagree with the screen the user is
-            // looking at - except for the seconds a catch-up is still carrying
-            // the bar there, where the card reports the walk the bar is on its
-            // way to rather than the frame it has reached.
-            guard let tank = state.currentTank, !tank.isCompleted, !state.isSharingForecastTank else { return .none }
-            // Credited, because the card reports the bar and the bar cannot read
-            // past full. A raw delta here would post a number the user cannot
-            // find on their own screen.
-            let stepDelta = state.progression.creditedStepDelta
-            let dayNumber = TankDayCounter.dayNumber(startedAt: tank.startedAt, now: now)
-            let stageIndex = state.progression.computedStageIndex
-            // The water the card is drawn on: this tank's journey at the steps
-            // fraction its own bar is showing, so the card and the screen carry
-            // the same keyframe — the same palette, the same particles, the same
-            // rays. Resolved here because the card can't reach the catalog.
-            let stepBudget = ProgressionBudgets.stepsBudget(forTankOrdinal: tank.tankOrdinal)
-            let scene = journeyRepository.scene(
-                journeyID: tank.journeyID,
-                theme: tank.companionSpecies.theme,
-                progress: stepBudget > 0 ? Double(stepDelta) / Double(stepBudget) : 0
-            )
-            let tracksPresentation = state.showsSky
-            state.isSharingForecastTank = tracksPresentation
-            return .run { [healthKitService, sharingService, now, scene] send in
-                // Today's steps is the one value the reducer doesn't already
-                // hold (the tank tracks steps since it started, not since
-                // midnight). A denied or failing read yields nil, and the card
-                // then leaves the "today" line out rather than printing a false
-                // zero.
-                let startOfToday = Calendar.current.startOfDay(for: now)
-                let todaySteps = try? await healthKitService.cumulativeSteps(since: startOfToday)
-                await sharingService.share(.tankProgress(TankProgressShareData(
-                    creatureName: tank.companionName,
-                    species: tank.companionSpecies,
-                    theme: tank.companionSpecies.theme,
-                    stageIndex: stageIndex,
-                    dayNumber: dayNumber,
-                    stepDelta: stepDelta,
-                    stepBudget: stepBudget,
-                    // The segments the Home bar is drawn with - one per growth
-                    // stage - so the card's bar lights the same segments.
-                    segmentsPerBar: tank.growthSegmentsPerBar,
-                    todaySteps: todaySteps,
-                    scene: scene,
-                    variantID: tank.variantID
-                )))
-                if tracksPresentation { await send(.forecastTankShareFinished) }
             }
 
         // MARK: Morph sheet
@@ -2852,9 +2716,6 @@ extension TankFeature {
         case let .weatherRetryResolved(succeeded):
             return [.track(.init(id: .tankWeatherRetryTapped, properties: [.succeeded: .bool(succeeded)]))]
 
-        case .remindersPillTapped, .soundToggled, .shareProgressTapped:
-            return Self.pillAnalytics(state: state, action: action)
-
         // Counted per appearance of the banner, from the view: a tab switch back, a relaunch,
         // the banner arriving on a screen already open. A background relaunch builds the view
         // with nobody looking, and the delivery gate drops what that reports (default-deny).
@@ -2951,11 +2812,11 @@ extension TankFeature {
             // step count, and `.onLoad` only arms progression's crossing memory,
             // which moves neither.
             //
-            // Sound rides along for a reason the toggle events cannot cover:
+            // Sound rides along for a reason the toggle event cannot cover:
             // the soundscape is opt-in and off by default, so
-            // `tank_sound_toggled` counts *flips* while this counts the
+            // `settings_sound_toggled` counts *flips* while this counts the
             // standing state - which is what says whether anyone is actually
-            // listening, rather than how often the pill gets pressed. It is
+            // listening, rather than how often the switch gets flipped. It is
             // carried even with no tank: unlike the creature properties it
             // always has a value, and a property that is sometimes absent is
             // harder to aggregate than one that is always there.
@@ -3116,10 +2977,6 @@ extension TankFeature {
         case .paywall(.dismiss):
             guard let paywall = state.paywall else { return [] }
             return [PaywallFeature.dismissedCommand(state: paywall)]
-
-        case .walkReminders(.dismiss):
-            guard let reminders = state.walkReminders else { return [] }
-            return [WalkRemindersFeature.dismissedCommand(state: reminders)]
 
         case .connectAppleHealthTapped:
             return [.track(.init(
@@ -3427,34 +3284,6 @@ extension TankFeature {
         properties[.moment] = .string(visit.moment.rawValue)
         return properties
     }
-
-    private static func pillAnalytics(state: State, action: Action) -> [AnalyticsCommand] {
-        switch action {
-        case .remindersPillTapped:
-            return [.track(.init(
-                id: .tankPillRemindersTapped,
-                properties: [.enabledCount: .int(state.enabledReminderCount)]
-            ))]
-
-        case .soundToggled:
-            return [.track(.init(
-                id: .tankSoundToggled,
-                properties: [.enabled: .bool(!state.soundEnabled)]
-            ))]
-
-        case .shareProgressTapped:
-            guard let tank = state.currentTank, !tank.isCompleted else { return [] }
-            @Dependency(\.date.now) var now
-            var properties = state.creatureContext
-            properties[.theme] = .string(tank.companionSpecies.theme.analyticsName)
-            properties[.tankOrdinal] = .int(tank.tankOrdinal)
-            properties[.dayNumber] = .int(TankDayCounter.dayNumber(startedAt: tank.startedAt, now: now))
-            return [.track(.init(id: .tankProgressShareTapped, properties: properties))]
-
-        default: return []
-        }
-    }
-
 
     /// Sleeps to the next local midnight and reports it, or cancels when there is
     /// nothing on screen to report it to.
@@ -3882,9 +3711,6 @@ public struct TankView: View {
                 TankForecastSheet(forecast: forecast) { store.send(.forecastClosed) }
             }
         }
-        .sheet(item: $store.scope(\.walkReminders, action: \.walkReminders)) { childStore in
-            WalkRemindersView(store: childStore)
-        }
         // The hard paywall's cover is NOT here, and neither is the colour-morph
         // sheet. Both are presented by `TankNavigationStack`, over whichever root
         // the tab is showing, because this view is not mounted at all when there
@@ -3928,11 +3754,9 @@ public struct TankView: View {
             store.send(.ambientAudioReevaluate)
         }
         .onChange(of: store.soundEnabled) { _, _ in
-            // Sound can be toggled from OUTSIDE this scene — the Settings SOUND
-            // toggle writes the same `.soundEnabled` shared key without routing
-            // through `.soundToggled`. React to it so the loop starts/stops
-            // immediately, instead of waiting for the next lifecycle event (the
-            // in-scene speaker already reevaluates inside `.soundToggled`).
+            // Sound is switched in Settings, which writes the same `.soundEnabled`
+            // shared key. React to it so the loop starts/stops immediately, instead
+            // of waiting for the next lifecycle event.
             store.send(.ambientAudioReevaluate)
         }
         .onAppear { store.send(.sceneVisibilityChanged(true)) }
@@ -4137,7 +3961,7 @@ struct ActiveTankContent: View {
 
     var body: some View {
         // The tank scene is now the screen's full-bleed background; the chrome
-        // (pills, steps bar) floats over it on Liquid Glass.
+        // (steps bar, morph button) floats over it on Liquid Glass.
         // No ScrollView / GeometryReader — the layout is one fixed screen with
         // the water filling everything behind the floating controls.
         // `store.chromeNow` is read for two reasons at once. It is the observed
@@ -4160,7 +3984,7 @@ struct ActiveTankContent: View {
 
 /// The active tank as a full-bleed scene with floating Liquid Glass chrome: the
 /// scene is the background layer (edge to edge, under the status bar and behind
-/// the floating tab bar); the pills and the steps bar float over
+/// the floating tab bar); the steps bar and morph button float over
 /// it on glass, kept legible by soft top/bottom scrims.
 ///
 /// Extracted from `ActiveTankContent` so snapshot tests can render it at a fixed
@@ -4187,11 +4011,12 @@ struct ActiveTankScreenContent<Scene: View>: View {
     let forcedIsPad: Bool?
     let scene: Scene
 
-    // The water band's two edges, in global points: the bottom of the top row and
-    // the top of the steps bar's panel. `pushCreatureBand()` reports their
+    // The water band's two edges, in global points: the bottom of the top chrome (the
+    // top of the water, or the resubscribe banner while one is up) and the top of the
+    // steps bar's panel. `pushCreatureBand()` reports their
     // midpoint to the simulation, which subtracts it from the scene's own midY -
     // measured by the scene itself, not from here.
-    @State private var pillsBottomY: CGFloat = 0
+    @State private var topChromeBottomY: CGFloat = 0
     @State private var barsTopY: CGFloat = 0
     // How tall the weather sky is here: taller on an open, upright iPhone Duo.
     @Environment(\.weatherSkyMetrics) private var skyMetrics
@@ -4225,11 +4050,17 @@ struct ActiveTankScreenContent<Scene: View>: View {
             // static placeholder.
             scene
                 .ignoresSafeArea()
-            if store.showsSky {
-                skyChrome
-            } else {
-                floatingChrome
+            Group {
+                if store.showsSky {
+                    skyChrome
+                } else {
+                    floatingChrome
+                }
             }
+            // The active screen's XCUITest root anchor: a container element, so the id names
+            // the chrome and never leaks onto the controls inside it.
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier(AccessibilityID.Tank.root)
         }
         .modifier(CanvasFill(fixedHeight: minContentHeight))
         .overlay { firstTankGreetingOverlay }
@@ -4241,7 +4072,7 @@ struct ActiveTankScreenContent<Scene: View>: View {
 
     private var firstTankGreetingOverlay: some View {
         GeometryReader { geometry in
-            let waterTop = pillsBottomY + 8
+            let waterTop = topChromeBottomY + 8
             let creatureCenter = store.simulation.bandCenterY ?? waterTop
             let greetingTop = max(waterTop, creatureCenter - 154)
             Group {
@@ -4289,10 +4120,9 @@ struct ActiveTankScreenContent<Scene: View>: View {
 
     /// Reports the visible water band so the creature can rest centred in it.
     ///
-    /// The band runs from the bottom of the top row (name, day counter, pills) to
-    /// the top of the steps bar's panel. It sits above screen centre because the
-    /// bottom cluster is taller than the top row, which is the whole reason an
-    /// offset exists at all.
+    /// The band runs from the top of the water (under the resubscribe banner while one
+    /// is up) to the top of the steps bar's panel. It sits above screen centre because
+    /// the bottom cluster is tall, which is the whole reason an offset exists at all.
     ///
     /// **The morph button floats inside the band rather than bounding it, and that
     /// reverses the rule this measurement shipped with.** The button used to BE the
@@ -4322,11 +4152,11 @@ struct ActiveTankScreenContent<Scene: View>: View {
     /// Guarded so a partial or inverted measurement is ignored; `onGeometryChange`
     /// re-fires and corrects as each edge settles.
     private func pushCreatureBand() {
-        guard pillsBottomY > 0, barsTopY > pillsBottomY else { return }
+        guard topChromeBottomY > 0, barsTopY > topChromeBottomY else { return }
         if store.showsSky {
-            store.send(.simulation(.waterBandChanged(top: pillsBottomY + 12, bottom: barsTopY - 12)))
+            store.send(.simulation(.waterBandChanged(top: topChromeBottomY + 12, bottom: barsTopY - 12)))
         } else {
-            store.send(.simulation(.bandCenterChanged((pillsBottomY + barsTopY) / 2)))
+            store.send(.simulation(.bandCenterChanged((topChromeBottomY + barsTopY) / 2)))
         }
     }
 
@@ -4352,12 +4182,11 @@ struct ActiveTankScreenContent<Scene: View>: View {
                 .frame(height: max(0, skyMetrics.skyHeight - geometry.safeAreaInsets.top - 8), alignment: .bottomTrailing)
                 .offset(y: -14)
                 VStack(spacing: 12) {
-                    topRow
                     resubscribeBanner
                 }
                 .onGeometryChange(for: CGFloat.self) {
                     $0.frame(in: .global).maxY
-                } action: { pillsBottomY = $0; pushCreatureBand() }
+                } action: { topChromeBottomY = $0; pushCreatureBand() }
                 Spacer(minLength: 8)
                 // As in the floating chrome: the morph button on its own row over the panel,
                 // trailing, inside the creature's band rather than bounding it.
@@ -4391,9 +4220,8 @@ struct ActiveTankScreenContent<Scene: View>: View {
     private var floatingChrome: some View {
         VStack(spacing: 12) {
             VStack(spacing: 12) {
-                topRow
-                // Under the top row, at the top of the water: the first thing below the name,
-                // and nowhere near the steps bar, whose panel is the tank's own business.
+                // At the top of the water, nowhere near the steps bar, whose panel is the
+                // tank's own business.
                 resubscribeBanner
             }
             // The top chrome's bottom edge (global) = the top of the creature's band. The
@@ -4401,7 +4229,7 @@ struct ActiveTankScreenContent<Scene: View>: View {
             // behind it.
             .onGeometryChange(for: CGFloat.self) {
                 $0.frame(in: .global).maxY
-            } action: { pillsBottomY = $0; pushCreatureBand() }
+            } action: { topChromeBottomY = $0; pushCreatureBand() }
             Spacer(minLength: 8)
             // The morph button sits on its own row above the steps bar,
             // trailing-aligned, rather than floating beside the creature. It sat
@@ -4444,34 +4272,6 @@ struct ActiveTankScreenContent<Scene: View>: View {
         .padding(.bottom, 20)
     }
 
-    /// The quick-stat pills, trailing: one row wherever it fits, the two-row grid where very
-    /// large type does not leave room for one. The creature's name and its day line are not up
-    /// here any more: a tap on the creature opens its detail sheet, and the diving buddy's daily
-    /// hello says the day and the stage.
-    private var topRow: some View {
-        quickStatPillsRow
-            // Only the TOP chrome adapts to the scene: the water gradient is bright
-            // at the top (dark text needed over a bright scene in Light mode) but
-            // dark at the bottom on EVERY journey, so the bottom bars stay white
-            // (their default) - a single scene-wide color can't serve both ends.
-            .sceneOverlayBackdrop(journeyID: tank.journeyID)
-    }
-
-    /// The pills pinned to the trailing edge, in whichever arrangement fits. A container
-    /// element rather than a leaf so its identifier, the active screen's XCUITest root
-    /// anchor, stays on the row and never leaks onto the pills inside it.
-    private var quickStatPillsRow: some View {
-        HStack {
-            Spacer(minLength: 0)
-            ViewThatFits(in: .horizontal) {
-                quickStatPills(.singleRow)
-                quickStatPills(.twoRows)
-            }
-        }
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier(AccessibilityID.Tank.root)
-    }
-
     /// The resubscribe banner, while a subscription that will not renew is still running.
     @ViewBuilder
     private var resubscribeBanner: some View {
@@ -4481,29 +4281,6 @@ struct ActiveTankScreenContent<Scene: View>: View {
             }
             .onAppear { store.send(.resubscribeBannerAppeared) }
         }
-    }
-
-    /// The pills, in whichever arrangement the chosen branch asked for. A function
-    /// rather than a property because the two branches want two different blocks,
-    /// and `ViewThatFits` builds both to measure - so each has to be able to name
-    /// its own.
-    private func quickStatPills(_ layout: QuickStatPillsView.Layout) -> some View {
-        QuickStatPillsView(
-            layout: layout,
-            reminderCount:  store.enabledReminderCount,
-            onRemindersTap: { store.send(.remindersPillTapped) },
-            soundEnabled: store.soundEnabled,
-            onSoundTap: { store.send(.soundToggled) },
-            // The active screen shares a day-N progress report — postable
-            // on any day of the tank, unlike the completed screen's
-            // once-per-tank trophy portrait.
-            onShareTap: { store.send(.shareProgressTapped) },
-            shareAccessibilityID: AccessibilityID.Tank.shareProgress
-        )
-        // The block reports one fixed width whatever it's offered, so this only
-        // stops a parent stretching it — it can't be squeezed into changing its
-        // spacing.
-        .fixedSize(horizontal: true, vertical: false)
     }
 
     private var bars: some View {
@@ -4671,8 +4448,8 @@ struct CompletedTankScreenContent<Scene: View>: View {
         }
     }
 
-    /// The floating celebration chrome — pills + header pinned to the top, stats
-    /// grid + CTA to the bottom, the water (and swimming creature) visible
+    /// The floating celebration chrome — the header pinned to the top, stats
+    /// grid + actions to the bottom, the water (and swimming creature) visible
     /// between. Respects the safe area so nothing collides with the status bar
     /// or the tab bar.
     private var floatingChrome: some View {
@@ -4680,11 +4457,8 @@ struct CompletedTankScreenContent<Scene: View>: View {
             // Only the TOP chrome adapts to the scene (dark text over a bright
             // scene in Light mode); the bottom stats grid + CTA stay white,
             // because the water gradient's bottom stop is dark on EVERY journey.
-            VStack(spacing: 16) {
-                topRow
-                header
-            }
-            .sceneOverlayBackdrop(journeyID: tank.journeyID)
+            header
+                .sceneOverlayBackdrop(journeyID: tank.journeyID)
             Spacer(minLength: 8)
             VStack(spacing: 16) {
                 // Above the stats and the "Start a new tank" button, leaving the celebration's
@@ -4710,22 +4484,6 @@ struct CompletedTankScreenContent<Scene: View>: View {
         .padding(.horizontal, 20)
         .padding(.top, 8)
         .padding(.bottom, 30)
-    }
-
-    private var topRow: some View {
-        HStack {
-            Spacer()
-            // Sound · Share, grouped and right-aligned - two count-less circles,
-            // the active row minus its Reminders pill (a finished tank is a trophy,
-            // and nothing on it is worth a reminder). All render through
-            // QuickStatPillsView so the two screens' pills are the same object,
-            // not a matched pair.
-            QuickStatPillsView(
-                soundEnabled: store.soundEnabled,
-                onSoundTap: { store.send(.soundToggled) },
-                onShareTap: { store.send(.shareCompletionTapped) }
-            )
-        }
     }
 
     private var header: some View {
@@ -4811,23 +4569,36 @@ struct CompletedTankScreenContent<Scene: View>: View {
         .accessibilityIdentifier(AccessibilityID.Tank.completedStats)
     }
 
-    // Only the primary "Start a new tank" CTA lives here now — Share moved up
-    // into the top row as a Liquid Glass pill.
+    /// Share beside "Start a new tank": a glass circle carrying the share glyph, then the
+    /// accent-tinted CTA taking the rest of the row. Share is the trophy's portrait
+    /// (`.shareCompletionTapped`); it is not a forward control, so it carries no tint.
     private var actions: some View {
-        // The reusable translucent glass CTA (this button is its reference
-        // shape). Same clear-glass capsule + white label, now shared with
-        // onboarding and any other over-water screen.
-        Button {
-            store.send(.startNewTankTapped)
-        } label: {
-            Text("Tank.Completion.CTA.StartNew", bundle: .sharedUI)
+        HStack(spacing: 12) {
+            Button {
+                store.send(.shareCompletionTapped)
+            } label: {
+                Image(systemName: "square.and.arrow.up")
+                    .accessibilityHidden(true)
+            }
+            .glassButtonStyle()
+            .frame(width: 56)
+            .accessibilityLabel(Text("Tank.Completion.CTA.Share", bundle: .module))
+            .accessibilityIdentifier(AccessibilityID.Tank.shareCompletion)
+            // The reusable translucent glass CTA (this button is its reference
+            // shape). Same clear-glass capsule + white label, now shared with
+            // onboarding and any other over-water screen.
+            Button {
+                store.send(.startNewTankTapped)
+            } label: {
+                Text("Tank.Completion.CTA.StartNew", bundle: .sharedUI)
+            }
+            // Accent-tinted, like every other control that moves a screen forward. A clear
+            // capsule takes its colour from what is behind it, and behind this is the
+            // water - so the one control moving the screen forward ended up with no
+            // colour of its own.
+            .glassButtonStyle(tint: .accentColor)
+            .accessibilityIdentifier(AccessibilityID.Tank.startNewTank)
         }
-        // Accent-tinted, like every other control that moves a screen forward. A clear
-        // capsule takes its colour from what is behind it, and behind this is the
-        // water - so the one control moving the screen forward ended up with no
-        // colour of its own.
-        .glassButtonStyle(tint: .accentColor)
-        .accessibilityIdentifier(AccessibilityID.Tank.startNewTank)
     }
 }
 
@@ -4854,7 +4625,7 @@ private struct CompletionStatCell: View {
         .frame(maxWidth: .infinity)
         .padding(.vertical, 16)
         // Clear Liquid Glass panel (iOS 26) so the celebration water reads
-        // through it, matching the active screen's bars + pills.
+        // through it, matching the active screen's steps panel.
         .glassSurface(in: RoundedRectangle(cornerRadius: 12, style: .continuous), clear: true)
         // One element ("5, Days") instead of value + label as two VoiceOver stops.
         .accessibilityElement(children: .combine)

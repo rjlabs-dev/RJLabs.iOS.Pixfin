@@ -416,14 +416,12 @@ public enum AccessibilityID {
         public static let forecastClose = "tank.weather.close"
         public static let weatherAttribution = "tank.weather.attribution"
 
-        /// The active tank's day line ("Day 4 · Sub-adult"), which doubles as its root anchor:
-        /// assert it visible to confirm a tank is shown.
+        /// The active tank's floating chrome, a container element: its root anchor. Assert it
+        /// visible to confirm a running tank is shown.
         public static let root = "tank.active"
         /// The steps progress bar. A combined element whose label carries the "N / M"
         /// count, so a test reads `.label` to assert progress moved.
         public static let stepsBar = "tank.bar.steps"
-        /// In-scene speaker toggle (ambient sound on/off).
-        public static let soundToggle = "tank.sound-toggle"
         /// The resubscribe banner, drawn while a subscription that will not renew is still
         /// running: its words, combined into one element, so a test can assert it is shown.
         public static let resubscribeBanner = "tank.resubscribe-banner"
@@ -441,11 +439,6 @@ public enum AccessibilityID {
         /// the day's goal and the time left, and what keeping it up buys the creature. A
         /// combined element whose label carries the numbers, so a test reads `.label`.
         public static let dailyWalk = "tank.daily-walk"
-        /// The reminders quick-stat pill: a bell icon plus the count of enabled
-        /// reminders, opening the walk-reminders sheet straight from the tank - its
-        /// only entry point now. A combined a11y element, so query it with `tapAny`,
-        /// not `tapButton`.
-        public static let remindersPill = "tank.pill.reminders"
         /// The SpriteKit creature scene (an `.isImage` button a11y element: its label the
         /// creature's name, its value the stage it is drawn at). A test taps it to open the
         /// creature's details or presses it to long-press the creature (hit-test relaxed under
@@ -482,13 +475,9 @@ public enum AccessibilityID {
         public static let completedSubtitle = "tank.completed-subtitle"
         public static let completedStats = "tank.completed-stats"
         public static let shareCompletion = "tank.share-completion"
-        /// Share pill on the ACTIVE tank screen — shares the day-N progress
-        /// card. Distinct from `shareCompletion` so a UI test can target the
-        /// in-progress share without ambiguity.
-        public static let shareProgress = "tank.share-progress"
     }
 
-    /// `WalkRemindersFeature` — the reminders sheet opened from the tank's Reminders pill.
+    /// `WalkRemindersFeature` — the reminders sheet opened from Settings' Walk reminders row.
     ///
     /// The values said `water-reminders` until 2026-11-01, from when these were water
     /// reminders. Only the UI tests read them, through these constants, so the rename moved
@@ -741,6 +730,9 @@ public enum AccessibilityID {
         public static let notificationsRow = "settings.notifications"
         /// The ambient-sound toggle row (whole row is the button; it wraps a read-only switch).
         public static let soundToggle = "settings.sound-toggle"
+        /// The Walk reminders row, which opens the reminders schedule. Its label combines the
+        /// title with the count switched on, or "Off".
+        public static let walkRemindersRow = "settings.walk-reminders"
         public static let weatherToggle = "settings.weather-toggle"
         /// Appearance-section rows — force Light/Dark or follow the System setting.
         /// Each is a `Button` carrying `.isSelected` when it's the active mode.

@@ -537,51 +537,6 @@ struct TankFeatureTests {
         await store.receive(\.progression.tankStarted)
     }
 
-    // MARK: - Quick-stat pill row
-
-    /// The rule the two-row grid breaks on: the top row must be at least as wide as
-    /// the bottom one. A short row floating above a long one reads as a mistake
-    /// rather than as a block, and trailing alignment makes it worse - the ragged
-    /// edge lands on the inside, so the top row looks indented from nothing.
-    ///
-    /// Widths are the shipped capsules: 52 pt for a count-bearing pill and 38 for a
-    /// circle, at a 10 pt gap. The active tank's row is Reminders, Sound and Share - the
-    /// Reminders pill a circle too while no reminder is on - and the completed screen's is
-    /// Sound and Share.
-    @Test(
-        "the pill grid's top row is never narrower than its bottom row",
-        arguments: [
-            [52.0, 38, 38],                  // active: R * ^, a reminder on
-            [38.0, 38, 38],                  // active: no reminder on
-            [38.0, 38],                      // the completed screen's circles
-            [52.0, 52],                      // degenerate: two counts
-        ] as [[CGFloat]]
-    )
-    func pillSplitTopRowCoversBottom(widths: [CGFloat]) {
-        let spacing: CGFloat = 10
-        let split = QuickStatPillsView.splitIndex(widths: widths, spacing: spacing)
-        func rowWidth(_ run: ArraySlice<CGFloat>) -> CGFloat {
-            run.isEmpty ? 0 : run.reduce(0, +) + CGFloat(run.count - 1) * spacing
-        }
-        #expect(split > 0 && split < widths.count, "both rows must hold something")
-        #expect(rowWidth(widths.prefix(split)) >= rowWidth(widths.dropFirst(split)))
-    }
-
-    /// The active row breaks after two - Reminders and Sound over Share - with a reminder on
-    /// or not, so the grid large type steps down to is 100 pt wide, or 86. It also pins the
-    /// narrowness half of the rule: taking the *first* satisfying split rather than any later
-    /// one, since moving the break later only grows the top row.
-    @Test(
-        "the active row breaks after two, whether or not a reminder is on",
-        arguments: [
-            ([52.0, 38, 38], 2),
-            ([38.0, 38, 38], 2),
-        ] as [([CGFloat], Int)]
-    )
-    func pillSplitLandsAtTwo(widths: [CGFloat], expected: Int) {
-        #expect(QuickStatPillsView.splitIndex(widths: widths, spacing: 10) == expected)
-    }
-
     /// The cohort split. Under the hard paywall a `tank_viewed` with
     /// `is_premium: false` is somebody inside their grace, seeing out the tank
     /// they were already running - nobody else reaches this screen without
@@ -2115,97 +2070,6 @@ struct TankFeatureTests {
         await store.finish()
     }
 
-    // MARK: - Pill taps
-
-    /// The pill is the reminders screen's only door, so the two things asserted here are
-    /// the two that matter - the tank presents the screen directly, and the tap is counted
-    /// under an id of its own.
-    @Test("remindersPillTapped presents the walk-reminders sheet; tracks tankPillRemindersTapped")
-    func remindersPillPresentsReminders() async {
-        let recorder = RecordingAnalyticsProvider()
-        let store = Self.makeStore(
-            currentTank: Self.activeTank(),
-            recorder: recorder
-        )
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        #expect(store.state.walkReminders == nil)
-        await store.send(.remindersPillTapped)
-        // Seated with this feature's own schedule, not one the child built for itself:
-        // the pill's count and the sheet's list are the same store, so they cannot
-        // disagree about what the user has set.
-        #expect(store.state.walkReminders?.reminders == store.state.reminderSchedule)
-
-        await store.finish()
-        let recorded = await recorder.commands
-        // Two enabled of the three seeded, so the property can't be passing by
-        // coincidence against either the total or an empty schedule.
-        #expect(recorded == [.track(.init(
-            id: .tankPillRemindersTapped,
-            properties: [.enabledCount: .int(2)]
-        ))])
-    }
-
-    /// The pill counts what will actually fire, not what is on the list. A schedule of
-    /// three with all three switched off is a user who gets no reminders, and a pill
-    /// reporting "3" to them would be worse than no pill at all.
-    @Test("the reminders pill counts enabled reminders, not the whole schedule")
-    func reminderPillCountsOnlyEnabled() {
-        func count(_ schedule: [WalkReminder]) -> Int {
-            TankFeature.State(
-                currentTank: Shared(value: Self.activeTank()),
-                lifetimeSteps: Shared(value: 0),
-                lifetimeTanksStarted: Shared(value: 1),
-                galleryRecords: Shared(value: []),
-                daysActive: Shared(value: []),
-                reminderSchedule: Shared(value: schedule)
-            ).enabledReminderCount
-        }
-
-        let three = [
-            WalkReminder(hour: 8, minute: 0, isEnabled: true),
-            WalkReminder(hour: 12, minute: 30, isEnabled: true),
-            WalkReminder(hour: 18, minute: 0, isEnabled: false),
-        ]
-        #expect(count(three) == 2)
-        // Three on the list, none of them firing: the user gets no reminders, so the
-        // pill must not report three at them.
-        #expect(count(three.map { var r = $0; r.isEnabled = false; return r }) == 0)
-        #expect(count([]) == 0)
-    }
-
-    /// The reminders sheet's denied card sends the user to iOS Settings, and they come
-    /// back to a sheet that loaded once. The tank carries the foreground signal and owns
-    /// the presentation, so the return is forwarded from here. (The Stats sheet had the
-    /// same edge for steps until it became the Progress tab, which the app root re-probes
-    /// instead.)
-    @Test("returning to the foreground with the reminders sheet up asks it to re-read notification permission")
-    func foregroundReturnRefreshesPresentedReminders() async {
-        let store = Self.makeStore(
-            currentTank: Self.activeTank(),
-            configureState: {
-                $0.walkReminders = WalkRemindersFeature.State(reminders: Shared(value: []))
-            }
-        )
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.foregroundChanged(true))
-        await store.receive(\.walkReminders.presented.refreshAuthStatus)
-        await store.finish()
-    }
-
-    /// Guarded on presence, because a presented action sent to a nil child is a
-    /// runtime warning - which the test store reports as a failure. The sheet the return
-    /// refreshes is not up here, so it may not be sent anything.
-    @Test("returning to the foreground with no reminders sheet sends it nothing")
-    func foregroundReturnWithoutRemindersIsQuiet() async {
-        let store = Self.makeStore(currentTank: Self.activeTank())
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.foregroundChanged(true))
-        await store.finish()
-    }
-
     // MARK: - Steps-access connect prompt
 
     // `reduce(canReadSteps:)` is the parent's entry point, not an action - the
@@ -3301,7 +3165,10 @@ struct TankFeatureTests {
 
         await store.send(.sceneVisibilityChanged(true))
         #expect(store.state.isThunderAudible)
-        await store.send(.soundToggled)
+        // Switched off in Settings, which writes the shared key; the view's
+        // onChange(soundEnabled) sends the reevaluate.
+        store.state.$soundEnabled.withLock { $0 = false }
+        await store.send(.ambientAudioReevaluate)
         #expect(!store.state.isThunderAudible)
         await clock.advance(by: .seconds(120))
         #expect(await sfx.calls.isEmpty)
@@ -3391,11 +3258,10 @@ struct TankFeatureTests {
         await store.send(.sceneVisibilityChanged(true))
         #expect(store.state.audioJourneyID == nil)
 
-        // Sound enabled from OUTSIDE the tank (the Settings toggle writes the same
-        // shared key without routing through `.soundToggled`). The view's
+        // Sound enabled in Settings, which writes the same shared key. The view's
         // onChange(soundEnabled) bridges that to a reevaluate — which must start
         // the loop. Regression: there was previously no such reevaluate, so the
-        // loop stayed silent until the in-scene speaker was toggled off then on.
+        // loop stayed silent until something else re-evaluated playback.
         store.state.$soundEnabled.withLock { $0 = true }
         await store.send(.ambientAudioReevaluate)
         await store.finish()
@@ -3475,178 +3341,25 @@ struct TankFeatureTests {
         #expect(await audio.calls == [])
     }
 
-    @Test("the speaker toggle starts then stops the soundscape, tracking the state each tap lands on")
-    func soundToggleStartsThenStops() async {
+    @Test("switching sound off in Settings stops the soundscape on reevaluate")
+    func soundSwitchedOffExternallyStops() async {
         let active = Self.activeTank()
         let audio = RecordingAmbientAudioService()
-        let recorder = RecordingAnalyticsProvider()
         let store = Self.makeStore(
             currentTank: active,
-            soundEnabled: false,
-            ambientAudioService: audio,
-            recorder: recorder
+            soundEnabled: true,
+            ambientAudioService: audio
         )
         store.exhaustivity = .off(showSkippedAssertions: false)
 
-        // Visible + foregrounded, sound still off → silent.
-        await store.send(.sceneVisibilityChanged(true)) {
-            $0.isSceneVisible = true
-        }
-        // Tap the speaker on → the journey loop starts. The sequence counts up
-        // only where the desired loop actually changed, so the silent
-        // `sceneVisibilityChanged` above did not burn a number.
-        await store.send(.soundToggled) {
-            $0.audioJourneyID = active.journeyID
-            $0.ambientAudioSequence = 1
-        }
-        // Tap it off → stops.
-        await store.send(.soundToggled) {
-            $0.audioJourneyID = nil
-            $0.ambientAudioSequence = 2
-        }
+        await store.send(.sceneVisibilityChanged(true))
+        #expect(store.state.audioJourneyID == active.journeyID)
+        store.state.$soundEnabled.withLock { $0 = false }
+        await store.send(.ambientAudioReevaluate)
+        #expect(store.state.audioJourneyID == nil)
         await store.finish()
+
         #expect(await audio.calls == [.play(journeyID: active.journeyID), .stop])
-        // `enabled` reports the state each tap RESULTS in — true then false —
-        // not the pre-tap state the analytics closure actually reads.
-        #expect(await recorder.commands == [
-            .track(.init(id: .tankSoundToggled, properties: [.enabled: .bool(true)])),
-            .track(.init(id: .tankSoundToggled, properties: [.enabled: .bool(false)])),
-        ])
-    }
-
-    // MARK: - Progress share (active tank)
-
-    @Test("shareProgressTapped on an active tank → shares a day-N progress card built from the same values the bars render; tracks tankProgressShareTapped")
-    func shareProgressSharesDayNCard() async {
-        // Started 1 day before `fixedNow` → Day 2.
-        let active = Self.activeTank(journeyID: BundledJourneyRepository.JourneyID.freshwaterDrift)
-        let sharer = RecordingSharingService()
-        let recorder = RecordingAnalyticsProvider()
-        let store = Self.makeStore(
-            currentTank: active,
-            // 16,052 of tank #1's 40,000 - a tank-cumulative total that differs
-            // from today's own 5,888 below, which is the whole point of showing
-            // both on the card.
-            lifetimeSteps: 16_052,
-            lifetimeTanksStarted: 1,
-            healthKitService: StubTodayStepsHealthKitService(todaySteps: 5_888),
-            sharingService: sharer,
-            recorder: recorder
-        )
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.shareProgressTapped)
-        await store.finish()
-
-        let shared = await sharer.shared
-        #expect(shared.count == 1)
-        guard case let .tankProgress(data) = shared.first else {
-            Issue.record("expected a tankProgress share")
-            return
-        }
-        #expect(data.creatureName == active.companionName)
-        #expect(data.species == active.companionSpecies)
-        #expect(data.theme == active.companionSpecies.theme)
-        #expect(data.dayNumber == 2)
-        // Tank #1's budget, and the growth-segment count snapshotted on the
-        // tank — the exact values the Home tab's bar uses.
-        #expect(data.stepBudget == ProgressionBudgets.stepsBudget(forTankOrdinal: 1))
-        #expect(data.segmentsPerBar == active.growthSegmentsPerBar)
-        #expect(data.stepDelta == 16_052)
-        #expect(data.todaySteps == 5_888)
-        // 16,052 of 40,000 over a 4-segment growth bar → segment 1 → the fry
-        // sprite. The card draws the stage, so this is what says which creature
-        // the image actually shows.
-        #expect(data.stageIndex == 1)
-        // The water the card is drawn on: this tank's journey, at the fraction
-        // its own steps bar is showing. Not the terminal keyframe — an active
-        // card depicts the scene mid-journey, which is what makes it differ
-        // from the completion trophy.
-        let expectedProgress = 16_052.0 / Double(ProgressionBudgets.stepsBudget(forTankOrdinal: 1))
-        #expect(data.scene?.journeyID == BundledJourneyRepository.JourneyID.freshwaterDrift)
-        #expect(data.scene?.progress == expectedProgress)
-        #expect(
-            data.scene?.keyframe
-                == BundledJourneyRepository()
-                    .journey(id: BundledJourneyRepository.JourneyID.freshwaterDrift)!
-                    .keyframe(atProgress: expectedProgress)
-        )
-
-        // Stage + journey say what the card DREW, and the stage here is the
-        // same segment-1 `fry` asserted on the card payload above - so the
-        // event and the image can be checked against each other.
-        #expect(await recorder.commands == [
-            .track(.init(
-                id: .tankProgressShareTapped,
-                properties: [
-                    .tankId:             .string(active.id.uuidString),
-                    .speciesId:          .string(active.companionSpecies.id),
-                    .theme:              .string(active.companionSpecies.theme.analyticsName),
-                    .tankOrdinal:        .int(active.tankOrdinal),
-                    .journeyId:          .string(BundledJourneyRepository.JourneyID.freshwaterDrift),
-                    .dayNumber:          .int(2),
-                    .creatureStage:      .string("fry"),
-                    .creatureStageIndex: .int(1),
-                ]
-            )),
-        ])
-    }
-
-    @Test("shareProgressTapped drops today's steps when the Health read fails, rather than sharing a false zero")
-    func shareProgressOmitsTodayStepsOnFailedRead() async {
-        let sharer = RecordingSharingService()
-        let store = Self.makeStore(
-            currentTank: Self.activeTank(),
-            lifetimeTanksStarted: 1,
-            healthKitService: StubTodayStepsHealthKitService(todaySteps: nil),
-            sharingService: sharer
-        )
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.shareProgressTapped)
-        await store.finish()
-
-        guard case let .tankProgress(data) = (await sharer.shared).first else {
-            Issue.record("expected a tankProgress share")
-            return
-        }
-        #expect(data.todaySteps == nil)
-    }
-
-    @Test("shareProgressTapped is a no-op on a completed tank (that screen shares the trophy portrait instead); tracks nothing")
-    func shareProgressNoOpWhenCompleted() async {
-        let sharer = RecordingSharingService()
-        let recorder = RecordingAnalyticsProvider()
-        let store = Self.makeStore(
-            currentTank: Self.activeTank(completedAt: Self.fixedNow),
-            lifetimeTanksStarted: 1,
-            healthKitService: UnimplementedHealthKitService(),
-            sharingService: sharer,
-            recorder: recorder
-        )
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.shareProgressTapped)
-        await store.finish()
-
-        #expect(await sharer.shared.isEmpty)
-        #expect(await recorder.commands == [])
-    }
-
-    @Test("shareProgressTapped is a no-op with no tank at all")
-    func shareProgressNoOpWhenEmpty() async {
-        let sharer = RecordingSharingService()
-        let store = Self.makeStore(
-            currentTank: nil,
-            healthKitService: UnimplementedHealthKitService(),
-            sharingService: sharer
-        )
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.shareProgressTapped)
-        await store.finish()
-
-        #expect(await sharer.shared.isEmpty)
     }
 
 }
@@ -3859,7 +3572,7 @@ extension TankFeatureTests {
             configureState: { state in
                 _ = state.reduce(canReadSteps: true)
                 state.isSceneVisible = true
-                state.walkReminders = WalkRemindersFeature.State(reminders: Shared(value: []))
+                state.showsForecast = true
             }
         )
         store.exhaustivity = .off(showSkippedAssertions: false)
@@ -3868,7 +3581,7 @@ extension TankFeatureTests {
         await store.receive(\.dailyWalkLoaded)
         #expect(store.state.dailyWalkCheeredDay == 0)
 
-        await store.send(.walkReminders(.presented(.delegate(.dismissed))))
+        await store.send(.forecastClosed)
         await store.receive(\.simulation.dailyWalkMet)
         await store.finish()
     }
@@ -4005,18 +3718,6 @@ extension TankFeatureTests {
 
         #expect(store.state.dailyWalkGoal == 4_800)
         #expect(await notifications.lastBody == nil)
-    }
-
-    /// The sheet is handed the goal the tank keeps, so a reminder added there states the same
-    /// goal the tank shows.
-    @Test("the reminders sheet is seated with the tank's goal")
-    func remindersSheetGetsTheGoal() async {
-        let store = Self.makeStore(currentTank: Self.activeTank(), dailyWalkGoal: 4_800)
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.remindersPillTapped)
-        #expect(store.state.walkReminders?.dailyWalkGoal == 4_800)
-        await store.finish()
     }
 
     /// What keeping the walk up buys, read off the LIVE count: tank #1's goldfish has its first
@@ -4495,14 +4196,14 @@ extension TankFeatureTests {
             configureState: {
                 $0.isSceneVisible = true
                 _ = $0.reduce(canReadSteps: true)
-                $0.walkReminders = WalkRemindersFeature.State(reminders: Shared(value: []))
+                $0.showsForecast = true
                 $0.reduce(widgetGuideOwed: guide)
             }
         )
         covered.exhaustivity = .off(showSkippedAssertions: false)
         await covered.send(.reduceMotionChanged(true))
         #expect(covered.state.diverVisit == nil)
-        await covered.send(.walkReminders(.presented(.delegate(.dismissed))))
+        await covered.send(.forecastClosed)
         #expect(covered.state.diverVisit?.moment == .widgetSuggestion)
         await covered.skipInFlightEffects()
         await covered.finish()
@@ -4662,89 +4363,6 @@ extension TankFeatureTests {
             daysToComplete: daysToComplete,
             totalSteps: 50_000,
             seed: 1
-        )
-    }
-
-    /// PostHog derives `$screen_name` from the most recent `$screen` event and stamps it onto
-    /// every event that follows. Tank once announced `.screen(.tank)` from `.onLoad` only, so
-    /// after a presented sheet announced its own screen nothing re-announced Tank when that
-    /// sheet closed, and every later Tank event was attributed to the sheet.
-    ///
-    /// The view event is asserted alongside the screen because the two have to stay a pair:
-    /// `tank_viewed` is only comparable against `$screen: tank` if it fires wherever the
-    /// screen does.
-    ///
-    /// Observed in production on the Settings → paywall pair during the App Review session on
-    /// 2026-08-30, where three `settings_*` events arrived carrying `screen: paywall` minutes
-    /// after the paywall had gone. This is the same defect, and Tank is where it costs most:
-    /// it is the Home tab, so in ordinary use a good share of Tank events are recorded
-    /// after a sheet has closed over them.
-    ///
-    /// Tank's own sheet is covered - walk reminders - by both routes it closes by: they
-    /// arrive as different actions, and a fix that handles only one leaves the bug in
-    /// place. A close button reaches the parent as a child delegate, while an interactive
-    /// swipe-down nils the presentation without the child emitting anything at all - the
-    /// commoner gesture, and the easier one to miss. (The Stats sheet was covered here too,
-    /// until it became the Progress tab.)
-    ///
-    /// The paywall is not here. It is the one sheet Tank never presents from the tank screen:
-    /// both call sites are in the navigation stack and neither pops first, so it always sits
-    /// over a pushed picker and dismissing it reveals that picker. Covered where the stack is
-    /// visible, in `TankNavigationStackFeatureTests`.
-    @Test("dismissing any sheet re-announces the Tank screen, so later events stop reading the sheet's",
-          arguments: TankSheetDismissal.allCases)
-    func sheetDismissalRestoresScreenAttribution(dismissal: TankSheetDismissal) async {
-        let recorder = RecordingAnalyticsProvider()
-        let store = Self.makeStore(
-            currentTank: Self.activeTank(),
-            recorder: recorder,
-            configureState: { dismissal.present(on: &$0) }
-        )
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(dismissal.action) {
-            dismissal.clear(on: &$0)
-        }
-
-        await store.finish()
-        let recorded = await recorder.commands
-        // `contains` rather than an exact list: the point is that Tank announces itself
-        // again, not that nothing else may be recorded alongside it. The view event is
-        // matched on its id alone for the same reason - its payload is the whole creature
-        // context, and restating it here would make this suite a second copy of the
-        // `.onLoad` test that already owns that assertion.
-        #expect(
-            recorded.contains(.screen(.tank)),
-            "Tank must re-announce its screen when the sheet closes (\(dismissal)); without it every later Tank event is misattributed to the sheet"
-        )
-        #expect(
-            recorded.contains { command in
-                if case let .track(event) = command { return event.id == .tankViewed }
-                return false
-            },
-            "the view event must travel with the screen (\(dismissal)); without it `tank_viewed` counts fewer appearances than `$screen: tank` reports"
-        )
-
-        // The gesture half of a sheet's dismissal EVENT, which is a separate question from
-        // the screen above and was missing until this. A close button reaches the child's
-        // own `.closeTapped` and is reported from inside the sheet, but a swipe-down is
-        // absorbed by this body's `.ifLet` and never reaches that reducer at all - so
-        // without the parent emitting it, the commoner gesture left a visit with no
-        // recorded outcome. Same hole the paywall carried.
-        //
-        // Filtered against every dismissal event this suite knows about rather than
-        // against the one route's, so the assertion holds in both directions: a route that
-        // owes an event records exactly it, and a route that owes none records none of
-        // them - which is what stops a close button double-counting alongside its child.
-        let dismissalEventIDs: Set<AnalyticsEventId> = [.walkRemindersDismissed]
-        let recordedDismissals: [AnalyticsCommand] = recorded.filter { command in
-            if case let .track(event) = command { return dismissalEventIDs.contains(event.id) }
-            return false
-        }
-        let expectedDismissals: [AnalyticsCommand] = dismissal.expectedDismissalEvent.map { [$0] } ?? []
-        #expect(
-            recordedDismissals == expectedDismissals,
-            "wrong dismissal event(s) from \(dismissal): only a swipe-down owes one from here - a close button is reported by the sheet itself"
         )
     }
 
@@ -5088,74 +4706,6 @@ private actor SpyHapticsService: HapticsService {
     func celebrate() async { celebrateCount += 1 }
     func stageAdvanced() async { stageAdvancedCount += 1 }
     func dailyWalkMet() async { dailyWalkMetCount += 1 }
-}
-
-/// Every way the walk-reminders sheet, presented over the Tank, can close, as the actions
-/// they reach the parent as. The Stats sheet had the same two routes until it became the
-/// Progress tab.
-///
-/// Internal rather than `private` because it is a parameter of an `@Test` method, and Swift
-/// requires the method to be no more visible than its parameter types.
-enum TankSheetDismissal: CaseIterable, Sendable {
-    case remindersCloseButton
-    /// An interactive swipe-down. `ifLet` nils the presentation and the child never emits a
-    /// delegate, so a fix hung off the delegate alone would silently miss this route.
-    case remindersSwipeDown
-    // The paywall is deliberately absent from this suite, which is about the SCREEN being
-    // re-announced. It is only ever presented over a pushed picker, so dismissing it
-    // reveals that picker rather than the tank, and only the navigation stack can see
-    // which - `TankNavigationStackFeatureTests` covers that half.
-    //
-    // Its dismissal EVENT is the other way round and is covered above, in
-    // `paywallSwipeReportsDismissal`: the stack cannot read the sheet by the time its map
-    // runs, so `TankFeature` is the only place that route can be counted.
-
-    var action: TankFeature.Action {
-        switch self {
-        case .remindersCloseButton: return .walkReminders(.presented(.delegate(.dismissed)))
-        case .remindersSwipeDown:   return .walkReminders(.dismiss)
-        }
-    }
-
-    /// The dismissal EVENT this route owes from the parent, if any.
-    ///
-    /// Only the swipe-downs do. A close button reaches the child's own `.closeTapped` and
-    /// is reported from inside the sheet; a swipe-down is absorbed by this body's `.ifLet`
-    /// and never reaches that reducer at all, so the parent is the only place it can be
-    /// counted.
-    ///
-    /// The payload reads empty because the reminders schedule is seeded deliberately empty
-    /// by `present(on:)`. The number is not the point - what those counts MEAN is pinned
-    /// where they are produced, in `WalkRemindersFeatureTests`. What this owns is that the
-    /// event fires on this route at all, carrying its payload rather than nothing.
-    var expectedDismissalEvent: AnalyticsCommand? {
-        switch self {
-        case .remindersSwipeDown:
-            return .track(.init(
-                id: .walkRemindersDismissed,
-                properties: [.reminderCount: .int(0), .enabledCount: .int(0)]
-            ))
-        case .remindersCloseButton:
-            return nil
-        }
-    }
-
-    /// Seeds the sheet this case dismisses, so the store starts in the state the dismissal
-    /// is meant to leave.
-    func present(on state: inout TankFeature.State) {
-        switch self {
-        case .remindersCloseButton, .remindersSwipeDown:
-            // In-memory rather than the production fileStorage default, so this suite
-            // gets an isolated schedule instead of sharing one across cases.
-            state.walkReminders = WalkRemindersFeature.State(reminders: Shared(value: []))
-        }
-    }
-
-    func clear(on state: inout TankFeature.State) {
-        switch self {
-        case .remindersCloseButton, .remindersSwipeDown: state.walkReminders = nil
-        }
-    }
 }
 
 // MARK: - Resubscribe banner
@@ -5644,7 +5194,7 @@ extension TankFeatureTests {
             }),
             ("a sheet over the tank", 0, { state in
                 _ = state.reduce(canReadSteps: true)
-                state.walkReminders = WalkRemindersFeature.State(reminders: Shared(value: []))
+                state.showsForecast = true
             }),
             ("already said today", Self.buddyToday.compactValue, { _ = $0.reduce(canReadSteps: true) }),
         ]

@@ -324,10 +324,6 @@ public enum AppLaunch {
             Shared(wrappedValue: 0, .currentLifetimeSteps).withLock { $0 = n }
             MockHealthKitService.setSteps(n)
         }
-        // Light the in-scene speaker toggle for the frames that render it (01_Walk, 04_GrowUp,
-        // 06_Glance) - a lit speaker signals the ambient-soundscape feature. Playback is
-        // suppressed for UI-test runs (TankFeature.updateAmbientAudio), so capture stays silent.
-        func setSound(_ on: Bool) { Shared(wrappedValue: false, .soundEnabled).withLock { $0 = on } }
 
         // 01_Walk - Goldie the goldfish on Day 4 of a first tank, a sub-adult a day's walk from
         // growing up (`walkTank`, which the screenshot's water is drawn from as well). Paired
@@ -343,7 +339,6 @@ public enum AppLaunch {
             setTank(tank); setOrdinal(tank.tankOrdinal)
             setSteps(walkSteps)
             setDays(daysActive(4))
-            setSound(true)
             MockHealthKitService.useCuratedHistory()
         }
 
@@ -370,7 +365,6 @@ public enum AppLaunch {
             Shared(wrappedValue: 0, .currentLifetimeSteps).withLock { $0 = walkStepsAtCompletion }
             MockHealthKitService.setWalks(grownWalks(for: tank, now: now, calendar: cal))
             setDays(daysActive(TankDayCounter.dayNumber(startedAt: tank.startedAt, now: now, calendar: cal)))
-            setSound(true)
             let record = GalleryRecord(
                 tankID: tank.id, tankOrdinal: tank.tankOrdinal, creatureName: tank.companionName,
                 species: tank.companionSpecies, theme: tank.companionSpecies.theme, journeyID: tank.journeyID,
@@ -416,7 +410,6 @@ public enum AppLaunch {
             Shared(wrappedValue: 0, .currentLifetimeSteps).withLock { $0 = GlanceShowcaseFixture.lifetimeSteps }
             MockHealthKitService.setWalks(glanceWalks(for: tank, now: now, calendar: cal))
             setDays(daysActive(GlanceShowcaseFixture.daysActive))
-            setSound(true)
         }
 
         // 02_Plan - the Progress tab, over a plan six weeks old. Every card's steps come from

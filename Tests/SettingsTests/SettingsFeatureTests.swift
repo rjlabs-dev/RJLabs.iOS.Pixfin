@@ -9,6 +9,7 @@ import HealthKit
 import Models
 import Onboarding
 import SharedUI
+import WalkReminders
 import WhatsNew
 import Sharing
 import Testing
@@ -1000,6 +1001,174 @@ struct SettingsFeatureTests {
         await store.send(.feedback(.presented(.delegate(.dismissed)))) {
             $0.feedback = nil
         }
+    }
+
+    // MARK: - Walk reminders
+
+    private static let reminderNow = Date(timeIntervalSince1970: 1_800_000_000)
+
+    private static var goldfishTank: Tank {
+        Tank(
+            startedAt: reminderNow.addingTimeInterval(-3 * 86_400),
+            tankStartStepsSnapshot: 0,
+            tankOrdinal: 1,
+            companionSpecies: BundledSpeciesRepository().species(id: "goldfish")!,
+            journeyID: "",
+            companionName: "Goldie"
+        )
+    }
+
+    private static func remindersStore(
+        _ state: SettingsFeature.State,
+        recorder: RecordingAnalyticsProvider = RecordingAnalyticsProvider()
+    ) -> TestStoreOf<SettingsFeature> {
+        TestStore(initialState: state) {
+            SettingsFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.locationService = DeniedLocationService()
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.notificationsService = UnimplementedNotificationsService()
+            $0.date.now = reminderNow
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+    }
+
+    /// The row is the schedule's only door, so it opens the sheet seated with what the tank
+    /// would have given it - today's walk and the running tank's creature - and counts the
+    /// tap with the reminders switched on.
+    @Test("walkRemindersRowTapped presents the reminders sheet with today's walk and the companion; tracks enabled_count")
+    func walkRemindersRowPresentsTheSheet() async {
+        let recorder = RecordingAnalyticsProvider()
+        let tank = Self.goldfishTank
+        let walk = DailyWalk(day: DayKey(Self.reminderNow), steps: 2_000, goal: 4_800)
+        var state = SettingsFeature.State(reminderSchedule: SharedReader(value: [
+            WalkReminder(hour: 8, minute: 0, isEnabled: true),
+            WalkReminder(hour: 12, minute: 30, isEnabled: true),
+            WalkReminder(hour: 18, minute: 0, isEnabled: false),
+        ]))
+        state.$currentTank = SharedReader(value: tank)
+        state.$currentLifetimeSteps = SharedReader(value: 9_000)
+        state.$dailyWalk = SharedReader(value: walk)
+        let store = Self.remindersStore(state, recorder: recorder)
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.walkRemindersRowTapped)
+        #expect(store.state.walkReminders == WalkRemindersFeature.State(
+            dailyWalk: walk,
+            companion: WalkReminderCompanion(tank: tank, lifetimeSteps: 9_000)
+        ))
+
+        await store.finish()
+        #expect(await recorder.commands == [.track(.init(
+            id: .settingsWalkRemindersTapped,
+            properties: [.enabledCount: .int(2)]
+        ))])
+    }
+
+    /// A walk read on an earlier day is not today's, and a finished tank has no creature for a
+    /// reminder to speak for.
+    @Test("walkRemindersRowTapped leaves out yesterday's walk and a finished tank's creature")
+    func walkRemindersRowDropsStaleWalkAndFinishedTank() async {
+        var tank = Self.goldfishTank
+        tank.completedAt = Self.reminderNow
+        var state = SettingsFeature.State(reminderSchedule: SharedReader(value: []))
+        state.$currentTank = SharedReader(value: tank)
+        state.$dailyWalk = SharedReader(value: DailyWalk(
+            day: DayKey(Self.reminderNow.addingTimeInterval(-86_400)), steps: 6_000, goal: 4_800
+        ))
+        let store = Self.remindersStore(state)
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.walkRemindersRowTapped)
+        #expect(store.state.walkReminders == WalkRemindersFeature.State())
+        await store.finish()
+    }
+
+    @Test("the reminders row counts enabled reminders, not the whole schedule")
+    func walkRemindersRowCountsOnlyEnabled() {
+        func count(_ schedule: [WalkReminder]) -> Int {
+            SettingsFeature.State(reminderSchedule: SharedReader(value: schedule)).enabledReminderCount
+        }
+        let three = [
+            WalkReminder(hour: 8, minute: 0, isEnabled: true),
+            WalkReminder(hour: 12, minute: 30, isEnabled: true),
+            WalkReminder(hour: 18, minute: 0, isEnabled: false),
+        ]
+        #expect(count(three) == 2)
+        #expect(count(three.map { var r = $0; r.isEnabled = false; return r }) == 0)
+        #expect(count([]) == 0)
+    }
+
+    /// The close button reaches Settings as the sheet's delegate, and the sheet reports its own
+    /// dismissal; Settings clears it and announces itself again.
+    @Test("the reminders sheet's close clears it and re-announces Settings")
+    func walkRemindersCloseClearsAndReannounces() async {
+        let recorder = RecordingAnalyticsProvider()
+        var state = SettingsFeature.State(reminderSchedule: SharedReader(value: []))
+        state.walkReminders = WalkRemindersFeature.State(reminders: Shared(value: []))
+        let store = Self.remindersStore(state, recorder: recorder)
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.walkReminders(.presented(.delegate(.dismissed)))) {
+            $0.walkReminders = nil
+        }
+        await store.receive(\.screenReappeared)
+        await store.finish()
+
+        let recorded = await recorder.commands
+        #expect(recorded.contains(.screen(.settings)))
+        #expect(!recorded.contains { command in
+            if case let .track(event) = command { return event.id == .walkRemindersDismissed }
+            return false
+        }, "a close button is reported by the sheet itself")
+    }
+
+    /// A swipe-down is absorbed by the `ifLet` and never reaches the sheet's reducer, so Settings
+    /// reports the dismissal with the sheet's payload, then announces itself again.
+    @Test("a swipe down on the reminders sheet reports its dismissal and re-announces Settings")
+    func walkRemindersSwipeReportsDismissal() async {
+        let recorder = RecordingAnalyticsProvider()
+        var state = SettingsFeature.State(reminderSchedule: SharedReader(value: []))
+        state.walkReminders = WalkRemindersFeature.State(reminders: Shared(value: []))
+        let store = Self.remindersStore(state, recorder: recorder)
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.walkReminders(.dismiss)) {
+            $0.walkReminders = nil
+        }
+        await store.receive(\.screenReappeared)
+        await store.finish()
+
+        let recorded = await recorder.commands
+        #expect(recorded.first == .track(.init(
+            id: .walkRemindersDismissed,
+            properties: [.reminderCount: .int(0), .enabledCount: .int(0)]
+        )))
+        #expect(recorded.contains(.screen(.settings)))
+    }
+
+    /// The sheet's denied card sends the user to iOS Settings and back to a sheet that loaded
+    /// once, so the return re-reads its permission as well as the rows'.
+    @Test("returning to the foreground with the reminders sheet up asks it to re-read notification permission")
+    func refreshStatusRefreshesPresentedReminders() async {
+        var state = SettingsFeature.State(reminderSchedule: SharedReader(value: []))
+        state.walkReminders = WalkRemindersFeature.State(reminders: Shared(value: []))
+        let store = TestStore(initialState: state) {
+            SettingsFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.locationService = DeniedLocationService()
+            $0.healthKitService = StubHealthKitService(lifetimeSteps: 5_000)
+            $0.notificationsService = StubNotificationsService(authorized: true)
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
+        }
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.refreshStatus)
+        await store.receive(\.walkReminders.presented.refreshAuthStatus)
+        await store.skipReceivedActions()
+        await store.finish()
     }
 
     // MARK: - Legal screens

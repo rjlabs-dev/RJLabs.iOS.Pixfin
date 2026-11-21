@@ -441,6 +441,10 @@ public enum AnalyticsEventId: String, Sendable {
     case settingsAppearanceChanged         = "settings_appearance_changed"
     case settingsLanguageTapped            = "settings_language_tapped"
     case settingsSoundToggled              = "settings_sound_toggled"
+    /// The Walk reminders row was tapped - the reminders schedule's only door since the tank's
+    /// Reminders pill went. Carries `enabled_count`, the reminders switched on when it was
+    /// opened, so the read can tell whether the door reaches people with none set.
+    case settingsWalkRemindersTapped       = "settings_walk_reminders_tapped"
     case settingsWeatherToggled            = "settings_weather_toggled"
     case settingsWeatherLocationResolved   = "settings_weather_location_resolved"
     case settingsWeatherBlockedByJourney   = "settings_weather_blocked_by_journey"
@@ -626,14 +630,12 @@ public enum AnalyticsEventId: String, Sendable {
     case tankCreatureLongPressed           = "tank_creature_long_pressed"
     /// The creature's name was tapped to open the detail sheet.
     case tankCreatureNameTapped            = "tank_creature_name_tapped"
-    /// The Reminders pill on the active tank was tapped - the only door to the
-    /// reminders schedule.
-    ///
-    /// Carries `enabled_count`, the number the pill was showing. Without it the event
-    /// says the door was opened and nothing about who opened it, and the question this
-    /// pill was built to answer is specifically whether it reaches the users with NO
-    /// reminders set.
-    case tankPillRemindersTapped           = "tank_pill_reminders_tapped"
+    // Three ids retired with the tank's quick-stat pills (2026-11-21), never to be reused:
+    //
+    //   tank_pill_reminders_tapped   (the Reminders pill; the schedule now opens from Settings,
+    //                                 `settings_walk_reminders_tapped`)
+    //   tank_sound_toggled           (the speaker pill; `settings_sound_toggled` remains)
+    //   tank_progress_share_tapped   (the active tank's day-N progress share)
     /// The connect-Health prompt under the steps bar was tapped. Its denominator is
     /// `tank_connect_health_viewed`, and the two carry the same payload so they split the
     /// same way.
@@ -665,10 +667,6 @@ public enum AnalyticsEventId: String, Sendable {
     ///
     /// Carries `tank_id`, `tank_ordinal` and `day_number`, like the tap.
     case tankConnectHealthViewed           = "tank_connect_health_viewed"
-    // Paired with `settingsSoundToggled` rather than named after the pill it
-    // sits in: the same preference is flipped from two places, and the useful
-    // read is on/off rate across both, with the id naming which surface did it.
-    case tankSoundToggled                  = "tank_sound_toggled"
     case tankCreated                       = "tank_created"
     case tankArchivedToGallery             = "tank_archived_to_gallery"
     /// Apple's rating dialog was asked for as a tank completed: a first tank, after at least
@@ -683,7 +681,6 @@ public enum AnalyticsEventId: String, Sendable {
     /// the background gate drops with it.
     case tankReviewPromptRequested         = "tank_review_prompt_requested"
     case tankCompletionShareTapped         = "tank_completion_share_tapped"
-    case tankProgressShareTapped           = "tank_progress_share_tapped"
     /// The day's walking goal, first seen met - the moment the creature loops and the
     /// phone buzzes under the steps bar. Once a day at most, and only in front of
     /// somebody: a goal met while the app was away is reported on the first look at it

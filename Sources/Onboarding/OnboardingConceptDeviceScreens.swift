@@ -11,8 +11,7 @@ import TankBackground
 
 /// The tank tab as the app draws it: the tank's water with its
 /// silhouettes drifting and the creature swimming in it, and over them the tank's chrome - the
-/// clear sky and forecast above the reminders, sound and share pills, the creature's name and
-/// day beside the morph button above the steps panel.
+/// clear sky and forecast at the top, the morph button above the steps panel.
 ///
 /// **The water and the creature are the tank's own views.** `TankBackgroundView` draws the
 /// journey's water, particles and far-plane blobs, and `CreatureShowcaseView` swims the creature on
@@ -20,7 +19,7 @@ import TankBackground
 /// here is what their tank will do.
 ///
 /// **The chrome is drawn to the tank's measurements** (`ActiveTankScreenContent`,
-/// `QuickStatPillsView`, `MorphButton`, `DailyWalkView`), which live in the Tank module this one
+/// `MorphButton`, `DailyWalkView`), which live in the Tank module this one
 /// does not link: the same fonts, paddings and ink, its glass drawn to look like the tank's, and
 /// nothing in it a control. When the tank's chrome changes, this is the copy to change with it.
 ///
@@ -202,8 +201,8 @@ struct OnboardingConceptTankScreen: View {
 
     /// Where the tank rests its creature on `chrome`'s screen, as unit coordinates of it: centred
     /// across it and halfway down the open water, in a square of the longest edge the tank draws
-    /// a creature at on a screen that big. Weather bounds that band with the pills above and the
-    /// companion labels below; without weather it runs from the top row to the steps panel. A
+    /// a creature at on a screen that big. The band runs from the top of the water (under the
+    /// forecast with weather) to the steps panel. A
     /// completed tank holds its creature at the middle of the screen, between its header and its
     /// stats, as the app's completed screen does.
     static func creatureFrame(
@@ -219,11 +218,10 @@ struct OnboardingConceptTankScreen: View {
             top = screen.height / 2
             bottom = screen.height / 2
         } else if showsWeather {
-            top = chrome.safeAreaTop + TankChrome.topPadding + TankChrome.weatherReadoutHeight(in: chrome)
-                + 12 + OnboardingConceptTankPills.height + 12
-            bottom = TankChrome.panelTop(in: chrome) - TankChrome.topRowHeight - 24 - 12
+            top = chrome.safeAreaTop + TankChrome.topPadding + TankChrome.weatherReadoutHeight(in: chrome) + 12
+            bottom = TankChrome.panelTop(in: chrome) - 12
         } else {
-            top = TankChrome.topRowBottom(in: chrome)
+            top = TankChrome.waterTop(in: chrome)
             bottom = TankChrome.panelTop(in: chrome)
         }
         let centreY = (top + bottom) / 2
@@ -238,13 +236,11 @@ struct OnboardingConceptTankScreen: View {
     // MARK: Chrome
 
     /// Where the tank's chrome sits inside a tab's safe areas at the default text size, read off a
-    /// recording of the app: the top row 8 pt under the top of the content and 66 pt tall, so on a
-    /// phone it ends 136 pt down, and the panel 115 pt tall and 30 pt above the foot of the
-    /// content - the tab bar on a phone, the home indicator on an iPad, where screenshots of the
-    /// app put it at the same distances.
+    /// recording of the app: the content starts 8 pt under the top of the safe area, and the panel
+    /// is 115 pt tall and 30 pt above the foot of the content - the tab bar on a phone, the home
+    /// indicator on an iPad, where screenshots of the app put it at the same distances.
     enum TankChrome {
         static let topPadding: CGFloat = 8
-        static let topRowHeight: CGFloat = 66
         static let bottomPadding: CGFloat = 30
         static let panelHeight: CGFloat = 115
 
@@ -252,9 +248,10 @@ struct OnboardingConceptTankScreen: View {
             max(0, OnboardingConceptWeatherSky.skyHeight(in: chrome) - chrome.safeAreaTop - topPadding)
         }
 
-        /// How far down `chrome`'s screen the top row ends.
-        static func topRowBottom(in chrome: OnboardingConceptChrome) -> CGFloat {
-            chrome.safeAreaTop + topPadding + topRowHeight
+        /// How far down `chrome`'s screen the water starts: the top of the content, with nothing
+        /// drawn over it now that the tank has no top row.
+        static func waterTop(in chrome: OnboardingConceptChrome) -> CGFloat {
+            chrome.safeAreaTop + topPadding
         }
 
         /// How far down `chrome`'s screen the steps panel starts.
@@ -263,8 +260,8 @@ struct OnboardingConceptTankScreen: View {
         }
     }
 
-    /// The forecast and pills above the open water, and the companion labels, morph button and
-    /// steps panel below it. Without weather the labels stay in the top row.
+    /// The forecast above the open water (with weather), and the morph button and steps panel
+    /// below it. Nothing else: the tank draws no name, day line or pills.
     private var tankChrome: some View {
         VStack(spacing: 12) {
             if showsWeather {
@@ -273,29 +270,10 @@ struct OnboardingConceptTankScreen: View {
                     .padding(.bottom, 12)
                     .frame(height: TankChrome.weatherReadoutHeight(in: chrome), alignment: .bottomTrailing)
                     .offset(y: -14)
-                HStack {
-                    Spacer(minLength: 0)
-                    OnboardingConceptTankPills()
-                }
-                .sceneOverlayBackdrop(journeyID: journeyID)
-            } else {
-                topRow
             }
             Spacer(minLength: 8)
             VStack(alignment: .trailing, spacing: 24) {
-                if showsWeather {
-                    HStack(spacing: 16) {
-                        VStack(alignment: .leading, spacing: 7) {
-                            name
-                            dayLine
-                        }
-                        Spacer(minLength: 0)
-                        if showsMorphButton {
-                            morphButton
-                        }
-                    }
-                    .sceneOverlayBackdrop(brightInLightMode: false)
-                } else if showsMorphButton {
+                if showsMorphButton {
                     morphButton
                 }
                 panel
@@ -308,30 +286,31 @@ struct OnboardingConceptTankScreen: View {
     // MARK: The completed tank
 
     /// The completed tank's chrome, drawn to its measurements (`CompletedTankScreenContent` in the
-    /// Tank module): the sound and share pills at the top right over "Tank complete!", the
-    /// creature's name and "Your goldfish has fully matured.", then the water with the grown
-    /// creature, then the days it took and the steps walked over "Start a new tank". The words
-    /// are the tank's own, from SharedUI's catalog, which both read.
+    /// Tank module): "Tank complete!", the creature's name and "Your goldfish has fully
+    /// matured.", then the water with the grown creature, then the days it took and the steps
+    /// walked over the Share circle and "Start a new tank". The words are the tank's own, from
+    /// SharedUI's catalog, which both read.
     private var completedChrome: some View {
         VStack(spacing: 16) {
-            VStack(spacing: 16) {
-                HStack {
-                    Spacer(minLength: 0)
-                    OnboardingConceptTankPills(showsReminders: false)
-                }
-                completedHeader
-            }
-            .sceneOverlayBackdrop(journeyID: journeyID)
+            completedHeader
+                .sceneOverlayBackdrop(journeyID: journeyID)
             Spacer(minLength: 8)
             VStack(spacing: 16) {
                 HStack(spacing: 12) {
                     completedStat(Text(snapshot.dayNumber, format: .number), label: "Tank.Completion.Stat.Days")
                     completedStat(Text(steps, format: .number), label: "Tank.Completion.Stat.Steps")
                 }
-                Button {} label: {
-                    Text("Tank.Completion.CTA.StartNew", bundle: .sharedUI)
+                HStack(spacing: 12) {
+                    Button {} label: {
+                        Image(systemName: "square.and.arrow.up")
+                    }
+                    .glassButtonStyle()
+                    .frame(width: 56)
+                    Button {} label: {
+                        Text("Tank.Completion.CTA.StartNew", bundle: .sharedUI)
+                    }
+                    .glassButtonStyle(tint: .accentColor)
                 }
-                .glassButtonStyle(tint: .accentColor)
             }
             // White over the foot of the water, which is dark on every journey, as the tank's is.
             .sceneOverlayBackdrop(brightInLightMode: false)
@@ -382,55 +361,11 @@ struct OnboardingConceptTankScreen: View {
 
     // MARK: The active tank's chrome
 
-    /// The creature's name with its chevron and the three pills on one line, the day under them:
-    /// the tank's single-row arrangement, which every phone and iPad draws at the default text
-    /// size. Dark in Light mode over this bright water, as the tank's top row is.
-    private var topRow: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 10) {
-                name
-                Spacer(minLength: 0)
-                OnboardingConceptTankPills()
-            }
-            dayLine
-                .padding(.top, 7)
-                .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .sceneOverlayBackdrop(journeyID: journeyID)
-    }
-
-    /// The tank's name, or the name the species suggests, which an unnamed creature carries on its
-    /// tank (`Species.defaultCompanionName`), and the chevron that says it opens the creature's
-    /// sheet. The species' own name only for one with no suggestion.
-    private var name: some View {
-        HStack(spacing: 4) {
-            if species != nil {
-                creatureName
-                    .font(.headline)
-                    .sceneOverlayForegroundStyle()
-                    .lineLimit(1)
-            }
-            Image(systemName: "chevron.forward")
-                .font(.footnote.weight(.semibold))
-                .sceneOverlayForegroundStyle(secondary: true)
-        }
-        .padding(.vertical, 8)
-    }
-
     /// What the screen calls the creature: the name its tank carries, else its species'
     /// suggestion, else its species' name.
     private var creatureName: Text {
         if let given = tank?.companionName, !given.isEmpty { return Text(verbatim: given) }
         return species.map { $0.suggestedNameText ?? $0.displayNameText } ?? Text(verbatim: "")
-    }
-
-    /// "Day 9 · Sub-adult", the tank's own line.
-    private var dayLine: some View {
-        let stageName = stage.map { Text(LocalizedStringKey($0.nameKey), bundle: .sharedUI) } ?? Text(verbatim: "")
-        return Text("Onboarding.Concept.Phone.DayStage \(snapshot.dayNumber) \(stageName)", bundle: .module)
-            .font(.subheadline.weight(.bold))
-            .sceneOverlayForegroundStyle(secondary: true)
-            .fixedSize(horizontal: false, vertical: true)
     }
 
     /// The creature's hero in a clear glass circle, the button that changes its colours.
@@ -513,7 +448,7 @@ struct OnboardingConceptTankScreen: View {
             .sceneOverlayForegroundStyle(secondary: !walk.isMet)
     }
 
-    /// "Keep it up and Lucky finishes growing tomorrow.", under the name the tank's top row draws.
+    /// "Keep it up and Lucky finishes growing tomorrow.", naming the creature.
     private func projectionText(_ projection: DailyWalkProjection) -> Text {
         let name = creatureName
         let when = whenText(daysFromToday: projection.daysFromToday)
@@ -535,57 +470,6 @@ struct OnboardingConceptTankScreen: View {
             let date = sample.calendar.date(byAdding: .day, value: days, to: sample.now) ?? sample.now
             return Text("Onboarding.Concept.Phone.Walk.Weekday \(date, format: .dateTime.weekday(.wide))", bundle: .module)
         }
-    }
-}
-
-/// The tank's three quick-stat pills: the reminders bell carrying the tour's one reminder, the
-/// sound on, and share. Drawn to `QuickStatPillsView`'s measurements: a 22 pt line in 8 pt of
-/// padding, a count pill 52 pt wide, the others circles, 10 pt apart, each in clear glass.
-private struct OnboardingConceptTankPills: View {
-
-    /// Whether the row leads with Reminders, as the active tank's does. The completed tank's row
-    /// is Sound and Share alone: a finished tank has nothing to remind anyone of.
-    var showsReminders = true
-
-    static var height: CGFloat { Metrics.height }
-
-    private enum Metrics {
-        static let contentHeight: CGFloat = 22
-        static let padding: CGFloat = 8
-        static let iconWidth: CGFloat = 20
-        static let iconSpacing: CGFloat = 6
-        static let countPillWidth: CGFloat = 52
-        static let spacing: CGFloat = 10
-        static var height: CGFloat { contentHeight + 2 * padding }
-    }
-
-    var body: some View {
-        HStack(spacing: Metrics.spacing) {
-            if showsReminders {
-                pill(icon: "bell.fill", tint: .teal, count: 1)
-            }
-            pill(icon: "speaker.wave.2.fill", tint: .indigo, count: nil)
-            pill(icon: "square.and.arrow.up", tint: .accentColor, count: nil)
-        }
-    }
-
-    private func pill(icon: String, tint: Color, count: Int?) -> some View {
-        HStack(spacing: Metrics.iconSpacing) {
-            Image(systemName: icon)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(tint)
-                .frame(width: Metrics.iconWidth)
-            if let count {
-                Text(count, format: .number)
-                    .font(.subheadline.weight(.bold).monospacedDigit())
-                    .sceneOverlayForegroundStyle()
-                    .lineLimit(1)
-            }
-        }
-        .frame(height: Metrics.contentHeight)
-        .padding(Metrics.padding)
-        .frame(width: count == nil ? Metrics.height : Metrics.countPillWidth)
-        .onboardingConceptGlass(in: Capsule(), .clear)
     }
 }
 

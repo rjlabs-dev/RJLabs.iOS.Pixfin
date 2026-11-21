@@ -195,10 +195,6 @@ extension TankFeature {
             state.externallyCovered = covered
             return .none
 
-        case .forecastTankShareFinished:
-            state.isSharingForecastTank = false
-            return .none
-
         default: return nil
         }
     }

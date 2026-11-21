@@ -7,7 +7,7 @@ import XCTest
 /// DEBUG HealthKit mock delivers the steps that finish it a few seconds after launch, the way a
 /// real step delivery fills the bar. So nothing is tapped: each test launches, waits, and asserts
 /// what the completion put on screen - the celebration, whose "Start a new tank" CTA opens the
-/// next-tank flow and whose Share pill offers the matured creature.
+/// next-tank flow and whose Share button offers the matured creature.
 ///
 /// The two shapes answer different questions. **One step short** (`seedNearCompleteTank`) proves a
 /// completion happens: the bar barely moves, and what is under test is everything after it.
@@ -55,16 +55,15 @@ final class TankCompletionUITests: PixfinUITestCase {
                       "Start a new tank did not open the theme picker")
     }
 
-    /// The completion screen's Share pill is reachable. It presents the system share sheet,
-    /// which is fragile to assert/dismiss across iOS versions (its presentation is a reducer-test
-    /// concern), so the e2e only confirms the pill is present and hittable - mirroring the Progress
-    /// tab's share check. Queried via `element` (type-agnostic): the Share pill is a combined
-    /// accessibility element, so it doesn't surface under `app.buttons`.
+    /// The completion screen's Share button, beside "Start a new tank", is reachable. It presents
+    /// the system share sheet, which is fragile to assert/dismiss across iOS versions (its
+    /// presentation is a reducer-test concern), so the e2e only confirms the button is present and
+    /// hittable - mirroring the Progress tab's share check.
     func testCompletionShareButtonIsReachable() {
         completeTank()
         let share = element(AccessibilityID.Tank.shareCompletion)
-        XCTAssertTrue(share.waitForExistence(timeout: 5), "Completion screen is missing the Share pill")
-        XCTAssertTrue(share.isHittable, "Share pill is not reachable")
+        XCTAssertTrue(share.waitForExistence(timeout: 5), "Completion screen is missing the Share button")
+        XCTAssertTrue(share.isHittable, "Share button is not reachable")
     }
 
 

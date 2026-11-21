@@ -19,19 +19,7 @@ final class TankUITests: PixfinUITestCase {
         XCTAssertTrue(element(AccessibilityID.Tank.weatherAttribution).exists)
         tapButton(AccessibilityID.Tank.forecastClose)
         XCTAssertTrue(element(AccessibilityID.Tank.forecastSheet).waitForNonExistence(timeout: 5))
-        XCTAssertTrue(element(AccessibilityID.Tank.soundToggle).isHittable)
-    }
-
-    func testWeatherSkyKeepsAllQuickPillsVisible() {
-        launch(onboardingSeen: true, seedActiveTank: true, weatherCondition: "clear")
-        XCTAssertTrue(element(AccessibilityID.Tank.weatherReadout).waitForExistence(timeout: 5))
-        // Past the former four-second fade, all three controls are still on screen.
-        Thread.sleep(forTimeInterval: 6)
-        for id in [AccessibilityID.Tank.remindersPill, AccessibilityID.Tank.soundToggle,
-                   AccessibilityID.Tank.shareProgress] {
-            XCTAssertTrue(element(id).exists)
-            XCTAssertTrue(element(id).isHittable)
-        }
+        XCTAssertTrue(element(AccessibilityID.Tank.creatureScene).isHittable)
     }
 
     func testLocationDeniedKeepsOriginalLayout() {
@@ -42,7 +30,7 @@ final class TankUITests: PixfinUITestCase {
         // The name and day line are gone from the tank: the creature's name is the scene's
         // label, and the buddy's hello says the day.
         XCTAssertFalse(element(AccessibilityID.Tank.creatureName).exists)
-        XCTAssertTrue(element(AccessibilityID.Tank.soundToggle).isHittable)
+        XCTAssertTrue(element(AccessibilityID.Tank.stepsBar).isHittable)
     }
 
 
@@ -58,35 +46,14 @@ final class TankUITests: PixfinUITestCase {
                        "The new-tank flow's theme step should be gone once a tank exists")
     }
 
-    /// The active tank carries its own Share pill (the day-N progress card), distinct from the
-    /// completed screen's trophy-portrait Share. Existence + hittability only: tapping it presents
-    /// the system share sheet, which is out-of-process and not worth the flake — the reducer test
-    /// covers what the tap actually shares.
-    func testActiveTankShowsProgressSharePill() {
+    /// The tank draws no quick-stat pills: reminders live in Settings, sound in Settings, and
+    /// sharing on the completed screen.
+    func testActiveTankDrawsNoPills() {
         launchActiveTank()
-        let share = element(AccessibilityID.Tank.shareProgress)
-        XCTAssertTrue(share.waitForExistence(timeout: 5), "Progress Share pill missing on the active tank")
-        XCTAssertTrue(share.isHittable, "Progress Share pill is not tappable")
+        XCTAssertTrue(element(AccessibilityID.Tank.stepsBar).waitForExistence(timeout: 5))
         XCTAssertFalse(element(AccessibilityID.Tank.shareCompletion).exists,
-                       "Completion Share pill should not appear on an in-progress tank")
-    }
-
-    // The three premium-crown cases are gone with the crown. It was the standing
-    // upsell on the screen the app opens on, and the hard paywall removed every
-    // entry point inside the app - onboarding is the only one now, and the gate
-    // itself is what the user meets otherwise. The pill row is three now - Reminders,
-    // Sound and Share - since the Stats pill's screen became the Progress tab.
-
-    /// The in-scene speaker toggles ambient sound — its accessibility label flips
-    /// ("Play ambient sound" → "Mute ambient sound").
-    func testSoundToggleFlipsLabel() {
-        launchActiveTank()
-        let toggle = app.buttons[AccessibilityID.Tank.soundToggle]
-        XCTAssertTrue(toggle.waitForExistence(timeout: 5), "Sound toggle missing")
-        let before = toggle.label
-
-        toggle.tap()
-        assertLabelChanges(toggle, from: before)
+                       "The completed screen's Share should not appear on an in-progress tank")
+        XCTAssertFalse(app.buttons["Walk reminders"].exists, "No Reminders pill on the tank")
     }
 
     /// A bubble hold leaves the user on the tank.

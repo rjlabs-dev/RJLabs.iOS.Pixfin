@@ -321,6 +321,9 @@ let package = Package(
                 "Feedback",
                 "WhatsNew",
                 "WidgetGuideUI",
+                // The walk-reminders schedule, opened from its row: its only door since the
+                // tank's Reminders pill went.
+                "WalkReminders",
                 // The widgets at the top of the screen are the shipped widget view, drawn in
                 // the app with the reader's own tank (`TankWidgetShowcase`).
                 "Widgets",
@@ -843,6 +846,7 @@ let package = Package(
             dependencies: [
                 "Settings",
                 "WhatsNew",
+                "WalkReminders",
                 "Models",
                 "SharedUI",
                 "AppDependencies",

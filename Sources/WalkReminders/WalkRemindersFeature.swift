@@ -167,8 +167,8 @@ public struct WalkRemindersFeature {
     /// where the sheet is still seated.
     ///
     /// `public` because the swipe-down is absorbed by the `.ifLet` that seats this
-    /// screen, which lives in another module: the tank's Reminders pill presents it
-    /// from `TankFeature`, so that is where the swipe's event has to be emitted.
+    /// screen, which lives in another module: Settings' Walk reminders row presents it
+    /// from `SettingsFeature`, so that is where the swipe's event has to be emitted.
     public static func dismissedCommand(state: State) -> AnalyticsCommand {
         .track(.init(
             id: .walkRemindersDismissed,
@@ -426,7 +426,7 @@ public struct WalkRemindersFeature {
 
             // `enabled` is the state the tap RESULTS in, so it is the negation of what is
             // read here: this closure runs ahead of the reducer that flips the flag. Same
-            // convention as `tank_sound_toggled`, and for the same reason - without it a
+            // convention as `settings_sound_toggled`, and for the same reason - without it a
             // mute and an unmute are one undifferentiated count, which is exactly the
             // number you would want when asking whether reminders are being abandoned.
             case let .toggleTapped(id):

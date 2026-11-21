@@ -1046,10 +1046,8 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertTrue(guide.waitForNonExistence(timeout: 5), "Close should take the how-to down")
         XCTAssertTrue(element(AccessibilityID.Tank.root).exists, "Under the how-to is the companion's tank")
 
-        let remindersPill = element(AccessibilityID.Tank.remindersPill)
-        XCTAssertTrue(remindersPill.waitForExistence(timeout: 5), "The tank should draw its Reminders pill")
-        XCTAssertTrue(waitUntilValue(remindersPill, is: "1", timeout: 5),
-                      "The reminder the tour set should be in the tank's schedule")
+        openTab(AccessibilityID.Tab.settings, label: "Settings", fallbackIndex: 3)
+        assertLabel(app.buttons[AccessibilityID.Settings.walkRemindersRow], contains: "1")
     }
 
     /// A reader StoreKit already counts as premium who walks the whole tour - Get started rather

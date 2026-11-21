@@ -1,24 +1,24 @@
 import SharedUI
 import XCTest
 
-/// End-to-end tests for the walk-reminders sheet, opened from the Reminders pill on the active
-/// tank.
+/// End-to-end tests for the walk-reminders sheet, opened from the Walk reminders row in
+/// Settings - its only door.
 ///
 /// Every launch starts from an empty schedule - the UI-test reset wipes the reminders file - so
-/// each test adds what it needs. The pill's count is read through its accessibility value, which
-/// carries the number the pill draws: the reminders that will actually fire, and nothing while
-/// none will.
+/// each test adds what it needs. The row's count is read through its accessibility label, which
+/// combines the title with what the row draws: the reminders that will actually fire, or "Off"
+/// while none will.
 final class WalkRemindersUITests: PixfinUITestCase {
 
     // MARK: - Opening and closing
 
-    /// The pill opens the sheet over the tank, and closing it returns to the tank.
-    func testRemindersPillOpensTheSheetAndCloseReturnsToTank() {
+    /// The row opens the sheet over Settings, and closing it returns to Settings.
+    func testRemindersRowOpensTheSheetAndCloseReturnsToSettings() {
         launchActiveTank()
         let reminders = openReminders()
         closeReminders(reminders)
-        XCTAssertTrue(element(AccessibilityID.Tank.root).waitForExistence(timeout: 5),
-                      "Closing the Reminders sheet should return to the tank")
+        XCTAssertTrue(remindersRow.waitForExistence(timeout: 5),
+                      "Closing the Reminders sheet should return to Settings")
     }
 
     // MARK: - Editing the schedule
@@ -53,25 +53,25 @@ final class WalkRemindersUITests: PixfinUITestCase {
         assertCount(app.datePickers, equals: 0)
     }
 
-    // MARK: - The pill's count
+    // MARK: - The row's count
 
-    /// The pill counts the reminders that will actually fire, and draws no count while that is
-    /// none - a 0 is left off, so the pill is the bell alone. No count at first; one once a
-    /// reminder is added, since a new one starts switched on; and no count again once that
-    /// reminder is switched off, although it is still in the schedule. The count reaches the pill
-    /// through the schedule the pill and the sheet share, so each reading is taken with the sheet
-    /// closed.
-    func testPillCountsOnlyEnabledReminders() {
+    /// The row counts the reminders that will actually fire, and reads "Off" while that is none.
+    /// Off at first; one once a reminder is added, since a new one starts switched on; and Off
+    /// again once that reminder is switched off, although it is still in the schedule. The count
+    /// reaches the row through the schedule the row and the sheet share, so each reading is taken
+    /// with the sheet closed.
+    func testRowCountsOnlyEnabledReminders() {
         launchActiveTank()
-        let pill = remindersPill
-        XCTAssertTrue(pill.waitForExistence(timeout: 5), "Reminders pill missing")
-        assertNoCount(pill)
+        openSettings()
+        let row = remindersRow
+        XCTAssertTrue(row.waitForExistence(timeout: 5), "Walk reminders row missing")
+        assertLabel(row, contains: "Off")
 
         let reminders = openReminders()
         addReminder()
         assertCount(app.datePickers, equals: 1)
         closeReminders(reminders)
-        assertValue(pill, equals: "1")
+        assertLabel(row, contains: "1")
 
         let reopened = openReminders()
         let toggle = reminderSwitch
@@ -83,7 +83,7 @@ final class WalkRemindersUITests: PixfinUITestCase {
         assertCount(app.datePickers, equals: 1)
         closeReminders(reopened)
 
-        assertNoCount(pill)
+        assertLabel(row, contains: "Off")
     }
 
     // MARK: - Notification permission
@@ -128,10 +128,9 @@ final class WalkRemindersUITests: PixfinUITestCase {
 
     // MARK: - Helpers
 
-    /// The Reminders pill on the tank's top row. A combined a11y element, so it is matched
-    /// type-agnostically rather than under `app.buttons`.
-    private var remindersPill: XCUIElement {
-        element(AccessibilityID.Tank.remindersPill)
+    /// The Walk reminders row in Settings.
+    private var remindersRow: XCUIElement {
+        app.buttons[AccessibilityID.Settings.walkRemindersRow]
     }
 
     /// The sheet's list. Row queries are scoped to it so nothing on the tank beneath can shift
@@ -145,8 +144,8 @@ final class WalkRemindersUITests: PixfinUITestCase {
         remindersList.switches.firstMatch
     }
 
-    /// Launches straight onto the seeded active tank, whose top row carries the Reminders pill.
-    /// The notifications mock grants by default; the two flags make it report a declined or a
+    /// Launches straight onto the seeded active tank, so the reminders have a creature to speak
+    /// for. The notifications mock grants by default; the two flags make it report a declined or a
     /// never-asked permission instead.
     private func launchActiveTank(denyPermissions: Bool = false,
                                   notificationsNotDetermined: Bool = false,
@@ -158,12 +157,19 @@ final class WalkRemindersUITests: PixfinUITestCase {
                       "Active tank did not appear", file: file, line: line)
     }
 
-    /// Opens the Reminders sheet from the tank's pill and returns its root.
+    /// Brings the Settings tab forward, where the Walk reminders row is.
+    private func openSettings(file: StaticString = #filePath, line: UInt = #line) {
+        openTab(AccessibilityID.Tab.settings, label: "Settings", fallbackIndex: 3, file: file, line: line)
+    }
+
+    /// Opens the Reminders sheet from the Settings row (bringing Settings forward first) and
+    /// returns its root.
     @discardableResult
     private func openReminders(file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
-        tapAny(AccessibilityID.Tank.remindersPill, file: file, line: line)
+        if !remindersRow.exists { openSettings(file: file, line: line) }
+        tapButton(AccessibilityID.Settings.walkRemindersRow, file: file, line: line)
         let sheet = element(AccessibilityID.WalkReminders.root)
-        XCTAssertTrue(sheet.waitForExistence(timeout: 5), "Reminders sheet did not open from the pill",
+        XCTAssertTrue(sheet.waitForExistence(timeout: 5), "Reminders sheet did not open from the row",
                       file: file, line: line)
         return sheet
     }
@@ -199,25 +205,13 @@ final class WalkRemindersUITests: PixfinUITestCase {
                        "\(name) never enabled", file: file, line: line)
     }
 
-    /// Waits until `element`'s accessibility value reads `expected` - the pill's count and a
-    /// switch's 0 / 1 both settle a moment after the change that moves them.
+    /// Waits until `element`'s accessibility value reads `expected` - a switch's 0 / 1 settles a
+    /// moment after the change that moves it.
     private func assertValue(_ element: XCUIElement, equals expected: String, timeout: TimeInterval = 5,
                              file: StaticString = #filePath, line: UInt = #line) {
         let predicate = NSPredicate(format: "value == %@", expected)
         let result = XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: predicate, object: element)],
                                       timeout: timeout)
         XCTAssertEqual(result, .completed, "value never became \"\(expected)\"", file: file, line: line)
-    }
-
-    /// Waits until `element` carries no count at all - the Reminders pill with nothing switched
-    /// on, which draws the bell alone rather than a 0. An empty accessibility value can surface
-    /// as either nil or an empty string, so both count as no count.
-    private func assertNoCount(_ element: XCUIElement, timeout: TimeInterval = 5,
-                               file: StaticString = #filePath, line: UInt = #line) {
-        let predicate = NSPredicate(format: "value == nil OR value == %@", "")
-        let result = XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: predicate, object: element)],
-                                      timeout: timeout)
-        XCTAssertEqual(result, .completed, "expected no count, got \"\(element.value ?? "nil")\"",
-                       file: file, line: line)
     }
 }
