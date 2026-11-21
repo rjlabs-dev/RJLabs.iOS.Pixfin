@@ -714,6 +714,10 @@ struct TankDiverVisitView: View {
     /// body stands nearer the screen's edge and never touches it.
     static let edgeOverhang: CGFloat = 16
 
+    /// The least room between the line (or the offer's buttons) and the creature above it or the
+    /// edge below it.
+    static let lineGap: CGFloat = 16
+
     var body: some View {
         let width = min(availableWidth, Self.maximumWidth)
         let diverWidth = Self.diverWidth(forAvailableWidth: width)
@@ -739,6 +743,9 @@ struct TankDiverVisitView: View {
                             .transition(.opacity)
                     }
                 }
+                // Clear of the creature above and the panel below, so a line long enough to fill
+                // the room never sits on either.
+                .padding(.vertical, Self.lineGap)
                 // Centred between the creature and the edge while it fits there (on the helmet,
                 // with no creature measured); longer, it grows upward from the edge.
                 .frame(

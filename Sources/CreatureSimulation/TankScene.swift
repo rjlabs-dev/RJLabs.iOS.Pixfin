@@ -163,6 +163,11 @@ final class TankScene: SKScene {
     /// action moves the creature relative to where it was, so a still rest
     /// point hands it back exactly where the reaction started.
     private var restPoint: RestPoint?
+    /// The target the rest point is gliding to, and the spring response picked for that glide
+    /// when the target last moved (`restPointResponse(forDistance:)`): a long move gets a
+    /// slower spring, so it reads as a swim rather than a jump.
+    private var restPointTarget: CGFloat?
+    private var restPointGlideResponse: TimeInterval = TankScene.restPointResponse
 
     /// The stage transition's glow ring and bubble burst while they play. They
     /// frame the creature, and the creature can glide to a new rest point while
@@ -432,8 +437,11 @@ final class TankScene: SKScene {
         applyCreature(state, owner: owner, delta: delta)
         if let band = state.waterBand {
             let halfHeight = creatureNode.frame.height / 2
-            let lower = state.sceneMidY - band.upperBound + halfHeight
-            let upper = state.sceneMidY - band.lowerBound - halfHeight
+            // The band moves with the rest point's glide rather than at once, so a band that
+            // changes (the diving buddy arriving and leaving) never snaps the creature into it.
+            let lag = (restPoint?.offset ?? state.creatureVerticalOffset) - state.creatureVerticalOffset
+            let lower = state.sceneMidY - band.upperBound + halfHeight + lag
+            let upper = state.sceneMidY - band.lowerBound - halfHeight + lag
             creatureNode.position.y = lower <= upper
                 ? min(upper, max(lower, creatureNode.position.y))
                 : state.sceneMidY - (band.lowerBound + band.upperBound) / 2
@@ -613,8 +621,17 @@ final class TankScene: SKScene {
 
         // The height the swim is centred on, gliding toward the one the layout
         // asks for rather than jumping to it. The first pose starts on it.
+        // Picked once per move, from the whole distance: a layout pass nudging the target by a
+        // point mid-glide must not swap a slow spring for a fast one near the end.
+        if let current = self.restPoint, let target = restPointTarget,
+           abs(state.creatureVerticalOffset - target) > 1 {
+            restPointGlideResponse = Self.restPointResponse(
+                forDistance: abs(state.creatureVerticalOffset - current.offset)
+            )
+        }
+        restPointTarget = state.creatureVerticalOffset
         let restPoint = self.restPoint.map {
-            Self.glided($0, toward: state.creatureVerticalOffset, over: delta)
+            Self.glided($0, toward: state.creatureVerticalOffset, over: delta, response: restPointGlideResponse)
         } ?? RestPoint(offset: state.creatureVerticalOffset, velocity: 0)
         self.restPoint = restPoint
 
@@ -1153,6 +1170,22 @@ final class TankScene: SKScene {
     /// Not `private` so it can be a default argument of `glided` and so tests
     /// assert against the tuned constant rather than a copy of it.
     static let restPointResponse: TimeInterval = 0.9
+
+    /// The spring response for a glide of `distance` scene points: `restPointResponse` for
+    /// anything up to about 130 pt (the completion move among them, which has to land with the
+    /// aura), then slower in proportion, so the rest point never swims faster than about
+    /// `restPointGlideSpeed` on average, up to `longestRestPointResponse`. The diving buddy's
+    /// visit moves the creature from the middle of the water to its top, ~300 pt on a phone,
+    /// which at 0.9 s read as a jump.
+    static func restPointResponse(forDistance distance: CGFloat) -> TimeInterval {
+        min(longestRestPointResponse, max(restPointResponse, Double(distance) / restPointGlideSpeed))
+    }
+
+    /// Scene points a second, on average over a long glide's response.
+    static let restPointGlideSpeed: Double = 140
+
+    /// The slowest glide: about two and a half seconds, however far.
+    static let longestRestPointResponse: TimeInterval = 2.6
 
     /// The rest point after one frame of gliding toward `target`.
     ///

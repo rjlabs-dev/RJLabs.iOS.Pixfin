@@ -4064,6 +4064,10 @@ struct ActiveTankScreenContent<Scene: View>: View {
         }
         .modifier(CanvasFill(fixedHeight: minContentHeight))
         .overlay { firstTankGreetingOverlay }
+        // The buddy starting to talk, or its line starting to go, moves the creature, and so
+        // does a new size while it is up at the top.
+        .onChange(of: store.diverVisit?.phase) { _, _ in pushCreatureBand() }
+        .onChange(of: store.simulation.creatureDisplayHeight) { _, _ in pushCreatureBand() }
     }
 
     /// The morph button's width and a gap: the room the diving buddy leaves it at the panel's
@@ -4151,14 +4155,35 @@ struct ActiveTankScreenContent<Scene: View>: View {
     ///
     /// Guarded so a partial or inverted measurement is ignored; `onGeometryChange`
     /// re-fires and corrects as each edge settles.
+    ///
+    /// **While the diving buddy talks, the creature rises to the top of the water**: the
+    /// band shrinks to the creature's own height and a little swim room, just under the top
+    /// of the water, and the creature glides there (the scene eases its rest point), then
+    /// back once the line starts to go. The line then centres itself in the water left
+    /// between the creature and the panel (`creatureRestingBottomY`), which follows the
+    /// creature but never moves it, so the two cannot chase each other. Without a measured
+    /// creature (or with too little water) the band stays the whole water.
     private func pushCreatureBand() {
         guard topChromeBottomY > 0, barsTopY > topChromeBottomY else { return }
+        var top = topChromeBottomY + 12
+        var bottom = barsTopY - 12
+        let height = store.simulation.creatureDisplayHeight
+        if let visit = store.diverVisit, visit.phase != .leaving, height > 0 {
+            top = topChromeBottomY + Self.talkingCreatureTopInset
+            bottom = min(bottom, top + height + Self.talkingCreatureSwimRoom)
+        }
+        guard bottom > top else { return }
         if store.showsSky {
-            store.send(.simulation(.waterBandChanged(top: topChromeBottomY + 12, bottom: barsTopY - 12)))
+            store.send(.simulation(.waterBandChanged(top: top, bottom: bottom)))
         } else {
-            store.send(.simulation(.bandCenterChanged((topChromeBottomY + barsTopY) / 2)))
+            store.send(.simulation(.bandCenterChanged((top + bottom) / 2)))
         }
     }
+
+    /// While the buddy talks: the room between the top of the water and the creature's band,
+    /// and the swim room the band gives on top of the creature's own height.
+    static var talkingCreatureTopInset: CGFloat { 16 }
+    static var talkingCreatureSwimRoom: CGFloat { 24 }
 
     /// The floating chrome respects the safe area so nothing collides with the
     /// status bar or the tab bar; the scene behind it does not. A greedy

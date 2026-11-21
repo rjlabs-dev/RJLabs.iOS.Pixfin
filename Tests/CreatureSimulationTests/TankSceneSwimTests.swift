@@ -368,6 +368,19 @@ struct TankSceneSwimTests {
         #expect(current == restPoint(0))
     }
 
+    /// Short moves keep the 0.9s spring the completion move needs; a long one - the creature
+    /// rising to the top of the water for the diving buddy - takes longer in proportion, so it
+    /// swims there rather than jumping, up to a ceiling.
+    @Test("a long glide gets a slower spring, a short one keeps the aura's 0.9s")
+    func restPointResponseScalesWithDistance() {
+        #expect(TankScene.restPointResponse(forDistance: completionMove) == TankScene.restPointResponse)
+        #expect(TankScene.restPointResponse(forDistance: 0) == TankScene.restPointResponse)
+        let buddyMove = TankScene.restPointResponse(forDistance: 300)
+        #expect(buddyMove > 2.0)
+        #expect(buddyMove <= TankScene.longestRestPointResponse)
+        #expect(TankScene.restPointResponse(forDistance: 2_000) == TankScene.longestRestPointResponse)
+    }
+
     @Test("the glide is framerate independent - ten short frames land where one long one does")
     func restPointIsFramerateIndependent() {
         let once = TankScene.glided(restPoint(completionMove), toward: 0, over: 0.1)
