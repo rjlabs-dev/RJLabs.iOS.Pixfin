@@ -69,8 +69,9 @@ struct TankDiverTapDemoHost: View {
 /// (a ring spreads from the touch), and a pretend sheet - a sketch of the creature's detail
 /// sheet, its name in it - rises from the bottom of the screen, catches the diver under the
 /// arms and lifts it a little. The diver hangs on the sheet's top edge, its body behind the
-/// sheet and its arms draped over the front, then pushes the sheet back down, lets go, and swims
-/// home to its perch.
+/// sheet and its arms draped over the front, then, its body holding still, raises its elbows up
+/// and out with its forearms bent down onto the edge and pushes the sheet down and off,
+/// straightening its arms; it lets go and swims home to its perch.
 ///
 /// Drawn from the time since it appeared alone (`Choreography`), so a frame is a pure function
 /// of the time. The diver is drawn in two parts around the sheet: its arms under the body as
@@ -107,7 +108,7 @@ struct TankDiverTapDemo: View {
     }
 
     private func scene(_ frame: Choreography.Frame, choreography: Choreography) -> some View {
-        let canvas = CGSize(width: perch.width, height: DiverPeek.canvasHeight(canvasWidth: perch.width))
+        let canvas = CGSize(width: frame.canvasWidth, height: DiverPeek.canvasHeight(canvasWidth: frame.canvasWidth))
         return ZStack(alignment: .topLeading) {
             if let ring = frame.ring {
                 Circle()
@@ -154,21 +155,27 @@ struct TankDiverTapDemo: View {
     struct Choreography {
 
         /// The whole demo, from leaving the perch to being back on it.
-        static let duration = 5.6
+        static let duration = 6.0
 
         // When each beat starts and ends, in seconds.
         static let swimOut = 0.0...1.2
         static let poke = 1.2...1.5
         static let rise = 1.55...2.25
-        static let lift = 2.25...2.75
-        static let push = 3.4...3.8
-        static let drop = 3.8...4.3
-        static let swimHome = 4.4...duration
+        static let lift = 2.25...3.0
+        // The grip and the push each last as long as the arms' swing to a new pose.
+        static let grip = 3.05...3.65
+        static let push = 3.65...4.25
+        static let drop = 4.25...4.75
+        static let swimHome = 4.8...duration
 
-        /// How far the sheet carries the diver up once it has caught it.
-        static let liftHeight: CGFloat = 44
-        /// How far the diver rises off the edge as it pushes the sheet down.
-        static let pushHeight: CGFloat = 36
+        /// The least the sheet carries the diver up once it has caught it.
+        static let minimumLift: CGFloat = 90
+        /// How far down the host the sheet's top edge settles once it has lifted the diver, at
+        /// most: high, as a real sheet stands, with the diver still in the water below the sky.
+        static let settledShare: CGFloat = 0.3
+        /// How much bigger the diver is away from its perch: it grows as it swims out to the
+        /// companion, so it reads as coming forward in the water, and shrinks back on the way home.
+        static let travelScale: CGFloat = 1.35
         /// How far short of the touch the diver's hand stops before the poke closes the gap.
         static let approach = CGSize(width: 8, height: 12)
 
@@ -180,6 +187,8 @@ struct TankDiverTapDemo: View {
         /// What is drawn at one moment.
         struct Frame: Equatable {
             var diverOrigin: CGPoint
+            /// The diver's canvas width: the perch's at home, `travelScale` times it away.
+            var canvasWidth: CGFloat
             var pose: DiverPose
             var expression: DiverExpression
             var diverOpacity: Double = 1
@@ -190,8 +199,24 @@ struct TankDiverTapDemo: View {
             var ring: Double?
         }
 
-        /// The diver's canvas width, as on its perch.
-        var canvasWidth: CGFloat { perch.width }
+        /// The diver's canvas width away from its perch, by the companion and on the sheet.
+        var canvasWidth: CGFloat { perch.width * Self.travelScale }
+
+        /// The diver's canvas width as drawn on its perch. The perch's frame is the canvas width
+        /// by the height peeking over the edge, and the diver is fitted into that height, so it
+        /// is drawn narrower than the frame, centred in it.
+        var homeWidth: CGFloat { perch.height / DiverPeek.canvasHeight(canvasWidth: 1) }
+
+        /// How far the sheet carries the diver up once it has caught it: to `settledShare` down
+        /// the host, and never less than `minimumLift`.
+        var lift: CGFloat { max(Self.minimumLift, catchLine - size.height * Self.settledShare) }
+
+        /// How far the arms push the sheet down before it slides away: as far as the hands go
+        /// down from `brace` to `press`, so they stay on its edge.
+        var pushDepth: CGFloat {
+            DiverReach.rightHand(canvasWidth: canvasWidth, pose: .press).y
+                - DiverReach.rightHand(canvasWidth: canvasWidth, pose: .brace).y
+        }
 
         /// Where the diver's hand touches the companion: on its lower body, a little to the
         /// trailing side of its middle, the side the diver comes from.
@@ -199,8 +224,8 @@ struct TankDiverTapDemo: View {
             CGPoint(x: creatureCentre.x + creatureHeight * 0.06, y: creatureCentre.y + creatureHeight * 0.12)
         }
 
-        /// The perch: the canvas's top-left as the diver rests.
-        var home: CGPoint { perch.origin }
+        /// The perch: the drawn canvas's top-left as the diver rests.
+        var home: CGPoint { CGPoint(x: perch.midX - homeWidth / 2, y: perch.minY) }
 
         /// The canvas's top-left with the reaching hand just short of the touch, kept on screen.
         var tapOrigin: CGPoint {
@@ -223,12 +248,19 @@ struct TankDiverTapDemo: View {
 
         func frame(at time: Double) -> Frame {
             let t = min(max(time, 0), Self.duration)
-            var frame = Frame(diverOrigin: home, pose: .rest, expression: .happy, sheetTop: sheetAway)
+            var frame = Frame(
+                diverOrigin: home,
+                canvasWidth: canvasWidth,
+                pose: .rest,
+                expression: .happy,
+                sheetTop: sheetAway
+            )
 
             // The trip out, in a gentle arc, the reaching arm going up as it nears.
             if t < Self.poke.lowerBound {
                 let p = Self.ease(Self.progress(t, Self.swimOut))
                 frame.diverOrigin = Self.arc(from: home, to: tapOrigin, progress: p)
+                frame.canvasWidth = Self.lerp(homeWidth, canvasWidth, p)
                 frame.pose = t > 0.85 ? .highFive : .rest
                 return frame
             }
@@ -254,23 +286,26 @@ struct TankDiverTapDemo: View {
             }
 
             frame.pose = .hang
-            let lifted = Self.liftHeight * Self.easeOutBack(Self.progress(t, Self.lift))
+            let lifted = lift * Self.easeOutBack(Self.progress(t, Self.lift))
             frame.diverOrigin.y -= lifted
             frame.sheetTop = catchLine - lifted
             frame.expression = t < 2.9 ? .amazed : .happy
+            if t < Self.grip.lowerBound { return frame }
+
+            // From here the body holds still, its armpits where the sheet settled; only the arms
+            // and the sheet move.
+            // The grip: the elbows rise up and out, the forearms bent down onto the edge.
+            let settled = catchLine - lift
+            frame.pose = .brace
             if t < Self.push.lowerBound { return frame }
 
-            // The push: the diver rises off the edge, pressing the sheet down a little, then the
-            // sheet slides away and the diver lets go.
-            let pushed = Self.pushHeight * Self.easeOut(Self.progress(t, Self.push))
-            frame.diverOrigin.y -= pushed
-            let settled = catchLine - Self.liftHeight
-            if t < Self.drop.lowerBound {
-                frame.sheetTop = settled + 10 * sin(Self.progress(t, Self.push) * .pi / 2)
-                return frame
-            }
+            // The push: the arms push down and out, the elbows coming down as they straighten,
+            // the sheet going down under the hands; then it slides away.
+            frame.pose = .press
+            frame.sheetTop = settled + pushDepth * Self.easeOut(Self.progress(t, Self.push))
+            if t < Self.drop.lowerBound { return frame }
             frame.expression = .cheering
-            frame.sheetTop = Self.lerp(settled + 10, sheetAway, Self.easeIn(Self.progress(t, Self.drop)))
+            frame.sheetTop = Self.lerp(settled + pushDepth, sheetAway, Self.easeIn(Self.progress(t, Self.drop)))
             if t < Self.swimHome.lowerBound { return frame }
 
             // Home again, in a gentle arc, sinking back behind the panel's edge.
@@ -278,7 +313,9 @@ struct TankDiverTapDemo: View {
             frame.pose = .rest
             frame.expression = .happy
             frame.sheetTop = sheetAway
-            frame.diverOrigin = Self.arc(from: away, to: home, progress: Self.ease(Self.progress(t, Self.swimHome)))
+            let p = Self.ease(Self.progress(t, Self.swimHome))
+            frame.diverOrigin = Self.arc(from: away, to: home, progress: p)
+            frame.canvasWidth = Self.lerp(canvasWidth, homeWidth, p)
             return frame
         }
 
@@ -292,21 +329,23 @@ struct TankDiverTapDemo: View {
             if hanging < 0.5 {
                 return Frame(
                     diverOrigin: home,
+                    canvasWidth: homeWidth,
                     pose: .rest,
                     expression: .happy,
                     diverOpacity: 1 - hanging * 2,
-                    sheetTop: catchLine - Self.liftHeight,
+                    sheetTop: catchLine - lift,
                     sheetOpacity: hanging
                 )
             }
             var origin = tapOrigin
-            origin.y -= Self.liftHeight
+            origin.y -= lift
             return Frame(
                 diverOrigin: origin,
+                canvasWidth: canvasWidth,
                 pose: .hang,
                 expression: .happy,
                 diverOpacity: hanging * 2 - 1,
-                sheetTop: catchLine - Self.liftHeight,
+                sheetTop: catchLine - lift,
                 sheetOpacity: hanging
             )
         }

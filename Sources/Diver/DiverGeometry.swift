@@ -43,6 +43,27 @@ enum DiverGeometry {
     static let armSize = CGSize(width: 199.0 / 1097.0, height: 644.0 / 1097.0)
     /// The arm's plug: the round end at its bottom, the point the arm turns about.
     static let armPlug = Disc(x: 0.46734, y: 0.85171, radius: 0.44724)
+    /// The elbow: the round joint halfway up the arm, the point a bent forearm turns about.
+    static let armElbow = Disc(x: 0.45477, y: 0.50776, radius: 0.27387)
+
+    // MARK: The long upper arm (199 x 520 px, the arm's pixel scale)
+
+    /// The long upper-arm sprite's height as a share of the arm sprite's: the same width.
+    static let upperArmHeight = 520.0 / 644.0
+    /// Its plug, the same as the arm's, as a unit point on the long sprite.
+    static let upperArmPlug = Disc(x: 0.46482, y: 0.81635, radius: 0.45226)
+    /// How far the elbow is from the plug's centre, as a share of the arm sprite's height: on
+    /// the arm itself, and on the long upper arm, whose flat top end is the elbow's centre.
+    static let shortUpperArm = armPlug.y - armElbow.y
+    static let longUpperArm = (424.5 - 4) / 644.0
+    /// The long upper arm's segment, from its left edge to its right, as shares of the width.
+    static let upperArmSegment = (27.0 / 199.0)...(156.0 / 199.0)
+
+    /// How far the elbow is from the plug's centre with the upper arm `reach` of the way from
+    /// the arm's own to the long one, as a share of the arm sprite's height.
+    static func upperArmLength(reach: Double) -> Double {
+        shortUpperArm + (longUpperArm - shortUpperArm) * reach
+    }
 
     // MARK: The canvas
 
@@ -148,13 +169,22 @@ public enum DiverReach {
         DiverLayout(canvasWidth: canvasWidth).onBody(DiverGeometry.rightSocket).centre.y
     }
 
-    /// The tip of the right hand in `pose`, at rest in the pose (a wave's swing left out).
-    public static func rightHand(canvasWidth: CGFloat, pose: DiverPose) -> CGPoint {
+    /// The centre of the right elbow in `pose`, at rest in the pose (a wave's swing left out).
+    public static func rightElbow(canvasWidth: CGFloat, pose: DiverPose) -> CGPoint {
         let layout = DiverLayout(canvasWidth: canvasWidth)
         let socket = layout.onBody(DiverGeometry.rightSocket).centre
-        // From the plug's centre to the sprite's top edge, where the fingers end.
-        let reach = DiverGeometry.armPlug.y * layout.armSize.height
-        let radians = pose.rightAngle * .pi / 180
-        return CGPoint(x: socket.x + reach * sin(radians), y: socket.y - reach * cos(radians))
+        // From the plug's centre to the elbow's.
+        let upperArm = DiverGeometry.upperArmLength(reach: pose.reach) * layout.armSize.height
+        let shoulder = pose.rightAngle * .pi / 180
+        return CGPoint(x: socket.x + upperArm * sin(shoulder), y: socket.y - upperArm * cos(shoulder))
+    }
+
+    /// The tip of the right hand in `pose`, at rest in the pose (a wave's swing left out).
+    public static func rightHand(canvasWidth: CGFloat, pose: DiverPose) -> CGPoint {
+        let elbow = rightElbow(canvasWidth: canvasWidth, pose: pose)
+        // From the elbow's centre to the sprite's top edge, where the fingers end.
+        let forearm = DiverGeometry.armElbow.y * DiverLayout(canvasWidth: canvasWidth).armSize.height
+        let hand = (pose.rightAngle + pose.bend) * .pi / 180
+        return CGPoint(x: elbow.x + forearm * sin(hand), y: elbow.y - forearm * cos(hand))
     }
 }

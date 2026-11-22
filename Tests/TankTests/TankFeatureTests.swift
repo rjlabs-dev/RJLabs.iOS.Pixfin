@@ -5442,8 +5442,9 @@ extension TankFeatureTests {
         await store.finish()
     }
 
-    /// The demo's choreography starts and ends on the perch with the sheet away, catches the
-    /// diver under the arms, and keeps it there as the sheet lifts it.
+    /// The demo's choreography starts and ends on the perch at its size with the sheet away,
+    /// grows the diver away from it, catches it under the arms, and keeps it there as the sheet
+    /// lifts it.
     @Test("the demo starts and ends on the perch and hangs the diver by its armpits")
     func creatureTapDemoChoreography() {
         let perch = CGRect(x: 160, y: 600, width: 200, height: 110)
@@ -5456,8 +5457,10 @@ extension TankFeatureTests {
         typealias C = TankDiverTapDemo.Choreography
         let first = choreography.frame(at: 0)
         let last = choreography.frame(at: C.duration)
+        // Drawn fitted into the perch's height, centred in its width.
+        let homeWidth = perch.height / DiverPeek.canvasHeight(canvasWidth: 1)
         func isHome(_ point: CGPoint) -> Bool {
-            abs(point.x - perch.minX) < 0.001 && abs(point.y - perch.minY) < 0.001
+            abs(point.x - (perch.midX - homeWidth / 2)) < 0.001 && abs(point.y - perch.minY) < 0.001
         }
         #expect(isHome(first.diverOrigin))
         #expect(isHome(last.diverOrigin))
@@ -5466,14 +5469,42 @@ extension TankFeatureTests {
         #expect(first.pose == .rest)
         #expect(last.pose == .rest)
 
-        let socket = DiverReach.socketY(canvasWidth: perch.width)
-        for time in [C.lift.lowerBound, C.lift.upperBound, C.push.lowerBound] {
+        #expect(abs(first.canvasWidth - homeWidth) < 0.001, "the size it is drawn at on its perch")
+        #expect(abs(last.canvasWidth - homeWidth) < 0.001, "back to its perch size")
+        let early = choreography.frame(at: 0.1).canvasWidth
+        #expect(early > homeWidth && early < homeWidth * 1.1, "it grows gradually, not at once")
+        #expect(choreography.frame(at: C.poke.lowerBound).canvasWidth > homeWidth, "bigger by the creature")
+        let canvasWidth = perch.width * C.travelScale
+        let socket = DiverReach.socketY(canvasWidth: canvasWidth)
+        for time in [C.lift.lowerBound, C.lift.upperBound, C.grip.lowerBound - 0.01] {
             let frame = choreography.frame(at: time)
             #expect(frame.pose == .hang)
+            #expect(abs(frame.canvasWidth - canvasWidth) < 0.001)
             #expect(abs(frame.diverOrigin.y + socket - frame.sheetTop) < 0.001, "hanging under the arms at \(time)")
         }
-        let settled = choreography.frame(at: C.push.lowerBound)
-        #expect(abs(settled.sheetTop - (choreography.catchLine - C.liftHeight)) < 0.001, "lifted a little")
+        let settled = choreography.frame(at: C.grip.lowerBound)
+        #expect(abs(settled.sheetTop - (choreography.catchLine - choreography.lift)) < 0.001, "lifted")
+        #expect(settled.sheetTop <= 900 * C.settledShare + 0.001, "settled high")
+
+        // The push: the body holds still while the elbows rise above the shoulders, bent, with
+        // the hands just below the edge; then the arms push the sheet down, the hands on it.
+        let braced = choreography.frame(at: C.push.lowerBound)
+        let pushed = choreography.frame(at: C.drop.lowerBound)
+        #expect(braced.pose == .brace)
+        #expect(pushed.pose == .press)
+        #expect(braced.diverOrigin == settled.diverOrigin, "the body does not rise to grip")
+        #expect(pushed.diverOrigin == settled.diverOrigin, "nor to push")
+        let elbow = DiverReach.rightElbow(canvasWidth: canvasWidth, pose: .brace)
+        #expect(elbow.y < socket - canvasWidth * 0.05, "the elbows raised above the shoulders")
+        func handDepth(_ frame: C.Frame) -> CGFloat {
+            frame.diverOrigin.y + DiverReach.rightHand(canvasWidth: canvasWidth, pose: frame.pose).y - frame.sheetTop
+        }
+        #expect(handDepth(braced) > 0 && handDepth(braced) < canvasWidth * 0.1, "hands just over the edge")
+        #expect(abs(handDepth(pushed) - handDepth(braced)) < 0.001, "the hands stay on the edge as it goes down")
+        #expect(pushed.sheetTop - braced.sheetTop > canvasWidth * 0.15, "pushed well down")
+        let start = DiverReach.rightHand(canvasWidth: canvasWidth, pose: .brace).x
+        let end = DiverReach.rightHand(canvasWidth: canvasWidth, pose: .press).x
+        #expect(abs(start - end) < canvasWidth * 0.02, "the hands push straight down")
 
         for time in stride(from: 0.0, through: C.duration, by: 0.5) {
             let still = choreography.stillFrame(at: time)

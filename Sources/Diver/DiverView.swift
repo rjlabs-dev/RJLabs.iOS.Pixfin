@@ -19,6 +19,14 @@ public enum DiverPose: String, CaseIterable, Hashable, Sendable {
     /// creature-tap demo hangs the diver on the top edge of a pretend sheet, the arms draped
     /// over its front (`DiverView.Parts`).
     case hang
+    /// Elbows raised up and out above the shoulders, the forearms bent straight down to hands
+    /// on an edge just below the armpits, ready to push it down: the creature-tap demo's grip
+    /// on the pretend sheet's top edge. The upper arms are the long ones (`reach`), so the
+    /// elbows stand well clear of the body.
+    case brace
+    /// The push that follows `brace`: the elbows come down to about shoulder height and open
+    /// out as the hands push down, the same distance out from the shoulders, the body still.
+    case press
 
     /// The left arm's turn from upright about its plug, in degrees clockwise; negative turns it
     /// outward, as the arm is the right one mirrored.
@@ -27,6 +35,8 @@ public enum DiverPose: String, CaseIterable, Hashable, Sendable {
         case .rest, .wave, .highFive: -Self.restAngle
         case .raised: -Self.raisedAngle
         case .hang: -Self.hangAngle
+        case .brace: -Self.braceAngle
+        case .press: -Self.pressAngle
         }
     }
 
@@ -41,6 +51,29 @@ public enum DiverPose: String, CaseIterable, Hashable, Sendable {
         // Up and across toward the helmet, as a hand held up to meet another.
         case .highFive: -14
         case .hang: Self.hangAngle
+        case .brace: Self.braceAngle
+        case .press: Self.pressAngle
+        }
+    }
+
+    /// How far each forearm turns at the elbow from straight on, in degrees, toward the body's
+    /// side below the elbow (clockwise for the right arm; the left mirrors it). Only `brace` and
+    /// `press` bend.
+    var bend: Double {
+        switch self {
+        case .rest, .raised, .wave, .highFive, .hang: 0
+        case .brace: Self.braceBend
+        case .press: Self.pressBend
+        }
+    }
+
+    /// How far the upper arms are drawn toward the long ones, 0 to 1: 0 is the arm sprite's own
+    /// short upper arm, 1 the long upper-arm sprite. Only the push's poses reach; the arm
+    /// slides out to it as a pose swings there, and back in after.
+    var reach: Double {
+        switch self {
+        case .rest, .raised, .wave, .highFive, .hang: 0
+        case .brace, .press: 1
         }
     }
 
@@ -56,6 +89,14 @@ public enum DiverPose: String, CaseIterable, Hashable, Sendable {
     private static let raisedAngle = 28.0
     /// Down and a little out, hanging: the hands just reach the canvas's bottom edge.
     private static let hangAngle = 150.0
+    /// The upper arm up and out, the elbow well above the shoulder, the forearm folded back to
+    /// straight down: the hand a fifth of an arm's length below the shoulder.
+    private static let braceAngle = 63.0
+    private static let braceBend = 117.0
+    /// The upper arm out and a little down, the elbow opened to a wide bend: the hand the same
+    /// distance out from the shoulder as in `brace`, about two-thirds of an arm's length lower.
+    private static let pressAngle = 122.0
+    private static let pressBend = 56.0
 }
 
 /// The face the diver's eyes make in its viewport. Every change animates: the old face fades out
@@ -217,7 +258,15 @@ public struct DiverView: View {
         let size = layout.armSize
         let plug = side.plug
         // The arm's frame stands so its plug lands on the socket's centre.
-        return DiverArm(angle: angle, swing: swing, phase: phase, side: side, suit: appearance.suit)
+        return DiverArm(
+            angle: angle,
+            bend: pose.bend,
+            reach: pose.reach,
+            swing: swing,
+            phase: phase,
+            side: side,
+            suit: appearance.suit
+        )
             .frame(width: size.width, height: size.height)
             .position(
                 x: socket.x - (plug.x - 0.5) * size.width,
@@ -267,9 +316,16 @@ public struct DiverView: View {
 
 // MARK: - An arm
 
-/// One arm, turned `angle` plus `swing` either side of it about its plug. Both are animatable,
-/// so a new pose swings the arm there; the swing's `phase` is not, so the idle swing ticking on
-/// never cuts a pose's animation short.
+/// One arm, turned `angle` plus `swing` either side of it about its plug, its forearm turned a
+/// further `bend` at the elbow and its upper arm drawn `reach` of the way to the long one. All
+/// four are animatable, so a new pose swings the arm there; the swing's `phase` is not, so the
+/// idle swing ticking on never cuts a pose's animation short.
+///
+/// A straight arm of its own length is the arm sprite once. Any other is jointed: the long
+/// upper-arm sprite, cut off at the elbow (so the upper arm slides out and in as `reach`
+/// changes, its rivets never stretched), under the arm sprite's forearm with the whole elbow
+/// ball, moved up to that elbow and turned about the ball's centre. The ball covers the cut at
+/// any bend.
 struct DiverArm: View, Animatable {
 
     enum Side {
@@ -283,6 +339,8 @@ struct DiverArm: View, Animatable {
     }
 
     var angle: Double
+    var bend: Double
+    var reach: Double
     var swing: Double
     let phase: Double
     let side: Side
@@ -290,21 +348,116 @@ struct DiverArm: View, Animatable {
 
     /// `nonisolated` because `Animatable` is not main-actor-bound and this view is. It only reads
     /// and writes two `Double`s.
-    nonisolated var animatableData: AnimatablePair<Double, Double> {
-        get { AnimatablePair(angle, swing) }
+    nonisolated var animatableData: AnimatablePair<AnimatablePair<Double, Double>, AnimatablePair<Double, Double>> {
+        get { AnimatablePair(AnimatablePair(angle, swing), AnimatablePair(bend, reach)) }
         set {
-            angle = newValue.first
-            swing = newValue.second
+            angle = newValue.first.first
+            swing = newValue.first.second
+            bend = newValue.second.first
+            reach = newValue.second.second
         }
     }
 
     var body: some View {
-        DiverArt.arm
-            .resizable()
-            .diverShellPaint(suit)
+        sprite
             // The sprite is a right arm; the left is its mirror.
             .scaleEffect(x: side == .left ? -1 : 1, y: 1)
             .rotationEffect(.degrees(angle + swing * sin(phase)), anchor: side.plug)
+    }
+
+    @ViewBuilder private var sprite: some View {
+        if bend == 0, reach == 0 {
+            // Straight and its own length: the sprite once, as every pose but the push draws it.
+            painted(DiverArt.arm)
+        } else {
+            GeometryReader { proxy in
+                jointed(in: proxy.size)
+            }
+        }
+    }
+
+    private func jointed(in size: CGSize) -> some View {
+        let plug = CGPoint(x: DiverGeometry.armPlug.x * size.width, y: DiverGeometry.armPlug.y * size.height)
+        let elbow = CGPoint(
+            x: DiverGeometry.armElbow.x * size.width,
+            y: plug.y - DiverGeometry.upperArmLength(reach: reach) * size.height
+        )
+        let upperArm = CGSize(width: size.width, height: size.height * DiverGeometry.upperArmHeight)
+        let upperPlug = DiverGeometry.upperArmPlug
+        // The forearm as drawn on the arm sprite, moved so its elbow lands on this one.
+        let lift = elbow.y - DiverGeometry.armElbow.y * size.height
+        return ZStack(alignment: .topLeading) {
+            // The long upper arm, its plug on the arm's, shown from the elbow down.
+            ZStack {
+                painted(DiverArt.upperArm)
+                    .frame(width: upperArm.width, height: upperArm.height)
+                    .position(
+                        x: plug.x + (0.5 - upperPlug.x) * upperArm.width,
+                        y: plug.y + (0.5 - upperPlug.y) * upperArm.height
+                    )
+            }
+            .frame(width: size.width, height: size.height)
+            .mask(alignment: .topLeading) { DiverUpperArmCut(elbowY: elbow.y) }
+
+            // The forearm and the whole elbow ball.
+            painted(DiverArt.arm)
+                .mask { DiverForearmCut() }
+                .frame(width: size.width, height: size.height)
+                .offset(y: lift)
+                .rotationEffect(
+                    .degrees(bend),
+                    anchor: UnitPoint(x: elbow.x / size.width, y: elbow.y / size.height)
+                )
+        }
+        .frame(width: size.width, height: size.height, alignment: .topLeading)
+    }
+
+    private func painted(_ image: Image) -> some View {
+        image
+            .resizable()
+            .diverShellPaint(suit)
+    }
+}
+
+/// The arm sprite's forearm and the whole elbow ball, in the sprite's frame: everything above
+/// the ball's centre, and the ball.
+struct DiverForearmCut: Shape {
+    func path(in rect: CGRect) -> Path {
+        let elbow = DiverGeometry.armElbow
+        let cut = rect.minY + elbow.y * rect.height
+        // A hair wider than the ball, so its soft edge is not clipped.
+        let radius = elbow.radius * rect.width * 1.04
+        let centre = CGPoint(x: rect.minX + elbow.x * rect.width, y: cut)
+        let ball = CGRect(x: centre.x - radius, y: centre.y - radius, width: radius * 2, height: radius * 2)
+        return Path(CGRect(x: rect.minX, y: rect.minY, width: rect.width, height: cut - rect.minY))
+            .union(Path(ellipseIn: ball))
+    }
+}
+
+/// The long upper arm from the elbow down, in the arm sprite's frame. The segment starts a
+/// little below the elbow ball's centre with its top corners rounded, so it tucks under the
+/// ball as the arm sprite's own segments do instead of showing square corners beside it; the
+/// shoulder plug below is kept whole.
+struct DiverUpperArmCut: Shape {
+    /// The elbow's centre, in points from the frame's top.
+    let elbowY: CGFloat
+
+    func path(in rect: CGRect) -> Path {
+        let pixel = rect.width / 199
+        let segment = DiverGeometry.upperArmSegment
+        let top = rect.minY + elbowY + 40 * pixel
+        let plugTop = rect.minY + DiverGeometry.armPlug.y * rect.height
+            - DiverGeometry.armPlug.radius * rect.width * 1.04
+        let arm = CGRect(
+            x: rect.minX + segment.lowerBound * rect.width - pixel,
+            y: top,
+            width: (segment.upperBound - segment.lowerBound) * rect.width + 2 * pixel,
+            height: max(0, rect.maxY - top)
+        )
+        let corner = 30 * pixel
+        return UnevenRoundedRectangle(topLeadingRadius: corner, topTrailingRadius: corner)
+            .path(in: arm)
+            .union(Path(CGRect(x: rect.minX, y: plugTop, width: rect.width, height: rect.maxY - plugTop)))
     }
 }
 

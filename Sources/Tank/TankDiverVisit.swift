@@ -880,6 +880,14 @@ struct TankDiverVisitView: View {
     @State private var hops = 0
     /// The lamps' glow, flashed when the goal's high five lands.
     @State private var lampBrightness = 1.0
+    /// Whether an offer's buttons are in: only once its line has fully come in, so the line is
+    /// read before anything asks for an answer. Their room is kept from the start, so the line
+    /// does not move when they arrive.
+    @State private var buttonsShownFor: ButtonsReveal?
+
+    private var buttonsReveal: ButtonsReveal { ButtonsReveal(visitID: visit?.id, line: visit?.line) }
+    /// Keyed on the visit and its line, so a new offer never starts with the last one's buttons.
+    private var buttonsShown: Bool { buttonsShownFor == buttonsReveal }
 
     /// The widest the line and diver get together: on an iPad the line would otherwise run
     /// across the whole panel.
@@ -923,13 +931,17 @@ struct TankDiverVisitView: View {
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
 
-                    if visit.asksAboutWidgetGuide {
-                        widgetGuideButtons
-                            .transition(.opacity)
-                    } else if visit.asksAboutSound {
-                        soundButtons
-                            .transition(.opacity)
+                    Group {
+                        if visit.asksAboutWidgetGuide {
+                            widgetGuideButtons
+                        } else if visit.asksAboutSound {
+                            soundButtons
+                        }
                     }
+                    .opacity(buttonsShown ? 1 : 0)
+                    .allowsHitTesting(buttonsShown)
+                    .accessibilityHidden(!buttonsShown)
+                    .transition(.opacity)
                 }
                 // Clear of the creature above and the panel below, so a line long enough to fill
                 // the room never sits on either.
@@ -998,6 +1010,10 @@ struct TankDiverVisitView: View {
             guard old != nil, new != nil else { return }
             AccessibilityNotification.Announcement(lineString).post()
         }
+        // An offer's buttons wait for its line to come in whole.
+        .task(id: buttonsReveal) {
+            await revealButtons(animates: animates)
+        }
         // The goal's high five lands as the creature's loop-the-loop ends: the lamps flash.
         .task(id: visit?.moment) {
             guard animates, visit?.moment == .goalMet else { return }
@@ -1007,6 +1023,29 @@ struct TankDiverVisitView: View {
             try? await Task.sleep(for: .milliseconds(250))
             withAnimation(.easeIn(duration: 0.4)) { lampBrightness = 1 }
         }
+    }
+
+    /// What starts an offer's buttons over: a new visit, or a new line in the same one.
+    private struct ButtonsReveal: Equatable {
+        let visitID: Int?
+        let line: DiverLine?
+    }
+
+    /// Hides an offer's buttons, then brings them in once its line has come in a word at a time
+    /// (after the diver's arrival, as the line waits for it); at once where the line is drawn
+    /// whole (Reduce Motion, the snapshot suites).
+    private func revealButtons(animates: Bool) async {
+        guard let visit, visit.hasButtons else { return }
+        let reveal = buttonsReveal
+        guard animates, !reduceMotion else {
+            buttonsShownFor = reveal
+            return
+        }
+        let words = RevealedWords(visit.line.text(locale: locale))
+        let wait = TankFeature.diverArrival + .milliseconds(32) + .seconds(words.revealDuration)
+        try? await Task.sleep(for: wait)
+        guard !Task.isCancelled else { return }
+        withAnimation(.easeOut(duration: 0.3)) { buttonsShownFor = reveal }
     }
 
     /// The widget offer's answers, stacked full width in the line's column: the forward one first.

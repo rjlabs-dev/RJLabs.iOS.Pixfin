@@ -11,11 +11,16 @@ public enum DiverArt {
     public static let bodyAssetName = "diver-body"
     /// Asset name of the arm sprite, shoulder plug at the bottom.
     public static let armAssetName = "diver-arm"
+    /// Asset name of the long upper arm, shoulder plug at the bottom and a flat end at the top
+    /// where the elbow goes: the bent arms of a push draw it in place of the arm's own short one.
+    public static let upperArmAssetName = "diver-upper-arm"
 
     /// The helmet-and-suit sprite.
     public static var body: Image { Image(bodyAssetName, bundle: bundle) }
     /// The arm sprite.
     public static var arm: Image { Image(armAssetName, bundle: bundle) }
+    /// The long upper-arm sprite.
+    public static var upperArm: Image { Image(upperArmAssetName, bundle: bundle) }
 
     /// The bundle the sprites ship in. Internal: other targets reach the art
     /// through `body` and `arm`; the tests read the pixels from here.

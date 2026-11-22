@@ -11,17 +11,19 @@ import UIKit
 /// the arm fits the body's sockets.
 struct DiverArtTests {
 
-    @Test("both sprites resolve from the Diver bundle", arguments: [
+    @Test("every sprite resolves from the Diver bundle", arguments: [
         DiverArt.bodyAssetName,
         DiverArt.armAssetName,
+        DiverArt.upperArmAssetName,
     ])
     func resolves(assetName: String) {
         #expect(UIImage(named: assetName, in: DiverArt.bundle, with: nil) != nil)
     }
 
-    @Test("both sprites are cut out, with fully transparent corners", arguments: [
+    @Test("every sprite is cut out, with fully transparent corners", arguments: [
         DiverArt.bodyAssetName,
         DiverArt.armAssetName,
+        DiverArt.upperArmAssetName,
     ])
     func transparentCorners(assetName: String) throws {
         let pixels = try #require(Pixels(assetName: assetName))
@@ -40,6 +42,7 @@ struct DiverArtTests {
     @Test("no opaque pixel falls in the brightness gap between gunmetal and shell", arguments: [
         DiverArt.bodyAssetName,
         DiverArt.armAssetName,
+        DiverArt.upperArmAssetName,
     ])
     func brightnessGap(assetName: String) throws {
         let pixels = try #require(Pixels(assetName: assetName))
