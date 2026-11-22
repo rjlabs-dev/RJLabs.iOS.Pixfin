@@ -3934,6 +3934,9 @@ struct ActiveTankScreenContent<Scene: View>: View {
     // midpoint to the simulation, which subtracts it from the scene's own midY -
     // measured by the scene itself, not from here.
     @State private var topChromeBottomY: CGFloat = 0
+    /// The steps panel's frame, in global points: where a wide tank's diving buddy line stands
+    /// beside the creature (`TankDiverSideLine`).
+    @State private var barsFrame: CGRect = .zero
     @State private var barsTopY: CGFloat = 0
     // How tall the weather sky is here: taller on an open, upright iPhone Duo.
     @Environment(\.weatherSkyMetrics) private var skyMetrics
@@ -3984,6 +3987,7 @@ struct ActiveTankScreenContent<Scene: View>: View {
         // creature, and so does a new size while it is up at the top.
         .onChange(of: store.diverVisit?.phase) { _, _ in pushCreatureBand() }
         .onChange(of: store.simulation.creatureDisplayHeight) { _, _ in pushCreatureBand() }
+        .onChange(of: store.simulation.creatureDisplayWidth) { _, _ in pushCreatureBand() }
     }
 
     /// Reports the visible water band so the creature can rest centred in it.
@@ -4022,7 +4026,9 @@ struct ActiveTankScreenContent<Scene: View>: View {
         var top = topChromeBottomY + 12
         var bottom = barsTopY - 12
         let height = store.simulation.creatureDisplayHeight
-        if store.diverVisit != nil, height > 0 {
+        // Beside the creature on a wide tank, the line needs no room under it: the creature
+        // stays where it rests.
+        if store.diverVisit != nil, height > 0, diverSideLine == nil {
             top = topChromeBottomY + Self.talkingCreatureTopInset
             bottom = min(bottom, top + height + Self.talkingCreatureSwimRoom)
         }
@@ -4032,6 +4038,20 @@ struct ActiveTankScreenContent<Scene: View>: View {
         } else {
             store.send(.simulation(.bandCenterChanged((top + bottom) / 2)))
         }
+    }
+
+    /// Where the diving buddy's line stands beside the creature on a wide tank, or nil to keep it
+    /// beside the diver. The creature's resting centre is the whole water band's, which it keeps
+    /// while the line stands beside it.
+    private var diverSideLine: TankDiverSideLine? {
+        let simulation = store.simulation
+        return TankDiverSideLine.make(
+            panel: barsFrame,
+            creatureCentre: simulation.creatureRestingCenterX.flatMap { x in
+                simulation.bandCenterY.map { CGPoint(x: x, y: $0) }
+            },
+            creatureWidth: simulation.creatureDisplayWidth
+        )
     }
 
     /// The steps panel's middle, which the creature rests over: on a folded iPhone Duo the
@@ -4077,11 +4097,11 @@ struct ActiveTankScreenContent<Scene: View>: View {
                 bars
                     .onGeometryChange(for: CGRect.self) {
                         $0.frame(in: .global)
-                    } action: { barsTopY = $0.minY; pushCreatureBand(); pushPanelCenter($0.midX) }
-                    .modifier(StepsPanelYield(hidden: store.diverHidesStepsPanel))
+                    } action: { barsTopY = $0.minY; barsFrame = $0; pushCreatureBand(); pushPanelCenter($0.midX) }
+                    .modifier(StepsPanelYield(hidden: store.diverHidesStepsPanel && diverSideLine == nil))
                     // The diving buddy peeks over the panel.
                     .overlay(alignment: .top) {
-                        TankDiverVisitAnchor(store: store)
+                        TankDiverVisitAnchor(store: store, sideLine: diverSideLine)
                     }
             }
             .padding(.horizontal, 20)
@@ -4108,11 +4128,11 @@ struct ActiveTankScreenContent<Scene: View>: View {
             bars
                 .onGeometryChange(for: CGRect.self) {
                     $0.frame(in: .global)
-                } action: { barsTopY = $0.minY; pushCreatureBand(); pushPanelCenter($0.midX) }
-                .modifier(StepsPanelYield(hidden: store.diverHidesStepsPanel))
+                } action: { barsTopY = $0.minY; barsFrame = $0; pushCreatureBand(); pushPanelCenter($0.midX) }
+                .modifier(StepsPanelYield(hidden: store.diverHidesStepsPanel && diverSideLine == nil))
                 // The diving buddy peeks over the panel.
                 .overlay(alignment: .top) {
-                    TankDiverVisitAnchor(store: store)
+                    TankDiverVisitAnchor(store: store, sideLine: diverSideLine)
                 }
         }
         .padding(.horizontal, 20)

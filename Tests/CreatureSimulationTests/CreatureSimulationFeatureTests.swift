@@ -1082,6 +1082,10 @@ struct CreatureSimulationFeatureTests {
         await store.send(.creatureDisplayHeightChanged(180)) {
             $0.creatureDisplayHeight = 180
         }
+        // Its width too, for the buddy's line beside it on a wide tank.
+        await store.send(.creatureDisplayWidthChanged(120)) {
+            $0.creatureDisplayWidth = 120
+        }
         await store.finish()
         #expect(await recorder.commands == [])
     }

@@ -37,6 +37,8 @@ final class TankScene: SKScene {
     /// The creature's drawn height last reported to the store, so a size that did not change
     /// sends nothing.
     private var reportedCreatureHeight: CGFloat = 0
+    /// The same for its drawn width.
+    private var reportedCreatureWidth: CGFloat = 0
 
     /// Procedural far-plane depth layer (no art): a few faint blobs that
     /// slide as `stepsFraction` grows + drift perpetually, so the journey
@@ -376,6 +378,11 @@ final class TankScene: SKScene {
         if abs(height - reportedCreatureHeight) > 0.5 {
             reportedCreatureHeight = height
             store?.send(.creatureDisplayHeightChanged(height))
+        }
+        let width = creatureNode.size.width
+        if abs(width - reportedCreatureWidth) > 0.5 {
+            reportedCreatureWidth = width
+            store?.send(.creatureDisplayWidthChanged(width))
         }
     }
 

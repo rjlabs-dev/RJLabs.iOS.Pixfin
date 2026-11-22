@@ -92,6 +92,10 @@ public struct CreatureSimulationFeature {
         /// with `bandCenterY`, where its resting bottom edge is, which the diving buddy's line
         /// centres itself under.
         public var creatureDisplayHeight: CGFloat = 0
+        /// The creature's drawn width in points, as the scene last sized it (0 until it has):
+        /// with `creatureRestingCenterX`, where its resting leading edge is, which the diving
+        /// buddy's line stands beside on a wide tank.
+        public var creatureDisplayWidth: CGFloat = 0
 
         // MARK: Derived targets (recomputed in `recomputeTargets()`)
 
@@ -446,6 +450,8 @@ public struct CreatureSimulationFeature {
         case waterBandChanged(top: CGFloat, bottom: CGFloat)
         /// The scene sized the creature: a new sprite, stage or tank size.
         case creatureDisplayHeightChanged(CGFloat)
+        /// The scene sized the creature: its new drawn width.
+        case creatureDisplayWidthChanged(CGFloat)
 
         /// Sheet plumbing for the creature detail.
         case creatureDetail(PresentationAction<CreatureDetailFeature.Action>)
@@ -682,6 +688,10 @@ public struct CreatureSimulationFeature {
 
             case let .creatureDisplayHeightChanged(height):
                 state.creatureDisplayHeight = height
+                return .none
+
+            case let .creatureDisplayWidthChanged(width):
+                state.creatureDisplayWidth = width
                 return .none
 
             case let .bandCenterChanged(centerY):

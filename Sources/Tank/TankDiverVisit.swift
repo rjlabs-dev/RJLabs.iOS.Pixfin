@@ -1092,9 +1092,52 @@ extension TankFeature {
 ///
 /// A zero-height strip along the edge carries the diver as an overlay aligned to its bottom, so
 /// it stands on the edge whatever its line's height, with no measuring.
+/// Where the diving buddy's line stands on a wide tank: beside the creature, in the water to
+/// its leading side, rather than under it beside the diver. A tank wider than the water above
+/// its steps panel is tall (an iPad or an iPhone Duo opened out, in landscape) leaves that water
+/// short, and a line under the creature ran up over it; the room beside it was empty. Where
+/// there is room enough there (`minWidth`), the line and an offer's buttons stand from the
+/// panel's leading edge to a gap short of the creature's resting leading edge, their middle
+/// level with the creature's, which stays where it rests rather than rising for the line, and
+/// the panel stays in view under the buttons.
+struct TankDiverSideLine: Equatable {
+    /// The line's width.
+    var width: CGFloat
+    /// How far above the edge the diver stands on the line's middle is: the creature's resting
+    /// centre.
+    var centreAbove: CGFloat
+
+    /// The narrowest room beside the creature the line stands in; narrower, it stays under it.
+    static let minWidth: CGFloat = 240
+    /// The widest the line is drawn there, so it stays a line's measure from the creature.
+    static let maxWidth: CGFloat = 420
+    /// Kept clear between the line's trailing edge and the creature's resting leading edge: two
+    /// of the line's usual gaps, so the creature's sway never brushes it.
+    static let creatureGap: CGFloat = 32
+
+    /// The line's place for a steps panel at `panel` and a creature resting centred at
+    /// `creatureCentre`, `creatureWidth` wide, all in global points; nil where it stays beside
+    /// the diver: a tank taller than wide, an unmeasured creature, or too little room.
+    static func make(panel: CGRect, creatureCentre: CGPoint?, creatureWidth: CGFloat) -> Self? {
+        guard
+            panel.width > 0,
+            panel.width > panel.minY,
+            let creatureCentre,
+            creatureCentre.x > 0, creatureCentre.y > 0, creatureCentre.y < panel.minY,
+            creatureWidth > 0
+        else { return nil }
+        let room = creatureCentre.x - creatureWidth / 2 - creatureGap - panel.minX
+        guard room >= minWidth else { return nil }
+        return Self(width: min(room, maxWidth), centreAbove: panel.minY - creatureCentre.y)
+    }
+}
+
 struct TankDiverVisitAnchor: View {
 
     let store: StoreOf<TankFeature>
+    /// Where the line stands beside the creature on a wide tank, or nil to keep it beside the
+    /// diver (`TankDiverSideLine`).
+    var sideLine: TankDiverSideLine? = nil
 
     var body: some View {
         GeometryReader { geometry in
@@ -1113,7 +1156,8 @@ struct TankDiverVisitAnchor: View {
                             },
                             // The anchor fills the panel it overlays: its height is the room
                             // the faded panel gives the line and its buttons.
-                            roomBelowEdge: store.diverHidesStepsPanel ? geometry.size.height : 0,
+                            roomBelowEdge: store.diverHidesStepsPanel && sideLine == nil ? geometry.size.height : 0,
+                            sideLine: sideLine,
                             reduceMotion: store.reduceMotion,
                             onTap: { store.send(.diverTapped) },
                             onShowWidgetGuide: { store.send(.diverWidgetGuideTapped) },
@@ -1171,6 +1215,8 @@ struct TankDiverVisitView: View {
     /// How far below the edge the line may reach: the steps panel's height while it is faded
     /// for the buddy's buttons, else 0. The diver stays on the edge.
     var roomBelowEdge: CGFloat = 0
+    /// Where the line stands beside the creature on a wide tank; nil keeps it beside the diver.
+    var sideLine: TankDiverSideLine? = nil
     let reduceMotion: Bool
     let onTap: () -> Void
     /// The widget offer's "Show me how".
@@ -1264,37 +1310,8 @@ struct TankDiverVisitView: View {
         // Off its perch for the creature-tap demo, which draws it instead.
         let demonstrating = visit?.phase == .demonstrating
         HStack(alignment: .bottom, spacing: 8) {
-            if let visit {
-                VStack(alignment: .leading, spacing: 12) {
-                    DiverLineView(
-                        visit.line,
-                        reveals: animates,
-                        revealDelay: animates ? TankFeature.diverArrival : .zero
-                    )
-                    // A new line takes the old one's place at once and comes in a word at a time.
-                    // Never cross-faded: a line that changes as it comes into view (the
-                    // creature-tap demo's next line) would otherwise flash the old one as it fades
-                    // in, the old words fading out under the new.
-                    .transaction(value: visit.line) { $0.animation = nil }
-                    // The water behind the line stays the creature's: only the diver and the
-                    // offer's buttons take a touch.
-                    .allowsHitTesting(false)
-                    .accessibilityHidden(true)
-
-                    Group {
-                        if visit.asksAboutWidgetGuide {
-                            widgetGuideButtons
-                        } else if visit.asksAboutSound {
-                            soundButtons
-                        } else if visit.asksAboutWeather {
-                            weatherButtons
-                        }
-                    }
-                    .opacity(buttonsShown ? 1 : 0)
-                    .allowsHitTesting(buttonsShown)
-                    .accessibilityHidden(!buttonsShown)
-                    .transition(.opacity)
-                }
+            if let visit, sideLine == nil {
+                lineColumn(visit, animates: animates)
                 // Clear of the creature above and the panel below, so a line long enough to fill
                 // the room never sits on either.
                 .padding(.vertical, Self.lineGap)
@@ -1308,16 +1325,8 @@ struct TankDiverVisitView: View {
                 // centres over both rooms together.
                 .padding(.bottom, -roomBelowEdge)
                 .animation(.easeInOut(duration: 0.25), value: roomBelowEdge)
-                // A new visit is a new line, revealed from its first word again.
-                .id(visit.id)
-                .opacity(talking ? 1 : 0)
-                // The offer's buttons take no touch while the line is fading.
-                .allowsHitTesting(talking)
-                .animation(.easeInOut(duration: 0.25), value: visit.hasButtons)
-                .animation(animates ? .easeIn(duration: 0.3) : nil, value: talking)
-                .transition(.opacity)
+                .modifier(LineColumnPresence(visit: visit, talking: talking, animates: animates))
             }
-
             Button(action: onTap) {
                 DiverView(
                     appearance: .default,
@@ -1363,7 +1372,17 @@ struct TankDiverVisitView: View {
             // Read before the offer's buttons, which stand to its leading side.
             .accessibilitySortPriority(1)
         }
-        .frame(maxWidth: width, alignment: .trailing)
+        // Beside the creature on a wide tank, the row keeps only the diver, and the line stands
+        // from the panel's leading edge, its middle level with the creature's.
+        .frame(maxWidth: sideLine == nil ? width : .infinity, alignment: .trailing)
+        .overlay(alignment: .bottomLeading) {
+            if let visit, let sideLine {
+                lineColumn(visit, animates: animates)
+                    .frame(width: sideLine.width, alignment: .leading)
+                    .frame(height: max(0, 2 * sideLine.centreAbove), alignment: .center)
+                    .modifier(LineColumnPresence(visit: visit, talking: talking, animates: animates))
+            }
+        }
         .accessibilityElement(children: .contain)
         .onAppear {
             guard visit != nil else { return }
@@ -1395,6 +1414,59 @@ struct TankDiverVisitView: View {
             withAnimation(.easeOut(duration: 0.12)) { lampBrightness = 2 }
             try? await Task.sleep(for: .milliseconds(250))
             withAnimation(.easeIn(duration: 0.4)) { lampBrightness = 1 }
+        }
+    }
+
+    /// The line, and an offer's buttons under it.
+    private func lineColumn(_ visit: TankFeature.DiverVisit, animates: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            DiverLineView(
+                visit.line,
+                reveals: animates,
+                revealDelay: animates ? TankFeature.diverArrival : .zero
+            )
+            // A new line takes the old one's place at once and comes in a word at a time.
+            // Never cross-faded: a line that changes as it comes into view (the
+            // creature-tap demo's next line) would otherwise flash the old one as it fades
+            // in, the old words fading out under the new.
+            .transaction(value: visit.line) { $0.animation = nil }
+            // The water behind the line stays the creature's: only the diver and the
+            // offer's buttons take a touch.
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+
+            Group {
+                if visit.asksAboutWidgetGuide {
+                    widgetGuideButtons
+                } else if visit.asksAboutSound {
+                    soundButtons
+                } else if visit.asksAboutWeather {
+                    weatherButtons
+                }
+            }
+            .opacity(buttonsShown ? 1 : 0)
+            .allowsHitTesting(buttonsShown)
+            .accessibilityHidden(!buttonsShown)
+            .transition(.opacity)
+        }
+    }
+
+    /// The line column's coming and going, wherever it stands.
+    private struct LineColumnPresence: ViewModifier {
+        let visit: TankFeature.DiverVisit
+        let talking: Bool
+        let animates: Bool
+
+        func body(content: Content) -> some View {
+            content
+                // A new visit is a new line, revealed from its first word again.
+                .id(visit.id)
+                .opacity(talking ? 1 : 0)
+                // The offer's buttons take no touch while the line is fading.
+                .allowsHitTesting(talking)
+                .animation(.easeInOut(duration: 0.25), value: visit.hasButtons)
+                .animation(animates ? .easeIn(duration: 0.3) : nil, value: talking)
+                .transition(.opacity)
         }
     }
 
