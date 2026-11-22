@@ -136,6 +136,12 @@ public struct TankFeature {
         /// once.
         @Shared var diverCreatureTapDemoShown: Bool
 
+        /// Whether the diving buddy has said that Settings can switch the weather sky on, and
+        /// that Settings can set walk reminders: the two tips after the onboarding tour, each
+        /// said once.
+        @Shared var diverWeatherTipSaid: Bool
+        @Shared var diverRemindersTipSaid: Bool
+
         /// The tap tip has just been said (or made moot by a tap) in the visit still up: the
         /// sound offer waits for the buddy's next talk, a new visit. Cleared when a visit ends.
         var diverSoundOfferWaitsForNextTalk = false
@@ -648,7 +654,9 @@ public struct TankFeature {
             diverHelloOwed: Bool = true,
             diverTapTipSaid: Shared<Bool> = Shared(wrappedValue: false, .diverTapTipSaid),
             diverSoundOfferAnswered: Shared<Bool> = Shared(wrappedValue: false, .diverSoundOfferAnswered),
-            diverCreatureTapDemoShown: Shared<Bool> = Shared(wrappedValue: false, .diverCreatureTapDemoShown)
+            diverCreatureTapDemoShown: Shared<Bool> = Shared(wrappedValue: false, .diverCreatureTapDemoShown),
+            diverWeatherTipSaid: Shared<Bool> = Shared(wrappedValue: false, .diverWeatherTipSaid),
+            diverRemindersTipSaid: Shared<Bool> = Shared(wrappedValue: false, .diverRemindersTipSaid)
         ) {
             self._currentTank = currentTank
             self._lifetimeSteps = lifetimeSteps
@@ -668,6 +676,8 @@ public struct TankFeature {
             self._diverTapTipSaid = diverTapTipSaid
             self._diverSoundOfferAnswered = diverSoundOfferAnswered
             self._diverCreatureTapDemoShown = diverCreatureTapDemoShown
+            self._diverWeatherTipSaid = diverWeatherTipSaid
+            self._diverRemindersTipSaid = diverRemindersTipSaid
             // Progression shares the same two slices, so the bar and the creature's
             // stage derive from exactly what this feature reads.
             //

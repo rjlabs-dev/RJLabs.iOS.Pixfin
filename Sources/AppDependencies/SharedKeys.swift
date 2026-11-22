@@ -374,6 +374,18 @@ extension SharedReaderKey where Self == AppStorageKey<Bool>.Default {
     public static var diverCreatureTapDemoShown: Self {
         Self[.appStorage("diverCreatureTapDemoShown"), default: false]
     }
+
+    /// Whether the diving buddy has said that Settings can switch the weather sky on, the tip
+    /// after the onboarding tour for a reader who has it off. Persisted so it is said once.
+    public static var diverWeatherTipSaid: Self {
+        Self[.appStorage("diverWeatherTipSaid"), default: false]
+    }
+
+    /// Whether the diving buddy has said that Settings can set walk reminders, the tip after the
+    /// onboarding tour for a reader with none on. Persisted so it is said once.
+    public static var diverRemindersTipSaid: Self {
+        Self[.appStorage("diverRemindersTipSaid"), default: false]
+    }
 }
 
 // Identical in both configs (no DEBUG/#else split): the tour's answers record one

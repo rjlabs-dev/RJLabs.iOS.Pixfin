@@ -91,6 +91,96 @@
         }
       }
     },
+    "**Sound** on! You can switch it off any time in **Settings**." : {
+      "comment" : "The diving buddy, Pixfin, after the reader tapped 'Turn on sound' under its offer: the sound is now on, and Pixfin's own Settings tab has the switch (its Sound section). Use the tab's name. Then it ducks away. Said to the reader. Pixfin is the diving buddy's own name: never translated, and nothing may agree with it. The words between ** are drawn in the accent colour, the line's key words: mark the words that say the same thing in the translation, the same number of them, and never inside a word.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Ton** ist an! Du kannst ihn jederzeit in den **Einstellungen** ausschalten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Sound** on! You can switch it off any time in **Settings**."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Sound** on! You can switch it off any time in **Settings**."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Sound** on! You can switch it off any time in **Settings**."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Sound** on! You can switch it off any time in **Settings**."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Sound** on! You can switch it off any time in **Settings**."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡**Sonido** activado! Puedes desactivarlo cuando quieras en **Ajustes**."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Son** activé ! Tu peux le couper quand tu veux dans **Réglages**."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Son** activé! Tu peux le couper quand tu veux dans **Réglages**."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Suoni** attivi! Puoi disattivarli quando vuoi in **Impostazioni**."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**サウンド**をオンにしたよ！**設定**からいつでもオフにできるよ。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Som** ligado! Você pode desligar quando quiser em **Ajustes**."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**声音**已打开！随时可以在**设置**里关掉。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**聲音**已打開！隨時可以在**設定**裡關掉。"
+          }
+        }
+      }
+    },
     "Almost there! Hold on tight!" : {
       "comment" : "A line the cartoon diving buddy Pixfin says on the onboarding page where the reader holds a button to watch their companion creature's tricks, the words appearing one at a time beside it. It speaks to the reader (as 'you') and names the companion in the third person: warm, playful, encouraging, never a reproach. Said in the last third of the hold, just before it is complete. No name in it.",
       "extractionState" : "manual",
@@ -181,182 +271,182 @@
         }
       }
     },
-    "And hold your finger on %@ for bubbles!" : {
-      "comment" : "The diving buddy, Pixfin, on the reader's tank, at the end of showing the reader how to touch their companion: after the double tap, it tells them that holding a finger on the companion makes it blow bubbles, then does it (it presses and holds the companion, which blows a stream of bubbles). Said to the reader, playful and short. %@ is the name the reader gave their companion creature (a proper noun), drawn in the accent colour; no adjective or article that agrees with it. Pixfin is the diving buddy's own name: never translated, and nothing may agree with it.",
+    "And **hold** your finger on %@ for **bubbles**!" : {
+      "comment" : "The diving buddy, Pixfin, on the reader's tank, at the end of showing the reader how to touch their companion: after the double tap, it tells them that holding a finger on the companion makes it blow bubbles, then does it (it presses and holds the companion, which blows a stream of bubbles). Said to the reader, playful and short. %@ is the name the reader gave their companion creature (a proper noun), drawn in the accent colour; no adjective or article that agrees with it. Pixfin is the diving buddy's own name: never translated, and nothing may agree with it. The words between ** are drawn in the accent colour, the line's key words: mark the words that say the same thing in the translation, the same number of them, and never inside a word.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "And hold your finger on %@ for bubbles!"
+            "value" : "And **hold** your finger on %@ for **bubbles**!"
           }
         },
         "en-AU" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "And hold your finger on %@ for bubbles!"
+            "value" : "And **hold** your finger on %@ for **bubbles**!"
           }
         },
         "en-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "And hold your finger on %@ for bubbles!"
+            "value" : "And **hold** your finger on %@ for **bubbles**!"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "And hold your finger on %@ for bubbles!"
+            "value" : "And **hold** your finger on %@ for **bubbles**!"
           }
         },
         "en-NZ" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "And hold your finger on %@ for bubbles!"
+            "value" : "And **hold** your finger on %@ for **bubbles**!"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Und halte den Finger auf %@ gedrückt, dann gibt es Blasen!"
+            "value" : "Und **halte** den Finger auf %@ gedrückt, dann gibt es **Blasen**!"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¡Y mantén el dedo sobre %@ para ver burbujas!"
+            "value" : "¡Y **mantén el dedo** sobre %@ para ver **burbujas**!"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Et garde le doigt sur %@ pour des bulles !"
+            "value" : "Et **garde le doigt** sur %@ pour des **bulles** !"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Et garde le doigt sur %@ pour des bulles!"
+            "value" : "Et **garde le doigt** sur %@ pour des **bulles**!"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "E tieni il dito su %@ per le bolle!"
+            "value" : "E **tieni il dito** su %@ per le **bolle**!"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最後に%@を長押しすると泡が出るよ！"
+            "value" : "最後に%@を**長押し**すると**泡**が出るよ！"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "E segure o dedo em %@ para ver bolhas!"
+            "value" : "E **segure o dedo** em %@ para ver **bolhas**!"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最后长按%@，就会冒泡泡！"
+            "value" : "最后**长按**%@，就会冒**泡泡**！"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最後長按%@，就會冒泡泡！"
+            "value" : "最後**長按**%@，就會冒**泡泡**！"
           }
         }
       }
     },
-    "And hold your finger on %@ for ink!" : {
-      "comment" : "The diving buddy, Pixfin, on the reader's tank, at the end of showing the reader how to touch their companion, when the companion is a squid: after the double tap, it tells them that holding a finger on the companion makes it squirt ink, then does it (it presses and holds the companion, which releases a cloud of ink). Said to the reader, playful and short. %@ is the name the reader gave their companion creature (a proper noun), drawn in the accent colour; no adjective or article that agrees with it. Pixfin is the diving buddy's own name: never translated, and nothing may agree with it.",
+    "And **hold** your finger on %@ for **ink**!" : {
+      "comment" : "The diving buddy, Pixfin, on the reader's tank, at the end of showing the reader how to touch their companion, when the companion is a squid: after the double tap, it tells them that holding a finger on the companion makes it squirt ink, then does it (it presses and holds the companion, which releases a cloud of ink). Said to the reader, playful and short. %@ is the name the reader gave their companion creature (a proper noun), drawn in the accent colour; no adjective or article that agrees with it. Pixfin is the diving buddy's own name: never translated, and nothing may agree with it. The words between ** are drawn in the accent colour, the line's key words: mark the words that say the same thing in the translation, the same number of them, and never inside a word.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "And hold your finger on %@ for ink!"
+            "value" : "And **hold** your finger on %@ for **ink**!"
           }
         },
         "en-AU" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "And hold your finger on %@ for ink!"
+            "value" : "And **hold** your finger on %@ for **ink**!"
           }
         },
         "en-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "And hold your finger on %@ for ink!"
+            "value" : "And **hold** your finger on %@ for **ink**!"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "And hold your finger on %@ for ink!"
+            "value" : "And **hold** your finger on %@ for **ink**!"
           }
         },
         "en-NZ" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "And hold your finger on %@ for ink!"
+            "value" : "And **hold** your finger on %@ for **ink**!"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Und halte den Finger auf %@ gedrückt, dann gibt es Tinte!"
+            "value" : "Und **halte** den Finger auf %@ gedrückt, dann gibt es **Tinte**!"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¡Y mantén el dedo sobre %@ para ver tinta!"
+            "value" : "¡Y **mantén el dedo** sobre %@ para ver **tinta**!"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Et garde le doigt sur %@ pour de l'encre !"
+            "value" : "Et **garde le doigt** sur %@ pour de l'**encre** !"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Et garde le doigt sur %@ pour de l'encre!"
+            "value" : "Et **garde le doigt** sur %@ pour de l'**encre**!"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "E tieni il dito su %@ per l'inchiostro!"
+            "value" : "E **tieni il dito** su %@ per l'**inchiostro**!"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最後に%@を長押しすると墨を吐くよ！"
+            "value" : "最後に%@を**長押し**すると**墨**を吐くよ！"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "E segure o dedo em %@ para ver tinta!"
+            "value" : "E **segure o dedo** em %@ para ver **tinta**!"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最后长按%@，就会喷墨！"
+            "value" : "最后**长按**%@，就会**喷墨**！"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最後長按%@，就會噴墨！"
+            "value" : "最後**長按**%@，就會**噴墨**！"
           }
         }
       }
@@ -12691,362 +12781,362 @@
         }
       }
     },
-    "No problem! The how-to is in Settings whenever you want it." : {
-      "comment" : "The diving buddy, Pixfin, after the reader tapped 'Not now' on its offer to show how to put their companion on the Home Screen, Lock Screen or Apple Watch. Then it ducks away. 'Settings' is Pixfin's own Settings tab, whose Widgets section opens the same how-to: use the tab's name. Friendly, never a reproach. Said to the reader. Pixfin is the diving buddy's own name: never translated, and nothing may agree with it.",
+    "No problem! The **how-to** is in **Settings** whenever you want it." : {
+      "comment" : "The diving buddy, Pixfin, after the reader tapped 'Not now' on its offer to show how to put their companion on the Home Screen, Lock Screen or Apple Watch. Then it ducks away. 'Settings' is Pixfin's own Settings tab, whose Widgets section opens the same how-to: use the tab's name. Friendly, never a reproach. Said to the reader. Pixfin is the diving buddy's own name: never translated, and nothing may agree with it. The words between ** are drawn in the accent colour, the line's key words: mark the words that say the same thing in the translation, the same number of them, and never inside a word.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kein Problem! Die Anleitung findest du jederzeit in den Einstellungen."
+            "value" : "Kein Problem! Die **Anleitung** findest du jederzeit in den **Einstellungen**."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No problem! The how-to is in Settings whenever you want it."
+            "value" : "No problem! The **how-to** is in **Settings** whenever you want it."
           }
         },
         "en-AU" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No problem! The how-to is in Settings whenever you want it."
+            "value" : "No problem! The **how-to** is in **Settings** whenever you want it."
           }
         },
         "en-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No problem! The how-to is in Settings whenever you want it."
+            "value" : "No problem! The **how-to** is in **Settings** whenever you want it."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No problem! The how-to is in Settings whenever you want it."
+            "value" : "No problem! The **how-to** is in **Settings** whenever you want it."
           }
         },
         "en-NZ" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No problem! The how-to is in Settings whenever you want it."
+            "value" : "No problem! The **how-to** is in **Settings** whenever you want it."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¡Sin problema! Tienes la guía en Ajustes cuando quieras."
+            "value" : "¡Sin problema! Tienes la **guía** en **Ajustes** cuando quieras."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pas de souci ! Le guide t’attend dans Réglages quand tu veux."
+            "value" : "Pas de souci ! Le **guide** t’attend dans **Réglages** quand tu veux."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pas de souci! Le guide t’attend dans Réglages quand tu veux."
+            "value" : "Pas de souci! Le **guide** t’attend dans **Réglages** quand tu veux."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nessun problema! Trovi la guida in Impostazioni quando vuoi."
+            "value" : "Nessun problema! Trovi la **guida** in **Impostazioni** quando vuoi."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "大丈夫！やり方は設定からいつでも見られるよ。"
+            "value" : "大丈夫！**やり方**は**設定**からいつでも見られるよ。"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sem problema! O passo a passo fica em Ajustes quando você quiser."
+            "value" : "Sem problema! O **passo a passo** fica em **Ajustes** quando você quiser."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "没问题！教程随时都在设置里。"
+            "value" : "没问题！**教程**随时都在**设置**里。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "沒問題！教學隨時都在設定裡。"
+            "value" : "沒問題！**教學**隨時都在**設定**裡。"
           }
         }
       }
     },
-    "No problem! You can turn the sound on any time in Settings." : {
-      "comment" : "The diving buddy, Pixfin, after the reader tapped 'Not now' under its offer to turn the tank's sound on: Pixfin's own Settings tab has the switch (its Sound section). Use the tab's name. Friendly, never a reproach. Then it ducks away. Said to the reader. Pixfin is the diving buddy's own name: never translated, and nothing may agree with it.",
+    "No problem! You can turn the **sound** on any time in **Settings**." : {
+      "comment" : "The diving buddy, Pixfin, after the reader tapped 'Not now' under its offer to turn the tank's sound on: Pixfin's own Settings tab has the switch (its Sound section). Use the tab's name. Friendly, never a reproach. Then it ducks away. Said to the reader. Pixfin is the diving buddy's own name: never translated, and nothing may agree with it. The words between ** are drawn in the accent colour, the line's key words: mark the words that say the same thing in the translation, the same number of them, and never inside a word.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kein Problem! Den Ton kannst du jederzeit in den Einstellungen einschalten."
+            "value" : "Kein Problem! Den **Ton** kannst du jederzeit in den **Einstellungen** einschalten."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No problem! You can turn the sound on any time in Settings."
+            "value" : "No problem! You can turn the **sound** on any time in **Settings**."
           }
         },
         "en-AU" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No problem! You can turn the sound on any time in Settings."
+            "value" : "No problem! You can turn the **sound** on any time in **Settings**."
           }
         },
         "en-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No problem! You can turn the sound on any time in Settings."
+            "value" : "No problem! You can turn the **sound** on any time in **Settings**."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No problem! You can turn the sound on any time in Settings."
+            "value" : "No problem! You can turn the **sound** on any time in **Settings**."
           }
         },
         "en-NZ" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No problem! You can turn the sound on any time in Settings."
+            "value" : "No problem! You can turn the **sound** on any time in **Settings**."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¡Sin problema! Puedes activar el sonido cuando quieras en Ajustes."
+            "value" : "¡Sin problema! Puedes activar el **sonido** cuando quieras en **Ajustes**."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pas de souci ! Tu peux activer le son quand tu veux dans Réglages."
+            "value" : "Pas de souci ! Tu peux activer le **son** quand tu veux dans **Réglages**."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pas de souci! Tu peux activer le son quand tu veux dans Réglages."
+            "value" : "Pas de souci! Tu peux activer le **son** quand tu veux dans **Réglages**."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nessun problema! Puoi attivare i suoni quando vuoi in Impostazioni."
+            "value" : "Nessun problema! Puoi attivare i **suoni** quando vuoi in **Impostazioni**."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "大丈夫！サウンドは設定からいつでもオンにできるよ。"
+            "value" : "大丈夫！**サウンド**は**設定**からいつでもオンにできるよ。"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sem problema! Você pode ligar o som quando quiser em Ajustes."
+            "value" : "Sem problema! Você pode ligar o **som** quando quiser em **Ajustes**."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "没问题！随时可以在设置里打开声音。"
+            "value" : "没问题！随时可以在**设置**里打开**声音**。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "沒問題！隨時可以在設定裡打開聲音。"
+            "value" : "沒問題！隨時可以在**設定**裡打開**聲音**。"
           }
         }
       }
     },
-    "Now tap %@ twice for a trick!" : {
-      "comment" : "The diving buddy, Pixfin, on the reader's tank, partway through showing the reader how to touch their companion: having shown that one tap opens its details, it tells them that tapping the companion twice quickly makes it do a trick, then does it (it double-taps the companion, which plays a little animation). Said to the reader, playful and short. %@ is the name the reader gave their companion creature (a proper noun), drawn in the accent colour; no adjective or article that agrees with it. Pixfin is the diving buddy's own name: never translated, and nothing may agree with it.",
+    "Now tap %@ **twice** for a **trick**!" : {
+      "comment" : "The diving buddy, Pixfin, on the reader's tank, partway through showing the reader how to touch their companion: having shown that one tap opens its details, it tells them that tapping the companion twice quickly makes it do a trick, then does it (it double-taps the companion, which plays a little animation). Said to the reader, playful and short. %@ is the name the reader gave their companion creature (a proper noun), drawn in the accent colour; no adjective or article that agrees with it. Pixfin is the diving buddy's own name: never translated, and nothing may agree with it. The words between ** are drawn in the accent colour, the line's key words: mark the words that say the same thing in the translation, the same number of them, and never inside a word.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Now tap %@ twice for a trick!"
+            "value" : "Now tap %@ **twice** for a **trick**!"
           }
         },
         "en-AU" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Now tap %@ twice for a trick!"
+            "value" : "Now tap %@ **twice** for a **trick**!"
           }
         },
         "en-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Now tap %@ twice for a trick!"
+            "value" : "Now tap %@ **twice** for a **trick**!"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Now tap %@ twice for a trick!"
+            "value" : "Now tap %@ **twice** for a **trick**!"
           }
         },
         "en-NZ" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Now tap %@ twice for a trick!"
+            "value" : "Now tap %@ **twice** for a **trick**!"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tippe jetzt zweimal auf %@, dann gibt es ein Kunststück!"
+            "value" : "Tippe jetzt **zweimal** auf %@, dann gibt es ein **Kunststück**!"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¡Ahora toca a %@ dos veces para ver un truco!"
+            "value" : "¡Ahora toca a %@ **dos veces** para ver un **truco**!"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Maintenant, touche %@ deux fois pour un tour !"
+            "value" : "Maintenant, touche %@ **deux fois** pour un **tour** !"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Maintenant, touche %@ deux fois pour un tour!"
+            "value" : "Maintenant, touche %@ **deux fois** pour un **tour**!"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ora tocca %@ due volte per un trucco!"
+            "value" : "Ora tocca %@ **due volte** per un **trucco**!"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "次は%@を2回タップすると芸をするよ！"
+            "value" : "次は%@を**2回**タップすると**芸**をするよ！"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Agora toque em %@ duas vezes para ver um truque!"
+            "value" : "Agora toque em %@ **duas vezes** para ver um **truque**!"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "接下来点两下%@，就有表演看！"
+            "value" : "接下来**点两下**%@，就有**表演**看！"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "接下來點兩下%@，就有表演看！"
+            "value" : "接下來**點兩下**%@，就有**表演**看！"
           }
         }
       }
     },
-    "One more trick! Tap %@ once to open the details. Watch!" : {
-      "comment" : "The diving buddy, Pixfin, on the reader's tank, right after it told them where the sound switch is: it tells the reader that one tap on their companion opens its details card, then acts it out (it swims to the companion and taps it). Said to the reader, playful and short. %@ is the name the reader gave their companion creature (a proper noun), drawn in the accent colour; no adjective or article that agrees with it. Pixfin is the diving buddy's own name: never translated, and nothing may agree with it.",
+    "One more trick! Tap %@ **once** to open the **details**. Watch!" : {
+      "comment" : "The diving buddy, Pixfin, on the reader's tank, right after it told them where the sound switch is: it tells the reader that one tap on their companion opens its details card, then acts it out (it swims to the companion and taps it). Said to the reader, playful and short. %@ is the name the reader gave their companion creature (a proper noun), drawn in the accent colour; no adjective or article that agrees with it. Pixfin is the diving buddy's own name: never translated, and nothing may agree with it. The words between ** are drawn in the accent colour, the line's key words: mark the words that say the same thing in the translation, the same number of them, and never inside a word.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Noch ein Trick! Tippe einmal auf %@, dann öffnen sich die Details. Schau zu!"
+            "value" : "Noch ein Trick! Tippe **einmal** auf %@, dann öffnen sich die **Details**. Schau zu!"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "One more trick! Tap %@ once to open the details. Watch!"
+            "value" : "One more trick! Tap %@ **once** to open the **details**. Watch!"
           }
         },
         "en-AU" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "One more trick! Tap %@ once to open the details. Watch!"
+            "value" : "One more trick! Tap %@ **once** to open the **details**. Watch!"
           }
         },
         "en-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "One more trick! Tap %@ once to open the details. Watch!"
+            "value" : "One more trick! Tap %@ **once** to open the **details**. Watch!"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "One more trick! Tap %@ once to open the details. Watch!"
+            "value" : "One more trick! Tap %@ **once** to open the **details**. Watch!"
           }
         },
         "en-NZ" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "One more trick! Tap %@ once to open the details. Watch!"
+            "value" : "One more trick! Tap %@ **once** to open the **details**. Watch!"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¡Un truco más! Toca a %@ una vez para abrir los detalles. ¡Mira!"
+            "value" : "¡Un truco más! Toca a %@ **una vez** para abrir los **detalles**. ¡Mira!"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Encore une astuce ! Touche %@ une fois pour ouvrir la fiche. Regarde !"
+            "value" : "Encore une astuce ! Touche %@ **une fois** pour ouvrir la **fiche**. Regarde !"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Encore une astuce! Touche %@ une fois pour ouvrir la fiche. Regarde!"
+            "value" : "Encore une astuce! Touche %@ **une fois** pour ouvrir la **fiche**. Regarde!"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un altro trucco! Tocca %@ una volta per aprire i dettagli. Guarda!"
+            "value" : "Un altro trucco! Tocca %@ **una volta** per aprire i **dettagli**. Guarda!"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "もうひとつコツ！%@を1回タップすると詳しく見られるよ。見ててね！"
+            "value" : "もうひとつコツ！%@を**1回**タップすると**詳しく**見られるよ。見ててね！"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mais um truque! Toque em %@ uma vez para abrir os detalhes. Olha só!"
+            "value" : "Mais um truque! Toque em %@ **uma vez** para abrir os **detalhes**. Olha só!"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "再教你一招！点一下%@就能打开详情。看好啦！"
+            "value" : "再教你一招！**点一下**%@就能打开**详情**。看好啦！"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "再教你一招！點一下%@就能打開詳情。看好囉！"
+            "value" : "再教你一招！**點一下**%@就能打開**詳情**。看好囉！"
           }
         }
       }
@@ -13141,92 +13231,92 @@
         }
       }
     },
-    "Psst! Tap me any time and I’ll tell you more." : {
-      "comment" : "The diving buddy, Pixfin, the first time it says hello on the reader's tank, right after its hello line: it tells the reader that a tap on the diver makes it say something else. Said to the reader, playful and short. Pixfin is the diving buddy's own name: never translated, and nothing may agree with it.",
+    "Psst! **Tap me** any time and I’ll tell you more." : {
+      "comment" : "The diving buddy, Pixfin, the first time it says hello on the reader's tank, right after its hello line: it tells the reader that a tap on the diver makes it say something else. Said to the reader, playful and short. Pixfin is the diving buddy's own name: never translated, and nothing may agree with it. The words between ** are drawn in the accent colour, the line's key words: mark the words that say the same thing in the translation, the same number of them, and never inside a word.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Psst! Tippe mich jederzeit an, dann erzähle ich dir mehr."
+            "value" : "Psst! **Tippe mich** jederzeit an, dann erzähle ich dir mehr."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Psst! Tap me any time and I’ll tell you more."
+            "value" : "Psst! **Tap me** any time and I’ll tell you more."
           }
         },
         "en-AU" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Psst! Tap me any time and I’ll tell you more."
+            "value" : "Psst! **Tap me** any time and I’ll tell you more."
           }
         },
         "en-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Psst! Tap me any time and I’ll tell you more."
+            "value" : "Psst! **Tap me** any time and I’ll tell you more."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Psst! Tap me any time and I’ll tell you more."
+            "value" : "Psst! **Tap me** any time and I’ll tell you more."
           }
         },
         "en-NZ" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Psst! Tap me any time and I’ll tell you more."
+            "value" : "Psst! **Tap me** any time and I’ll tell you more."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¡Psst! Tócame cuando quieras y te cuento más."
+            "value" : "¡Psst! **Tócame** cuando quieras y te cuento más."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Psst ! Touche-moi quand tu veux, je t’en dirai plus."
+            "value" : "Psst ! **Touche-moi** quand tu veux, je t’en dirai plus."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Psst! Touche-moi quand tu veux, je t’en dirai plus."
+            "value" : "Psst! **Touche-moi** quand tu veux, je t’en dirai plus."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Psst! Toccami quando vuoi e ti racconto di più."
+            "value" : "Psst! **Toccami** quando vuoi e ti racconto di più."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ねえ、いつでもタップしてね。もっとお話しするよ！"
+            "value" : "ねえ、いつでも**タップ**してね。もっとお話しするよ！"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Psiu! Toque em mim quando quiser e eu conto mais."
+            "value" : "Psiu! **Toque em mim** quando quiser e eu conto mais."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "嘘！随时点点我，我会告诉你更多。"
+            "value" : "嘘！随时**点点我**，我会告诉你更多。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "噓！隨時點點我，我會告訴你更多。"
+            "value" : "噓！隨時**點點我**，我會告訴你更多。"
           }
         }
       }
@@ -13321,182 +13411,272 @@
         }
       }
     },
-    "Sound on! You can switch it off any time in Settings." : {
-      "comment" : "The diving buddy, Pixfin, after the reader tapped 'Turn on sound' under its offer: the sound is now on, and Pixfin's own Settings tab has the switch (its Sound section). Use the tab's name. Then it ducks away. Said to the reader. Pixfin is the diving buddy's own name: never translated, and nothing may agree with it.",
+    "Want a nudge to go for a walk? You can set **walk reminders** in **Settings**." : {
+      "comment" : "The diving buddy, Pixfin, on the reader's tank, once, to a reader who has no walk reminders on: the app can send reminders to go for a walk at times the reader picks, and they are set up in Settings. Said to the reader, friendly and short. Settings is the app's own Settings tab: use the word the app's tab bar uses. Pixfin is the diving buddy's own name: never translated, and nothing may agree with it. The words between ** are drawn in the accent colour, the line's key words: mark the words that say the same thing in the translation, the same number of them, and never inside a word.",
       "extractionState" : "manual",
       "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ton ist an! Du kannst ihn jederzeit in den Einstellungen ausschalten."
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sound on! You can switch it off any time in Settings."
+            "value" : "Want a nudge to go for a walk? You can set **walk reminders** in **Settings**."
           }
         },
         "en-AU" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sound on! You can switch it off any time in Settings."
+            "value" : "Want a nudge to go for a walk? You can set **walk reminders** in **Settings**."
           }
         },
         "en-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sound on! You can switch it off any time in Settings."
+            "value" : "Want a nudge to go for a walk? You can set **walk reminders** in **Settings**."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sound on! You can switch it off any time in Settings."
+            "value" : "Want a nudge to go for a walk? You can set **walk reminders** in **Settings**."
           }
         },
         "en-NZ" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sound on! You can switch it off any time in Settings."
+            "value" : "Want a nudge to go for a walk? You can set **walk reminders** in **Settings**."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Möchtest du ab und zu an einen Spaziergang erinnert werden? **Spaziergang-Erinnerungen** kannst du in den **Einstellungen** einrichten."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¡Sonido activado! Puedes desactivarlo cuando quieras en Ajustes."
+            "value" : "¿Quieres que te recuerde salir a caminar? Puedes activar los **recordatorios para caminar** en **Ajustes**."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Son activé ! Tu peux le couper quand tu veux dans Réglages."
+            "value" : "Tu veux un petit rappel pour aller marcher ? Tu peux régler des **rappels de marche** dans **Réglages**."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Son activé! Tu peux le couper quand tu veux dans Réglages."
+            "value" : "Tu veux un petit rappel pour aller marcher? Tu peux régler des **rappels de marche** dans **Réglages**."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Suoni attivi! Puoi disattivarli quando vuoi in Impostazioni."
+            "value" : "Vuoi un promemoria per andare a camminare? Puoi impostare i **promemoria per camminare** in **Impostazioni**."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "サウンドをオンにしたよ！設定からいつでもオフにできるよ。"
+            "value" : "お散歩のお知らせがほしい？**設定**で**散歩のリマインダー**を設定できるよ。"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Som ligado! Você pode desligar quando quiser em Ajustes."
+            "value" : "Quer um lembrete para sair para caminhar? Você pode configurar **lembretes de caminhada** em **Ajustes**."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "声音已打开！随时可以在设置里关掉。"
+            "value" : "想有人提醒你出去走走吗？可以在**设置**里设定**散步提醒**。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "聲音已打開！隨時可以在設定裡關掉。"
+            "value" : "想有人提醒你出去走走嗎？可以在**設定**裡設定**散步提醒**。"
           }
         }
       }
     },
-    "Want to hear the water? I can turn the sound on." : {
-      "comment" : "The diving buddy, Pixfin, on the reader's tank, the next time it speaks after its tap tip: it asks whether the reader wants the tank's ambient sound (the water's soundscape) on. Two buttons under it: 'Turn on sound' and 'Not now'. Said to the reader, friendly and short. Pixfin is the diving buddy's own name: never translated, and nothing may agree with it.",
+    "Want the real **weather** in the sky? You can switch it on in **Settings**." : {
+      "comment" : "The diving buddy, Pixfin, on the reader's tank, once, to a reader who has the weather switched off: the app can draw the real local weather in the sky above the tank's water, and the switch for it is in Settings. Said to the reader, friendly and short. Settings is the app's own Settings tab: use the word the app's tab bar uses. Pixfin is the diving buddy's own name: never translated, and nothing may agree with it. The words between ** are drawn in the accent colour, the line's key words: mark the words that say the same thing in the translation, the same number of them, and never inside a word.",
       "extractionState" : "manual",
       "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Willst du das Wasser hören? Ich kann den Ton einschalten."
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Want to hear the water? I can turn the sound on."
+            "value" : "Want the real **weather** in the sky? You can switch it on in **Settings**."
           }
         },
         "en-AU" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Want to hear the water? I can turn the sound on."
+            "value" : "Want the real **weather** in the sky? You can switch it on in **Settings**."
           }
         },
         "en-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Want to hear the water? I can turn the sound on."
+            "value" : "Want the real **weather** in the sky? You can switch it on in **Settings**."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Want to hear the water? I can turn the sound on."
+            "value" : "Want the real **weather** in the sky? You can switch it on in **Settings**."
           }
         },
         "en-NZ" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Want to hear the water? I can turn the sound on."
+            "value" : "Want the real **weather** in the sky? You can switch it on in **Settings**."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Möchtest du das echte **Wetter** am Himmel sehen? Du kannst es in den **Einstellungen** einschalten."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Quieres oír el agua? Puedo activar el sonido."
+            "value" : "¿Quieres ver el **tiempo** real en el cielo? Puedes activarlo en **Ajustes**."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu veux entendre l’eau ? Je peux activer le son."
+            "value" : "Tu veux la vraie **météo** dans le ciel ? Tu peux l’activer dans **Réglages**."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu veux entendre l’eau? Je peux activer le son."
+            "value" : "Tu veux la vraie **météo** dans le ciel? Tu peux l’activer dans **Réglages**."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vuoi sentire l’acqua? Posso attivare i suoni."
+            "value" : "Vuoi il **meteo** vero nel cielo? Puoi attivarlo in **Impostazioni**."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "水の音、聞いてみる？サウンドをオンにできるよ。"
+            "value" : "空に本物の**天気**を映したい？**設定**からオンにできるよ。"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quer ouvir a água? Posso ligar o som."
+            "value" : "Quer ver o **clima** de verdade no céu? Você pode ativar em **Ajustes**."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "想听听水声吗？我可以帮你打开声音。"
+            "value" : "想让天空显示真实的**天气**吗？可以在**设置**里打开。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "想聽聽水聲嗎？我可以幫你打開聲音。"
+            "value" : "想讓天空顯示真實的**天氣**嗎？可以在**設定**裡打開。"
+          }
+        }
+      }
+    },
+    "Want to hear the water? I can turn the **sound** on." : {
+      "comment" : "The diving buddy, Pixfin, on the reader's tank, the next time it speaks after its tap tip: it asks whether the reader wants the tank's ambient sound (the water's soundscape) on. Two buttons under it: 'Turn on sound' and 'Not now'. Said to the reader, friendly and short. Pixfin is the diving buddy's own name: never translated, and nothing may agree with it. The words between ** are drawn in the accent colour, the line's key words: mark the words that say the same thing in the translation, the same number of them, and never inside a word.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Willst du das Wasser hören? Ich kann den **Ton** einschalten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Want to hear the water? I can turn the **sound** on."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Want to hear the water? I can turn the **sound** on."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Want to hear the water? I can turn the **sound** on."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Want to hear the water? I can turn the **sound** on."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Want to hear the water? I can turn the **sound** on."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Quieres oír el agua? Puedo activar el **sonido**."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu veux entendre l’eau ? Je peux activer le **son**."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu veux entendre l’eau? Je peux activer le **son**."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuoi sentire l’acqua? Posso attivare i **suoni**."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水の音、聞いてみる？**サウンド**をオンにできるよ。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quer ouvir a água? Posso ligar o **som**."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "想听听水声吗？我可以帮你打开**声音**。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "想聽聽水聲嗎？我可以幫你打開**聲音**。"
           }
         }
       }

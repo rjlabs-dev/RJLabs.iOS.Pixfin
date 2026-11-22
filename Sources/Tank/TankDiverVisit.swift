@@ -45,6 +45,12 @@ extension TankFeature {
             /// says and shows the double tap and then the long press (`TapDemoStep`), and swims
             /// home. Shown once.
             case creatureTapDemo = "creature_tap_demo"
+            /// After the onboarding tour, for a reader with the weather sky off: one line saying
+            /// Settings can switch it on, in place of the buddy's next line. Said once.
+            case weatherTip = "weather_tip"
+            /// After the onboarding tour, for a reader with no walk reminder on: one line saying
+            /// Settings can set them, in place of the buddy's next line. Said once.
+            case remindersTip = "reminders_tip"
             /// A tap on the resting diver, between visits: another line, which goes like a hello's.
             case tapped
             /// The tank coming into view with the app already open - a tab switch back, a sheet
@@ -53,7 +59,8 @@ extension TankFeature {
 
             var pose: DiverPose {
                 switch self {
-                case .hello, .stageUp, .widgetSuggestion, .soundOffer, .creatureTapDemo, .tapped, .revealed: .wave
+                case .hello, .stageUp, .widgetSuggestion, .soundOffer, .creatureTapDemo, .weatherTip, .remindersTip,
+                     .tapped, .revealed: .wave
                 // An arm up and across, ready for the high five the loop ends on.
                 case .goalMet: .highFive
                 case .completed: .raised
@@ -62,7 +69,8 @@ extension TankFeature {
 
             var expression: DiverExpression {
                 switch self {
-                case .hello, .goalMet, .widgetSuggestion, .soundOffer, .creatureTapDemo, .tapped, .revealed: .happy
+                case .hello, .goalMet, .widgetSuggestion, .soundOffer, .creatureTapDemo, .weatherTip, .remindersTip,
+                     .tapped, .revealed: .happy
                 case .stageUp: .amazed
                 case .completed: .cheering
                 }
@@ -299,16 +307,46 @@ extension TankFeature.State {
             && creatureRestingBottomY != nil
     }
 
+    /// Whether the onboarding tour is behind the reader, so the buddy's tips may follow it: the
+    /// demo shown and no widget offer still owed.
+    var isDiverTourOver: Bool {
+        diverTapTipSaid && !isDiverSoundOfferOwed && diverCreatureTapDemoShown && widgetGuideOwed == nil
+    }
+
+    /// Whether the buddy still owes its tip that Settings can switch the weather sky on: the
+    /// tour over, the reader's switch off, and something to switch on. Not on a journey that
+    /// brings its own weather, nor where location is restricted on the device, which the
+    /// reader may not be able to change. (Refusing location turns the switch off too.)
+    var isDiverWeatherTipOwed: Bool {
+        isDiverTourOver
+            && !diverWeatherTipSaid
+            && !weatherEnabled
+            && currentTank?.blocksWeather != true
+            && locationAuthorization != .restricted
+    }
+
+    /// Whether the buddy still owes its tip that Settings can set walk reminders: the tour over
+    /// and no reminder on.
+    var isDiverRemindersTipOwed: Bool {
+        isDiverTourOver
+            && !diverRemindersTipSaid
+            && !reminderSchedule.contains(where: \.isEnabled)
+    }
+
     /// The onboarding tour's next step after the tap tip, if the buddy's next words should be it:
     /// the sound offer, then the creature-tap demo, each while owed, on a running tank with
     /// nothing else going on, and not in the visit the tap tip was said in. Never a visit of its
     /// own: it takes the place of the next thing the buddy would say - a tap's line, a reveal's
     /// line, or what follows a hello's line - and the demo follows the sound offer's answer in
-    /// place.
+    /// place. Once the tour is over, the weather tip and then the reminders tip take the place of
+    /// a later talk each, while owed.
     var diverTourStepDue: TankFeature.DiverVisit.Moment? {
         guard !diverSoundOfferWaitsForNextTalk, phase == .active, isDiverQuietMoment else { return nil }
         if isDiverSoundOfferOwed { return .soundOffer }
         if isDiverCreatureTapDemoOwed { return .creatureTapDemo }
+        // After the tour, its two tips, one a talk.
+        if isDiverWeatherTipOwed { return .weatherTip }
+        if isDiverRemindersTipOwed { return .remindersTip }
         return nil
     }
 
@@ -470,11 +508,16 @@ extension TankFeature {
         case .widgetSuggestion: .widgetSuggestion(name: tank.companionName)
         case .soundOffer: .soundOffer
         case .creatureTapDemo: .creatureTapDemo(name: tank.companionName)
+        case .weatherTip: .weatherTip
+        case .remindersTip: .remindersTip
         case .tapped: pickDiverLine(.tapped, state: &state)
         case .revealed: pickDiverLine(.called, state: &state)
         }
         // Whatever the buddy says now is its say on this look.
         state.diverRevealOwed = false
+        // A tip is said once, whatever comes after it.
+        if moment == .weatherTip { state.$diverWeatherTipSaid.withLock { $0 = true } }
+        if moment == .remindersTip { state.$diverRemindersTipSaid.withLock { $0 = true } }
         // The hello opens on the progress - what day it is and the stage the creature is at, the
         // one place the tank says either - and says its hello line once that has been read.
         var nextLine: DiverLine?
@@ -504,7 +547,7 @@ extension TankFeature {
             // tank's and the two offers stay.
             // The demo's line is read the same way before the diver shows it.
             let leavesAfterLine = moment == .hello || moment == .goalMet || moment == .tapped || moment == .revealed
-                || moment == .creatureTapDemo
+                || moment == .creatureTapDemo || moment == .weatherTip || moment == .remindersTip
             guard visit.phase == .talking, leavesAfterLine else {
                 return .merge(shown, letGo, .cancel(id: CancelID.diverDeparture))
             }
@@ -673,7 +716,9 @@ extension TankFeature {
             }
             // A line read on the tour's next talk after the tip - a hello's, a goal's - and the
             // tour's next step follows it in place; the demo follows the sound offer's answer.
-            if let step = state.diverTourStepDue, step != visit.moment {
+            // A tip is the whole of its talk: the other one waits for the next.
+            if let step = state.diverTourStepDue, step != visit.moment,
+               visit.moment != .weatherTip, visit.moment != .remindersTip {
                 return beginDiverVisit(step, state: &state)
             }
             // The hello said, an owed widget how-to is offered in its place rather than the buddy

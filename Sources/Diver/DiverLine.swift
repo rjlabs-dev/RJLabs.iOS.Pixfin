@@ -79,6 +79,12 @@ public enum DiverLine: Hashable, Sendable {
     /// The same for a companion that inks rather than bubbles (the giant squid): "And hold your
     /// finger on {name} for ink!"
     case longPressInkDemo(name: String)
+    /// After the onboarding tour, to a reader with the weather sky off: "Want the real weather in
+    /// the sky? You can switch it on in Settings."
+    case weatherTip
+    /// After the onboarding tour, to a reader with no walk reminder on: "Want a nudge to go for a
+    /// walk? You can set walk reminders in Settings."
+    case remindersTip
     /// The tank visit's daily announcement, said before its hello, to the reader: "Day {day}
     /// with {name}! Stage: {stage}.", `name` being the companion's and `stage` the display name of
     /// the growth stage it is drawn at, already localized. The tank shows neither anywhere else.
@@ -116,23 +122,27 @@ public enum DiverLine: Hashable, Sendable {
                 locale: locale
             )
         case .widgetSuggestionDeclined:
-            Self.localized("No problem! The how-to is in Settings whenever you want it.", locale: locale)
+            Self.localized("No problem! The **how-to** is in **Settings** whenever you want it.", locale: locale)
         case .tapTip:
-            Self.localized("Psst! Tap me any time and I’ll tell you more.", locale: locale)
+            Self.localized("Psst! **Tap me** any time and I’ll tell you more.", locale: locale)
         case .soundOffer:
-            Self.localized("Want to hear the water? I can turn the sound on.", locale: locale)
+            Self.localized("Want to hear the water? I can turn the **sound** on.", locale: locale)
         case .soundTurnedOn:
-            Self.localized("Sound on! You can switch it off any time in Settings.", locale: locale)
+            Self.localized("**Sound** on! You can switch it off any time in **Settings**.", locale: locale)
         case .soundDeclined:
-            Self.localized("No problem! You can turn the sound on any time in Settings.", locale: locale)
+            Self.localized("No problem! You can turn the **sound** on any time in **Settings**.", locale: locale)
         case let .creatureTapDemo(name):
-            Self.localized("One more trick! Tap \(Self.highlight(name)) once to open the details. Watch!", locale: locale)
+            Self.localized("One more trick! Tap \(Self.highlight(name)) **once** to open the **details**. Watch!", locale: locale)
         case let .doubleTapDemo(name):
-            Self.localized("Now tap \(Self.highlight(name)) twice for a trick!", locale: locale)
+            Self.localized("Now tap \(Self.highlight(name)) **twice** for a **trick**!", locale: locale)
         case let .longPressDemo(name):
-            Self.localized("And hold your finger on \(Self.highlight(name)) for bubbles!", locale: locale)
+            Self.localized("And **hold** your finger on \(Self.highlight(name)) for **bubbles**!", locale: locale)
         case let .longPressInkDemo(name):
-            Self.localized("And hold your finger on \(Self.highlight(name)) for ink!", locale: locale)
+            Self.localized("And **hold** your finger on \(Self.highlight(name)) for **ink**!", locale: locale)
+        case .weatherTip:
+            Self.localized("Want the real **weather** in the sky? You can switch it on in **Settings**.", locale: locale)
+        case .remindersTip:
+            Self.localized("Want a nudge to go for a walk? You can set **walk reminders** in **Settings**.", locale: locale)
         case let .dayAndStage(day, name, stage):
             Self.localized(
                 "Day \(day) with \(Self.highlight(name))! Stage: \(Self.highlight(stage)).",
@@ -143,13 +153,26 @@ public enum DiverLine: Hashable, Sendable {
         }
     }
 
-    /// `value` from the Diver catalog in `locale`, the lookup `Text` makes.
+    /// `value` from the Diver catalog in `locale`, the lookup `Text` makes. The words a line's
+    /// text marks `**like this**` are its key words - what it is about and where to find it,
+    /// such as "weather" and "Settings" - drawn in the accent like the companion's name. The
+    /// catalog marks the same words in every language, so each translation picks out its own.
     static func localized(_ value: String.LocalizationValue, locale: Locale) -> AttributedString {
-        AttributedString(localized: LocalizedStringResource(
+        var text = AttributedString(localized: LocalizedStringResource(
             value,
             locale: locale,
             bundle: .atURL(Bundle.module.bundleURL)
         ))
+        let marked = text.runs
+            .filter { $0.inlinePresentationIntent?.contains(.stronglyEmphasized) == true }
+            .map(\.range)
+        for range in marked {
+            // Accent rather than bold: the line is already heavy, and the accent is what the
+            // reveal reads as a hero word.
+            text[range].inlinePresentationIntent = nil
+            text[range].swiftUI.foregroundColor = Color.accentColor
+        }
+        return text
     }
 
     /// `value` as the line's hero: the accent colour, which the reveal reads as a hero word.

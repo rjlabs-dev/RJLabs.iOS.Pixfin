@@ -146,7 +146,8 @@ when there is no tank), **Progress**, **Gallery**, **Settings**.
   keeps the switch; asked once, `diverSoundOfferAnswered`), then in place the creature-tap demo
   (a line, then the diver swims to the creature, taps it, rides a pretend sheet up by its
   armpits and pushes it down, then from its side says and shows the double tap (a reaction) and the long press (bubbles), unreported; `TankDiverTapDemo`, shown once, `diverCreatureTapDemoShown`), and
-  the tour's widget offer after a hello (on the next look after the demo; Show me how / Not now buttons; the how-to never opens on its own). Any visit with buttons
+  the tour's widget offer after a hello (on the next look after the demo; Show me how / Not now buttons; the how-to never opens on its own),
+  then once each, one a talk, the Settings tips: weather (switch off) and walk reminders (none on). Any visit with buttons
   fades the steps panel for them; the diver stays put. Never delays anything;
   `diver_*` events carry `moment`, never the line.
 - **§3.8 Themes:** order Freshwater · Amazon River · Tropical Reef · Satoyama · Deep Sea

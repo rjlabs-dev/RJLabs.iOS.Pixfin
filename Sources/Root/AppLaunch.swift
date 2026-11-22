@@ -710,6 +710,8 @@ public enum AppLaunch {
         Shared(wrappedValue: false, .diverTapTipSaid).withLock { $0 = false }
         Shared(wrappedValue: false, .diverSoundOfferAnswered).withLock { $0 = false }
         Shared(wrappedValue: false, .diverCreatureTapDemoShown).withLock { $0 = false }
+        Shared(wrappedValue: false, .diverWeatherTipSaid).withLock { $0 = false }
+        Shared(wrappedValue: false, .diverRemindersTipSaid).withLock { $0 = false }
         // Reminders aren't in `SharedKeys.swift` — the key is defined inline in
         // `WalkRemindersFeature` as `.fileStorage(URL.walkReminders)`, which still points at
         // the water-reminders file it inherited. Keep this path in sync.

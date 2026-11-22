@@ -4319,6 +4319,11 @@ extension TankFeatureTests {
         // Whether the buddy has shown the creature-tap demo. Shown by default, so the demo stays
         // out of every test that is not about it; the demo's tests pass `false`.
         diverCreatureTapDemoShown: Bool = true,
+        // Whether the buddy has said its two tips after the tour. Said by default: weather is
+        // off in every store, so an unsaid weather tip would take every test's next line. The
+        // tips' tests pass `false`.
+        diverWeatherTipSaid: Bool = true,
+        diverRemindersTipSaid: Bool = true,
         now: Date = fixedNow,
         // Overrides `now` entirely, for the one thing a fixed instant cannot express: a
         // clock that MOVES. The day-scoped chrome's refresh reports a boundary only when
@@ -4378,7 +4383,9 @@ extension TankFeatureTests {
             diverHelloOwed: diverHelloOwed,
             diverTapTipSaid: Shared(value: diverTapTipSaid),
             diverSoundOfferAnswered: Shared(value: diverSoundOfferAnswered),
-            diverCreatureTapDemoShown: Shared(value: diverCreatureTapDemoShown)
+            diverCreatureTapDemoShown: Shared(value: diverCreatureTapDemoShown),
+            diverWeatherTipSaid: Shared(value: diverWeatherTipSaid),
+            diverRemindersTipSaid: Shared(value: diverRemindersTipSaid)
         )
         configureState(&initialState)
         // A store starts mid-session: a tank already in view has been seen, so only a test's own
@@ -5199,6 +5206,176 @@ extension TankFeatureTests {
             .track(.init(id: .diverLineTapped, properties: Self.diverPayload("sound_offer"))),
             .track(.init(id: .diverLineTapped, properties: Self.diverPayload("tapped"))),
         ])
+    }
+
+    // MARK: The tips after the tour
+
+    /// Once the tour is over, a reader with the weather off and no walk reminders hears each
+    /// tip once: the weather tip on the next talk, the reminders tip on the one after, never
+    /// both in one visit, and then the buddy's usual lines.
+    @Test("after the tour the buddy says the weather tip, then the reminders tip, once each")
+    func tipsAfterTheTour() async throws {
+        let recorder = RecordingAnalyticsProvider()
+        let clock = TestClock()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            reminderSchedule: [WalkReminder(hour: 8, minute: 0, isEnabled: false)],
+            diverWeatherTipSaid: false,
+            diverRemindersTipSaid: false,
+            healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 1_000)),
+            continuousClock: clock,
+            recorder: recorder,
+            configureState: { state in
+                _ = state.reduce(canReadSteps: true)
+                state.isSceneVisible = true
+            }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.diverTapped)
+        let weather = try #require(store.state.diverVisit)
+        #expect(weather.moment == .weatherTip)
+        #expect(weather.line == .weatherTip)
+        #expect(!weather.hasButtons)
+        #expect(store.state.diverWeatherTipSaid, "said once")
+        await clock.advance(by: TankFeature.diverArrival)
+        await store.receive(\.diverArrived)
+        await clock.advance(by: Self.diverReadingWait(.weatherTip))
+        await store.receive(\.diverDepartureDue)
+        #expect(store.state.diverVisit?.phase == .leaving, "the reminders tip waits for the next talk")
+        await clock.advance(by: TankFeature.diverDeparture)
+        await store.receive(\.diverLeft)
+
+        await store.send(.diverTapped)
+        #expect(store.state.diverVisit?.moment == .remindersTip)
+        #expect(store.state.diverVisit?.line == .remindersTip)
+        #expect(store.state.diverRemindersTipSaid)
+        await clock.advance(by: TankFeature.diverArrival)
+        await store.receive(\.diverArrived)
+        await clock.advance(by: Self.diverReadingWait(.remindersTip))
+        await store.receive(\.diverDepartureDue)
+        await clock.advance(by: TankFeature.diverDeparture)
+        await store.receive(\.diverLeft)
+
+        await store.send(.diverTapped)
+        #expect(store.state.diverVisit?.moment == .tapped, "each said once")
+        await store.skipInFlightEffects()
+        await store.finish()
+
+        #expect(await Self.tracked(.diverVisitShown, in: recorder) == [
+            .track(.init(id: .diverVisitShown, properties: Self.diverPayload("weather_tip"))),
+            .track(.init(id: .diverVisitShown, properties: Self.diverPayload("reminders_tip"))),
+            .track(.init(id: .diverVisitShown, properties: Self.diverPayload("tapped"))),
+        ])
+    }
+
+    /// A tip follows a hello's line in place, as the tour's steps do, and the visit then
+    /// leaves: the other tip still waits for the next talk.
+    @Test("a tip follows a hello's line in place, one a visit")
+    func tipFollowsAHello() async throws {
+        let clock = TestClock()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            reminderSchedule: [],
+            diverHelloOwed: true,
+            diverWeatherTipSaid: false,
+            diverRemindersTipSaid: false,
+            healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 1_000)),
+            continuousClock: clock,
+            configureState: { state in
+                _ = state.reduce(canReadSteps: true)
+                state.isSceneVisible = true
+            }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.refreshDailyWalk)
+        let hello = try #require(store.state.diverVisit)
+        #expect(hello.moment == .hello)
+        await clock.advance(by: TankFeature.diverArrival)
+        await store.receive(\.diverArrived)
+        await clock.advance(by: Self.diverReadingWait(Self.helloAnnouncement))
+        await store.receive(\.diverDepartureDue)
+        let helloLine = try #require(store.state.diverVisit?.line)
+        await clock.advance(by: Self.diverReadingWait(helloLine))
+        await store.receive(\.diverDepartureDue)
+        #expect(store.state.diverVisit?.id == hello.id, "in place")
+        #expect(store.state.diverVisit?.moment == .weatherTip)
+        await clock.advance(by: Self.diverReadingWait(.weatherTip))
+        await store.receive(\.diverDepartureDue)
+        #expect(store.state.diverVisit?.phase == .leaving)
+        #expect(!store.state.diverRemindersTipSaid, "the reminders tip waits for the next talk")
+        await store.skipInFlightEffects()
+        await store.finish()
+    }
+
+    /// No tip where there is nothing for the reader to switch on in Settings: weather already
+    /// on, or a journey with its own weather, or location restricted on the device; reminders
+    /// already on.
+    @Test("no tip with weather and reminders on, nor with weather out of the reader's hands", arguments: [
+        TipCase.weatherOn, .journeyWithItsOwnWeather, .locationRestricted,
+    ])
+    func noTipWithNothingToSwitchOn(_ tipCase: TipCase) async {
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(journeyID: tipCase == .journeyWithItsOwnWeather ? "river-storm" : ""),
+            diverWeatherTipSaid: false,
+            diverRemindersTipSaid: false,
+            healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 1_000)),
+            continuousClock: TestClock(),
+            configureState: { state in
+                _ = state.reduce(canReadSteps: true)
+                state.isSceneVisible = true
+                if tipCase == .weatherOn { state.$weatherEnabled.withLock { $0 = true } }
+                if tipCase == .locationRestricted { state.locationAuthorization = .restricted }
+            }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.diverTapped)
+        #expect(store.state.diverVisit?.moment == .tapped)
+        #expect(!store.state.diverWeatherTipSaid)
+        #expect(!store.state.diverRemindersTipSaid, "a reminder is on in the store's schedule")
+        await store.skipInFlightEffects()
+        await store.finish()
+    }
+
+    enum TipCase: CustomTestStringConvertible {
+        case weatherOn, journeyWithItsOwnWeather, locationRestricted
+
+        var testDescription: String {
+            switch self {
+            case .weatherOn: "weather on"
+            case .journeyWithItsOwnWeather: "a journey with its own weather"
+            case .locationRestricted: "location restricted"
+            }
+        }
+    }
+
+    /// The tips come after the tour: not before the demo has been shown, and not while the
+    /// widget offer the tour asked for is still owed.
+    @Test("the tips wait for the demo and the widget offer")
+    func tipsWaitForTheTour() async throws {
+        let guide = try #require(WidgetGuide(placements: [.homeScreen]))
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            reminderSchedule: [],
+            diverWeatherTipSaid: false,
+            diverRemindersTipSaid: false,
+            healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 1_000)),
+            continuousClock: TestClock(),
+            configureState: { state in
+                _ = state.reduce(canReadSteps: true)
+                state.isSceneVisible = true
+                state.reduce(widgetGuideOwed: guide)
+            }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+        #expect(store.state.diverTourStepDue == nil, "not while the widget offer is owed")
+
+        store.state.$diverCreatureTapDemoShown.withLock { $0 = false }
+        #expect(!store.state.isDiverWeatherTipOwed, "nor before the demo")
+        #expect(!store.state.isDiverRemindersTipOwed)
+        await store.finish()
     }
 
     /// The tank coming back into view after the tip is the buddy's next talk too: the reveal's

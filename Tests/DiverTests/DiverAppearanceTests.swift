@@ -169,6 +169,10 @@ struct DiverAppearanceTests {
             == "And hold your finger on Pip for bubbles!")
         #expect(String(DiverLine.longPressInkDemo(name: "Pip").text(locale: english).characters)
             == "And hold your finger on Pip for ink!")
+        #expect(String(DiverLine.weatherTip.text(locale: english).characters)
+            == "Want the real weather in the sky? You can switch it on in Settings.")
+        #expect(String(DiverLine.remindersTip.text(locale: english).characters)
+            == "Want a nudge to go for a walk? You can set walk reminders in Settings.")
         #expect(String(DiverLine.dayAndStage(day: 3, name: "Pip", stage: "Fry").text(locale: english).characters)
             == "Day 3 with Pip! Stage: Fry.")
     }
@@ -189,6 +193,50 @@ struct DiverAppearanceTests {
         #expect(RevealedWords(text).heroes.count == 2)
 
         #expect(String(line.text(locale: Locale(identifier: "ja")).characters) == "Pipといっしょに12日目！ステージ：Fry。")
+    }
+
+    /// The tour's and the tips' lines pick out their key words in the accent, what the line is
+    /// about and where to find it, besides the companion's name.
+    @Test("an instructional line's key words are in the accent")
+    func instructionalLinesPickOutTheirKeyWords() {
+        let english = Locale(identifier: "en")
+        #expect(Self.accented(DiverLine.weatherTip.text(locale: english)) == ["weather", "Settings"])
+        #expect(Self.accented(DiverLine.remindersTip.text(locale: english)) == ["walk reminders", "Settings"])
+        #expect(Self.accented(DiverLine.soundDeclined.text(locale: english)) == ["sound", "Settings"])
+        #expect(Self.accented(DiverLine.doubleTapDemo(name: "Pip").text(locale: english)) == ["Pip", "twice", "trick"])
+        #expect(Self.accented(DiverLine.tapTip.text(locale: english)) == ["Tap me"])
+        #expect(RevealedWords(DiverLine.weatherTip.text(locale: english)).heroes.count == 2)
+        #expect(Self.accented(DiverLine.weatherTip.text(locale: Locale(identifier: "de"))) == ["Wetter", "Einstellungen"])
+        #expect(Self.accented(DiverLine.weatherTip.text(locale: Locale(identifier: "ja"))) == ["天気", "設定"])
+    }
+
+    /// Every language's copy of a marked line has its key words picked out, and no marker is
+    /// left in the text: a translation that broke its markers would show the asterisks.
+    @Test("every language picks out the key words, with no marker left", arguments: [
+        "en", "en-AU", "en-CA", "en-GB", "en-NZ", "de", "es", "fr", "fr-CA", "it", "ja", "pt", "zh-Hans", "zh-Hant",
+    ])
+    func keyWordsInEveryLanguage(_ language: String) {
+        let locale = Locale(identifier: language)
+        let lines: [DiverLine] = [
+            .widgetSuggestionDeclined, .tapTip, .soundOffer, .soundTurnedOn, .soundDeclined,
+            .creatureTapDemo(name: "Pip"), .doubleTapDemo(name: "Pip"), .longPressDemo(name: "Pip"),
+            .longPressInkDemo(name: "Pip"), .weatherTip, .remindersTip,
+        ]
+        for line in lines {
+            let text = line.text(locale: locale)
+            #expect(!String(text.characters).contains("*"), "\(line) in \(language)")
+            #expect(Self.accented(text).filter { $0 != "Pip" }.isEmpty == false, "\(line) in \(language)")
+        }
+    }
+
+    /// The runs of `text` drawn in the accent, in order.
+    private static func accented(_ text: AttributedString) -> [String] {
+        var accented: [String] = []
+        for (color, range) in text.runs[AttributeScopes.SwiftUIAttributes.ForegroundColorAttribute.self]
+        where color == Color.accentColor {
+            accented.append(String(text[range].characters))
+        }
+        return accented
     }
 
     // MARK: Helpers
