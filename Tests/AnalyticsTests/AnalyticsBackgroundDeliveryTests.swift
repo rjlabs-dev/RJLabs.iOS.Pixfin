@@ -79,6 +79,8 @@ struct AnalyticsBackgroundDeliveryTests {
             .diverWidgetGuideDeclined,
             .diverSoundTurnedOn,
             .diverSoundDeclined,
+            .diverWeatherTurnedOn,
+            .diverWeatherDeclined,
         ]
     )
     func ambientEventsAreNotDeliverable(id: AnalyticsEventId) {

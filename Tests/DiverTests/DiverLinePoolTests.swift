@@ -100,25 +100,28 @@ struct DiverLinePoolTests {
         #expect(!string.contains("\u{2014}") && !string.contains("\u{2013}"), "\(entry.key)")
     }
 
-    /// The hero is the one thing in the accent, and the reveal lands it and nothing else.
-    @Test("each line's hero, and only it, is in the accent", arguments: DiverLineEntry.all)
+    /// The hero is in the accent, and so is Pixfin's own name wherever a line says it; the
+    /// reveal lands those and nothing else.
+    @Test("each line's hero, and Pixfin's name, and only they, are in the accent", arguments: DiverLineEntry.all)
     func heroIsAccented(entry: DiverLineEntry) throws {
         let text = try Self.text(of: entry)
-        var accented = ""
+        var accented: [String] = []
         for (color, range) in text.runs[AttributeScopes.SwiftUIAttributes.ForegroundColorAttribute.self]
         where color == Color.accentColor {
-            accented += String(text[range].characters)
+            accented.append(String(text[range].characters))
         }
-        let expected = switch entry.hero {
-        case .none: ""
+        let hero: String? = switch entry.hero {
+        case .none: nil
         case .name: "Pip"
         case .stage: "Juvenile"
         case .steps: 12_345.formatted(.number.locale(Self.english))
         case .days: "14"
         case .species: "Goldfish"
         }
-        #expect(accented == expected, "\(entry.key)")
-        #expect(RevealedWords(text).heroes.count == (entry.hero == .none ? 0 : 1), "\(entry.key)")
+        let saysPixfin = String(text.characters).contains("Pixfin")
+        let expected = ([hero].compactMap { $0 } + (saysPixfin ? ["Pixfin"] : [])).sorted()
+        #expect(accented.sorted() == expected, "\(entry.key)")
+        #expect(RevealedWords(text).heroes.count == expected.count, "\(entry.key)")
     }
 
     // MARK: The catalog

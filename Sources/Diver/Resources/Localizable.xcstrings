@@ -181,6 +181,96 @@
         }
       }
     },
+    "**Weather** on! You can switch it off any time in **Settings**." : {
+      "comment" : "The diving buddy, Pixfin, after the reader tapped 'Turn on weather' under its offer and location is allowed: the real weather now shows in the sky, and Pixfin's own Settings tab has the switch (its Appearance section). Use the tab's name. Then it ducks away. Said to the reader. Pixfin is the diving buddy's own name: never translated, and nothing may agree with it. The words between ** are drawn in the accent colour, the line's key words: mark the words that say the same thing in the translation, the same number of them, and never inside a word.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das **Wetter** ist an! Du kannst es jederzeit in den **Einstellungen** ausschalten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Weather** on! You can switch it off any time in **Settings**."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Weather** on! You can switch it off any time in **Settings**."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Weather** on! You can switch it off any time in **Settings**."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Weather** on! You can switch it off any time in **Settings**."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Weather** on! You can switch it off any time in **Settings**."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡**Tiempo** activado! Puedes desactivarlo cuando quieras en **Ajustes**."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Météo** activée ! Tu peux la couper quand tu veux dans **Réglages**."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Météo** activée! Tu peux la couper quand tu veux dans **Réglages**."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Meteo** attivo! Puoi disattivarlo quando vuoi in **Impostazioni**."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**天気**をオンにしたよ！**設定**からいつでもオフにできるよ。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Clima** ligado! Você pode desligar quando quiser em **Ajustes**."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**天气**已打开！随时可以在**设置**里关掉。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**天氣**已打開！隨時可以在**設定**裡關掉。"
+          }
+        }
+      }
+    },
     "Almost there! Hold on tight!" : {
       "comment" : "A line the cartoon diving buddy Pixfin says on the onboarding page where the reader holds a button to watch their companion creature's tricks, the words appearing one at a time beside it. It speaks to the reader (as 'you') and names the companion in the third person: warm, playful, encouraging, never a reproach. Said in the last third of the hold, just before it is complete. No name in it.",
       "extractionState" : "manual",
@@ -2978,85 +3068,85 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Klopf, klopf! Wer ist da? Pixfin, zu Besuch bei dir und %@."
+            "value" : "Klopf, klopf! Wer ist da? **Pixfin**, zu Besuch bei dir und %@."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Knock knock! Who’s there? Pixfin, visiting you and %@."
+            "value" : "Knock knock! Who’s there? **Pixfin**, visiting you and %@."
           }
         },
         "en-AU" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Knock knock! Who’s there? Pixfin, visiting you and %@."
+            "value" : "Knock knock! Who’s there? **Pixfin**, visiting you and %@."
           }
         },
         "en-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Knock knock! Who’s there? Pixfin, visiting you and %@."
+            "value" : "Knock knock! Who’s there? **Pixfin**, visiting you and %@."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Knock knock! Who’s there? Pixfin, visiting you and %@."
+            "value" : "Knock knock! Who’s there? **Pixfin**, visiting you and %@."
           }
         },
         "en-NZ" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Knock knock! Who’s there? Pixfin, visiting you and %@."
+            "value" : "Knock knock! Who’s there? **Pixfin**, visiting you and %@."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¡Toc, toc! ¿Quién es? Pixfin, de visita contigo y con %@."
+            "value" : "¡Toc, toc! ¿Quién es? **Pixfin**, de visita contigo y con %@."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toc toc ! Qui est là ? Pixfin, en visite chez %@ et toi."
+            "value" : "Toc toc ! Qui est là ? **Pixfin**, en visite chez %@ et toi."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toc toc! Qui est là? Pixfin, en visite chez %@ et toi."
+            "value" : "Toc toc! Qui est là? **Pixfin**, en visite chez %@ et toi."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toc toc! Chi è? Pixfin, in visita da te e da %@."
+            "value" : "Toc toc! Chi è? **Pixfin**, in visita da te e da %@."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "コンコン！だれかな？きみと%@に会いに来た Pixfin だよ。"
+            "value" : "コンコン！だれかな？きみと%@に会いに来た **Pixfin** だよ。"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toc, toc! Quem é? Pixfin, visitando você e %@."
+            "value" : "Toc, toc! Quem é? **Pixfin**, visitando você e %@."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "咚咚！谁呀？是 Pixfin，来看你和 %@。"
+            "value" : "咚咚！谁呀？是 **Pixfin**，来看你和 %@。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "咚咚！誰呀？是 Pixfin，來看你和 %@。"
+            "value" : "咚咚！誰呀？是 **Pixfin**，來看你和 %@。"
           }
         }
       }
@@ -3248,85 +3338,85 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pixfin zur Stelle! Blasen sind startklar für %@."
+            "value" : "**Pixfin** zur Stelle! Blasen sind startklar für %@."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pixfin reporting for duty! Bubbles at the ready for %@."
+            "value" : "**Pixfin** reporting for duty! Bubbles at the ready for %@."
           }
         },
         "en-AU" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pixfin reporting for duty! Bubbles at the ready for %@."
+            "value" : "**Pixfin** reporting for duty! Bubbles at the ready for %@."
           }
         },
         "en-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pixfin reporting for duty! Bubbles at the ready for %@."
+            "value" : "**Pixfin** reporting for duty! Bubbles at the ready for %@."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pixfin reporting for duty! Bubbles at the ready for %@."
+            "value" : "**Pixfin** reporting for duty! Bubbles at the ready for %@."
           }
         },
         "en-NZ" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pixfin reporting for duty! Bubbles at the ready for %@."
+            "value" : "**Pixfin** reporting for duty! Bubbles at the ready for %@."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¡Pixfin, a tus órdenes! Burbujas listas para %@."
+            "value" : "¡**Pixfin**, a tus órdenes! Burbujas listas para %@."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pixfin, au rapport ! Bulles prêtes pour %@."
+            "value" : "**Pixfin**, au rapport ! Bulles prêtes pour %@."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pixfin, au rapport! Bulles prêtes pour %@."
+            "value" : "**Pixfin**, au rapport! Bulles prêtes pour %@."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pixfin ai tuoi ordini! Bolle pronte per %@."
+            "value" : "**Pixfin** ai tuoi ordini! Bolle pronte per %@."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pixfin ただいま到着！%@のために泡の準備はばっちり。"
+            "value" : "**Pixfin** ただいま到着！%@のために泡の準備はばっちり。"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pixfin às ordens! Bolhas a postos pra %@."
+            "value" : "**Pixfin** às ordens! Bolhas a postos pra %@."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pixfin 前来报到！给 %@ 的泡泡已就位。"
+            "value" : "**Pixfin** 前来报到！给 %@ 的泡泡已就位。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pixfin 前來報到！給 %@ 的泡泡已就位。"
+            "value" : "**Pixfin** 前來報到！給 %@ 的泡泡已就位。"
           }
         }
       }
@@ -3698,85 +3788,85 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tipp, tipp an die Scheibe. Hallo! Hier ist Pixfin, mit %@."
+            "value" : "Tipp, tipp an die Scheibe. Hallo! Hier ist **Pixfin**, mit %@."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tap tap on the glass. Hi! Pixfin here, with %@."
+            "value" : "Tap tap on the glass. Hi! **Pixfin** here, with %@."
           }
         },
         "en-AU" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tap tap on the glass. Hi! Pixfin here, with %@."
+            "value" : "Tap tap on the glass. Hi! **Pixfin** here, with %@."
           }
         },
         "en-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tap tap on the glass. Hi! Pixfin here, with %@."
+            "value" : "Tap tap on the glass. Hi! **Pixfin** here, with %@."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tap tap on the glass. Hi! Pixfin here, with %@."
+            "value" : "Tap tap on the glass. Hi! **Pixfin** here, with %@."
           }
         },
         "en-NZ" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tap tap on the glass. Hi! Pixfin here, with %@."
+            "value" : "Tap tap on the glass. Hi! **Pixfin** here, with %@."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toc, toc en el cristal. ¡Hola! Aquí Pixfin, con %@."
+            "value" : "Toc, toc en el cristal. ¡Hola! Aquí **Pixfin**, con %@."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tap tap sur la vitre. Coucou ! Ici Pixfin, avec %@."
+            "value" : "Tap tap sur la vitre. Coucou ! Ici **Pixfin**, avec %@."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tap tap sur la vitre. Coucou! Ici Pixfin, avec %@."
+            "value" : "Tap tap sur la vitre. Coucou! Ici **Pixfin**, avec %@."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tic tic sul vetro. Ciao! Qui Pixfin, con %@."
+            "value" : "Tic tic sul vetro. Ciao! Qui **Pixfin**, con %@."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ガラスをコツコツ。やあ！Pixfin だよ、%@といっしょ。"
+            "value" : "ガラスをコツコツ。やあ！**Pixfin** だよ、%@といっしょ。"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toc, toc no vidro. Oi! Aqui é Pixfin, com %@."
+            "value" : "Toc, toc no vidro. Oi! Aqui é **Pixfin**, com %@."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "敲敲玻璃。嗨！我是 Pixfin，和 %@ 在一起。"
+            "value" : "敲敲玻璃。嗨！我是 **Pixfin**，和 %@ 在一起。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "敲敲玻璃。嗨！我是 Pixfin，和 %@ 在一起。"
+            "value" : "敲敲玻璃。嗨！我是 **Pixfin**，和 %@ 在一起。"
           }
         }
       }
@@ -5948,85 +6038,85 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ich heiße Pixfin, aber die Fische nennen mich Glanzhelm."
+            "value" : "Ich heiße **Pixfin**, aber die Fische nennen mich Glanzhelm."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "My name’s Pixfin, but the fish call me Shiny Helmet."
+            "value" : "My name’s **Pixfin**, but the fish call me Shiny Helmet."
           }
         },
         "en-AU" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "My name’s Pixfin, but the fish call me Shiny Helmet."
+            "value" : "My name’s **Pixfin**, but the fish call me Shiny Helmet."
           }
         },
         "en-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "My name’s Pixfin, but the fish call me Shiny Helmet."
+            "value" : "My name’s **Pixfin**, but the fish call me Shiny Helmet."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "My name’s Pixfin, but the fish call me Shiny Helmet."
+            "value" : "My name’s **Pixfin**, but the fish call me Shiny Helmet."
           }
         },
         "en-NZ" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "My name’s Pixfin, but the fish call me Shiny Helmet."
+            "value" : "My name’s **Pixfin**, but the fish call me Shiny Helmet."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Me llamo Pixfin, pero los peces me dicen Casco Brillante."
+            "value" : "Me llamo **Pixfin**, pero los peces me dicen Casco Brillante."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Je m’appelle Pixfin, mais les poissons m’appellent Casque Brillant."
+            "value" : "Je m’appelle **Pixfin**, mais les poissons m’appellent Casque Brillant."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Je m’appelle Pixfin, mais les poissons m’appellent Casque Brillant."
+            "value" : "Je m’appelle **Pixfin**, mais les poissons m’appellent Casque Brillant."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mi chiamo Pixfin, ma i pesci mi chiamano Casco Luccicante."
+            "value" : "Mi chiamo **Pixfin**, ma i pesci mi chiamano Casco Luccicante."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "名前は Pixfin。でも魚たちには「ピカピカヘルメット」って呼ばれてる。"
+            "value" : "名前は **Pixfin**。でも魚たちには「ピカピカヘルメット」って呼ばれてる。"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meu nome é Pixfin, mas os peixes me chamam de Capacete Brilhante."
+            "value" : "Meu nome é **Pixfin**, mas os peixes me chamam de Capacete Brilhante."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "我叫 Pixfin，可鱼儿们都叫我「亮亮头盔」。"
+            "value" : "我叫 **Pixfin**，可鱼儿们都叫我「亮亮头盔」。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "我叫 Pixfin，可魚兒們都叫我「亮亮頭盔」。"
+            "value" : "我叫 **Pixfin**，可魚兒們都叫我「亮亮頭盔」。"
           }
         }
       }
@@ -7028,85 +7118,85 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Warum ich Pixfin heiße? Blubber heißt schon mein Stiefel."
+            "value" : "Warum ich **Pixfin** heiße? Blubber heißt schon mein Stiefel."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Why am I called Pixfin? Bubbles was taken. By my boot."
+            "value" : "Why am I called **Pixfin**? Bubbles was taken. By my boot."
           }
         },
         "en-AU" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Why am I called Pixfin? Bubbles was taken. By my boot."
+            "value" : "Why am I called **Pixfin**? Bubbles was taken. By my boot."
           }
         },
         "en-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Why am I called Pixfin? Bubbles was taken. By my boot."
+            "value" : "Why am I called **Pixfin**? Bubbles was taken. By my boot."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Why am I called Pixfin? Bubbles was taken. By my boot."
+            "value" : "Why am I called **Pixfin**? Bubbles was taken. By my boot."
           }
         },
         "en-NZ" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Why am I called Pixfin? Bubbles was taken. By my boot."
+            "value" : "Why am I called **Pixfin**? Bubbles was taken. By my boot."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Por qué me llamo Pixfin? Porque Burbujas ya se lo puse a mi bota."
+            "value" : "¿Por qué me llamo **Pixfin**? Porque Burbujas ya se lo puse a mi bota."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pourquoi je m’appelle Pixfin ? Bulle, c’est déjà le nom de ma botte."
+            "value" : "Pourquoi je m’appelle **Pixfin** ? Bulle, c’est déjà le nom de ma botte."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pourquoi je m’appelle Pixfin? Bulle, c’est déjà le nom de ma botte."
+            "value" : "Pourquoi je m’appelle **Pixfin**? Bulle, c’est déjà le nom de ma botte."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Perché mi chiamo Pixfin? Bollicina è già il nome del mio stivale."
+            "value" : "Perché mi chiamo **Pixfin**? Bollicina è già il nome del mio stivale."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "なんで Pixfin って名前かって？「ブクブク」はブーツが先に使ってたから。"
+            "value" : "なんで **Pixfin** って名前かって？「ブクブク」はブーツが先に使ってたから。"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Por que meu nome é Pixfin? Bolhinha já era o nome da minha bota."
+            "value" : "Por que meu nome é **Pixfin**? Bolhinha já era o nome da minha bota."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "我为什么叫 Pixfin？因为「泡泡」这个名字，早被我的靴子用了。"
+            "value" : "我为什么叫 **Pixfin**？因为「泡泡」这个名字，早被我的靴子用了。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "我為什麼叫 Pixfin？因為「泡泡」這個名字，早被我的靴子用了。"
+            "value" : "我為什麼叫 **Pixfin**？因為「泡泡」這個名字，早被我的靴子用了。"
           }
         }
       }
@@ -10448,85 +10538,85 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hi! Ich bin’s, Pixfin. Erster echter Tauchgang mit %@, Helm verkehrt herum!"
+            "value" : "Hi! Ich bin’s, **Pixfin**. Erster echter Tauchgang mit %@, Helm verkehrt herum!"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hi! It’s me, Pixfin. First real dive with %@, helmet on backwards!"
+            "value" : "Hi! It’s me, **Pixfin**. First real dive with %@, helmet on backwards!"
           }
         },
         "en-AU" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hi! It’s me, Pixfin. First real dive with %@, helmet on backwards!"
+            "value" : "Hi! It’s me, **Pixfin**. First real dive with %@, helmet on backwards!"
           }
         },
         "en-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hi! It’s me, Pixfin. First real dive with %@, helmet on backwards!"
+            "value" : "Hi! It’s me, **Pixfin**. First real dive with %@, helmet on backwards!"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hi! It’s me, Pixfin. First real dive with %@, helmet on backwards!"
+            "value" : "Hi! It’s me, **Pixfin**. First real dive with %@, helmet on backwards!"
           }
         },
         "en-NZ" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hi! It’s me, Pixfin. First real dive with %@, helmet on backwards!"
+            "value" : "Hi! It’s me, **Pixfin**. First real dive with %@, helmet on backwards!"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¡Hola! Soy yo, Pixfin. Primera inmersión de verdad con %@, y con el casco al revés."
+            "value" : "¡Hola! Soy yo, **Pixfin**. Primera inmersión de verdad con %@, y con el casco al revés."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Salut ! C’est moi, Pixfin. Première vraie plongée avec %@, casque à l’envers !"
+            "value" : "Salut ! C’est moi, **Pixfin**. Première vraie plongée avec %@, casque à l’envers !"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Salut! C’est moi, Pixfin. Première vraie plongée avec %@, casque à l’envers!"
+            "value" : "Salut! C’est moi, **Pixfin**. Première vraie plongée avec %@, casque à l’envers!"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ciao! Sono io, Pixfin. Prima vera immersione con %@, casco al contrario!"
+            "value" : "Ciao! Sono io, **Pixfin**. Prima vera immersione con %@, casco al contrario!"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "やあ！Pixfin だよ。%@と初めての本格ダイビングで、ヘルメットが後ろ前！"
+            "value" : "やあ！**Pixfin** だよ。%@と初めての本格ダイビングで、ヘルメットが後ろ前！"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oi! Sou eu, Pixfin. Primeiro mergulho de verdade com %@, capacete ao contrário!"
+            "value" : "Oi! Sou eu, **Pixfin**. Primeiro mergulho de verdade com %@, capacete ao contrário!"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "嗨！是我，Pixfin。第一次和 %@ 真正潜水，头盔还戴反了！"
+            "value" : "嗨！是我，**Pixfin**。第一次和 %@ 真正潜水，头盔还戴反了！"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "嗨！是我，Pixfin。第一次和 %@ 真正潛水，頭盔還戴反了！"
+            "value" : "嗨！是我，**Pixfin**。第一次和 %@ 真正潛水，頭盔還戴反了！"
           }
         }
       }
@@ -10718,85 +10808,85 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Liebes Tagebuch, heute hat %@ zurückgewinkt! Liebe Grüße, Pixfin."
+            "value" : "Liebes Tagebuch, heute hat %@ zurückgewinkt! Liebe Grüße, **Pixfin**."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dear diary, today %@ waved back! Love, Pixfin."
+            "value" : "Dear diary, today %@ waved back! Love, **Pixfin**."
           }
         },
         "en-AU" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dear diary, today %@ waved back! Love, Pixfin."
+            "value" : "Dear diary, today %@ waved back! Love, **Pixfin**."
           }
         },
         "en-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dear diary, today %@ waved back! Love, Pixfin."
+            "value" : "Dear diary, today %@ waved back! Love, **Pixfin**."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dear diary, today %@ waved back! Love, Pixfin."
+            "value" : "Dear diary, today %@ waved back! Love, **Pixfin**."
           }
         },
         "en-NZ" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dear diary, today %@ waved back! Love, Pixfin."
+            "value" : "Dear diary, today %@ waved back! Love, **Pixfin**."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Querido diario: ¡hoy %@ me devolvió el saludo! Con cariño, Pixfin."
+            "value" : "Querido diario: ¡hoy %@ me devolvió el saludo! Con cariño, **Pixfin**."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cher journal, aujourd’hui %@ m’a fait coucou ! Bisous, Pixfin."
+            "value" : "Cher journal, aujourd’hui %@ m’a fait coucou ! Bisous, **Pixfin**."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cher journal, aujourd’hui %@ m’a fait coucou! Bisous, Pixfin."
+            "value" : "Cher journal, aujourd’hui %@ m’a fait coucou! Bisous, **Pixfin**."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Caro diario, oggi %@ mi ha salutato! Un abbraccio, Pixfin."
+            "value" : "Caro diario, oggi %@ mi ha salutato! Un abbraccio, **Pixfin**."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ダイビング日記。今日、%@が手をふり返してくれた！Pixfin より"
+            "value" : "ダイビング日記。今日、%@が手をふり返してくれた！**Pixfin** より"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Querido diário, hoje %@ acenou de volta! Com carinho, Pixfin."
+            "value" : "Querido diário, hoje %@ acenou de volta! Com carinho, **Pixfin**."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "亲爱的日记：今天 %@ 冲我挥手了！Pixfin 敬上"
+            "value" : "亲爱的日记：今天 %@ 冲我挥手了！**Pixfin** 敬上"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "親愛的日記：今天 %@ 衝我揮手了！Pixfin 敬上"
+            "value" : "親愛的日記：今天 %@ 衝我揮手了！**Pixfin** 敬上"
           }
         }
       }
@@ -11528,85 +11618,85 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lampentest, %@! Blink, blink. Das heißt Hallo auf Pixfin-Sprache."
+            "value" : "Lampentest, %@! Blink, blink. Das heißt Hallo auf **Pixfin**-Sprache."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lamp check, %@! Flash, flash. That’s Pixfin for hello."
+            "value" : "Lamp check, %@! Flash, flash. That’s **Pixfin** for hello."
           }
         },
         "en-AU" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lamp check, %@! Flash, flash. That’s Pixfin for hello."
+            "value" : "Lamp check, %@! Flash, flash. That’s **Pixfin** for hello."
           }
         },
         "en-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lamp check, %@! Flash, flash. That’s Pixfin for hello."
+            "value" : "Lamp check, %@! Flash, flash. That’s **Pixfin** for hello."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lamp check, %@! Flash, flash. That’s Pixfin for hello."
+            "value" : "Lamp check, %@! Flash, flash. That’s **Pixfin** for hello."
           }
         },
         "en-NZ" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lamp check, %@! Flash, flash. That’s Pixfin for hello."
+            "value" : "Lamp check, %@! Flash, flash. That’s **Pixfin** for hello."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¡Prueba de luces, %@! Flash, flash. Eso es «hola» en idioma Pixfin."
+            "value" : "¡Prueba de luces, %@! Flash, flash. Eso es «hola» en idioma **Pixfin**."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Test des lampes, %@ ! Flash, flash. Ça veut dire bonjour en langue Pixfin."
+            "value" : "Test des lampes, %@ ! Flash, flash. Ça veut dire bonjour en langue **Pixfin**."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Test des lampes, %@! Flash, flash. Ça veut dire bonjour en langue Pixfin."
+            "value" : "Test des lampes, %@! Flash, flash. Ça veut dire bonjour en langue **Pixfin**."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prova luci, %@! Flash, flash. Vuol dire ciao in lingua Pixfin."
+            "value" : "Prova luci, %@! Flash, flash. Vuol dire ciao in lingua **Pixfin**."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ライトチェック、%@！ピカッ、ピカッ。Pixfin 語で「こんにちは」だよ。"
+            "value" : "ライトチェック、%@！ピカッ、ピカッ。**Pixfin** 語で「こんにちは」だよ。"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Teste da lanterna, %@! Pisca, pisca. Isso é oi na língua Pixfin."
+            "value" : "Teste da lanterna, %@! Pisca, pisca. Isso é oi na língua **Pixfin**."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@，检查灯光！闪，闪。这是 Pixfin 语的「你好」。"
+            "value" : "%@，检查灯光！闪，闪。这是 **Pixfin** 语的「你好」。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@，檢查燈光！閃，閃。這是 Pixfin 語的「你好」。"
+            "value" : "%@，檢查燈光！閃，閃。這是 **Pixfin** 語的「你好」。"
           }
         }
       }
@@ -14311,92 +14401,92 @@
         }
       }
     },
-    "Hi! I’m Pixfin, your diving buddy." : {
+    "Hi! I’m **Pixfin**, your diving buddy." : {
       "comment" : "The diving buddy's first line, on the onboarding page 'Meet Pixfin': a cartoon diver in a helmet says it to the reader (never to their companion creature), the words appearing one at a time beside it. Pixfin is the diving buddy's own name (the app's name too): never translated, written in Latin letters in every language, and nothing may agree with it - no article, pronoun, adjective or participle that would give it a gender, so use a word for 'diving buddy' with a fixed grammatical gender that fits anybody (German 'Tauchbegleitung', Spanish 'pareja de buceo', French 'binôme de plongée', Portuguese 'dupla de mergulho'), or say it another way (Italian 'e mi immergo con te'). Friendly and short: it is a greeting, not an explanation.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hallo! Ich bin Pixfin, deine Tauchbegleitung."
+            "value" : "Hallo! Ich bin **Pixfin**, deine Tauchbegleitung."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hi! I’m Pixfin, your diving buddy."
+            "value" : "Hi! I’m **Pixfin**, your diving buddy."
           }
         },
         "en-AU" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hi! I’m Pixfin, your diving buddy."
+            "value" : "Hi! I’m **Pixfin**, your diving buddy."
           }
         },
         "en-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hi! I’m Pixfin, your diving buddy."
+            "value" : "Hi! I’m **Pixfin**, your diving buddy."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hi! I’m Pixfin, your diving buddy."
+            "value" : "Hi! I’m **Pixfin**, your diving buddy."
           }
         },
         "en-NZ" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hi! I’m Pixfin, your diving buddy."
+            "value" : "Hi! I’m **Pixfin**, your diving buddy."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¡Hola! Soy Pixfin, tu pareja de buceo."
+            "value" : "¡Hola! Soy **Pixfin**, tu pareja de buceo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Salut ! Je suis Pixfin, ton binôme de plongée."
+            "value" : "Salut ! Je suis **Pixfin**, ton binôme de plongée."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Salut! Je suis Pixfin, ton binôme de plongée."
+            "value" : "Salut! Je suis **Pixfin**, ton binôme de plongée."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ciao! Sono Pixfin e mi immergo con te."
+            "value" : "Ciao! Sono **Pixfin** e mi immergo con te."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "こんにちは！Pixfin だよ。きみのダイビング仲間なんだ。"
+            "value" : "こんにちは！**Pixfin** だよ。きみのダイビング仲間なんだ。"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oi! Sou Pixfin, sua dupla de mergulho."
+            "value" : "Oi! Sou **Pixfin**, sua dupla de mergulho."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你好！我是 Pixfin，你的潜水伙伴。"
+            "value" : "你好！我是 **Pixfin**，你的潜水伙伴。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你好！我是 Pixfin，你的潛水夥伴。"
+            "value" : "你好！我是 **Pixfin**，你的潛水夥伴。"
           }
         }
       }
@@ -14577,6 +14667,96 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "再按住一次！%@ 才剛開始呢。"
+          }
+        }
+      }
+    },
+    "I need your **location** for that. You can allow it in **Settings**." : {
+      "comment" : "The diving buddy, Pixfin, after the reader tapped 'Turn on weather' under its offer but did not allow location (or location is off for the device): the weather needs the reader's location, and Pixfin's own Settings tab has a Location row under Permissions. Use the tab's name. Friendly, never a reproach. Then it ducks away. Said to the reader. Pixfin is the diving buddy's own name: never translated, and nothing may agree with it. The words between ** are drawn in the accent colour, the line's key words: mark the words that say the same thing in the translation, the same number of them, and never inside a word.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dafür brauche ich deinen **Standort**. Du kannst ihn in den **Einstellungen** erlauben."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I need your **location** for that. You can allow it in **Settings**."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I need your **location** for that. You can allow it in **Settings**."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I need your **location** for that. You can allow it in **Settings**."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I need your **location** for that. You can allow it in **Settings**."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I need your **location** for that. You can allow it in **Settings**."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para eso necesito tu **ubicación**. Puedes permitirla en **Ajustes**."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour ça, j’ai besoin de ta **position**. Tu peux l’autoriser dans **Réglages**."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour ça, j’ai besoin de ta **position**. Tu peux l’autoriser dans **Réglages**."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per questo mi serve la tua **posizione**. Puoi consentirla in **Impostazioni**."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "それには**位置情報**が必要なんだ。**設定**から許可できるよ。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para isso, preciso da sua **localização**. Você pode permitir em **Ajustes**."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这需要你的**位置**。可以在**设置**里允许。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這需要你的**位置**。可以在**設定**裡允許。"
           }
         }
       }
@@ -14937,6 +15117,96 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "沒問題！**教學**隨時都在**設定**裡。"
+          }
+        }
+      }
+    },
+    "No problem! You can switch the **weather** on any time in **Settings**." : {
+      "comment" : "The diving buddy, Pixfin, after the reader tapped 'Not now' under its offer to show the real weather in the sky: Pixfin's own Settings tab has the switch (its Appearance section). Use the tab's name. Friendly, never a reproach. Then it ducks away. Said to the reader. Pixfin is the diving buddy's own name: never translated, and nothing may agree with it. The words between ** are drawn in the accent colour, the line's key words: mark the words that say the same thing in the translation, the same number of them, and never inside a word.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Problem! Das **Wetter** kannst du jederzeit in den **Einstellungen** einschalten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No problem! You can switch the **weather** on any time in **Settings**."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No problem! You can switch the **weather** on any time in **Settings**."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No problem! You can switch the **weather** on any time in **Settings**."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No problem! You can switch the **weather** on any time in **Settings**."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No problem! You can switch the **weather** on any time in **Settings**."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Sin problema! Puedes activar el **tiempo** cuando quieras en **Ajustes**."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas de souci ! Tu peux activer la **météo** quand tu veux dans **Réglages**."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas de souci! Tu peux activer la **météo** quand tu veux dans **Réglages**."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun problema! Puoi attivare il **meteo** quando vuoi in **Impostazioni**."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大丈夫！**天気**は**設定**からいつでもオンにできるよ。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem problema! Você pode ativar o **clima** quando quiser em **Ajustes**."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没问题！随时可以在**设置**里打开**天气**。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒問題！隨時可以在**設定**裡打開**天氣**。"
           }
         }
       }
@@ -15571,92 +15841,92 @@
         }
       }
     },
-    "Want the real **weather** in the sky? You can switch it on in **Settings**." : {
-      "comment" : "The diving buddy, Pixfin, on the reader's tank, once, to a reader who has the weather switched off: the app can draw the real local weather in the sky above the tank's water, and the switch for it is in Settings. Said to the reader, friendly and short. Settings is the app's own Settings tab: use the word the app's tab bar uses. Pixfin is the diving buddy's own name: never translated, and nothing may agree with it. The words between ** are drawn in the accent colour, the line's key words: mark the words that say the same thing in the translation, the same number of them, and never inside a word.",
+    "Want the real **weather** in the sky? I can switch it on." : {
+      "comment" : "The diving buddy, Pixfin, on the reader's tank, once, to a reader who has the weather switched off: the app can draw the real local weather in the sky above the tank's water, and Pixfin offers to switch it on. Two buttons under it: 'Turn on weather' and 'Not now'. Said to the reader, friendly and short. Pixfin is the diving buddy's own name: never translated, and nothing may agree with it. The words between ** are drawn in the accent colour, the line's key words: mark the words that say the same thing in the translation, the same number of them, and never inside a word.",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Möchtest du das echte **Wetter** am Himmel sehen? Ich kann es einschalten."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Want the real **weather** in the sky? You can switch it on in **Settings**."
+            "value" : "Want the real **weather** in the sky? I can switch it on."
           }
         },
         "en-AU" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Want the real **weather** in the sky? You can switch it on in **Settings**."
+            "value" : "Want the real **weather** in the sky? I can switch it on."
           }
         },
         "en-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Want the real **weather** in the sky? You can switch it on in **Settings**."
+            "value" : "Want the real **weather** in the sky? I can switch it on."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Want the real **weather** in the sky? You can switch it on in **Settings**."
+            "value" : "Want the real **weather** in the sky? I can switch it on."
           }
         },
         "en-NZ" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Want the real **weather** in the sky? You can switch it on in **Settings**."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Möchtest du das echte **Wetter** am Himmel sehen? Du kannst es in den **Einstellungen** einschalten."
+            "value" : "Want the real **weather** in the sky? I can switch it on."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Quieres ver el **tiempo** real en el cielo? Puedes activarlo en **Ajustes**."
+            "value" : "¿Quieres ver el **tiempo** real en el cielo? Puedo activarlo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu veux la vraie **météo** dans le ciel ? Tu peux l’activer dans **Réglages**."
+            "value" : "Tu veux la vraie **météo** dans le ciel ? Je peux l’activer."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu veux la vraie **météo** dans le ciel? Tu peux l’activer dans **Réglages**."
+            "value" : "Tu veux la vraie **météo** dans le ciel? Je peux l’activer."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vuoi il **meteo** vero nel cielo? Puoi attivarlo in **Impostazioni**."
+            "value" : "Vuoi il **meteo** vero nel cielo? Posso attivarlo."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "空に本物の**天気**を映したい？**設定**からオンにできるよ。"
+            "value" : "空に本物の**天気**を映したい？オンにできるよ。"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quer ver o **clima** de verdade no céu? Você pode ativar em **Ajustes**."
+            "value" : "Quer ver o **clima** de verdade no céu? Posso ativar."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "想让天空显示真实的**天气**吗？可以在**设置**里打开。"
+            "value" : "想让天空显示真实的**天气**吗？我可以帮你打开。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "想讓天空顯示真實的**天氣**嗎？可以在**設定**裡打開。"
+            "value" : "想讓天空顯示真實的**天氣**嗎？我可以幫你打開。"
           }
         }
       }

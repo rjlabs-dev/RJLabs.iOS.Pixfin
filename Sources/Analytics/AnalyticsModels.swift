@@ -700,6 +700,14 @@ public enum AnalyticsEventId: String, Sendable {
     /// "Not now" under the same offer: the buddy says Settings keeps the switch, and the offer
     /// is not made again. The same properties. Foreground only.
     case diverSoundDeclined                = "diver_sound_declined"
+    /// "Turn on weather" under the diving buddy's weather offer, made once after the onboarding
+    /// tour to a reader with the weather sky off: location is asked for where the app never has,
+    /// and the sky goes on if it is allowed. Whether it was is not sent. Carries `moment`
+    /// (`weather_offer`) and the creature context. Foreground only, like the visit.
+    case diverWeatherTurnedOn              = "diver_weather_turned_on"
+    /// "Not now" under the same offer: the buddy says Settings keeps the switch, and the offer
+    /// is not made again. The same properties. Foreground only.
+    case diverWeatherDeclined              = "diver_weather_declined"
     /// The resubscribe banner came on screen: a subscriber who has switched renewal off - a
     /// free trial, a paid month or year, the discounted plan or an offer code's free period -
     /// is still inside the period they have. Counted per appearance of the banner, so read its
@@ -965,7 +973,8 @@ extension AnalyticsEventId {
         //
         // Nor are the diving buddy's (`diver_visit_shown`, `diver_line_tapped`, and the widget
         // offer's `diver_widget_guide_opened` and `diver_widget_guide_declined`, the sound offer's
-        // `diver_sound_turned_on` and `diver_sound_declined`): a visit begins
+        // `diver_sound_turned_on` and `diver_sound_declined`, the weather offer's
+        // `diver_weather_turned_on` and `diver_weather_declined`): a visit begins
         // only with the tank on screen, in the foreground, so one reported from the background
         // could only be a visit nobody saw.
         default:

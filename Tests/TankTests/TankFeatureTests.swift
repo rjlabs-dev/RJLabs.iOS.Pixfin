@@ -4253,6 +4253,10 @@ extension TankFeatureTests {
         // offers and no button, so every pre-existing assertion here stays
         // about tanks. The morph tests pass their own roster.
         variantRepository: any VariantRepository & Sendable = StubVariantRepository(),
+        // Denied by default, so nothing reads a location; the weather offer's tests pass their own.
+        locationService: any LocationService = DeniedLocationService(),
+        // Records what the tank opens: only the weather offer's way into iOS Settings does.
+        openedURLs: LockIsolated<[URL]> = LockIsolated([]),
         continuousClock: any Clock<Duration> = ImmediateClock(),
         recorder: RecordingAnalyticsProvider? = nil,
         // Applied after the shared slices are built, for the handful of tests that need a
@@ -4294,7 +4298,11 @@ extension TankFeatureTests {
             // English, so the diving buddy's lines - and so how long one takes to read - are
             // the same on every machine.
             $0.locale = Locale(identifier: "en_US")
-            $0.locationService      = DeniedLocationService()
+            $0.locationService      = locationService
+            $0.openURL = OpenURLEffect { url in
+                openedURLs.withValue { $0.append(url) }
+                return true
+            }
             $0.weatherService       = UnimplementedWeatherService()
             $0.healthKitService     = healthKitService
             $0.notificationsService = notificationsService
@@ -5122,9 +5130,9 @@ extension TankFeatureTests {
     // MARK: The tips after the tour
 
     /// Once the tour is over, a reader with the weather off and no walk reminders hears each
-    /// tip once: the weather tip on the next talk, the reminders tip on the one after, never
-    /// both in one visit, and then the buddy's usual lines.
-    @Test("after the tour the buddy says the weather tip, then the reminders tip, once each")
+    /// once: the weather offer on the next talk, staying until a button answers it, the
+    /// reminders tip on the one after, never both in one visit, and then the buddy's usual lines.
+    @Test("after the tour the buddy offers the weather, then says the reminders tip, once each")
     func tipsAfterTheTour() async throws {
         let recorder = RecordingAnalyticsProvider()
         let clock = TestClock()
@@ -5145,13 +5153,21 @@ extension TankFeatureTests {
 
         await store.send(.diverTapped)
         let weather = try #require(store.state.diverVisit)
-        #expect(weather.moment == .weatherTip)
-        #expect(weather.line == .weatherTip)
-        #expect(!weather.hasButtons)
-        #expect(store.state.diverWeatherTipSaid, "said once")
+        #expect(weather.moment == .weatherOffer)
+        #expect(weather.line == .weatherOffer)
+        #expect(weather.asksAboutWeather)
+        #expect(weather.hasButtons)
+        #expect(store.state.diverWeatherTipSaid, "made once")
         await clock.advance(by: TankFeature.diverArrival)
         await store.receive(\.diverArrived)
-        await clock.advance(by: Self.diverReadingWait(.weatherTip))
+        await clock.advance(by: .seconds(60))
+        #expect(store.state.diverVisit?.asksAboutWeather == true, "the offer stays until it is answered")
+
+        await store.send(.diverWeatherDeclined)
+        #expect(!store.state.weatherEnabled)
+        #expect(store.state.diverVisit?.line == .weatherDeclined)
+        #expect(store.state.diverVisit?.hasButtons == false)
+        await clock.advance(by: Self.diverReadingWait(.weatherDeclined))
         await store.receive(\.diverDepartureDue)
         #expect(store.state.diverVisit?.phase == .leaving, "the reminders tip waits for the next talk")
         await clock.advance(by: TankFeature.diverDeparture)
@@ -5174,15 +5190,135 @@ extension TankFeatureTests {
         await store.finish()
 
         #expect(await Self.tracked(.diverVisitShown, in: recorder) == [
-            .track(.init(id: .diverVisitShown, properties: Self.diverPayload("weather_tip"))),
+            .track(.init(id: .diverVisitShown, properties: Self.diverPayload("weather_offer"))),
             .track(.init(id: .diverVisitShown, properties: Self.diverPayload("reminders_tip"))),
             .track(.init(id: .diverVisitShown, properties: Self.diverPayload("tapped"))),
         ])
+        #expect(await Self.tracked(.diverWeatherDeclined, in: recorder) == [
+            .track(.init(id: .diverWeatherDeclined, properties: Self.diverPayload("weather_offer"))),
+        ])
     }
 
-    /// A tip follows a hello's line in place, as the tour's steps do, and the visit then
-    /// leaves: the other tip still waits for the next talk.
-    @Test("a tip follows a hello's line in place, one a visit")
+    /// "Turn on weather" where the app has never asked for location: the system's prompt, the
+    /// buttons gone while it is up, and on Allow the weather switch goes on, the sky fetches and
+    /// the buddy says Settings keeps the switch.
+    @Test("Turn on weather asks for location, and Allow switches the weather on")
+    func turnOnWeatherAllowed() async throws {
+        let recorder = RecordingAnalyticsProvider()
+        let clock = TestClock()
+        let location = PromptingLocationService(answer: .allowed)
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            diverWeatherTipSaid: false,
+            healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 1_000)),
+            locationService: location,
+            continuousClock: clock,
+            recorder: recorder,
+            configureState: { state in
+                _ = state.reduce(canReadSteps: true)
+                state.isSceneVisible = true
+            }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.diverTapped)
+        #expect(store.state.diverVisit?.asksAboutWeather == true)
+        await clock.advance(by: TankFeature.diverArrival)
+        await store.receive(\.diverArrived)
+
+        await store.send(.diverWeatherTurnedOn)
+        #expect(store.state.diverVisit?.awaitsLocation == true)
+        #expect(store.state.diverVisit?.hasButtons == false, "the buttons go while location is asked")
+        await store.receive(\.diverWeatherLocationAnswered)
+        #expect(await location.prompted, "never asked before, so the system's prompt")
+        #expect(store.state.weatherEnabled)
+        #expect(store.state.locationAuthorization == .allowed)
+        #expect(store.state.diverVisit?.line == .weatherTurnedOn)
+        #expect(store.state.diverVisit?.awaitsLocation == false)
+        await store.receive(\.refreshWeather)
+        await clock.advance(by: Self.diverReadingWait(.weatherTurnedOn))
+        await store.receive(\.diverDepartureDue)
+        #expect(store.state.diverVisit?.phase == .leaving)
+        await store.skipInFlightEffects()
+        await store.finish()
+
+        #expect(await Self.tracked(.diverWeatherTurnedOn, in: recorder) == [
+            .track(.init(id: .diverWeatherTurnedOn, properties: Self.diverPayload("weather_offer"))),
+        ])
+    }
+
+    /// "Turn on weather" with location refused some time before: iOS shows no prompt again, so
+    /// Pixfin's page in the iOS Settings app opens to allow it there, the switch on already so
+    /// the return draws the sky if it was allowed (and the re-read turns it off if not).
+    @Test("Turn on weather with location refused before opens iOS Settings")
+    func turnOnWeatherRefusedBefore() async throws {
+        let clock = TestClock()
+        let opened = LockIsolated<[URL]>([])
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            diverWeatherTipSaid: false,
+            healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 1_000)),
+            openedURLs: opened,
+            continuousClock: clock,
+            configureState: { state in
+                _ = state.reduce(canReadSteps: true)
+                state.isSceneVisible = true
+            }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.diverTapped)
+        await clock.advance(by: TankFeature.diverArrival)
+        await store.receive(\.diverArrived)
+        await store.send(.diverWeatherTurnedOn)
+        await store.receive(\.diverWeatherLocationAnswered)
+        #expect(store.state.weatherEnabled, "on already, for the return from iOS Settings")
+        #expect(store.state.locationAuthorization == .denied)
+        #expect(store.state.diverVisit?.line == .weatherNeedsLocation)
+        await store.skipInFlightEffects()
+        await store.finish()
+        #expect(opened.value == [try #require(URL(string: TankFeature.systemSettingsURLString))])
+    }
+
+    /// "Turn on weather" refused at the prompt just put up: the reader has just said no, so the
+    /// switch stays off, nothing opens, and the buddy says Settings can allow location.
+    @Test("Turn on weather refused at the prompt leaves the weather off and opens nothing")
+    func turnOnWeatherRefusedAtThePrompt() async throws {
+        let clock = TestClock()
+        let opened = LockIsolated<[URL]>([])
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            diverWeatherTipSaid: false,
+            healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 1_000)),
+            locationService: PromptingLocationService(answer: .denied),
+            openedURLs: opened,
+            continuousClock: clock,
+            configureState: { state in
+                _ = state.reduce(canReadSteps: true)
+                state.isSceneVisible = true
+            }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.diverTapped)
+        await clock.advance(by: TankFeature.diverArrival)
+        await store.receive(\.diverArrived)
+        await store.send(.diverWeatherTurnedOn)
+        await store.receive(\.diverWeatherLocationAnswered)
+        #expect(!store.state.weatherEnabled)
+        #expect(store.state.locationAuthorization == .denied)
+        #expect(store.state.diverVisit?.line == .weatherNeedsLocation)
+        await clock.advance(by: Self.diverReadingWait(.weatherNeedsLocation))
+        await store.receive(\.diverDepartureDue)
+        #expect(store.state.diverVisit?.phase == .leaving)
+        await store.skipInFlightEffects()
+        await store.finish()
+        #expect(opened.value.isEmpty)
+    }
+
+    /// The weather offer follows a hello's line in place, as the tour's steps do, and stays
+    /// for its answer: the reminders tip still waits for the next talk.
+    @Test("the weather offer follows a hello's line in place, one a visit")
     func tipFollowsAHello() async throws {
         let clock = TestClock()
         let store = Self.makeStore(
@@ -5211,10 +5347,10 @@ extension TankFeatureTests {
         await clock.advance(by: Self.diverReadingWait(helloLine))
         await store.receive(\.diverDepartureDue)
         #expect(store.state.diverVisit?.id == hello.id, "in place")
-        #expect(store.state.diverVisit?.moment == .weatherTip)
-        await clock.advance(by: Self.diverReadingWait(.weatherTip))
-        await store.receive(\.diverDepartureDue)
-        #expect(store.state.diverVisit?.phase == .leaving)
+        #expect(store.state.diverVisit?.moment == .weatherOffer)
+        #expect(store.state.diverVisit?.hasButtons == true)
+        await clock.advance(by: .seconds(60))
+        #expect(store.state.diverVisit?.phase == .talking, "the offer stays until it is answered")
         #expect(!store.state.diverRemindersTipSaid, "the reminders tip waits for the next talk")
         await store.skipInFlightEffects()
         await store.finish()
@@ -5284,7 +5420,7 @@ extension TankFeatureTests {
         #expect(store.state.diverTourStepDue == nil, "not while the widget offer is owed")
 
         store.state.$diverCreatureTapDemoShown.withLock { $0 = false }
-        #expect(!store.state.isDiverWeatherTipOwed, "nor before the demo")
+        #expect(!store.state.isDiverWeatherOfferOwed, "nor before the demo")
         #expect(!store.state.isDiverRemindersTipOwed)
         await store.finish()
     }
@@ -6642,3 +6778,28 @@ extension TankFeatureTests {
         #expect(TankFeature.diverWeather(sky(.snow, windKilometresPerHour: 60), at: Self.fixedNow) == .snow)
     }
 }
+
+/// A location service that has never been asked: `notDetermined` until the prompt is answered
+/// with `answer`, which it then keeps. Its fix is never available, so a fetch it starts fails.
+actor PromptingLocationService: LocationService {
+    private let answer: LocationAuthorization
+    private(set) var prompted = false
+
+    init(answer: LocationAuthorization) {
+        self.answer = answer
+    }
+
+    func authorizationStatus() async -> LocationAuthorization {
+        prompted ? answer : .notDetermined
+    }
+
+    func requestWhenInUseAuthorization() async throws -> LocationAuthorization {
+        prompted = true
+        return answer
+    }
+
+    func approximateLocation() async throws -> ApproximateLocation {
+        throw LocationServiceError.notAuthorized
+    }
+}
+

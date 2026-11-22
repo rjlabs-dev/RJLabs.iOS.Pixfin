@@ -80,8 +80,17 @@ public enum DiverLine: Hashable, Sendable {
     /// finger on {name} for ink!"
     case longPressInkDemo(name: String)
     /// After the onboarding tour, to a reader with the weather sky off: "Want the real weather in
-    /// the sky? You can switch it on in Settings."
-    case weatherTip
+    /// the sky? I can switch it on." The tank draws two buttons under it.
+    case weatherOffer
+    /// The reader turned the weather on from the offer, location allowed: "Weather on! You can
+    /// switch it off any time in Settings."
+    case weatherTurnedOn
+    /// The reader said "Not now" to the weather offer: "No problem! You can switch the weather on
+    /// any time in Settings."
+    case weatherDeclined
+    /// The reader turned the weather on from the offer but location is not allowed, so the sky
+    /// stays off: "I need your location for that. You can allow it in Settings."
+    case weatherNeedsLocation
     /// After the onboarding tour, to a reader with no walk reminder on: "Want a nudge to go for a
     /// walk? You can set walk reminders in Settings."
     case remindersTip
@@ -96,7 +105,7 @@ public enum DiverLine: Hashable, Sendable {
     public func text(locale: Locale) -> AttributedString {
         switch self {
         case .greeting:
-            Self.localized("Hi! I’m Pixfin, your diving buddy.", locale: locale)
+            Self.localized("Hi! I’m **Pixfin**, your diving buddy.", locale: locale)
         case let .growTogether(name):
             Self.localized("Let’s grow \(Self.highlight(name)) together. I’ll be here for every milestone.", locale: locale)
         case let .stepsAccessNeeded(name):
@@ -139,8 +148,14 @@ public enum DiverLine: Hashable, Sendable {
             Self.localized("And **hold** your finger on \(Self.highlight(name)) for **bubbles**!", locale: locale)
         case let .longPressInkDemo(name):
             Self.localized("And **hold** your finger on \(Self.highlight(name)) for **ink**!", locale: locale)
-        case .weatherTip:
-            Self.localized("Want the real **weather** in the sky? You can switch it on in **Settings**.", locale: locale)
+        case .weatherOffer:
+            Self.localized("Want the real **weather** in the sky? I can switch it on.", locale: locale)
+        case .weatherTurnedOn:
+            Self.localized("**Weather** on! You can switch it off any time in **Settings**.", locale: locale)
+        case .weatherDeclined:
+            Self.localized("No problem! You can switch the **weather** on any time in **Settings**.", locale: locale)
+        case .weatherNeedsLocation:
+            Self.localized("I need your **location** for that. You can allow it in **Settings**.", locale: locale)
         case .remindersTip:
             Self.localized("Want a nudge to go for a walk? You can set **walk reminders** in **Settings**.", locale: locale)
         case let .dayAndStage(day, name, stage):

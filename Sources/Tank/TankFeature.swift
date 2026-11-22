@@ -1091,6 +1091,17 @@ public struct TankFeature {
         case diverSoundTurnedOn
         /// "Not now" under the sound offer: the diver says Settings keeps the switch.
         case diverSoundDeclined
+        /// "Turn on weather" under the diver's weather offer: location is asked for where the
+        /// app never has, then `diverWeatherLocationAnswered` turns the sky on.
+        case diverWeatherTurnedOn
+        /// Location's answer for the weather offer: `nil` where the prompt could not be shown,
+        /// `prompted` where the system's prompt was just put up for it. Allowed, the weather
+        /// switch goes on and the diver says Settings keeps it. Refused before, with no prompt
+        /// left to show, the switch goes on and Pixfin's page in the iOS Settings app opens to
+        /// allow location there. Refused at the prompt just now, it says Settings can allow it.
+        case diverWeatherLocationAnswered(LocationAuthorization?, prompted: Bool)
+        /// "Not now" under the weather offer: the diver says Settings keeps the switch.
+        case diverWeatherDeclined
         /// The creature-tap demo has played out and the diver is back on its perch: the visit
         /// ends.
         case diverTapDemoFinished(visitID: Int)
@@ -1171,6 +1182,7 @@ public struct TankFeature {
     // MARK: Dependencies
 
     @Dependency(\.locationService)       var locationService
+    @Dependency(\.openURL)               var openURL
     @Dependency(\.weatherService)        var weatherService
     @Dependency(\.healthKitService)      var healthKitService
     @Dependency(\.reviewPromptService)   var reviewPromptService
@@ -1522,6 +1534,20 @@ extension TankFeature {
             )
             state.$currentTank.withLock { $0 = reset }
             state.$lifetimeSteps.withLock { $0 = 0 }
+            // The diving buddy starts over with the tank: its line history (the hello story,
+            // the lines each pool has used, today's count, the last day and stage announced)
+            // and the tour it gives once - the tap tip, the sound offer, the creature-tap demo,
+            // the widget offer's wait and the Settings tips - so a fresh tank hears them all
+            // again, from a hello on the next look.
+            state.$diverLineHistory.withLock { $0 = .fresh }
+            state.$diverTapTipSaid.withLock { $0 = false }
+            state.$diverSoundOfferAnswered.withLock { $0 = false }
+            state.$diverCreatureTapDemoShown.withLock { $0 = false }
+            state.$diverWeatherTipSaid.withLock { $0 = false }
+            state.$diverRemindersTipSaid.withLock { $0 = false }
+            state.diverWidgetOfferWaitsForNextLook = false
+            state.diverSoundOfferWaitsForNextTalk = false
+            state.diverHelloOwed = true
             state.morphSheet = nil
             state.resolveMorphs(using: variantRepository)
             return .merge(
@@ -1919,6 +1945,7 @@ extension TankFeature {
 
         case .diverVisitShown, .diverArrived, .diverDepartureDue, .diverLeft, .diverTapped,
              .diverWidgetGuideTapped, .diverWidgetGuideDeclined, .diverSoundTurnedOn, .diverSoundDeclined,
+             .diverWeatherTurnedOn, .diverWeatherLocationAnswered, .diverWeatherDeclined,
              .diverTapDemoFinished, .diverTapDemoTouched, .diverTapDemoStepEnded,
              .handOffCurtainChanged, .diverHandOffQuietEnded:
             return reduceDiverVisit(state: &state, action: action)
@@ -3143,6 +3170,16 @@ extension TankFeature {
             }
             let id: AnalyticsEventId
             if case .diverSoundTurnedOn = action { id = .diverSoundTurnedOn } else { id = .diverSoundDeclined }
+            return [.track(.init(id: id, properties: Self.diverVisitProperties(visit, state: state)))]
+
+        // The reader's answer to the diver's weather offer, guarded like the reducer. Whether
+        // location was then allowed is not reported: location stays off the analytics.
+        case .diverWeatherTurnedOn, .diverWeatherDeclined:
+            guard let visit = state.diverVisit, visit.phase != .leaving, visit.asksAboutWeather else {
+                return []
+            }
+            let id: AnalyticsEventId
+            if case .diverWeatherTurnedOn = action { id = .diverWeatherTurnedOn } else { id = .diverWeatherDeclined }
             return [.track(.init(id: id, properties: Self.diverVisitProperties(visit, state: state)))]
 
         default:

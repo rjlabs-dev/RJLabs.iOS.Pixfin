@@ -118,14 +118,18 @@ struct DiverAppearanceTests {
         #expect(words.heroes == [nameWord])
     }
 
-    /// The greeting is to the reader and names no one, so nothing in it is a hero.
-    @Test("the greeting names no one and has no hero")
-    func greetingHasNoHero() {
+    /// The greeting is to the reader and names no companion; its one key word is Pixfin's own
+    /// name, which every line it says picks out.
+    @Test("the greeting names no companion, and picks out Pixfin")
+    func greetingPicksOutPixfin() {
         let text = DiverLine.greeting.text(locale: Locale(identifier: "en"))
-        let accented = text.runs[AttributeScopes.SwiftUIAttributes.ForegroundColorAttribute.self]
-            .filter { color, _ in color == Color.accentColor }
-        #expect(accented.isEmpty)
-        #expect(RevealedWords(text).heroes.isEmpty)
+        var accented = ""
+        for (color, range) in text.runs[AttributeScopes.SwiftUIAttributes.ForegroundColorAttribute.self]
+        where color == Color.accentColor {
+            accented += String(text[range].characters)
+        }
+        #expect(accented == "Pixfin")
+        #expect(RevealedWords(text).heroes.count == 1)
     }
 
     @Test("the lines read as written in English")
@@ -169,8 +173,14 @@ struct DiverAppearanceTests {
             == "And hold your finger on Pip for bubbles!")
         #expect(String(DiverLine.longPressInkDemo(name: "Pip").text(locale: english).characters)
             == "And hold your finger on Pip for ink!")
-        #expect(String(DiverLine.weatherTip.text(locale: english).characters)
-            == "Want the real weather in the sky? You can switch it on in Settings.")
+        #expect(String(DiverLine.weatherOffer.text(locale: english).characters)
+            == "Want the real weather in the sky? I can switch it on.")
+        #expect(String(DiverLine.weatherTurnedOn.text(locale: english).characters)
+            == "Weather on! You can switch it off any time in Settings.")
+        #expect(String(DiverLine.weatherDeclined.text(locale: english).characters)
+            == "No problem! You can switch the weather on any time in Settings.")
+        #expect(String(DiverLine.weatherNeedsLocation.text(locale: english).characters)
+            == "I need your location for that. You can allow it in Settings.")
         #expect(String(DiverLine.remindersTip.text(locale: english).characters)
             == "Want a nudge to go for a walk? You can set walk reminders in Settings.")
         #expect(String(DiverLine.dayAndStage(day: 3, name: "Pip", stage: "Fry").text(locale: english).characters)
@@ -200,14 +210,16 @@ struct DiverAppearanceTests {
     @Test("an instructional line's key words are in the accent")
     func instructionalLinesPickOutTheirKeyWords() {
         let english = Locale(identifier: "en")
-        #expect(Self.accented(DiverLine.weatherTip.text(locale: english)) == ["weather", "Settings"])
+        #expect(Self.accented(DiverLine.weatherOffer.text(locale: english)) == ["weather"])
+        #expect(Self.accented(DiverLine.weatherDeclined.text(locale: english)) == ["weather", "Settings"])
+        #expect(Self.accented(DiverLine.weatherNeedsLocation.text(locale: english)) == ["location", "Settings"])
         #expect(Self.accented(DiverLine.remindersTip.text(locale: english)) == ["walk reminders", "Settings"])
         #expect(Self.accented(DiverLine.soundDeclined.text(locale: english)) == ["sound", "Settings"])
         #expect(Self.accented(DiverLine.doubleTapDemo(name: "Pip").text(locale: english)) == ["Pip", "twice", "trick"])
         #expect(Self.accented(DiverLine.tapTip.text(locale: english)) == ["Tap me"])
-        #expect(RevealedWords(DiverLine.weatherTip.text(locale: english)).heroes.count == 2)
-        #expect(Self.accented(DiverLine.weatherTip.text(locale: Locale(identifier: "de"))) == ["Wetter", "Einstellungen"])
-        #expect(Self.accented(DiverLine.weatherTip.text(locale: Locale(identifier: "ja"))) == ["天気", "設定"])
+        #expect(RevealedWords(DiverLine.weatherDeclined.text(locale: english)).heroes.count == 2)
+        #expect(Self.accented(DiverLine.weatherDeclined.text(locale: Locale(identifier: "de"))) == ["Wetter", "Einstellungen"])
+        #expect(Self.accented(DiverLine.weatherDeclined.text(locale: Locale(identifier: "ja"))) == ["天気", "設定"])
     }
 
     /// Every language's copy of a marked line has its key words picked out, and no marker is
@@ -220,7 +232,8 @@ struct DiverAppearanceTests {
         let lines: [DiverLine] = [
             .widgetSuggestionDeclined, .tapTip, .soundOffer, .soundTurnedOn, .soundDeclined,
             .creatureTapDemo(name: "Pip"), .doubleTapDemo(name: "Pip"), .longPressDemo(name: "Pip"),
-            .longPressInkDemo(name: "Pip"), .weatherTip, .remindersTip,
+            .longPressInkDemo(name: "Pip"), .weatherOffer, .weatherTurnedOn, .weatherDeclined,
+            .weatherNeedsLocation, .remindersTip,
         ]
         for line in lines {
             let text = line.text(locale: locale)

@@ -459,6 +459,8 @@ public enum AccessibilityID {
         /// The diving buddy's sound offer, the tour's step after the tap tip.
         public static let diverSoundTurnOn = "tank.diver-visit.sound.turn-on"
         public static let diverSoundNotNow = "tank.diver-visit.sound.not-now"
+        public static let diverWeatherTurnOn = "tank.diver-visit.weather.turn-on"
+        public static let diverWeatherNotNow = "tank.diver-visit.weather.not-now"
 
         /// The completed-tank celebration scene (root anchor), its "Start a new tank" CTA, and the
         /// Share button (presents the system share sheet) — all shown once the steps bar fills and

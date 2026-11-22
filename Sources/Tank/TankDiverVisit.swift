@@ -6,6 +6,9 @@ import Models
 import Progression
 import SharedUI
 import SwiftUI
+#if canImport(UIKit)
+import UIKit
+#endif
 
 // MARK: - The visit
 
@@ -45,9 +48,12 @@ extension TankFeature {
             /// says and shows the double tap and then the long press (`TapDemoStep`), and swims
             /// home. Shown once.
             case creatureTapDemo = "creature_tap_demo"
-            /// After the onboarding tour, for a reader with the weather sky off: one line saying
-            /// Settings can switch it on, in place of the buddy's next line. Said once.
-            case weatherTip = "weather_tip"
+            /// After the onboarding tour, for a reader with the weather sky off: the buddy offers to
+            /// switch it on, "Turn on weather" and "Not now" under the line, in place of its next
+            /// line. It stays until it is answered; turning it on asks for location if the app
+            /// never has, and the answer says where Settings keeps the switch (or, location not
+            /// allowed, that Settings can allow it). Made once.
+            case weatherOffer = "weather_offer"
             /// After the onboarding tour, for a reader with no walk reminder on: one line saying
             /// Settings can set them, in place of the buddy's next line. Said once.
             case remindersTip = "reminders_tip"
@@ -59,7 +65,7 @@ extension TankFeature {
 
             var pose: DiverPose {
                 switch self {
-                case .hello, .stageUp, .widgetSuggestion, .soundOffer, .creatureTapDemo, .weatherTip, .remindersTip,
+                case .hello, .stageUp, .widgetSuggestion, .soundOffer, .creatureTapDemo, .weatherOffer, .remindersTip,
                      .tapped, .revealed: .wave
                 // An arm up and across, ready for the high five the loop ends on.
                 case .goalMet: .highFive
@@ -69,7 +75,7 @@ extension TankFeature {
 
             var expression: DiverExpression {
                 switch self {
-                case .hello, .goalMet, .widgetSuggestion, .soundOffer, .creatureTapDemo, .weatherTip, .remindersTip,
+                case .hello, .goalMet, .widgetSuggestion, .soundOffer, .creatureTapDemo, .weatherOffer, .remindersTip,
                      .tapped, .revealed: .happy
                 case .stageUp: .amazed
                 case .completed: .cheering
@@ -152,13 +158,25 @@ extension TankFeature {
             return true
         }
 
+        /// Whether the visit is offering to switch the weather sky on, its two buttons under the
+        /// line: the weather offer's moment, until it is answered and while location is not
+        /// being asked for.
+        var asksAboutWeather: Bool {
+            guard moment == .weatherOffer, case .weatherOffer = line, !awaitsLocation else { return false }
+            return true
+        }
+
+        /// "Turn on weather" was tapped and the location answer is not in yet (the system's
+        /// prompt may be up): the buttons are gone, and the visit waits for the answer.
+        var awaitsLocation = false
+
         /// Whether the visit draws buttons under its line, which hides the steps panel for them.
         /// Every visit that asks something with buttons belongs here.
-        var hasButtons: Bool { asksAboutWidgetGuide || asksAboutSound }
+        var hasButtons: Bool { asksAboutWidgetGuide || asksAboutSound || asksAboutWeather }
 
         /// Whether the visit stays rather than leaving once its line is read: the completed
-        /// tank's, and a question waiting for its answer.
-        var stays: Bool { moment == .completed || hasButtons }
+        /// tank's, a question waiting for its answer, and the weather offer waiting on location.
+        var stays: Bool { moment == .completed || hasButtons || awaitsLocation }
     }
 
     /// How long the diver takes to turn to its moment; its line waits this long before its first
@@ -327,7 +345,7 @@ extension TankFeature.State {
     /// tour over, the reader's switch off, and something to switch on. Not on a journey that
     /// brings its own weather, nor where location is restricted on the device, which the
     /// reader may not be able to change. (Refusing location turns the switch off too.)
-    var isDiverWeatherTipOwed: Bool {
+    var isDiverWeatherOfferOwed: Bool {
         isDiverTourOver
             && !diverWeatherTipSaid
             && !weatherEnabled
@@ -355,7 +373,7 @@ extension TankFeature.State {
         if isDiverSoundOfferOwed { return .soundOffer }
         if isDiverCreatureTapDemoOwed { return .creatureTapDemo }
         // After the tour, its two tips, one a talk.
-        if isDiverWeatherTipOwed { return .weatherTip }
+        if isDiverWeatherOfferOwed { return .weatherOffer }
         if isDiverRemindersTipOwed { return .remindersTip }
         return nil
     }
@@ -537,7 +555,7 @@ extension TankFeature {
         case .widgetSuggestion: .widgetSuggestion(name: tank.companionName)
         case .soundOffer: .soundOffer
         case .creatureTapDemo: .creatureTapDemo(name: tank.companionName)
-        case .weatherTip: .weatherTip
+        case .weatherOffer: .weatherOffer
         case .remindersTip: .remindersTip
         case .tapped: pickDiverLine(.tapped, state: &state)
         case .revealed: pickDiverLine(.called, state: &state)
@@ -545,7 +563,7 @@ extension TankFeature {
         // Whatever the buddy says now is its say on this look.
         state.diverRevealOwed = false
         // A tip is said once, whatever comes after it.
-        if moment == .weatherTip { state.$diverWeatherTipSaid.withLock { $0 = true } }
+        if moment == .weatherOffer { state.$diverWeatherTipSaid.withLock { $0 = true } }
         if moment == .remindersTip { state.$diverRemindersTipSaid.withLock { $0 = true } }
         // The hello opens on the progress - what day it is and the stage the creature is at, the
         // one place the tank says either - and says its hello line once that has been read. Only
@@ -578,7 +596,7 @@ extension TankFeature {
             // tank's and the two offers stay.
             // The demo's line is read the same way before the diver shows it.
             let leavesAfterLine = moment == .hello || moment == .goalMet || moment == .tapped || moment == .revealed
-                || moment == .creatureTapDemo || moment == .weatherTip || moment == .remindersTip
+                || moment == .creatureTapDemo || moment == .remindersTip
             guard visit.phase == .talking, leavesAfterLine else {
                 return .merge(shown, letGo, .cancel(id: CancelID.diverDeparture))
             }
@@ -749,7 +767,7 @@ extension TankFeature {
             // tour's next step follows it in place; the demo follows the sound offer's answer.
             // A tip is the whole of its talk: the other one waits for the next.
             if let step = state.diverTourStepDue, step != visit.moment,
-               visit.moment != .weatherTip, visit.moment != .remindersTip {
+               visit.moment != .weatherOffer, visit.moment != .remindersTip {
                 return beginDiverVisit(step, state: &state)
             }
             // The hello said, an owed widget how-to is offered in its place rather than the buddy
@@ -815,7 +833,7 @@ extension TankFeature {
             }
             // Not while it asks something: the question stays until a button answers it. Nor
             // while it is off its perch for the demo.
-            guard !visit.hasButtons, visit.phase != .demonstrating else { return .none }
+            guard !visit.hasButtons, !visit.awaitsLocation, visit.phase != .demonstrating else { return .none }
             // A tap on the day's announcement moves on to the hello waiting behind it.
             if let next = visit.nextLine {
                 markDiverTapTipMoot(state: &state)
@@ -875,6 +893,64 @@ extension TankFeature {
             if visit.phase == .arriving { return .none }
             return scheduleDiverDeparture(state: &state)
 
+        case .diverWeatherTurnedOn:
+            guard let visit = state.diverVisit, visit.phase != .leaving, visit.asksAboutWeather else {
+                return .none
+            }
+            // The buttons go while location is settled: the system's prompt where the app has
+            // never asked, the answer it already has otherwise.
+            state.diverVisit?.awaitsLocation = true
+            return .run { [locationService] send in
+                let status = await locationService.authorizationStatus()
+                guard status == .notDetermined else {
+                    await send(.diverWeatherLocationAnswered(status, prompted: false))
+                    return
+                }
+                // `nil`: the prompt could not be shown (Location Services off for the device).
+                let answer = try? await locationService.requestWhenInUseAuthorization()
+                await send(.diverWeatherLocationAnswered(answer, prompted: true))
+            }
+
+        case let .diverWeatherLocationAnswered(answer, prompted):
+            let allowed = answer == .allowed
+            if let answer { state.locationAuthorization = answer }
+            // Weather is the same switch Settings' Appearance section flips, and it fetches now
+            // rather than at the next return. Refused at the prompt just now, the switch stays
+            // off: the reader has just said no.
+            var fetch: Effect<Action> = .none
+            if allowed {
+                state.$weatherEnabled.withLock { $0 = true }
+                fetch = .send(.refreshWeather)
+            } else if !prompted, answer == .denied {
+                // Refused some time before, iOS shows no prompt again: Pixfin's page in the
+                // iOS Settings app is the only way to allow it, as Settings' Location row does.
+                // The switch goes on first, so the return from there - which re-reads the
+                // permissions - draws the sky if location was allowed, and turns the switch back
+                // off if it was not.
+                state.$weatherEnabled.withLock { $0 = true }
+                fetch = .run { [openURL] _ in
+                    guard let url = URL(string: Self.systemSettingsURLString) else { return }
+                    _ = await openURL(url)
+                }
+            }
+            // The answer may come after the visit has gone (the prompt took the app out of the
+            // active scene): the switch is set all the same, and nothing is said.
+            guard let visit = state.diverVisit, visit.awaitsLocation, visit.phase != .leaving else {
+                return fetch
+            }
+            state.diverVisit?.awaitsLocation = false
+            state.diverVisit?.line = allowed ? .weatherTurnedOn : .weatherNeedsLocation
+            if visit.phase == .arriving { return fetch }
+            return .merge(fetch, scheduleDiverDeparture(state: &state))
+
+        case .diverWeatherDeclined:
+            guard let visit = state.diverVisit, visit.phase != .leaving, visit.asksAboutWeather else {
+                return .none
+            }
+            state.diverVisit?.line = .weatherDeclined
+            if visit.phase == .arriving { return .none }
+            return scheduleDiverDeparture(state: &state)
+
         case .diverSoundTurnedOn, .diverSoundDeclined:
             guard let visit = state.diverVisit, visit.phase != .leaving, visit.asksAboutSound else {
                 return .none
@@ -895,6 +971,16 @@ extension TankFeature {
         default:
             return .none
         }
+    }
+
+    /// Pixfin's own page in the iOS Settings app, where location is allowed once the reader has
+    /// refused it.
+    static var systemSettingsURLString: String {
+        #if canImport(UIKit)
+        UIApplication.openSettingsURLString
+        #else
+        "app-settings:"
+        #endif
     }
 
     /// A reader who has tapped the diver knows a tap says more, so the tip is never said. The
@@ -1033,7 +1119,9 @@ struct TankDiverVisitAnchor: View {
                             onShowWidgetGuide: { store.send(.diverWidgetGuideTapped) },
                             onDeclineWidgetGuide: { store.send(.diverWidgetGuideDeclined) },
                             onTurnOnSound: { store.send(.diverSoundTurnedOn) },
-                            onDeclineSound: { store.send(.diverSoundDeclined) }
+                            onDeclineSound: { store.send(.diverSoundDeclined) },
+                            onTurnOnWeather: { store.send(.diverWeatherTurnedOn) },
+                            onDeclineWeather: { store.send(.diverWeatherDeclined) }
                         )
                         // Into the chrome's side margin: the canvas's empty trailing side
                         // reaches past the panel's edge, so the diver stands nearer the screen's.
@@ -1093,6 +1181,10 @@ struct TankDiverVisitView: View {
     var onTurnOnSound: () -> Void = {}
     /// The sound offer's "Not now".
     var onDeclineSound: () -> Void = {}
+    /// "Turn on weather" under the weather offer.
+    var onTurnOnWeather: () -> Void = {}
+    /// "Not now" under the weather offer.
+    var onDeclineWeather: () -> Void = {}
 
     @Environment(\.pixfinCreatureScenesEnabled) private var scenesEnabled
     @Environment(\.locale) private var locale
@@ -1194,6 +1286,8 @@ struct TankDiverVisitView: View {
                             widgetGuideButtons
                         } else if visit.asksAboutSound {
                             soundButtons
+                        } else if visit.asksAboutWeather {
+                            weatherButtons
                         }
                     }
                     .opacity(buttonsShown ? 1 : 0)
@@ -1385,6 +1479,25 @@ struct TankDiverVisitView: View {
             .glassButtonStyle()
             .contentShape(Capsule())
             .accessibilityIdentifier(AccessibilityID.Tank.diverSoundNotNow)
+        }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+    }
+
+    private var weatherButtons: some View {
+        VStack(spacing: 8) {
+            Button(action: onTurnOnWeather) {
+                Text("Tank.Diver.Weather.TurnOn", bundle: .module)
+            }
+            .glassButtonStyle(tint: .accentColor)
+            .contentShape(Capsule())
+            .accessibilityIdentifier(AccessibilityID.Tank.diverWeatherTurnOn)
+
+            Button(action: onDeclineWeather) {
+                Text("Tank.Diver.Weather.NotNow", bundle: .module)
+            }
+            .glassButtonStyle()
+            .contentShape(Capsule())
+            .accessibilityIdentifier(AccessibilityID.Tank.diverWeatherNotNow)
         }
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
