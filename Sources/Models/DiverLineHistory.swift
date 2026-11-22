@@ -29,6 +29,22 @@ public struct DiverLineHistory: Codable, Equatable, Sendable {
     /// The keys taps and calls drew on `day` in order, which they repeat once the day's new
     /// lines run out.
     public var shownToday: [String]
+    /// The day and stage the hello last opened on, so it opens on them again only once one has
+    /// changed (or the tank has); `nil` before the first announcement.
+    public var announcedProgress: AnnouncedProgress?
+
+    /// The tank, its day number and the creature's stage index a hello announced.
+    public struct AnnouncedProgress: Codable, Equatable, Sendable {
+        public var tankID: UUID
+        public var day: Int
+        public var stageIndex: Int
+
+        public init(tankID: UUID, day: Int, stageIndex: Int) {
+            self.tankID = tankID
+            self.day = day
+            self.stageIndex = stageIndex
+        }
+    }
 
     public init(
         storyPartsTold: Int = 0,
@@ -37,7 +53,8 @@ public struct DiverLineHistory: Codable, Equatable, Sendable {
         lastShown: [String: String] = [:],
         day: DayKey? = nil,
         linesToday: Int = 0,
-        shownToday: [String] = []
+        shownToday: [String] = [],
+        announcedProgress: AnnouncedProgress? = nil
     ) {
         self.storyPartsTold = storyPartsTold
         self.hellosAfterStory = hellosAfterStory
@@ -46,6 +63,7 @@ public struct DiverLineHistory: Codable, Equatable, Sendable {
         self.day = day
         self.linesToday = linesToday
         self.shownToday = shownToday
+        self.announcedProgress = announcedProgress
     }
 
     /// A buddy that has said nothing yet.
@@ -53,6 +71,7 @@ public struct DiverLineHistory: Codable, Equatable, Sendable {
 
     private enum CodingKeys: String, CodingKey {
         case storyPartsTold, hellosAfterStory, shown, lastShown, day, linesToday, shownToday
+        case announcedProgress
     }
 
     public init(from decoder: any Decoder) throws {
@@ -64,5 +83,6 @@ public struct DiverLineHistory: Codable, Equatable, Sendable {
         self.day = try container.decodeIfPresent(DayKey.self, forKey: .day)
         self.linesToday = try container.decodeIfPresent(Int.self, forKey: .linesToday) ?? 0
         self.shownToday = try container.decodeIfPresent([String].self, forKey: .shownToday) ?? []
+        self.announcedProgress = try container.decodeIfPresent(AnnouncedProgress.self, forKey: .announcedProgress)
     }
 }

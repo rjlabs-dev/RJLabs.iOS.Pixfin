@@ -4771,6 +4771,22 @@ extension TankFeatureTests {
         )
     }
 
+    /// What the fixture tank's hello announces, as the history remembers it.
+    fileprivate static var helloAnnouncedProgress: DiverLineHistory.AnnouncedProgress {
+        DiverLineHistory.AnnouncedProgress(
+            tankID: tankID,
+            day: TankDayCounter.dayNumber(startedAt: activeTank().startedAt, now: fixedNow),
+            stageIndex: 0
+        )
+    }
+
+    /// `history` with the fixture tank's day and stage remembered as announced.
+    fileprivate static func announced(_ history: DiverLineHistory) -> DiverLineHistory {
+        var history = history
+        history.announcedProgress = helloAnnouncedProgress
+        return history
+    }
+
     /// Reads the day's opening announcement out: the hello's visit, talking, holds it for its
     /// reading time, then says its hello in place. Returns the hello it moved on to.
     @discardableResult
@@ -4837,7 +4853,7 @@ extension TankFeatureTests {
         #expect(visit.expression == .happy)
         #expect(visit.line == Self.helloAnnouncement)
         #expect(visit.nextLine == first.line)
-        #expect(history.wrappedValue == first.history)
+        #expect(history.wrappedValue == Self.announced(first.history))
         #expect(!store.state.diverHelloOwed)
         await store.receive(\.diverVisitShown)
 
@@ -5997,8 +6013,77 @@ extension TankFeatureTests {
         let second = Self.firstHello(history: told)
         #expect(store.state.diverVisit?.nextLine == second.line)
         #expect(store.state.diverVisit?.nextLine != Self.firstHello().line)
-        #expect(store.state.diverLineHistory == second.history)
+        #expect(store.state.diverLineHistory == Self.announced(second.history))
         #expect(store.state.diverLineHistory.storyPartsTold == 2)
+
+        await store.send(.sceneVisibilityChanged(false))
+        await store.finish()
+    }
+
+    /// The day and the stage are news only once: a hello on the same tank, day and stage as
+    /// the last one announced skips them and opens straight on its hello line.
+    @Test("a hello on an unchanged day and stage skips the announcement")
+    func helloSkipsTheAnnouncementWhenNothingChanged() async throws {
+        let told = Self.announced(Self.firstHello().history)
+        let clock = TestClock()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            diverHelloOwed: true,
+            diverLineHistory: told,
+            healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 1_000)),
+            continuousClock: clock,
+            configureState: { state in
+                _ = state.reduce(canReadSteps: true)
+                state.isSceneVisible = false
+            }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.sceneVisibilityChanged(true))
+        let second = Self.firstHello(history: told)
+        let visit = try #require(store.state.diverVisit)
+        #expect(visit.moment == .hello)
+        #expect(visit.line == second.line)
+        #expect(visit.nextLine == nil)
+        #expect(store.state.diverLineHistory == second.history)
+
+        await store.send(.sceneVisibilityChanged(false))
+        await store.finish()
+    }
+
+    /// A new day (or a new stage) is news again: the hello announces it and remembers it.
+    @Test(
+        "a hello announces the day and stage again once either has changed",
+        arguments: [
+            DiverLineHistory.AnnouncedProgress(tankID: TankFeatureTests.tankID, day: 1, stageIndex: 0),
+            DiverLineHistory.AnnouncedProgress(tankID: TankFeatureTests.tankID, day: 2, stageIndex: 1),
+            DiverLineHistory.AnnouncedProgress(tankID: UUID(), day: 2, stageIndex: 0),
+        ]
+    )
+    func helloAnnouncesAgainOnceTheDayOrStageChanged(
+        last: DiverLineHistory.AnnouncedProgress
+    ) async throws {
+        var told = Self.firstHello().history
+        told.announcedProgress = last
+        let clock = TestClock()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            diverHelloOwed: true,
+            diverLineHistory: told,
+            healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 1_000)),
+            continuousClock: clock,
+            configureState: { state in
+                _ = state.reduce(canReadSteps: true)
+                state.isSceneVisible = false
+            }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.sceneVisibilityChanged(true))
+        let visit = try #require(store.state.diverVisit)
+        #expect(visit.line == Self.helloAnnouncement)
+        #expect(visit.nextLine == Self.firstHello(history: told).line)
+        #expect(store.state.diverLineHistory.announcedProgress == Self.helloAnnouncedProgress)
 
         await store.send(.sceneVisibilityChanged(false))
         await store.finish()

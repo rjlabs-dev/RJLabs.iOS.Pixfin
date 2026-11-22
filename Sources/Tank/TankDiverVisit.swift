@@ -478,15 +478,34 @@ extension TankFeature {
         return .stepsAccessNeeded(name: name)
     }
 
-    /// The hello's opening line: the tank's day and the stage the creature is drawn at, or
-    /// `nil` where there is no running tank to count.
-    private func diverDayAndStageLine(state: State) -> DiverLine? {
-        guard state.phase == .active else { return nil }
+    /// The hello's opening line: the tank's day and the stage the creature is drawn at, with
+    /// the mark to remember it by. `nil` where there is no running tank to count, and where the
+    /// last hello already announced this tank's day and stage, so an unchanged tank is not
+    /// told again on every open.
+    private func diverDayAndStageLine(
+        state: State
+    ) -> (line: DiverLine, progress: DiverLineHistory.AnnouncedProgress)? {
+        guard state.phase == .active, let tank = state.currentTank else { return nil }
         let context = diverLineContext(state: state, now: now)
         guard let day = context.daysTogether, let stage = context.stageName, !stage.isEmpty else {
             return nil
         }
-        return .dayAndStage(day: day, name: context.name, stage: stage)
+        let progress = DiverLineHistory.AnnouncedProgress(
+            tankID: tank.id,
+            day: day,
+            stageIndex: diverStageIndex(state: state, tank: tank)
+        )
+        guard state.diverLineHistory.announcedProgress != progress else { return nil }
+        return (.dayAndStage(day: day, name: context.name, stage: stage), progress)
+    }
+
+    /// The stage the buddy talks about: the one the bar is revealing while it holds at a stage
+    /// line, else the one the creature is drawn at.
+    private func diverStageIndex(state: State, tank: Tank) -> Int {
+        if case let .holding(revealing?)? = state.stepsBarTravel?.phase {
+            return tank.displayedStageIndex(forGrowthSegment: revealing)
+        }
+        return state.displayedStageIndex
     }
 
     /// Begins a visit for `moment`, picking its line. A visit already on screen and not on its
@@ -519,11 +538,13 @@ extension TankFeature {
         if moment == .weatherTip { state.$diverWeatherTipSaid.withLock { $0 = true } }
         if moment == .remindersTip { state.$diverRemindersTipSaid.withLock { $0 = true } }
         // The hello opens on the progress - what day it is and the stage the creature is at, the
-        // one place the tank says either - and says its hello line once that has been read.
+        // one place the tank says either - and says its hello line once that has been read. Only
+        // when one of them has changed since the last hello said them, so it is news.
         var nextLine: DiverLine?
         if moment == .hello, let announcement = diverDayAndStageLine(state: state) {
             nextLine = line
-            line = announcement
+            line = announcement.line
+            state.$diverLineHistory.withLock { $0.announcedProgress = announcement.progress }
         }
 
         if var visit = state.diverVisit, visit.tankID == tankID, visit.phase != .leaving {
@@ -899,13 +920,7 @@ extension TankFeature {
         guard let tank = state.currentTank else { return DiverLineContext(name: "") }
         let calendar = Calendar.current
         let today = DayKey(now, calendar: calendar)
-        let stageIndex: Int
-        if case let .holding(revealing?)? = state.stepsBarTravel?.phase {
-            stageIndex = tank.displayedStageIndex(forGrowthSegment: revealing)
-        } else {
-            stageIndex = state.displayedStageIndex
-        }
-        let stage = tank.companionSpecies.growthStage(at: stageIndex)
+        let stage = tank.companionSpecies.growthStage(at: diverStageIndex(state: state, tank: tank))
         let stageName = String(localized: LocalizedStringResource(
             String.LocalizationValue(stage.nameKey),
             locale: locale,
