@@ -169,6 +169,9 @@ struct OnboardingCommitScreen: View {
     /// The height of the whole screen, its safe areas included, which the companion's square is
     /// at most a third of: the carousel tank's size.
     let screenHeight: CGFloat
+    /// The screen's trailing safe area, the folded iPhone Duo's column down the right, which
+    /// Pixfin stands into.
+    var trailingInset: CGFloat = 0
     var focusedStep: AccessibilityFocusState<OnboardingFeature.Step?>.Binding
 
     /// What the square's side is rounded to, as on the carousel (`CreatureCarouselGeometry.side`).
@@ -182,16 +185,20 @@ struct OnboardingCommitScreen: View {
             // A scroll view for the largest text sizes, where the copy alone outgrows the page,
             // and everywhere else a layout that reports exactly the page's height, so nothing
             // scrolls. The companion's plume can drift past its square.
+            let maxTankSide = companion == nil
+                ? 0
+                : Self.maxCompanionSide(
+                    carouselSide: CreatureCarouselGeometry.side(forScreenHeight: screenHeight, displayScale: displayScale),
+                    page: viewport.size
+                )
             ScrollView {
                 CreatureCarouselTankLayout(
                     pageHeight: viewport.size.height,
-                    maxTankSide: companion == nil
-                        ? 0
-                        : CreatureCarouselGeometry.side(forScreenHeight: screenHeight, displayScale: displayScale),
+                    maxTankSide: maxTankSide,
                     displayScale: displayScale
                 ) {
-                    picture
-                    copy(pageWidth: viewport.size.width)
+                    picture(pageWidth: viewport.size.width)
+                    copy(pageWidth: viewport.size.width, pageHeight: viewport.size.height, maxTankSide: maxTankSide)
                 }
             }
             .scrollBounceBehavior(.basedOnSize)
@@ -210,10 +217,33 @@ struct OnboardingCommitScreen: View {
     /// The middle seven tenths of the square, leaving room for the plume to drift.
     static let creatureFrame = CGRect(x: 0.15, y: 0.15, width: 0.7, height: 0.7)
 
+    /// The largest the companion's square is drawn: the carousel's tank, so a reader meets the
+    /// creature they tapped at the size they tapped it - and on a page wider than it is tall (an
+    /// iPhone Duo opened out or an iPad in landscape), where a third of the screen's height left
+    /// the companion small in a lot of water, `landscapeHeightShare` of the page's height; the
+    /// copy under it still comes first (`CreatureCarouselTankLayout`).
+    static func maxCompanionSide(carouselSide: CGFloat, page: CGSize) -> CGFloat {
+        guard page.width > page.height else { return carouselSide }
+        return max(carouselSide, (page.height * landscapeHeightShare).rounded(.down))
+    }
+
+    static let landscapeHeightShare: CGFloat = 0.6
+
+    /// How far past the companion's square its creature is drawn: the canvas's own motion room,
+    /// and across, out to the page's edges, so the ink cloud the plume leaves, drifting off with
+    /// the water, is never cut at a line beside the square.
+    static func plumeRoom(square: CGSize, pageWidth: CGFloat) -> EdgeInsets {
+        var room = OnboardingMeetLayout.motionRoom(forCreature: square)
+        let toEdge = max(0, (pageWidth - square.width) / 2)
+        room.leading = max(room.leading, toEdge)
+        room.trailing = max(room.trailing, toEdge)
+        return room
+    }
+
     /// The companion grown up, with room for its plume to drift past the square's edges.
     /// The layout always needs a view here because it places its two children by position.
     @ViewBuilder
-    private var picture: some View {
+    private func picture(pageWidth: CGFloat) -> some View {
         if let companion, let stage = companion.growthStages.last {
             GeometryReader { proxy in
                 if proxy.size.width > 0, proxy.size.height > 0 {
@@ -225,7 +255,7 @@ struct OnboardingCommitScreen: View {
                                 frame: Self.creatureFrame
                             ),
                         ],
-                        room: OnboardingMeetLayout.motionRoom(forCreature: proxy.size),
+                        room: Self.plumeRoom(square: proxy.size, pageWidth: pageWidth),
                         reduceMotion: reduceMotion,
                         emitsPlume: emitsPlume && !reduceMotion,
                         celebratesCompletion: isFull,
@@ -255,9 +285,13 @@ struct OnboardingCommitScreen: View {
     /// **VoiceOver** reads it as one header, "Pixfin says: …", where focus lands as the page
     /// arrives and again once the hold is complete. With no name kept, which the tour cannot
     /// reach, Pixfin waves without a line.
-    private func copy(pageWidth: CGFloat) -> some View {
+    private func copy(pageWidth: CGFloat, pageHeight: CGFloat, maxTankSide: CGFloat) -> some View {
         let contentWidth = max(0, pageWidth - 2 * CreatureCarouselTankLayout.Metrics.horizontalMargin)
-        let diverWidth = Self.diverWidth(forContentWidth: contentWidth, pageWidth: pageWidth)
+        let diverWidth = Self.diverWidth(
+            forContentWidth: contentWidth,
+            pageWidth: pageWidth,
+            roomUnderCompanion: Self.roomUnderCompanion(pageHeight: pageHeight, maxTankSide: maxTankSide)
+        )
         return TimelineView(.animation(paused: !water.isMoving)) { timeline in
             let level = water.level(at: timeline.date)
             let beat = OnboardingCommitDiverBeat(level: level, motion: water.motion, isFull: isFull)
@@ -290,6 +324,9 @@ struct OnboardingCommitScreen: View {
                     .frame(maxWidth: .infinity, alignment: .trailing)
             }
         }
+        // The page's margin from the screen's edge rather than from the page's: through a folded
+        // iPhone Duo's side column, so Pixfin is not stranded a column in from the side.
+        .padding(.trailing, -trailingInset)
         .offset(y: reduceMotion ? 0 : -OnboardingCommitDiverBeat.hop(level: level, motion: water.motion, time: time))
         .animation(.spring(duration: 0.35, bounce: 0.3), value: beat)
     }
@@ -297,8 +334,24 @@ struct OnboardingCommitScreen: View {
     /// Pixfin's canvas: about a third of the room under the companion, held to a small corner's
     /// worth on a large phone, so its line keeps most of the width; on an iPad, grown by the
     /// diver's wide-page rule (`DiverSizing`), where the line still has the rest of the width.
-    static func diverWidth(forContentWidth width: CGFloat, pageWidth: CGFloat) -> CGFloat {
-        DiverSizing.canvasWidth(phoneWidth: min(width * 0.34, 150), pageWidth: pageWidth)
+    ///
+    /// **The companion comes first.** It is the page's picture and takes the height the copy
+    /// leaves it, so the grown diver is held to `roomUnderCompanion`, the height left once the
+    /// companion has its full size: on a wide, short page (an iPhone Duo opened out in
+    /// landscape, an iPad in landscape) 40% of the width made Pixfin taller than the companion's
+    /// room allowed and shrank the companion to a speck. It never goes below the phone size.
+    static func diverWidth(forContentWidth width: CGFloat, pageWidth: CGFloat, roomUnderCompanion: CGFloat = .infinity) -> CGFloat {
+        let phone = min(width * 0.34, 150)
+        let grown = DiverSizing.canvasWidth(phoneWidth: phone, pageWidth: pageWidth)
+        let tallest = roomUnderCompanion / DiverPeek.canvasHeight(canvasWidth: 1)
+        return max(phone, min(grown, tallest))
+    }
+
+    /// The height left for the copy once the companion has its full size: the page, less the
+    /// companion's square and the layout's room above, between and below them.
+    static func roomUnderCompanion(pageHeight: CGFloat, maxTankSide: CGFloat) -> CGFloat {
+        guard maxTankSide > 0 else { return .infinity }
+        return max(0, pageHeight - maxTankSide - 3 * CreatureCarouselTankLayout.Metrics.spacing)
     }
 }
 

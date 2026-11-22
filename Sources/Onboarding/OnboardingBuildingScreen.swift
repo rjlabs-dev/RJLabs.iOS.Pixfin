@@ -39,6 +39,9 @@ struct OnboardingBuildingScreen: View {
     /// The time the reminder the reminders page set fires at, which its row says. `nil` when
     /// none was set, and then the loader draws no reminder row.
     let reminderTime: Date?
+    /// The whole screen's height, safe areas included, whose bottom edge the diving buddy is
+    /// centred above. `nil` centres it above the page's own foot.
+    let screenHeight: CGFloat?
     var focusedStep: AccessibilityFocusState<OnboardingFeature.Step?>.Binding
 
     /// The count's size: a number to glance at rather than read, but held to the reader's text
@@ -50,6 +53,20 @@ struct OnboardingBuildingScreen: View {
     /// Where the checklist's foot is, down the page as it is drawn: the room under it is the room
     /// the diving buddy has.
     @State private var checklistBottom: CGFloat = .infinity
+    /// The page's words and checklist, top to foot, without the room around them.
+    @State private var contentHeight: CGFloat = 0
+    /// The diving buddy's height at its natural size, which the page makes room for.
+    @State private var buddyHeight: CGFloat = 0
+    /// Where the page's foot is on the screen, which the screen's bottom edge is measured from.
+    @State private var pageBottom: CGFloat = 0
+
+    /// How far the screen runs on under the page's foot: the shell's empty bottom bar and the
+    /// home indicator's safe area. The buddy is centred between the checklist and the screen's
+    /// bottom edge, so this room is part of its own.
+    private var bottomOverhang: CGFloat {
+        guard let screenHeight, pageBottom > 0 else { return 0 }
+        return max(0, screenHeight - pageBottom)
+    }
 
     /// Spelled out because the private metric and environment above would otherwise make the
     /// memberwise initializer private, out of reach of the shell that builds this screen.
@@ -57,11 +74,13 @@ struct OnboardingBuildingScreen: View {
         loader: OnboardingFeature.PlanLoader,
         name: String?,
         reminderTime: Date?,
+        screenHeight: CGFloat? = nil,
         focusedStep: AccessibilityFocusState<OnboardingFeature.Step?>.Binding
     ) {
         self.loader = loader
         self.name = name
         self.reminderTime = reminderTime
+        self.screenHeight = screenHeight
         self.focusedStep = focusedStep
     }
 
@@ -71,18 +90,31 @@ struct OnboardingBuildingScreen: View {
                 // At least the screen's height, so the page's spacers centre it as they did
                 // when it was drawn without a scroll view; taller only when the words need it.
                 page
+                    .padding(.bottom, Self.buddyLift(
+                        pageHeight: proxy.size.height,
+                        contentHeight: contentHeight,
+                        buddyHeight: buddyHeight,
+                        bottomOverhang: bottomOverhang
+                    ))
                     .frame(maxWidth: .infinity, minHeight: proxy.size.height)
             }
             .scrollBounceBehavior(.basedOnSize)
             .coordinateSpace(.named(Self.coordinateSpace))
+            .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { pageBottom = $0 }
             // Over the page rather than in it, so its arrival moves nothing. Drawn for the whole
             // build, from the page's arrival: it waits until the checklist is measured, and the
             // room under it known, before it peeks in.
             .overlay(alignment: .bottomTrailing) {
                 OnboardingBuildingBuddy(
                     name: name,
-                    room: CGSize(width: proxy.size.width, height: proxy.size.height - checklistBottom)
+                    room: CGSize(
+                        width: proxy.size.width,
+                        height: proxy.size.height - checklistBottom + bottomOverhang
+                    ),
+                    naturalHeight: $buddyHeight
                 )
+                // Its room runs on to the screen's bottom edge.
+                .padding(.bottom, -bottomOverhang)
             }
         }
         // "Your plan is ready", once, when the last row ticks: the rows tick where VoiceOver's
@@ -105,9 +137,27 @@ struct OnboardingBuildingScreen: View {
     }
 
     private var page: some View {
-        VStack(spacing: 28) {
+        VStack(spacing: Self.blockSpacing) {
             Spacer(minLength: 0)
 
+            content
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
+
+            Spacer(minLength: 0)
+        }
+        // About a card's width on an iPad, where the page's width would stretch the bar and the
+        // checklist into strips.
+        .frame(maxWidth: Self.maxWidth)
+        .frame(maxWidth: .infinity)
+        // The last row ticking fills the bar's last stretch and counts the last few points in a
+        // moment rather than over a row's length: it is the one change no row's clock sends
+        // with an animation of its own, since the read can be what ticks it.
+        .animation(.easeOut(duration: 0.3), value: loader.isFinished)
+    }
+
+    /// The count, the title, the bar and the checklist: what the page centres.
+    private var content: some View {
+        VStack(spacing: Self.blockSpacing) {
             VStack(spacing: 16) {
                 OnboardingBuildingPercent(fraction: loader.fraction, size: percentSize)
                     .sceneOverlayForegroundStyle()
@@ -141,18 +191,36 @@ struct OnboardingBuildingScreen: View {
                 } action: { bottom in
                     checklistBottom = bottom
                 }
-
-            Spacer(minLength: 0)
         }
-        // About a card's width on an iPad, where the page's width would stretch the bar and the
-        // checklist into strips.
-        .frame(maxWidth: Self.maxWidth)
-        .frame(maxWidth: .infinity)
-        // The last row ticking fills the bar's last stretch and counts the last few points in a
-        // moment rather than over a row's length: it is the one change no row's clock sends
-        // with an animation of its own, since the read can be what ticks it.
-        .animation(.easeOut(duration: 0.3), value: loader.isFinished)
     }
+
+    /// How far up the page's words go to make room for the diving buddy under the checklist, as
+    /// room added at the page's foot. Centred, the page leaves `blockSpacing` plus half its spare
+    /// room under the checklist, and the screen runs on `bottomOverhang` under the page; where that is less than the buddy needs at its natural size (a
+    /// folded iPhone Duo's short outer screen, the smallest phones), the room comes from above
+    /// the words instead, up to all of it, so the words never scroll for it. A page that already
+    /// scrolls, or a buddy not yet measured, lifts nothing.
+    ///
+    /// Read from the words' own height and the buddy's, never from where the checklist ends up,
+    /// so the lift never feeds back into itself.
+    static func buddyLift(
+        pageHeight: CGFloat,
+        contentHeight: CGFloat,
+        buddyHeight: CGFloat,
+        bottomOverhang: CGFloat = 0
+    ) -> CGFloat {
+        guard contentHeight > 0, buddyHeight > 0 else { return 0 }
+        let spare = pageHeight - contentHeight - 2 * blockSpacing
+        guard spare > 0 else { return 0 }
+        let needed = buddyHeight + 2 * OnboardingBuildingBuddy.gap
+        // With a lift `p` the spacers share `spare - p`, so the room under the checklist, down
+        // to the screen's edge, is `blockSpacing + (spare + p) / 2 + bottomOverhang`.
+        let lift = 2 * (needed - blockSpacing - bottomOverhang) - spare
+        return min(max(0, lift), spare)
+    }
+
+    /// Between the page's spacers, its two blocks and the checklist.
+    static let blockSpacing: CGFloat = 28
 
     /// "Building Pip's plan", or "Building your plan" with no name. The name is the reader's own
     /// text, so it goes in as an argument, never as part of a key.
@@ -215,36 +283,55 @@ struct OnboardingBuildingBuddy: View {
     let name: String?
     /// The room the buddy has: the page's width, and the height under the checklist's foot.
     let room: CGSize
+    /// The buddy's height at its natural size, at the width it is given, measured here and
+    /// handed to the page so it can make room for it.
+    @Binding var naturalHeight: CGFloat
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
     @Environment(\.pixfinCreatureScenesEnabled) private var scenesEnabled
 
     @State private var hasPeekedIn = false
-    /// The buddy's height at its natural size, at the width it is given.
-    @State private var naturalHeight: CGFloat = 0
+    /// The buddy's height as drawn, its diver fitted to the room.
+    @State private var shownHeight: CGFloat = 0
 
     /// Spelled out because the private state above would otherwise make the memberwise
     /// initializer private, out of reach of the page that builds the buddy.
-    init(name: String?, room: CGSize) {
+    init(name: String?, room: CGSize, naturalHeight: Binding<CGFloat>) {
         self.name = name
         self.room = room
+        self._naturalHeight = naturalHeight
     }
 
     var body: some View {
-        let diverWidth = Self.diverWidth(forPageWidth: room.width)
+        let wanted = Self.diverWidth(forPageWidth: room.width)
+        let diverWidth = Self.fittedDiverWidth(wanted: wanted, roomHeight: room.height)
         let width = Self.width(forPageWidth: room.width)
-        let scale = Self.scale(naturalHeight: naturalHeight, roomHeight: room.height)
+        let scale = Self.scale(naturalHeight: shownHeight, roomHeight: room.height)
         let inPlace = hasPeekedIn || !scenesEnabled
-        buddy(diverWidth: diverWidth)
-            .frame(width: width)
+        buddy(diverWidth: diverWidth, reveals: scenesEnabled && !voiceOverEnabled)
+            // The line keeps its width; only the diver gives up what it shrinks by.
+            .frame(width: width - (wanted - diverWidth))
             .fixedSize(horizontal: false, vertical: true)
-            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { naturalHeight = $0 }
-            .scaleEffect(scale ?? 1, anchor: .bottomTrailing)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { shownHeight = $0 }
+            // Measured at its natural size, the diver unfitted, for the page to make room for:
+            // never from the fitted buddy, whose size follows the room the page leaves it.
+            .background(alignment: .top) {
+                buddy(diverWidth: wanted, reveals: false)
+                    .frame(width: width)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .hidden()
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { naturalHeight = $0 }
+            }
+            // Only where the line itself is taller than the room is the whole buddy shrunk.
+            .scaleEffect(scale ?? 1, anchor: .trailing)
             .offset(y: inPlace || reduceMotion ? 0 : Self.peekDistance)
             .opacity(scale != nil && inPlace ? 1 : 0)
-            .padding(.trailing, OnboardingQuestionMetrics.horizontalMargin)
-            .padding(.bottom, Self.bottomInset)
+            // Lined up with the checklist above it: the waving hand's tip on the card's trailing
+            // edge, the canvas's empty side past it running on into the margin.
+            .padding(.trailing, Self.trailingPadding(diverWidth: diverWidth, scale: scale ?? 1))
+            // Centred in the room between the checklist's foot and the page's.
+            .frame(width: room.width, height: max(0, room.height), alignment: .trailing)
             .allowsHitTesting(false)
             .accessibilityHidden(voiceOverEnabled)
             .accessibilityIdentifier(AccessibilityID.Onboarding.buildingDiver)
@@ -252,14 +339,14 @@ struct OnboardingBuildingBuddy: View {
     }
 
     @ViewBuilder
-    private func buddy(diverWidth: CGFloat) -> some View {
+    private func buddy(diverWidth: CGFloat, reveals: Bool) -> some View {
         if let name {
             DiverWithLine(
                 line: .growTogether(name: name),
                 appearance: .default,
                 pose: .wave,
                 expression: .happy,
-                reveals: scenesEnabled && !voiceOverEnabled,
+                reveals: reveals,
                 diverWidth: diverWidth,
                 revealDelay: Self.lineDelay
             )
@@ -305,12 +392,33 @@ struct OnboardingBuildingBuddy: View {
         return DiverSizing.canvasWidth(phoneWidth: min(room, maxWidth) * diverShare, pageWidth: width)
     }
 
-    /// How much the buddy is shrunk to fit under the checklist: 1 where it fits at its natural
-    /// size, less where it does not, and `nil` - not drawn - before it is measured, or where it
-    /// would have to shrink below `minimumScale`.
+    /// The diver's canvas fitted to the room under the checklist, `gap` clear above and below:
+    /// `wanted` where it fits, smaller where it does not, down to `minimumScale` of it. Only the
+    /// diver shrinks, so its line keeps its type size - the size the checklist above is read at
+    /// and more - where shrinking the whole buddy had drawn it smaller than the checklist's rows.
+    static func fittedDiverWidth(wanted: CGFloat, roomHeight: CGFloat) -> CGFloat {
+        let available = roomHeight - 2 * gap
+        let fits = available / DiverPeek.canvasHeight(canvasWidth: 1)
+        return max(wanted * minimumScale, min(wanted, fits))
+    }
+
+    /// The buddy's trailing padding in the page, which puts the tip of the diver's waving hand on
+    /// the page's margin - the checklist's trailing edge on a phone or a folded iPhone Duo, where
+    /// the card spans the page; on an iPad, where the card is a narrow column, it stays the
+    /// corner's - less the canvas's empty room past the hand, shrunk with the buddy (it scales
+    /// about its trailing edge).
+    static func trailingPadding(diverWidth: CGFloat, scale: CGFloat) -> CGFloat {
+        let pastHand = diverWidth - DiverReach.rightHand(canvasWidth: diverWidth, pose: .wave).x
+        return OnboardingQuestionMetrics.horizontalMargin - max(0, pastHand) * scale
+    }
+
+    /// How much the buddy, its diver already fitted, is shrunk to fit under the checklist, `gap`
+    /// clear above and below: 1 where it fits (nearly always, its diver fitted), less only where
+    /// the line itself is taller than the room, and `nil` - not drawn - before it is measured, or
+    /// where it would have to shrink below `minimumScale`.
     static func scale(naturalHeight: CGFloat, roomHeight: CGFloat) -> CGFloat? {
         guard naturalHeight > 0 else { return nil }
-        let available = roomHeight - gap - bottomInset
+        let available = roomHeight - 2 * gap
         let scale = min(1, available / naturalHeight)
         return scale >= minimumScale ? scale : nil
     }
@@ -319,10 +427,9 @@ struct OnboardingBuildingBuddy: View {
     static let maxWidth: CGFloat = 360
     /// The diver's share of that block; its line has the rest.
     static let diverShare: CGFloat = 0.34
-    /// Kept clear between the checklist's foot and the buddy's top.
+    /// Kept clear at least between the checklist's foot and the buddy, and the buddy and the
+    /// page's foot: it is centred between them.
     static let gap: CGFloat = 16
-    /// Between the buddy and the page's foot.
-    static let bottomInset: CGFloat = 12
     /// The smallest the buddy is drawn: about half size, where a line still reads.
     static let minimumScale: CGFloat = 0.45
     /// How far below its place the buddy starts its peek.

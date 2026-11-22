@@ -3997,6 +3997,13 @@ struct ActiveTankScreenContent<Scene: View>: View {
         }
     }
 
+    /// The steps panel's middle, which the creature rests over: on a folded iPhone Duo the
+    /// tab bar's column beside the panel puts it left of the screen's.
+    private func pushPanelCenter(_ midX: CGFloat) {
+        guard midX > 0, abs(midX - (store.simulation.panelCenterX ?? 0)) > 0.5 else { return }
+        store.send(.simulation(.panelCenterXChanged(midX)))
+    }
+
     /// While the buddy talks: the room between the top of the water and the creature's band,
     /// and the swim room the band gives on top of the creature's own height.
     static var talkingCreatureTopInset: CGFloat { 16 }
@@ -4031,9 +4038,9 @@ struct ActiveTankScreenContent<Scene: View>: View {
                 } action: { topChromeBottomY = $0; pushCreatureBand() }
                 Spacer(minLength: 8)
                 bars
-                    .onGeometryChange(for: CGFloat.self) {
-                        $0.frame(in: .global).minY
-                    } action: { barsTopY = $0; pushCreatureBand() }
+                    .onGeometryChange(for: CGRect.self) {
+                        $0.frame(in: .global)
+                    } action: { barsTopY = $0.minY; pushCreatureBand(); pushPanelCenter($0.midX) }
                     .modifier(StepsPanelYield(hidden: store.diverHidesStepsPanel))
                     // The diving buddy peeks over the panel.
                     .overlay(alignment: .top) {
@@ -4062,9 +4069,9 @@ struct ActiveTankScreenContent<Scene: View>: View {
             Spacer(minLength: 8)
             // The bar panel's top edge (global) = the bottom of the creature's band.
             bars
-                .onGeometryChange(for: CGFloat.self) {
-                    $0.frame(in: .global).minY
-                } action: { barsTopY = $0; pushCreatureBand() }
+                .onGeometryChange(for: CGRect.self) {
+                    $0.frame(in: .global)
+                } action: { barsTopY = $0.minY; pushCreatureBand(); pushPanelCenter($0.midX) }
                 .modifier(StepsPanelYield(hidden: store.diverHidesStepsPanel))
                 // The diving buddy peeks over the panel.
                 .overlay(alignment: .top) {

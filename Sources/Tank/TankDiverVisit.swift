@@ -1019,6 +1019,9 @@ struct TankDiverVisitAnchor: View {
                         TankDiverVisitView(
                             visit: store.diverVisit,
                             availableWidth: geometry.size.width,
+                            // The screen above the edge the diver stands on: its water, which
+                            // the grown diver is held to a share of.
+                            waterHeight: geometry.frame(in: .global).minY,
                             lineRoom: store.creatureRestingBottomY.map {
                                 geometry.frame(in: .global).minY - $0
                             },
@@ -1072,6 +1075,8 @@ struct TankDiverVisitView: View {
     let visit: TankFeature.DiverVisit?
     /// The width the buddy may take, line and diver together.
     let availableWidth: CGFloat
+    /// How far the edge the diver stands on is from the screen's top: the water above it.
+    var waterHeight: CGFloat = .infinity
     /// The height between the creature's resting bottom edge and the edge the diver stands on,
     /// which the line centres itself in; nil while the creature is not measured.
     var lineRoom: CGFloat? = nil
@@ -1114,14 +1119,25 @@ struct TankDiverVisitView: View {
     /// well up from the onboarding diver page's (46%, at most 260 pt), so the buddy standing on
     /// the tank reads bigger than the one the tour introduced; on an iPad, grown by the diver's
     /// wide-page rule (`DiverSizing`) at the tank's own, larger share and cap.
-    static func diverWidth(forAvailableWidth width: CGFloat) -> CGFloat {
-        DiverSizing.canvasWidth(
-            phoneWidth: phoneDiverWidth(forAvailableWidth: width),
+    ///
+    /// **Held to the water's height too.** Grown from the width alone, a wide, short screen (an
+    /// iPhone Duo opened out in landscape) would have stood a diver over half the water's height
+    /// over the panel, so the part showing above the edge is held to `maxWaterShare` of the
+    /// water above it. Never below the phone size.
+    static func diverWidth(forAvailableWidth width: CGFloat, waterHeight: CGFloat = .infinity) -> CGFloat {
+        let phone = phoneDiverWidth(forAvailableWidth: width)
+        let grown = DiverSizing.canvasWidth(
+            phoneWidth: phone,
             pageWidth: width,
             share: DiverSizing.tankPageShare,
             maxWidth: DiverSizing.tankMaxWidth
         )
+        let tallest = waterHeight * maxWaterShare / DiverPeek.shownHeight(canvasWidth: 1)
+        return max(phone, min(grown, tallest))
     }
+
+    /// The most of the water above the edge the diver's shown part may stand in, once grown.
+    static let maxWaterShare: CGFloat = 0.25
 
     /// The diver's canvas on a phone.
     static func phoneDiverWidth(forAvailableWidth width: CGFloat) -> CGFloat {
@@ -1130,13 +1146,9 @@ struct TankDiverVisitView: View {
 
     /// The widest the line and diver get together for the room the buddy has: `maximumWidth`,
     /// widened by however much the diver grows on an iPad, so its line keeps its width.
-    static func blockWidth(forAvailableWidth width: CGFloat) -> CGFloat {
-        let growth = DiverSizing.growth(
-            phoneWidth: phoneDiverWidth(forAvailableWidth: width),
-            pageWidth: width,
-            share: DiverSizing.tankPageShare,
-            maxWidth: DiverSizing.tankMaxWidth
-        )
+    static func blockWidth(forAvailableWidth width: CGFloat, waterHeight: CGFloat = .infinity) -> CGFloat {
+        let growth = diverWidth(forAvailableWidth: width, waterHeight: waterHeight)
+            - phoneDiverWidth(forAvailableWidth: width)
         return min(width, maximumWidth + growth)
     }
 
@@ -1151,8 +1163,8 @@ struct TankDiverVisitView: View {
     static let lineGap: CGFloat = 16
 
     var body: some View {
-        let width = Self.blockWidth(forAvailableWidth: availableWidth)
-        let diverWidth = Self.diverWidth(forAvailableWidth: availableWidth)
+        let width = Self.blockWidth(forAvailableWidth: availableWidth, waterHeight: waterHeight)
+        let diverWidth = Self.diverWidth(forAvailableWidth: availableWidth, waterHeight: waterHeight)
         let shown = DiverPeek.shownHeight(canvasWidth: diverWidth)
         let helmet = DiverPeek.helmetHeightAboveEdge(canvasWidth: diverWidth)
         let animates = scenesEnabled

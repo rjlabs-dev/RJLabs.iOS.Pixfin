@@ -58,6 +58,17 @@ public struct CreatureSimulationFeature {
         /// outside.
         public var creatureVerticalOffset: CGFloat
 
+        /// Horizontal offset (points, right-positive) applied to the creature's resting/swim
+        /// centre so it sits over the middle of the steps panel rather than the full-bleed
+        /// scene's: on a folded iPhone Duo the tab bar stands in a column beside the panel, so
+        /// the two centres differ. Derived like the vertical one, `panelCenterX - sceneMidX`,
+        /// and 0 while either is unknown or on the completed screen.
+        public var creatureHorizontalOffset: CGFloat
+        /// Global midX of the view hosting the `SKView`, reported by `CreatureSimulationView`.
+        public var sceneMidX: CGFloat
+        /// Global midX of the steps panel, reported by the Tank view. `nil` until measured.
+        public var panelCenterX: CGFloat?
+
         /// Global midY of the view actually hosting the `SKView`, reported by
         /// `CreatureSimulationView` itself.
         ///
@@ -177,6 +188,9 @@ public struct CreatureSimulationFeature {
             self.journey = nil
             self.reduceMotion = false
             self.creatureVerticalOffset = 0
+            self.creatureHorizontalOffset = 0
+            self.sceneMidX = 0
+            self.panelCenterX = nil
             self.sceneMidY = 0
             self.bandCenterY = nil
             self.stepsFraction = 0
@@ -207,6 +221,7 @@ public struct CreatureSimulationFeature {
         /// passes: acting on one alone would fling the creature to the top or
         /// bottom of the scene for a frame before the other landed.
         mutating func recomputeCreatureVerticalOffset() {
+            recomputeCreatureHorizontalOffset()
             guard sceneMidY > 0, let bandCenterY, bandCenterY > 0 else {
                 creatureVerticalOffset = 0
                 return
@@ -215,6 +230,24 @@ public struct CreatureSimulationFeature {
             // ABOVE the scene centre (a smaller global y) becomes a positive,
             // upward offset.
             creatureVerticalOffset = sceneMidY - bandCenterY
+        }
+
+        /// The horizontal half of the same fold: the panel's centre less the scene's, once both
+        /// are known and the creature rests in a band (never on the completed screen, which
+        /// wants it at the scene's centre).
+        mutating func recomputeCreatureHorizontalOffset() {
+            guard sceneMidX > 0, let panelCenterX, panelCenterX > 0, bandCenterY != nil else {
+                creatureHorizontalOffset = 0
+                return
+            }
+            // SpriteKit's x and SwiftUI's both grow rightward.
+            creatureHorizontalOffset = panelCenterX - sceneMidX
+        }
+
+        /// Where the creature rests across the screen, in global points: over the steps panel's
+        /// middle. `nil` until the scene has been measured.
+        public var creatureRestingCenterX: CGFloat? {
+            sceneMidX > 0 ? sceneMidX + creatureHorizontalOffset : nil
         }
 
         /// Whether the creature's detail sheet is up over the tank. For the parent, which
@@ -393,6 +426,11 @@ public struct CreatureSimulationFeature {
         /// Pushed by `CreatureSimulationView` when the scene's own frame settles.
         /// Global midY, in points.
         case sceneMidYChanged(CGFloat)
+        /// Pushed by `CreatureSimulationView` with the scene's global midX.
+        case sceneMidXChanged(CGFloat)
+        /// Pushed by the Tank view when the steps panel's global midX changes, so the creature
+        /// rests over the panel's middle.
+        case panelCenterXChanged(CGFloat)
 
         /// Pushed by the Tank view when the on-screen water band (the gap between
         /// the bottom of the top row and the top of the bottom chrome) changes, so
@@ -623,6 +661,16 @@ public struct CreatureSimulationFeature {
                 // offset the scene reads on its next tick. No effect.
                 state.sceneMidY = midY
                 state.recomputeCreatureVerticalOffset()
+                return .none
+
+            case let .sceneMidXChanged(midX):
+                state.sceneMidX = midX
+                state.recomputeCreatureHorizontalOffset()
+                return .none
+
+            case let .panelCenterXChanged(midX):
+                state.panelCenterX = midX
+                state.recomputeCreatureHorizontalOffset()
                 return .none
 
             case let .waterBandChanged(top, bottom):

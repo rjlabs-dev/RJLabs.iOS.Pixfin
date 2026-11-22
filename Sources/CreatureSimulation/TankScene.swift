@@ -305,18 +305,30 @@ final class TankScene: SKScene {
     /// blow the creature up past 2× its compact-tank size.
     private static let creatureMaxScale: CGFloat = 2.0
 
+    /// The most of the tank's height the creature's longest edge may take. The
+    /// short side alone sized it as on a phone on a screen nearly as wide but far
+    /// shorter (a folded iPhone Duo, 466 × 678 pt), where the creature filled the
+    /// water between the sky and the steps panel and swam into the diving buddy.
+    /// A third leaves an iPhone and an iPad in portrait as they were (about 0.29
+    /// and 0.32) and brings the short screens - the folded and the opened-out Duo,
+    /// an iPad in landscape - down to the same proportion.
+    static let creatureMaxHeightShare: CGFloat = 1.0 / 3.0
+
     /// The tank-size scale for the creature: 1 on a compact iPhone tank,
     /// rising (sub-linearly, capped at `creatureMaxScale`) as the tank grows
     /// to fill a larger canvas. Depends ONLY on the scene size, never the
     /// growth bar — so the creature's on-screen size is still constant across
     /// every growth stage (the no-size-growth-per-stage rule). Uses the
-    /// scene's short side so a wide-but-short tank can't over-scale it.
+    /// scene's short side so a wide-but-short tank can't over-scale it, and
+    /// holds the longest edge to `creatureMaxHeightShare` of the tank's height
+    /// so a short tank (a folded iPhone Duo) can't either. Never below 1.
     static func creatureSceneScale(for sceneSize: CGSize) -> CGFloat {
         let extent = min(sceneSize.width, sceneSize.height)
         guard extent > 0 else { return 1 }
         let raw = extent / creatureScaleReferenceExtent
         let damped = 1 + max(0, raw - 1) * creatureScaleDamping
-        return min(creatureMaxScale, max(1, damped))
+        let heightCap = sceneSize.height * creatureMaxHeightShare / creatureSpriteMaxDimension
+        return max(1, min(creatureMaxScale, damped, heightCap))
     }
 
     /// The longest edge the tank draws a creature's sprite at in a scene `size` big: the
@@ -647,7 +659,8 @@ final class TankScene: SKScene {
         let pose = Self.swimPose(
             params: state.swimParams,
             time: swimClock,
-            verticalOffset: restPoint.offset
+            verticalOffset: restPoint.offset,
+            horizontalOffset: state.creatureHorizontalOffset
         )
 
         // Measure how far the creature actually is from the swim pose and carry
@@ -949,7 +962,8 @@ final class TankScene: SKScene {
     static func swimPose(
         params p: SwimParams,
         time t: TimeInterval,
-        verticalOffset: CGFloat
+        verticalOffset: CGFloat,
+        horizontalOffset: CGFloat = 0
     ) -> SwimPose {
         let phase = t * (2.0 * .pi / max(0.1, p.period))
         let dx = sin(phase) * p.amplitudeX
@@ -959,7 +973,7 @@ final class TankScene: SKScene {
             ? CGFloat(sin(t * (2.0 * .pi / max(0.1, p.scalePulsePeriod))) * Double(p.scalePulseAmplitude))
             : 0
         return SwimPose(
-            position: CGPoint(x: p.baseX + dx, y: verticalOffset + dy),
+            position: CGPoint(x: horizontalOffset + p.baseX + dx, y: verticalOffset + dy),
             rotation: CGFloat(tilt * .pi / 180),
             scale: 1.0 + pulse
         )

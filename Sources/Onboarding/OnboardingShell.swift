@@ -498,6 +498,7 @@ struct OnboardingScreenContent: View {
                 loader: store.planLoader ?? OnboardingFeature.PlanLoader(rows: store.planLoaderRows),
                 name: store.keptCompanionName,
                 reminderTime: store.keptWalkTimeOfDay.map { OnboardingWalkTimeClock.date(hour: $0.hour, minute: $0.minute) },
+                screenHeight: fullScreenHeight,
                 focusedStep: $focusedStep
             )
         case .plan:
@@ -532,6 +533,7 @@ struct OnboardingScreenContent: View {
                 water: commitWater,
                 reduceMotion: reduceMotion,
                 screenHeight: fullScreenHeight,
+                trailingInset: sideInsets.trailing,
                 focusedStep: $focusedStep
             )
         }

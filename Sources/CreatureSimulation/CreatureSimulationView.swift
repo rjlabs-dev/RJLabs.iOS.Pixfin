@@ -87,6 +87,9 @@ public struct CreatureSimulationView: View {
         .onGeometryChange(for: CGFloat.self) {
             $0.frame(in: .global).midY
         } action: { store.send(.sceneMidYChanged($0)) }
+        .onGeometryChange(for: CGFloat.self) {
+            $0.frame(in: .global).midX
+        } action: { store.send(.sceneMidXChanged($0)) }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(creatureAccessibilityLabel)
         // The stage the creature is drawn at: the one place it is still written on the tank

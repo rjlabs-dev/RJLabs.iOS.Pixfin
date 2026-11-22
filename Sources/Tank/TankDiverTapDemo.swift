@@ -46,7 +46,10 @@ struct TankDiverTapDemoHost: View {
                 TankDiverTapDemo(
                     step: visit.tapDemoStep,
                     perch: proxy[perch],
-                    creatureCentre: CGPoint(x: proxy.size.width / 2, y: centreY - origin.y),
+                    creatureCentre: CGPoint(
+                        x: (store.simulation.creatureRestingCenterX ?? origin.x + proxy.size.width / 2) - origin.x,
+                        y: centreY - origin.y
+                    ),
                     creatureHeight: store.simulation.creatureDisplayHeight,
                     companionName: tank.companionName,
                     size: proxy.size,

@@ -1018,6 +1018,55 @@ struct CreatureSimulationFeatureTests {
         #expect(recorded == [])
     }
 
+    /// On a folded iPhone Duo the tab bar stands in a column beside the steps panel, so the
+    /// creature rests over the panel's middle rather than the scene's: the panel's centre less
+    /// the scene's, once both are known and there is a band; none on the completed screen.
+    @Test("the creature rests over the steps panel's middle, not the scene's")
+    func horizontalOffsetFollowsThePanel() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: CreatureSimulationFeature.State()) {
+            CreatureSimulationFeature()
+        } withDependencies: {
+            $0.continuousClock = ImmediateClock()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        // The panel alone, or the scene alone, moves nothing.
+        await store.send(.panelCenterXChanged(194)) {
+            $0.panelCenterX = 194
+        }
+        await store.send(.sceneMidXChanged(233)) {
+            $0.sceneMidX = 233
+        }
+        // Once there is a band to rest in, the creature moves over the panel: left of the
+        // scene's centre is a negative SpriteKit offset.
+        await store.send(.bandCenterChanged(357)) {
+            $0.bandCenterY = 357
+            $0.creatureHorizontalOffset = -39
+        }
+        #expect(store.state.creatureRestingCenterX == 194)
+
+        // Unfolded, the panel spans the screen and the two centres meet.
+        await store.send(.panelCenterXChanged(233)) {
+            $0.panelCenterX = 233
+            $0.creatureHorizontalOffset = 0
+        }
+
+        // The completed screen wants the scene's centre.
+        await store.send(.panelCenterXChanged(194)) {
+            $0.panelCenterX = 194
+            $0.creatureHorizontalOffset = -39
+        }
+        await store.send(.bandCenterChanged(nil)) {
+            $0.bandCenterY = nil
+            $0.creatureHorizontalOffset = 0
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
+    }
+
     /// The scene's sizing of the creature is stored as reported, for the tank to place the
     /// diving buddy's line under it; nothing else moves and nothing is tracked.
     @Test("the creature's drawn height is stored as the scene reports it")

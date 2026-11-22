@@ -21,8 +21,9 @@ struct TankSceneScaleTests {
 
     @Test("a large iPad tank scales the creature up, capped at 2×")
     func largeTankScalesUp() {
-        // ~iPad portrait tank: short side 950 → 1 + (950/320 - 1) * 0.5.
-        let ipad = TankScene.creatureSceneScale(for: CGSize(width: 950, height: 1000))
+        // ~iPad portrait tank: short side 950 → 1 + (950/320 - 1) * 0.5, the
+        // height leaving it room.
+        let ipad = TankScene.creatureSceneScale(for: CGSize(width: 950, height: 1400))
         #expect(abs(ipad - 1.984375) < 0.0001)
         #expect(ipad > 1 && ipad <= 2)
         // An enormous tank clamps at the 2× ceiling.
@@ -41,6 +42,20 @@ struct TankSceneScaleTests {
         let big = TankScene.creatureSceneScale(for: CGSize(width: 900, height: 900))
         #expect(small >= 1)
         #expect(big >= small)
+    }
+
+    @Test("a short tank holds the creature to a third of its height, never below scale 1")
+    func shortTankIsHeldToItsHeight() {
+        // A folded iPhone Duo: the short side alone would scale it to about 1.23.
+        let folded = TankScene.creatureSceneScale(for: CGSize(width: 466, height: 678))
+        #expect(abs(TankScene.creatureLongestEdge(inSceneOfSize: CGSize(width: 466, height: 678))
+            - 678 * TankScene.creatureMaxHeightShare) < 0.0001)
+        #expect(folded < 1 + (466.0 / 320 - 1) * 0.5)
+        // An iPhone in portrait keeps its short-side scale.
+        let phone = TankScene.creatureSceneScale(for: CGSize(width: 393, height: 852))
+        #expect(abs(phone - (1 + (393.0 / 320 - 1) * 0.5)) < 0.0001)
+        // A very short tank still never draws it below its base size.
+        #expect(TankScene.creatureSceneScale(for: CGSize(width: 900, height: 400)) == 1)
     }
 
     @Test("a degenerate zero size falls back to scale 1")
