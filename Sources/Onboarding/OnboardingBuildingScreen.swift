@@ -232,10 +232,11 @@ struct OnboardingBuildingBuddy: View {
     }
 
     var body: some View {
+        let diverWidth = Self.diverWidth(forPageWidth: room.width)
         let width = Self.width(forPageWidth: room.width)
         let scale = Self.scale(naturalHeight: naturalHeight, roomHeight: room.height)
         let inPlace = hasPeekedIn || !scenesEnabled
-        buddy(width: width)
+        buddy(diverWidth: diverWidth)
             .frame(width: width)
             .fixedSize(horizontal: false, vertical: true)
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { naturalHeight = $0 }
@@ -251,8 +252,7 @@ struct OnboardingBuildingBuddy: View {
     }
 
     @ViewBuilder
-    private func buddy(width: CGFloat) -> some View {
-        let diverWidth = width * Self.diverShare
+    private func buddy(diverWidth: CGFloat) -> some View {
         if let name {
             DiverWithLine(
                 line: .growTogether(name: name),
@@ -289,10 +289,20 @@ struct OnboardingBuildingBuddy: View {
 
     // MARK: Metrics
 
-    /// The buddy's width: the page's, less its margins, held to `maxWidth` so on a large phone or
-    /// an iPad it stays a corner's worth.
+    /// The buddy's width: the diver's canvas plus its line's share of a phone-sized block, never
+    /// wider than the page less its margins.
     static func width(forPageWidth width: CGFloat) -> CGFloat {
-        min(max(0, width - 2 * OnboardingQuestionMetrics.horizontalMargin), maxWidth)
+        let room = max(0, width - 2 * OnboardingQuestionMetrics.horizontalMargin)
+        let line = min(room, maxWidth) * (1 - diverShare)
+        return min(room, line + diverWidth(forPageWidth: width))
+    }
+
+    /// The diver's canvas: its share of a phone-sized block, grown on an iPad by the diver's
+    /// wide-page rule (`DiverSizing`). Where the room under the checklist is short (an iPad in
+    /// landscape) the whole buddy shrinks to fit, as on a phone.
+    static func diverWidth(forPageWidth width: CGFloat) -> CGFloat {
+        let room = max(0, width - 2 * OnboardingQuestionMetrics.horizontalMargin)
+        return DiverSizing.canvasWidth(phoneWidth: min(room, maxWidth) * diverShare, pageWidth: width)
     }
 
     /// How much the buddy is shrunk to fit under the checklist: 1 where it fits at its natural
@@ -305,8 +315,9 @@ struct OnboardingBuildingBuddy: View {
         return scale >= minimumScale ? scale : nil
     }
 
+    /// The phone-sized block the line's width is taken from.
     static let maxWidth: CGFloat = 360
-    /// The diver's share of the buddy's width; its line has the rest.
+    /// The diver's share of that block; its line has the rest.
     static let diverShare: CGFloat = 0.34
     /// Kept clear between the checklist's foot and the buddy's top.
     static let gap: CGFloat = 16

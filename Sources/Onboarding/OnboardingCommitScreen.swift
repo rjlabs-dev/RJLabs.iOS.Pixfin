@@ -257,7 +257,7 @@ struct OnboardingCommitScreen: View {
     /// reach, Pixfin waves without a line.
     private func copy(pageWidth: CGFloat) -> some View {
         let contentWidth = max(0, pageWidth - 2 * CreatureCarouselTankLayout.Metrics.horizontalMargin)
-        let diverWidth = Self.diverWidth(forContentWidth: contentWidth)
+        let diverWidth = Self.diverWidth(forContentWidth: contentWidth, pageWidth: pageWidth)
         return TimelineView(.animation(paused: !water.isMoving)) { timeline in
             let level = water.level(at: timeline.date)
             let beat = OnboardingCommitDiverBeat(level: level, motion: water.motion, isFull: isFull)
@@ -295,9 +295,10 @@ struct OnboardingCommitScreen: View {
     }
 
     /// Pixfin's canvas: about a third of the room under the companion, held to a small corner's
-    /// worth on a large phone or an iPad, so its line keeps most of the width.
-    static func diverWidth(forContentWidth width: CGFloat) -> CGFloat {
-        min(width * 0.34, 150)
+    /// worth on a large phone, so its line keeps most of the width; on an iPad, grown by the
+    /// diver's wide-page rule (`DiverSizing`), where the line still has the rest of the width.
+    static func diverWidth(forContentWidth width: CGFloat, pageWidth: CGFloat) -> CGFloat {
+        DiverSizing.canvasWidth(phoneWidth: min(width * 0.34, 150), pageWidth: pageWidth)
     }
 }
 

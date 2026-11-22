@@ -732,6 +732,8 @@ let package = Package(
             name: "OnboardingTests",
             dependencies: [
                 "Onboarding",
+                // The building page's buddy is checked against the diver's wide-page rule.
+                "Diver",
                 "AudioServices",
                 // The reducer's creature-touch action carries the showcase's gesture.
                 "CreatureSimulation",

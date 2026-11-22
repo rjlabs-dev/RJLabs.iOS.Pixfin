@@ -70,7 +70,8 @@ struct OnboardingDiverScreen: View {
 
     var body: some View {
         GeometryReader { viewport in
-            let contentWidth = Self.contentWidth(forPageWidth: viewport.size.width)
+            let pageWidth = viewport.size.width
+            let contentWidth = Self.contentWidth(forPageWidth: pageWidth)
             ScrollView {
                 VStack(spacing: 0) {
                     OnboardingPageHeader(
@@ -83,7 +84,7 @@ struct OnboardingDiverScreen: View {
                     Spacer(minLength: OnboardingQuestionMetrics.headerGap)
 
                     VStack(alignment: .leading, spacing: Self.sentenceGap) {
-                        diver(contentWidth: contentWidth)
+                        diver(pageWidth: pageWidth)
                         sentence
                     }
                     .frame(width: contentWidth)
@@ -105,8 +106,8 @@ struct OnboardingDiverScreen: View {
     // MARK: The diver
 
     @ViewBuilder
-    private func diver(contentWidth: CGFloat) -> some View {
-        let diverWidth = Self.diverWidth(forContentWidth: contentWidth)
+    private func diver(pageWidth: CGFloat) -> some View {
+        let diverWidth = Self.diverWidth(forPageWidth: pageWidth)
         let inPlace = hasEntered || !entersOnArrival
         DiverWithLine(
             line: .greeting,
@@ -167,15 +168,25 @@ struct OnboardingDiverScreen: View {
     // MARK: Metrics
 
     /// The width the diver and the sentence share: the page's, less its margins, held to a card's
-    /// width on an iPad, where the full width would push the line far from the title.
+    /// width, where the full width would push the line far from the title - and on an iPad that
+    /// card widened by however much the diver grows there, so its line keeps its width.
     static func contentWidth(forPageWidth width: CGFloat) -> CGFloat {
-        min(max(0, width - 2 * OnboardingQuestionMetrics.horizontalMargin), maxContentWidth)
+        let card = min(max(0, width - 2 * OnboardingQuestionMetrics.horizontalMargin), maxContentWidth)
+        let growth = DiverSizing.growth(phoneWidth: phoneDiverWidth(forContentWidth: card), pageWidth: width)
+        return min(max(0, width - 2 * OnboardingQuestionMetrics.horizontalMargin), card + growth)
     }
 
-    /// The diver's canvas: a little under half the content's width, so it is the page's picture
-    /// and its line still has a little over half beside it, on the smallest phone (about 150 pt
-    /// for the diver and 170 pt for the line) as on an iPad (capped at 260 pt).
-    static func diverWidth(forContentWidth width: CGFloat) -> CGFloat {
+    /// The diver's canvas: on a phone a little under half the card's width, so it is the page's
+    /// picture and its line still has a little over half beside it (about 150 pt for the diver
+    /// and 170 pt for the line on the smallest phone); on an iPad, grown by the diver's wide-page
+    /// rule (`DiverSizing`).
+    static func diverWidth(forPageWidth width: CGFloat) -> CGFloat {
+        let card = min(max(0, width - 2 * OnboardingQuestionMetrics.horizontalMargin), maxContentWidth)
+        return DiverSizing.canvasWidth(phoneWidth: phoneDiverWidth(forContentWidth: card), pageWidth: width)
+    }
+
+    /// The diver's canvas on a phone-sized card.
+    static func phoneDiverWidth(forContentWidth width: CGFloat) -> CGFloat {
         min(width * 0.46, maxDiverWidth)
     }
 

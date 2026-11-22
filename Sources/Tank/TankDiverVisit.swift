@@ -1110,11 +1110,34 @@ struct TankDiverVisitView: View {
     /// across the whole panel.
     static let maximumWidth: CGFloat = 520
 
-    /// The diver's canvas width for the room the buddy has: 58% of it, at most 320 pt, well up
-    /// from the onboarding diver page's (46%, at most 260 pt), so the buddy standing on the tank
-    /// reads bigger than the one the tour introduced.
+    /// The diver's canvas width for the room the buddy has: on a phone 58% of it, at most 320 pt,
+    /// well up from the onboarding diver page's (46%, at most 260 pt), so the buddy standing on
+    /// the tank reads bigger than the one the tour introduced; on an iPad, grown by the diver's
+    /// wide-page rule (`DiverSizing`) at the tank's own, larger share and cap.
     static func diverWidth(forAvailableWidth width: CGFloat) -> CGFloat {
+        DiverSizing.canvasWidth(
+            phoneWidth: phoneDiverWidth(forAvailableWidth: width),
+            pageWidth: width,
+            share: DiverSizing.tankPageShare,
+            maxWidth: DiverSizing.tankMaxWidth
+        )
+    }
+
+    /// The diver's canvas on a phone.
+    static func phoneDiverWidth(forAvailableWidth width: CGFloat) -> CGFloat {
         min(320, min(width, maximumWidth) * 0.58)
+    }
+
+    /// The widest the line and diver get together for the room the buddy has: `maximumWidth`,
+    /// widened by however much the diver grows on an iPad, so its line keeps its width.
+    static func blockWidth(forAvailableWidth width: CGFloat) -> CGFloat {
+        let growth = DiverSizing.growth(
+            phoneWidth: phoneDiverWidth(forAvailableWidth: width),
+            pageWidth: width,
+            share: DiverSizing.tankPageShare,
+            maxWidth: DiverSizing.tankMaxWidth
+        )
+        return min(width, maximumWidth + growth)
     }
 
     /// How far the diver's canvas reaches past the edge's trailing end: through the chrome's
@@ -1128,8 +1151,8 @@ struct TankDiverVisitView: View {
     static let lineGap: CGFloat = 16
 
     var body: some View {
-        let width = min(availableWidth, Self.maximumWidth)
-        let diverWidth = Self.diverWidth(forAvailableWidth: width)
+        let width = Self.blockWidth(forAvailableWidth: availableWidth)
+        let diverWidth = Self.diverWidth(forAvailableWidth: availableWidth)
         let shown = DiverPeek.shownHeight(canvasWidth: diverWidth)
         let helmet = DiverPeek.helmetHeightAboveEdge(canvasWidth: diverWidth)
         let animates = scenesEnabled
