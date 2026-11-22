@@ -1,4 +1,5 @@
 import Foundation
+import Models
 
 // MARK: - The context
 
@@ -22,6 +23,14 @@ public struct DiverLineContext: Equatable, Sendable {
     public var stepsToday: Int?
     /// How many days the tank has run, for the completion line that names them.
     public var daysTogether: Int?
+    /// The theme the companion lives in, for the lines about its home.
+    public var habitat: SpeciesTheme?
+    /// The display name of the companion's species, already localized, or `nil` where there
+    /// is none to name.
+    public var speciesName: String?
+    /// How far the steps bar is drawn on a running tank, where it is somewhere the diver has
+    /// lines for.
+    public var barProgress: BarProgress?
 
     public init(
         name: String,
@@ -30,7 +39,10 @@ public struct DiverLineContext: Equatable, Sendable {
         timeOfDay: TimeOfDay? = nil,
         stageUpIsClose: Bool = false,
         stepsToday: Int? = nil,
-        daysTogether: Int? = nil
+        daysTogether: Int? = nil,
+        habitat: SpeciesTheme? = nil,
+        speciesName: String? = nil,
+        barProgress: BarProgress? = nil
     ) {
         self.name = name
         self.stageName = stageName
@@ -39,6 +51,9 @@ public struct DiverLineContext: Equatable, Sendable {
         self.stageUpIsClose = stageUpIsClose
         self.stepsToday = stepsToday
         self.daysTogether = daysTogether
+        self.habitat = habitat
+        self.speciesName = speciesName
+        self.barProgress = barProgress
     }
 
     /// The weather the diver has lines for.
@@ -58,6 +73,24 @@ public struct DiverLineContext: Equatable, Sendable {
             case 12..<14: self = .lunchtime
             case 18..<22: self = .evening
             case 22..<24, 0..<5: self = .lateNight
+            default: return nil
+            }
+        }
+    }
+
+    /// The places along the steps bar the diver has lines for. Only honest ones: the start,
+    /// past half, and the last fifth, never a count of what is left.
+    public enum BarProgress: String, CaseIterable, Sendable {
+        case justStarted, pastHalfway, nearlyDone
+
+        /// Where `fraction` of the bar (0 to 1) falls, or `nil` between the places: just
+        /// started under a tenth, past halfway from a half to four fifths, nearly done from
+        /// there until full. A full bar is a completed tank, which has lines of its own.
+        public init?(fraction: Double) {
+            switch fraction {
+            case 0..<0.1: self = .justStarted
+            case 0.5..<0.8: self = .pastHalfway
+            case 0.8..<1: self = .nearlyDone
             default: return nil
             }
         }
@@ -125,6 +158,12 @@ struct DiverLineEntry: Hashable, Sendable {
         case joke
         case weather(DiverLineContext.Weather)
         case timeOfDay(DiverLineContext.TimeOfDay)
+        /// About the companion's home, for its theme.
+        case habitat(SpeciesTheme)
+        /// About the companion's species, naming it.
+        case species
+        /// About how far the steps bar has come.
+        case progress(DiverLineContext.BarProgress)
         case tease
         case outOfLines
 
@@ -140,6 +179,9 @@ struct DiverLineEntry: Hashable, Sendable {
             case .joke: "joke"
             case .weather: "weather"
             case .timeOfDay: "timeOfDay"
+            case .habitat: "habitat"
+            case .species: "species"
+            case .progress: "progress"
             case .tease: "tease"
             case .outOfLines: "outOfLines"
             }
@@ -147,7 +189,7 @@ struct DiverLineEntry: Hashable, Sendable {
     }
 
     enum HeroKind: Hashable, Sendable {
-        case none, name, stage, steps, days
+        case none, name, stage, steps, days, species
     }
 
     /// The line with its hero from `context`, or `nil` where the context lacks what the line
@@ -156,6 +198,8 @@ struct DiverLineEntry: Hashable, Sendable {
         switch pool {
         case let .weather(weather) where weather != context.weather: return nil
         case let .timeOfDay(timeOfDay) where timeOfDay != context.timeOfDay: return nil
+        case let .habitat(habitat) where habitat != context.habitat: return nil
+        case let .progress(progress) where progress != context.barProgress: return nil
         default: break
         }
         let hero: DiverPooledLine.Hero?
@@ -173,6 +217,9 @@ struct DiverLineEntry: Hashable, Sendable {
         case .days:
             guard let days = context.daysTogether, days > 0 else { return nil }
             hero = .number(days)
+        case .species:
+            guard let species = context.speciesName, !species.isEmpty else { return nil }
+            hero = .text(species)
         }
         return DiverPooledLine(key: key, hero: hero)
     }
@@ -305,6 +352,29 @@ extension DiverLineEntry {
         DiverLineEntry("Diver.Line.TimeOfDay.Evening.02", .timeOfDay(.evening), hero: .name),
         DiverLineEntry("Diver.Line.TimeOfDay.LateNight.01", .timeOfDay(.lateNight), hero: .name),
         DiverLineEntry("Diver.Line.TimeOfDay.LateNight.02", .timeOfDay(.lateNight), hero: .name),
+        DiverLineEntry("Diver.Line.Habitat.Freshwater.01", .habitat(.freshwater), hero: .name),
+        DiverLineEntry("Diver.Line.Habitat.Freshwater.02", .habitat(.freshwater), hero: .name),
+        DiverLineEntry("Diver.Line.Habitat.Amazon.01", .habitat(.amazon), hero: .name),
+        DiverLineEntry("Diver.Line.Habitat.Amazon.02", .habitat(.amazon), hero: .name),
+        DiverLineEntry("Diver.Line.Habitat.TropicalReef.01", .habitat(.tropicalReef), hero: .name),
+        DiverLineEntry("Diver.Line.Habitat.TropicalReef.02", .habitat(.tropicalReef), hero: .name),
+        DiverLineEntry("Diver.Line.Habitat.Satoyama.01", .habitat(.satoyama), hero: .name),
+        DiverLineEntry("Diver.Line.Habitat.Satoyama.02", .habitat(.satoyama), hero: .name),
+        DiverLineEntry("Diver.Line.Habitat.DeepSea.01", .habitat(.deepSea), hero: .name),
+        DiverLineEntry("Diver.Line.Habitat.DeepSea.02", .habitat(.deepSea), hero: .name),
+        DiverLineEntry("Diver.Line.Species.01", .species, hero: .species),
+        DiverLineEntry("Diver.Line.Species.02", .species, hero: .species),
+        DiverLineEntry("Diver.Line.Species.03", .species, hero: .species),
+        DiverLineEntry("Diver.Line.Species.04", .species, hero: .species),
+        DiverLineEntry("Diver.Line.Progress.JustStarted.01", .progress(.justStarted), hero: .name),
+        DiverLineEntry("Diver.Line.Progress.JustStarted.02", .progress(.justStarted), hero: .name),
+        DiverLineEntry("Diver.Line.Progress.JustStarted.03", .progress(.justStarted), hero: .name),
+        DiverLineEntry("Diver.Line.Progress.PastHalfway.01", .progress(.pastHalfway), hero: .name),
+        DiverLineEntry("Diver.Line.Progress.PastHalfway.02", .progress(.pastHalfway), hero: .name),
+        DiverLineEntry("Diver.Line.Progress.PastHalfway.03", .progress(.pastHalfway), hero: .name),
+        DiverLineEntry("Diver.Line.Progress.NearlyDone.01", .progress(.nearlyDone), hero: .name),
+        DiverLineEntry("Diver.Line.Progress.NearlyDone.02", .progress(.nearlyDone), hero: .name),
+        DiverLineEntry("Diver.Line.Progress.NearlyDone.03", .progress(.nearlyDone), hero: .name),
         DiverLineEntry("Diver.Line.Tease.01", .tease, hero: .name),
         DiverLineEntry("Diver.Line.Tease.02", .tease, hero: .name),
         DiverLineEntry("Diver.Line.Tease.03", .tease, hero: .name),

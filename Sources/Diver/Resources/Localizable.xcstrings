@@ -3781,6 +3781,906 @@
         }
       }
     },
+    "Diver.Line.Habitat.Amazon.01 %@" : {
+      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader (as 'you'), naming their companion creature in the third person, or says 'we' for the diver and the companion together: warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. Said when the reader taps the diver, about the companion's home: the Amazon river and its flooded forest. %@ is the name the reader gave their companion creature (a proper noun), drawn in the accent colour; no adjective or article that agrees with it, and nothing that gives the reader or Pixfin a gender.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Amazonas! %@ und ich erkunden den überschwemmten Wald."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Amazon! %@ and I are exploring the flooded forest."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Amazon! %@ and I are exploring the flooded forest."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Amazon! %@ and I are exploring the flooded forest."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Amazon! %@ and I are exploring the flooded forest."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Amazon! %@ and I are exploring the flooded forest."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡El Amazonas! %@ y yo exploramos el bosque inundado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’Amazonie ! %@ et moi, on explore la forêt inondée."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’Amazonie! %@ et moi, on explore la forêt inondée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’Amazzonia! %@ e io esploriamo la foresta allagata."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アマゾン川だ！%@と、氾濫原の森を探検中。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Amazônia! %@ e eu estamos explorando o igapó."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "亚马逊河！%@ 和我在探索泛滥林。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "亞馬遜河！%@ 和我在探索氾濫林。"
+          }
+        }
+      }
+    },
+    "Diver.Line.Habitat.Amazon.02 %@" : {
+      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader (as 'you'), naming their companion creature in the third person, or says 'we' for the diver and the companion together: warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. Said when the reader taps the diver, about the companion's home: the Amazon river and its flooded forest. %@ is the name the reader gave their companion creature (a proper noun), drawn in the accent colour; no adjective or article that agrees with it, and nothing that gives the reader or Pixfin a gender.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Da oben ein ganzer Regenwald. Hier unten: %@ und ich."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Up there, a whole rainforest. Down here, %@ and me."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Up there, a whole rainforest. Down here, %@ and me."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Up there, a whole rainforest. Down here, %@ and me."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Up there, a whole rainforest. Down here, %@ and me."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Up there, a whole rainforest. Down here, %@ and me."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allá arriba, toda una selva. Aquí abajo, %@ y yo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Là-haut, toute une forêt tropicale. Ici, %@ et moi."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Là-haut, toute une forêt tropicale. Ici, %@ et moi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lassù, un’intera foresta pluviale. Quaggiù, %@ e io."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上はジャングル、下は%@といっしょの水の中。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lá em cima, uma floresta inteira. Aqui embaixo, %@ e eu."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上面是一整片雨林，下面是 %@ 和我。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上面是一整片雨林，下面是 %@ 和我。"
+          }
+        }
+      }
+    },
+    "Diver.Line.Habitat.DeepSea.01 %@" : {
+      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader (as 'you'), naming their companion creature in the third person, or says 'we' for the diver and the companion together: warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. Said when the reader taps the diver, about the companion's home: the dark, quiet deep sea. %@ is the name the reader gave their companion creature (a proper noun), drawn in the accent colour; no adjective or article that agrees with it, and nothing that gives the reader or Pixfin a gender.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So dunkel hier unten! Gut, dass ich Lampen für %@ dabeihabe."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So dark down here! Good thing I brought lamps for %@."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So dark down here! Good thing I brought lamps for %@."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So dark down here! Good thing I brought lamps for %@."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So dark down here! Good thing I brought lamps for %@."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So dark down here! Good thing I brought lamps for %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Qué oscuro está aquí! Menos mal que traje linternas para %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qu’il fait noir ici ! Heureusement, j’ai des lampes pour %@."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qu’il fait noir ici! Heureusement, j’ai des lampes pour %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Che buio quaggiù! Meno male che ho le lampade per %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ここは真っ暗！%@のためにライトを持ってきてよかった。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Que escuro aqui embaixo! Ainda bem que trouxe lanternas para %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这里好黑！还好我给 %@ 带了灯。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這裡好黑！還好我給 %@ 帶了燈。"
+          }
+        }
+      }
+    },
+    "Diver.Line.Habitat.DeepSea.02 %@" : {
+      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader (as 'you'), naming their companion creature in the third person, or says 'we' for the diver and the companion together: warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. Said when the reader taps the diver, about the companion's home: the dark, quiet deep sea. %@ is the name the reader gave their companion creature (a proper noun), drawn in the accent colour; no adjective or article that agrees with it, and nothing that gives the reader or Pixfin a gender.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tief, tief unten. Nur %@, ich und die Stille."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deep, deep down. Just %@, me and the quiet."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deep, deep down. Just %@, me and the quiet."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deep, deep down. Just %@, me and the quiet."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deep, deep down. Just %@, me and the quiet."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deep, deep down. Just %@, me and the quiet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muy, muy abajo. Solo %@, yo y el silencio."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout au fond. Juste %@, moi et le silence."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout au fond. Juste %@, moi et le silence."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giù, giù in fondo. Solo %@, io e il silenzio."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "深い、深い海の底。%@といっしょに、静けさの中。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lá no fundo do fundo. Só %@, eu e o silêncio."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "深深的海底。只有 %@、我，和一片寂静。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "深深的海底。只有 %@、我，和一片寂靜。"
+          }
+        }
+      }
+    },
+    "Diver.Line.Habitat.Freshwater.01 %@" : {
+      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader (as 'you'), naming their companion creature in the third person, or says 'we' for the diver and the companion together: warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. Said when the reader taps the diver, about the companion's home: a freshwater tank of plants and clear water. %@ is the name the reader gave their companion creature (a proper noun), drawn in the accent colour; no adjective or article that agrees with it, and nothing that gives the reader or Pixfin a gender.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Salz hier unten! %@ und ich lieben Süßwasser."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No salt down here! %@ and I love fresh water."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No salt down here! %@ and I love fresh water."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No salt down here! %@ and I love fresh water."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No salt down here! %@ and I love fresh water."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No salt down here! %@ and I love fresh water."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Aquí abajo no hay sal! A %@ y a mí nos encanta el agua dulce."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas de sel ici ! %@ et moi, on adore l’eau douce."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas de sel ici! %@ et moi, on adore l’eau douce."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niente sale quaggiù! A %@ e a me piace l’acqua dolce."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ここは塩なし！%@といっしょに、淡水が大好き。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada de sal aqui embaixo! %@ e eu amamos água doce."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这里没有盐！%@ 和我最爱淡水了。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這裡沒有鹽！%@ 和我最愛淡水了。"
+          }
+        }
+      }
+    },
+    "Diver.Line.Habitat.Freshwater.02 %@" : {
+      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader (as 'you'), naming their companion creature in the third person, or says 'we' for the diver and the companion together: warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. Said when the reader taps the diver, about the companion's home: a freshwater tank of plants and clear water. %@ is the name the reader gave their companion creature (a proper noun), drawn in the accent colour; no adjective or article that agrees with it, and nothing that gives the reader or Pixfin a gender.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grüne Pflanzen, klares Wasser und %@. Was für ein schönes Zuhause!"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Green plants, clear water and %@. What a lovely home."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Green plants, clear water and %@. What a lovely home."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Green plants, clear water and %@. What a lovely home."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Green plants, clear water and %@. What a lovely home."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Green plants, clear water and %@. What a lovely home."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plantas verdes, agua clara y %@. ¡Qué hogar tan bonito!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des plantes vertes, de l’eau claire et %@. Quel joli chez-soi !"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des plantes vertes, de l’eau claire et %@. Quel joli chez-soi!"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piante verdi, acqua limpida e %@. Che bella casa!"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "緑の水草、澄んだ水、そして%@。すてきなおうちだね。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plantas verdes, água limpinha e %@. Que lar lindo!"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "绿绿的水草，清清的水，还有 %@。真是个温馨的家！"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "綠綠的水草，清清的水，還有 %@。真是個溫馨的家！"
+          }
+        }
+      }
+    },
+    "Diver.Line.Habitat.Satoyama.01 %@" : {
+      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader (as 'you'), naming their companion creature in the third person, or says 'we' for the diver and the companion together: warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. Said when the reader taps the diver, about the companion's home: satoyama, the Japanese countryside of rice paddies, streams and ponds. %@ is the name the reader gave their companion creature (a proper noun), drawn in the accent colour; no adjective or article that agrees with it, and nothing that gives the reader or Pixfin a gender.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oben Reisfelder, hier unten ein stiller Bach. Hallo, %@!"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rice fields up there, a quiet stream down here. Hi, %@!"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rice fields up there, a quiet stream down here. Hi, %@!"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rice fields up there, a quiet stream down here. Hi, %@!"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rice fields up there, a quiet stream down here. Hi, %@!"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rice fields up there, a quiet stream down here. Hi, %@!"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrozales arriba, un arroyo tranquilo aquí abajo. ¡Hola, %@!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des rizières là-haut, un ruisseau tranquille ici. Coucou, %@ !"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des rizières là-haut, un ruisseau tranquille ici. Coucou, %@!"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Risaie lassù, un ruscello tranquillo quaggiù. Ciao, %@!"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上は田んぼ、下は静かな小川。やあ、%@！"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrozais lá em cima, um riacho tranquilo aqui. Oi, %@!"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上面是稻田，下面是安静的小溪。嗨，%@！"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上面是稻田，下面是安靜的小溪。嗨，%@！"
+          }
+        }
+      }
+    },
+    "Diver.Line.Habitat.Satoyama.02 %@" : {
+      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader (as 'you'), naming their companion creature in the third person, or says 'we' for the diver and the companion together: warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. Said when the reader taps the diver, about the companion's home: satoyama, the Japanese countryside of rice paddies, streams and ponds. %@ is the name the reader gave their companion creature (a proper noun), drawn in the accent colour; no adjective or article that agrees with it, and nothing that gives the reader or Pixfin a gender.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frösche quaken, Reis wächst... %@ und ich lieben das Landleben."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frogs singing, rice growing... %@ and I love the countryside."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frogs singing, rice growing... %@ and I love the countryside."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frogs singing, rice growing... %@ and I love the countryside."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frogs singing, rice growing... %@ and I love the countryside."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frogs singing, rice growing... %@ and I love the countryside."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ranas cantando, arroz creciendo... A %@ y a mí nos encanta el campo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les grenouilles chantent, le riz pousse... %@ et moi, on adore la campagne."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les grenouilles chantent, le riz pousse... %@ et moi, on adore la campagne."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rane che cantano, riso che cresce... A %@ e a me piace la campagna."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カエルが歌って、稲が育つ……%@といっしょに、里山が大好き。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sapos cantando, arroz crescendo... %@ e eu amamos o campo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "青蛙唱歌，稻子生长……%@ 和我最爱这片田园了。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "青蛙唱歌，稻子生長……%@ 和我最愛這片田園了。"
+          }
+        }
+      }
+    },
+    "Diver.Line.Habitat.TropicalReef.01 %@" : {
+      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader (as 'you'), naming their companion creature in the third person, or says 'we' for the diver and the companion together: warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. Said when the reader taps the diver, about the companion's home: a warm, colourful coral reef. %@ is the name the reader gave their companion creature (a proper noun), drawn in the accent colour; no adjective or article that agrees with it, and nothing that gives the reader or Pixfin a gender.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riffpatrouille! %@ und ich zählen Korallen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reef patrol! %@ and I are counting the corals."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reef patrol! %@ and I are counting the corals."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reef patrol! %@ and I are counting the corals."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reef patrol! %@ and I are counting the corals."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reef patrol! %@ and I are counting the corals."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Patrulla del arrecife! %@ y yo contamos corales."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patrouille du récif ! %@ et moi, on compte les coraux."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patrouille du récif! %@ et moi, on compte les coraux."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pattuglia della barriera corallina! %@ e io contiamo i coralli."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サンゴ礁パトロール！%@とサンゴを数えてるよ。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patrulha do recife! %@ e eu estamos contando corais."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "珊瑚礁巡逻队！%@ 和我在数珊瑚。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "珊瑚礁巡邏隊！%@ 和我在數珊瑚。"
+          }
+        }
+      }
+    },
+    "Diver.Line.Habitat.TropicalReef.02 %@" : {
+      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader (as 'you'), naming their companion creature in the third person, or says 'we' for the diver and the companion together: warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. Said when the reader taps the diver, about the companion's home: a warm, colourful coral reef. %@ is the name the reader gave their companion creature (a proper noun), drawn in the accent colour; no adjective or article that agrees with it, and nothing that gives the reader or Pixfin a gender.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warmes Wasser, bunte Korallen... %@ passt perfekt hierher."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warm water, bright corals... %@ fits right in."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warm water, bright corals... %@ fits right in."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warm water, bright corals... %@ fits right in."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warm water, bright corals... %@ fits right in."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warm water, bright corals... %@ fits right in."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agua cálida, corales de colores... %@ encaja de maravilla."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eau chaude, coraux colorés... %@ est dans son élément."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eau chaude, coraux colorés... %@ est dans son élément."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acqua calda, coralli colorati... %@ è nel suo elemento."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "あったかい水に、色とりどりのサンゴ……%@にぴったりだね。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Água quentinha, corais coloridos... %@ está em casa aqui."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暖暖的水，鲜艳的珊瑚……%@ 跟这里太搭了。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暖暖的水，鮮豔的珊瑚……%@ 跟這裡太搭了。"
+          }
+        }
+      }
+    },
     "Diver.Line.Joke.01" : {
       "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader's companion creature (or says 'we'): warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. An ocean or diving pun, said when the reader taps the diver. Adapt the pun freely so it works as a joke in the language; keep it family-safe.",
       "extractionState" : "manual",
@@ -6747,6 +7647,1176 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "我的笑話庫空了！今晚補滿。"
+          }
+        }
+      }
+    },
+    "Diver.Line.Progress.JustStarted.01 %@" : {
+      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader (as 'you'), naming their companion creature in the third person, or says 'we' for the diver and the companion together: warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. Said when the reader taps the diver while the tank's steps bar has only just begun to fill: a new tank, every walk ahead. %@ is the name the reader gave their companion creature (a proper noun), drawn in the accent colour; no adjective or article that agrees with it, and nothing that gives the reader or Pixfin a gender.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein ganz neues Becken! Ab jetzt lässt jeder Schritt %@ wachsen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A brand new tank! Every step from here grows %@."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A brand new tank! Every step from here grows %@."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A brand new tank! Every step from here grows %@."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A brand new tank! Every step from here grows %@."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A brand new tank! Every step from here grows %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Un acuario nuevo! Desde ahora, cada paso hace crecer a %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un tout nouvel aquarium ! Désormais, chaque pas fait grandir %@."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un tout nouvel aquarium! Désormais, chaque pas fait grandir %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un acquario nuovo di zecca! Da qui ogni passo fa crescere %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新しい水槽！ここからの一歩一歩で%@が育つよ。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um aquário novinho! Daqui em diante, cada passo faz %@ crescer."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全新的鱼缸！从现在起，每一步都让 %@ 长大。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全新的魚缸！從現在起，每一步都讓 %@ 長大。"
+          }
+        }
+      }
+    },
+    "Diver.Line.Progress.JustStarted.02 %@" : {
+      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader (as 'you'), naming their companion creature in the third person, or says 'we' for the diver and the companion together: warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. Said when the reader taps the diver while the tank's steps bar has only just begun to fill: a new tank, every walk ahead. %@ is the name the reader gave their companion creature (a proper noun), drawn in the accent colour; no adjective or article that agrees with it, and nothing that gives the reader or Pixfin a gender.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alles neu! %@ und ich freuen uns auf deine Spaziergänge."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fresh start! %@ and I are ready for your walks."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fresh start! %@ and I are ready for your walks."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fresh start! %@ and I are ready for your walks."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fresh start! %@ and I are ready for your walks."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fresh start! %@ and I are ready for your walks."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Un nuevo comienzo! %@ y yo esperamos tus caminatas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouveau départ ! %@ et moi, on a hâte de marcher avec toi."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouveau départ! %@ et moi, on a hâte de marcher avec toi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si parte! %@ e io aspettiamo le tue passeggiate."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新しいスタート！%@といっしょに、きみの散歩を待ってるよ。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Começo novo! %@ e eu estamos esperando suas caminhadas."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新的开始！%@ 和我等着你去散步。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新的開始！%@ 和我等著你去散步。"
+          }
+        }
+      }
+    },
+    "Diver.Line.Progress.JustStarted.03 %@" : {
+      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader (as 'you'), naming their companion creature in the third person, or says 'we' for the diver and the companion together: warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. Said when the reader taps the diver while the tank's steps bar has only just begun to fill: a new tank, every walk ahead. %@ is the name the reader gave their companion creature (a proper noun), drawn in the accent colour; no adjective or article that agrees with it, and nothing that gives the reader or Pixfin a gender.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es geht gerade erst los! %@ ist startklar, wenn du es bist."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Just getting started! %@ is ready when you are."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Just getting started! %@ is ready when you are."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Just getting started! %@ is ready when you are."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Just getting started! %@ is ready when you are."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Just getting started! %@ is ready when you are."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Esto acaba de empezar! %@ te espera cuando quieras."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ça ne fait que commencer ! %@ t’attend quand tu veux."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ça ne fait que commencer! %@ t’attend quand tu veux."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siamo appena all’inizio! %@ ti aspetta quando vuoi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだ始まったばかり！%@はいつでも準備オーケーだよ。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Está só começando! %@ te espera quando você quiser."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "才刚刚开始！%@ 随时等你出发。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "才剛剛開始！%@ 隨時等你出發。"
+          }
+        }
+      }
+    },
+    "Diver.Line.Progress.NearlyDone.01 %@" : {
+      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader (as 'you'), naming their companion creature in the third person, or says 'we' for the diver and the companion together: warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. Said when the reader taps the diver while the tank's steps bar is nearly full: the companion has almost finished growing. %@ is the name the reader gave their companion creature (a proper noun), drawn in the accent colour; no adjective or article that agrees with it, and nothing that gives the reader or Pixfin a gender.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schau dir den Balken an! %@ ist fast ausgewachsen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Look at that bar! %@ has almost finished growing."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Look at that bar! %@ has almost finished growing."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Look at that bar! %@ has almost finished growing."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Look at that bar! %@ has almost finished growing."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Look at that bar! %@ has almost finished growing."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Mira esa barra! %@ casi ha terminado de crecer."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regarde cette barre ! %@ a presque fini de grandir."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regarde cette barre! %@ a presque fini de grandir."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guarda che barra! %@ ha quasi finito di crescere."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バーを見て！%@はもうすぐ育ちきるよ。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Olha essa barra! %@ quase terminou de crescer."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "看看这进度条！%@ 快长大啦。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "看看這進度條！%@ 快長大啦。"
+          }
+        }
+      }
+    },
+    "Diver.Line.Progress.NearlyDone.02 %@" : {
+      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader (as 'you'), naming their companion creature in the third person, or says 'we' for the diver and the companion together: warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. Said when the reader taps the diver while the tank's steps bar is nearly full: the companion has almost finished growing. %@ is the name the reader gave their companion creature (a proper noun), drawn in the accent colour; no adjective or article that agrees with it, and nothing that gives the reader or Pixfin a gender.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fast geschafft! Noch ein paar Spaziergänge, und %@ ist ausgewachsen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Almost there! A few more walks and %@ finishes growing."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Almost there! A few more walks and %@ finishes growing."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Almost there! A few more walks and %@ finishes growing."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Almost there! A few more walks and %@ finishes growing."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Almost there! A few more walks and %@ finishes growing."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Ya casi! Unas caminatas más y %@ termina de crecer."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On y est presque ! Encore quelques marches et %@ finit de grandir."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On y est presque! Encore quelques marches et %@ finit de grandir."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ci siamo quasi! Ancora qualche passeggiata e %@ finisce di crescere."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "あと少し！あと何回か散歩すれば、%@は育ちきるよ。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quase lá! Mais algumas caminhadas e %@ termina de crescer."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "就快到了！再走几次，%@ 就长大啦。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "就快到了！再走幾次，%@ 就長大啦。"
+          }
+        }
+      }
+    },
+    "Diver.Line.Progress.NearlyDone.03 %@" : {
+      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader (as 'you'), naming their companion creature in the third person, or says 'we' for the diver and the companion together: warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. Said when the reader taps the diver while the tank's steps bar is nearly full: the companion has almost finished growing. %@ is the name the reader gave their companion creature (a proper noun), drawn in the accent colour; no adjective or article that agrees with it, and nothing that gives the reader or Pixfin a gender.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Balken ist fast voll! Dein großer Tag kommt bald, %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The bar is nearly full! The big day is close, %@."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The bar is nearly full! The big day is close, %@."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The bar is nearly full! The big day is close, %@."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The bar is nearly full! The big day is close, %@."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The bar is nearly full! The big day is close, %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡La barra está casi llena! Tu gran día se acerca, %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La barre est presque pleine ! Ton grand jour approche, %@."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La barre est presque pleine! Ton grand jour approche, %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La barra è quasi piena! Il tuo grande giorno è vicino, %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バーがもうすぐいっぱい！%@、大事な日はすぐそこだよ。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A barra está quase cheia! Seu grande dia está chegando, %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "进度条快满啦！%@，你的大日子就要到了。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "進度條快滿啦！%@，你的大日子就要到了。"
+          }
+        }
+      }
+    },
+    "Diver.Line.Progress.PastHalfway.01 %@" : {
+      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader (as 'you'), naming their companion creature in the third person, or says 'we' for the diver and the companion together: warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. Said when the reader taps the diver once the tank's steps bar is more than half full: proud of the way the reader's walks have come. %@ is the name the reader gave their companion creature (a proper noun), drawn in the accent colour; no adjective or article that agrees with it, and nothing that gives the reader or Pixfin a gender.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Über die Hälfte! Deine Spaziergänge haben %@ weit gebracht."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Past halfway! Your walks have taken %@ a long way."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Past halfway! Your walks have taken %@ a long way."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Past halfway! Your walks have taken %@ a long way."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Past halfway! Your walks have taken %@ a long way."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Past halfway! Your walks have taken %@ a long way."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Más de la mitad! Tus caminatas han llevado a %@ muy lejos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus de la moitié ! Tes marches ont mené %@ bien loin."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus de la moitié! Tes marches ont mené %@ bien loin."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oltre la metà! Le tue passeggiate hanno portato %@ lontano."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "半分こえたよ！きみの散歩で、%@はずいぶん遠くまで来たね。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mais da metade! Suas caminhadas levaram %@ longe."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "过半啦！你的散步带着 %@ 走了好远。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "過半啦！你的散步帶著 %@ 走了好遠。"
+          }
+        }
+      }
+    },
+    "Diver.Line.Progress.PastHalfway.02 %@" : {
+      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader (as 'you'), naming their companion creature in the third person, or says 'we' for the diver and the companion together: warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. Said when the reader taps the diver once the tank's steps bar is more than half full: proud of the way the reader's walks have come. %@ is the name the reader gave their companion creature (a proper noun), drawn in the accent colour; no adjective or article that agrees with it, and nothing that gives the reader or Pixfin a gender.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Balken ist über die Hälfte voll! %@ und ich staunen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More than half the bar done! %@ and I are impressed."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More than half the bar done! %@ and I are impressed."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More than half the bar done! %@ and I are impressed."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More than half the bar done! %@ and I are impressed."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More than half the bar done! %@ and I are impressed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Más de media barra! %@ y yo no lo podemos creer."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus de la moitié de la barre ! %@ et moi, on n’en revient pas."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus de la moitié de la barre! %@ et moi, on n’en revient pas."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Più di mezza barra! %@ e io non ci crediamo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バーが半分以上！%@もびっくりしてるよ。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mais da metade da barra! %@ e eu nem acreditamos."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "进度条过半啦！%@ 和我都惊呆了。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "進度條過半啦！%@ 和我都驚呆了。"
+          }
+        }
+      }
+    },
+    "Diver.Line.Progress.PastHalfway.03 %@" : {
+      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader (as 'you'), naming their companion creature in the third person, or says 'we' for the diver and the companion together: warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. Said when the reader taps the diver once the tank's steps bar is more than half full: proud of the way the reader's walks have come. %@ is the name the reader gave their companion creature (a proper noun), drawn in the accent colour; no adjective or article that agrees with it, and nothing that gives the reader or Pixfin a gender.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halbzeit und noch mehr! %@ ist mit dir so weit gekommen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halfway and then some! %@ has come so far with you."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halfway and then some! %@ has come so far with you."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halfway and then some! %@ has come so far with you."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halfway and then some! %@ has come so far with you."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halfway and then some! %@ has come so far with you."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Pasamos la mitad! %@ ha llegado muy lejos contigo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La moitié, et même plus ! %@ a fait tant de chemin avec toi."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La moitié, et même plus! %@ a fait tant de chemin avec toi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metà superata! %@ ha fatto tanta strada con te."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "半分とちょっと！%@はきみと、ここまで来たね。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metade e mais um pouco! %@ já foi longe com você."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "过半还多一点！%@ 跟着你走了这么远。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "過半還多一點！%@ 跟著你走了這麼遠。"
+          }
+        }
+      }
+    },
+    "Diver.Line.Species.01 %@" : {
+      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader (as 'you'), naming their companion creature in the third person, or says 'we' for the diver and the companion together: warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. Said when the reader taps the diver: a playful line about the companion's species, naming it. %@ is the companion's species' display name, already translated (such as 'Goldfish' or 'Clownfish'), drawn in the accent colour; it stands alone as a label, with no article and no adjective that agrees with it, and nothing gives the reader or Pixfin a gender.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fanclub-Treffen: %@! Mitglieder bisher: ich."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ fan club meeting! Current members: me."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ fan club meeting! Current members: me."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ fan club meeting! Current members: me."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ fan club meeting! Current members: me."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ fan club meeting! Current members: me."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Reunión del club de fans: %@! Miembros: yo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réunion du fan-club : %@ ! Membres : moi."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réunion du fan-club : %@! Membres : moi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riunione del fan club: %@! Iscritti: io."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ファンクラブ、集会中！会員はひとりだけ。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reunião do fã-clube: %@! Membros: eu."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 粉丝俱乐部开会啦！成员：我。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 粉絲俱樂部開會啦！成員：我。"
+          }
+        }
+      }
+    },
+    "Diver.Line.Species.02 %@" : {
+      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader (as 'you'), naming their companion creature in the third person, or says 'we' for the diver and the companion together: warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. Said when the reader taps the diver: a playful line about the companion's species, naming it. %@ is the companion's species' display name, already translated (such as 'Goldfish' or 'Clownfish'), drawn in the accent colour; it stands alone as a label, with no article and no adjective that agrees with it, and nothing gives the reader or Pixfin a gender.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die beste Art weit und breit? Ganz klar: %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Best species around? Easy: %@."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Best species around? Easy: %@."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Best species around? Easy: %@."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Best species around? Easy: %@."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Best species around? Easy: %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿La mejor especie? Fácil: %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La meilleure espèce du coin ? Facile : %@."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La meilleure espèce du coin? Facile : %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La specie migliore? Facile: %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "いちばんの生きものは？そんなの決まってる、%@！"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A melhor espécie? Fácil: %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最棒的物种？那还用说：%@！"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最棒的物種？那還用說：%@！"
+          }
+        }
+      }
+    },
+    "Diver.Line.Species.03 %@" : {
+      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader (as 'you'), naming their companion creature in the third person, or says 'we' for the diver and the companion together: warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. Said when the reader taps the diver: a playful line about the companion's species, naming it. %@ is the companion's species' display name, already translated (such as 'Goldfish' or 'Clownfish'), drawn in the accent colour; it stands alone as a label, with no article and no adjective that agrees with it, and nothing gives the reader or Pixfin a gender.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wusstest du? Keiner mag eine Art so sehr wie ich: %@!"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fun fact: I’m the world’s biggest fan of one species. %@!"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fun fact: I’m the world’s biggest fan of one species. %@!"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fun fact: I’m the world’s biggest fan of one species. %@!"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fun fact: I’m the world’s biggest fan of one species. %@!"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fun fact: I’m the world’s biggest fan of one species. %@!"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dato curioso: nadie quiere tanto a una especie como yo. ¡%@!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu savais ? Personne n’aime une espèce autant que moi : %@ !"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu savais? Personne n’aime une espèce autant que moi : %@!"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Curiosità: nessuno ama una specie quanto me. %@!"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "豆知識：世界一好きな生きものがいるんだ。それは%@！"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Curiosidade: ninguém ama uma espécie tanto quanto eu. %@!"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "冷知识：我是某个物种的头号粉丝。就是 %@！"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "冷知識：我是某個物種的頭號粉絲。就是 %@！"
+          }
+        }
+      }
+    },
+    "Diver.Line.Species.04 %@" : {
+      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader (as 'you'), naming their companion creature in the third person, or says 'we' for the diver and the companion together: warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. Said when the reader taps the diver: a playful line about the companion's species, naming it. %@ is the companion's species' display name, already translated (such as 'Goldfish' or 'Clownfish'), drawn in the accent colour; it stands alone as a label, with no article and no adjective that agrees with it, and nothing gives the reader or Pixfin a gender.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arten-Check: %@. Immer noch die beste, die ich kenne."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Species check: %@. Still the best one I know."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Species check: %@. Still the best one I know."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Species check: %@. Still the best one I know."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Species check: %@. Still the best one I know."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Species check: %@. Still the best one I know."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Control de especie: %@. Sigue siendo la mejor que conozco."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérification de l’espèce : %@. Toujours la meilleure que je connaisse."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérification de l’espèce : %@. Toujours la meilleure que je connaisse."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controllo specie: %@. Sempre la migliore che io conosca."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "生きものチェック：%@。やっぱりいちばん！"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checagem de espécie: %@. Ainda a melhor que conheço."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "物种检查：%@。还是我心中的第一名。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "物種檢查：%@。還是我心中的第一名。"
           }
         }
       }

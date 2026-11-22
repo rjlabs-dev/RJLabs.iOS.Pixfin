@@ -265,6 +265,16 @@ extension TankFeature.State {
         return false
     }
 
+    /// Where the steps bar is drawn, for the buddy's lines about it: read off the drawn bar, not
+    /// the live count, so a line never gets ahead of what the reader sees. Only on a running
+    /// tank; a completed one has its own lines.
+    var diverBarProgress: DiverLineContext.BarProgress? {
+        guard phase == .active, let tank = currentTank else { return nil }
+        let budget = ProgressionBudgets.stepsBudget(forTankOrdinal: tank.tankOrdinal)
+        guard budget > 0 else { return nil }
+        return DiverLineContext.BarProgress(fraction: displayedStepDelta / Double(budget))
+    }
+
     /// Whether the tank has nothing else going on for the buddy to speak over: no travel, no
     /// reaction and no stage-up, on the visit's conditions.
     var isDiverQuietMoment: Bool {
@@ -929,6 +939,12 @@ extension TankFeature {
         let walk = state.dailyWalk.flatMap { $0.day == today ? $0 : nil }
         let days = state.completedRecord?.daysToComplete
             ?? TankDayCounter.dayNumber(startedAt: tank.startedAt, now: tank.completedAt ?? now)
+        let species = tank.companionSpecies
+        let speciesName = String(localized: LocalizedStringResource(
+            String.LocalizationValue(species.displayNameKey),
+            locale: locale,
+            bundle: .atURL(Bundle.sharedUI.bundleURL)
+        ))
         return DiverLineContext(
             name: tank.companionName,
             stageName: stageName,
@@ -939,12 +955,20 @@ extension TankFeature {
                 $0.milestone == .nextStage && $0.daysFromToday == 0
             } ?? false,
             stepsToday: walk?.steps,
-            daysTogether: days
+            daysTogether: days,
+            habitat: species.theme,
+            // A missing catalog entry resolves to its key, which is never said.
+            speciesName: speciesName == species.displayNameKey ? nil : speciesName,
+            barProgress: state.diverBarProgress
         )
     }
 
-    /// The weather the buddy has lines for, from the sky the tank draws. No wind: the forecast
-    /// carries none.
+    /// Where a fresh breeze starts on the Beaufort scale: wind a walker leans into.
+    static let diverWindyKilometresPerHour = 29.0
+
+    /// The weather the buddy has lines for, from the sky the tank draws. Wind comes after rain
+    /// and snow, which are what the sky shows, and before the rest: a fresh breeze (Beaufort 5)
+    /// or more is what a walker feels first.
     static func diverWeather(_ forecast: TankForecast?, at now: Date) -> DiverLineContext.Weather? {
         guard let forecast else { return nil }
         switch forecast.condition {
@@ -952,6 +976,16 @@ extension TankFeature {
             return .rain
         case .snow:
             return .snow
+        case .cloudy, .fog, .clear, .partlyCloudy:
+            break
+        }
+        if let wind = forecast.windSpeed,
+           wind.converted(to: .kilometersPerHour).value >= diverWindyKilometresPerHour {
+            return .wind
+        }
+        switch forecast.condition {
+        case .rain, .thunderstorm, .snow:
+            return nil
         case .cloudy, .fog:
             return .cloudy
         case .clear, .partlyCloudy:

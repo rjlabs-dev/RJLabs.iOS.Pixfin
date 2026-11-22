@@ -9,6 +9,9 @@ public struct TankForecast: Equatable, Sendable {
     public var previewDate: Date?
     public var condition: SkyCondition
     public var temperature: Measurement<UnitTemperature>
+    /// The sustained wind now, where the source supplies one (WeatherKit does; the widget's
+    /// still and the previews have none).
+    public var windSpeed: Measurement<UnitSpeed>?
     public var sunrise: Date?
     public var sunset: Date?
     public var isDaylight: Bool
@@ -46,12 +49,14 @@ public struct TankForecast: Equatable, Sendable {
     }
 
     public init(fetchedAt: Date, previewDate: Date? = nil, condition: SkyCondition,
-                temperature: Measurement<UnitTemperature>, sunrise: Date?, sunset: Date?,
+                temperature: Measurement<UnitTemperature>, windSpeed: Measurement<UnitSpeed>? = nil,
+                sunrise: Date?, sunset: Date?,
                 isDaylight: Bool, hours: [Hour], attribution: Attribution) {
         self.fetchedAt = fetchedAt
         self.previewDate = previewDate
         self.condition = condition
         self.temperature = temperature
+        self.windSpeed = windSpeed
         self.sunrise = sunrise
         self.sunset = sunset
         self.isDaylight = isDaylight

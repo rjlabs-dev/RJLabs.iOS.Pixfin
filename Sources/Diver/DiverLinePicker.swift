@@ -28,11 +28,11 @@ public struct DiverPick: Equatable, Sendable {
 /// same moment, context, history, day and seed always give the same line.
 ///
 /// - The hello tells the story one part per hello, in order, then draws from the greetings;
-///   every third hello after the story is a weather or time-of-day reaction where the context
-///   has one.
+///   every third hello after the story is a reaction where the context has one: the weather,
+///   the time of day, the companion's home or how far the bar has come.
 /// - The goal, stage and completion moments draw from their own pools and are never capped.
-/// - Taps and calls draw a mix of jokes, weather and time-of-day reactions, and a tease while
-///   the next stage is close. After `dailyCap` of them in a day comes an out-of-lines line, and
+/// - Taps and calls draw a mix of jokes, the reactions, lines about the companion's species,
+///   and a tease while the next stage is close. After `dailyCap` of them in a day comes an out-of-lines line, and
 ///   further taps and calls repeat the day's earlier lines.
 /// - A pool's lines come back only once all of them have been used, and a new round never
 ///   opens with the line the last one closed on.
@@ -123,20 +123,26 @@ public enum DiverLinePicker {
 
     // MARK: Pools
 
-    /// The reactions `context` has lines for: its weather and its part of the day.
+    /// The reactions `context` has lines for: its weather, its part of the day, the
+    /// companion's home and how far the bar has come.
     private static func reactionPools(in context: DiverLineContext) -> [DiverLineEntry.Pool] {
         var pools: [DiverLineEntry.Pool] = []
         if let weather = context.weather { pools.append(.weather(weather)) }
         if let timeOfDay = context.timeOfDay { pools.append(.timeOfDay(timeOfDay)) }
+        if let habitat = context.habitat { pools.append(.habitat(habitat)) }
+        if let progress = context.barProgress { pools.append(.progress(progress)) }
         return pools
     }
 
     /// The pools a tap or call chooses among, weighted by repetition: mostly jokes, then the
-    /// reactions, and a tease while the next stage is close.
+    /// reactions and the species, and a tease while the next stage is close.
     private static func tapPools(in context: DiverLineContext) -> [DiverLineEntry.Pool] {
         var pools: [DiverLineEntry.Pool] = Array(repeating: .joke, count: 5)
         if let weather = context.weather { pools += Array(repeating: .weather(weather), count: 2) }
         if let timeOfDay = context.timeOfDay { pools.append(.timeOfDay(timeOfDay)) }
+        if let habitat = context.habitat { pools.append(.habitat(habitat)) }
+        if let species = context.speciesName, !species.isEmpty { pools.append(.species) }
+        if let progress = context.barProgress { pools.append(.progress(progress)) }
         if context.stageUpIsClose { pools += Array(repeating: .tease, count: 2) }
         return pools
     }

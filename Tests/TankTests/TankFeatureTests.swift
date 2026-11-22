@@ -6589,12 +6589,37 @@ extension TankFeatureTests {
         #expect(Self.makeStore(currentTank: Self.activeTank()).state.showsDiver)
     }
 
+    /// The bar lines' context, from the bar as it is drawn on a running tank (a first tank's
+    /// budget is 40,000 steps), and none on a completed one.
+    @Test("the buddy's place on the bar follows the drawn bar, on a running tank only")
+    func diverBarProgressFollowsTheDrawnBar() {
+        func place(drawn: Double, tank: Tank = Self.activeTank()) -> DiverLineContext.BarProgress? {
+            let store = Self.makeStore(currentTank: tank, configureState: { $0.displayedStepDelta = drawn })
+            return store.state.diverBarProgress
+        }
+        #expect(place(drawn: 0) == .justStarted)
+        #expect(place(drawn: 3_999) == .justStarted)
+        #expect(place(drawn: 4_000) == nil)
+        #expect(place(drawn: 20_000) == .pastHalfway)
+        #expect(place(drawn: 32_000) == .nearlyDone)
+        #expect(place(drawn: 32_000, tank: Self.activeTank(ordinal: 3)) == .pastHalfway, "a third tank walks 60,000")
+        #expect(place(drawn: 40_000, tank: Self.activeTank(completedAt: Self.fixedNow)) == nil)
+    }
+
     /// The weather lines' context, from the sky the tank draws.
-    @Test("the buddy's weather follows the sky: rain, snow, cloud, night, heat, cold and sun")
+    @Test("the buddy's weather follows the sky: rain, snow, wind, cloud, night, heat, cold and sun")
     func diverWeatherFollowsTheSky() {
-        func sky(_ condition: SkyCondition, _ daylight: TankForecast.Daylight = .day, celsius: Double? = nil) -> TankForecast {
+        func sky(
+            _ condition: SkyCondition,
+            _ daylight: TankForecast.Daylight = .day,
+            celsius: Double? = nil,
+            windKilometresPerHour: Double? = nil
+        ) -> TankForecast {
             var forecast = MockWeatherService.forecast(condition: condition, daylight: daylight, now: Self.fixedNow)
             if let celsius { forecast.temperature = Measurement(value: celsius, unit: .celsius) }
+            if let windKilometresPerHour {
+                forecast.windSpeed = Measurement(value: windKilometresPerHour, unit: .kilometersPerHour)
+            }
             return forecast
         }
         #expect(TankFeature.diverWeather(nil, at: Self.fixedNow) == nil)
@@ -6606,5 +6631,14 @@ extension TankFeatureTests {
         #expect(TankFeature.diverWeather(sky(.clear, celsius: 31), at: Self.fixedNow) == .hot)
         #expect(TankFeature.diverWeather(sky(.partlyCloudy, celsius: 1), at: Self.fixedNow) == .cold)
         #expect(TankFeature.diverWeather(sky(.clear, celsius: 18), at: Self.fixedNow) == .sun)
+        // A fresh breeze or more is wind, over a clear, cloudy, hot or night sky, but rain and
+        // snow, which the sky shows, still come first.
+        #expect(TankFeature.diverWeather(sky(.clear, windKilometresPerHour: 29), at: Self.fixedNow) == .wind)
+        #expect(TankFeature.diverWeather(sky(.cloudy, windKilometresPerHour: 45), at: Self.fixedNow) == .wind)
+        #expect(TankFeature.diverWeather(sky(.clear, .night, windKilometresPerHour: 35), at: Self.fixedNow) == .wind)
+        #expect(TankFeature.diverWeather(sky(.clear, celsius: 31, windKilometresPerHour: 35), at: Self.fixedNow) == .wind)
+        #expect(TankFeature.diverWeather(sky(.clear, celsius: 18, windKilometresPerHour: 28.9), at: Self.fixedNow) == .sun)
+        #expect(TankFeature.diverWeather(sky(.rain, windKilometresPerHour: 60), at: Self.fixedNow) == .rain)
+        #expect(TankFeature.diverWeather(sky(.snow, windKilometresPerHour: 60), at: Self.fixedNow) == .snow)
     }
 }

@@ -210,6 +210,62 @@ struct DiverLinePickerTests {
         #expect(drawn.contains(where: teases.contains))
     }
 
+    @Test("taps talk about the companion's own home, its species and the bar, as far as the context has them", arguments: SpeciesTheme.allCases)
+    func tapsMatchTheTank(habitat: SpeciesTheme) {
+        var run = Run()
+        let context = DiverLineContext(name: "Pip", habitat: habitat, speciesName: "Anglerfish", barProgress: .pastHalfway)
+        let home = Self.keys(in: .habitat(habitat))
+        let species = Self.keys(in: .species)
+        let progress = Self.keys(in: .progress(.pastHalfway))
+        let allowed = Self.keys(in: .joke).union(home).union(species).union(progress)
+        let drawn = (0..<120).map { run.pick(.tapped, context, on: Self.day($0 / DiverLinePicker.dailyCap)) }
+        for key in drawn {
+            #expect(allowed.contains(key), "\(key)")
+        }
+        #expect(drawn.contains(where: home.contains), "the home")
+        #expect(drawn.contains(where: species.contains), "the species")
+        #expect(drawn.contains(where: progress.contains), "the bar")
+    }
+
+    @Test("a species line is never drawn without the species' name")
+    func speciesNeedsItsName() {
+        var run = Run()
+        let context = DiverLineContext(name: "Pip", habitat: .freshwater, speciesName: "")
+        let species = Self.keys(in: .species)
+        for index in 0..<80 {
+            #expect(!species.contains(run.pick(.tapped, context, on: Self.day(index / DiverLinePicker.dailyCap))))
+        }
+    }
+
+    @Test("every third hello after the story can be about the companion's home or the bar")
+    func helloReactsToTheTank() {
+        var run = Run(history: DiverLineHistory(storyPartsTold: 14))
+        let context = DiverLineContext(name: "Pip", habitat: .satoyama, barProgress: .nearlyDone)
+        let reactions = Self.keys(in: .habitat(.satoyama)).union(Self.keys(in: .progress(.nearlyDone)))
+        for index in 0..<12 {
+            let key = run.pick(.hello, context, on: Self.day(index))
+            if index % 3 == 2 {
+                #expect(reactions.contains(key), "hello \(index): \(key)")
+            } else {
+                #expect(Self.keys(in: .greeting).contains(key), "hello \(index): \(key)")
+            }
+        }
+    }
+
+    @Test("the bar's places follow its fill: the start, past half and the last fifth, nothing between or at full")
+    func barProgressPlaces() {
+        #expect(DiverLineContext.BarProgress(fraction: 0) == .justStarted)
+        #expect(DiverLineContext.BarProgress(fraction: 0.09) == .justStarted)
+        #expect(DiverLineContext.BarProgress(fraction: 0.1) == nil)
+        #expect(DiverLineContext.BarProgress(fraction: 0.49) == nil)
+        #expect(DiverLineContext.BarProgress(fraction: 0.5) == .pastHalfway)
+        #expect(DiverLineContext.BarProgress(fraction: 0.79) == .pastHalfway)
+        #expect(DiverLineContext.BarProgress(fraction: 0.8) == .nearlyDone)
+        #expect(DiverLineContext.BarProgress(fraction: 0.99) == .nearlyDone)
+        #expect(DiverLineContext.BarProgress(fraction: 1) == nil)
+        #expect(DiverLineContext.BarProgress(fraction: -0.1) == nil)
+    }
+
     @Test("the same history and seed give the same line")
     func deterministic() {
         let context = DiverLineContext(name: "Pip", weather: .sun, timeOfDay: .lunchtime, stageUpIsClose: true)

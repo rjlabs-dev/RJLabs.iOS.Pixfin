@@ -30,6 +30,7 @@ public struct WeatherServiceImpl: WeatherService {
             fetchedAt: now,
             condition: WeatherConditionMapper.sky(current.condition),
             temperature: current.temperature,
+            windSpeed: current.wind.speed,
             sunrise: today?.sun.sunrise,
             sunset: today?.sun.sunset,
             isDaylight: current.isDaylight,

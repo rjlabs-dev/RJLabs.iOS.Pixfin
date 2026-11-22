@@ -1,4 +1,5 @@
 import Foundation
+import Models
 import SharedUI
 import SwiftUI
 import Testing
@@ -19,11 +20,14 @@ struct DiverLinePoolTests {
             stageName: "Juvenile",
             stageUpIsClose: true,
             stepsToday: 12_345,
-            daysTogether: 14
+            daysTogether: 14,
+            speciesName: "Goldfish"
         )
         switch entry.pool {
         case let .weather(weather): context.weather = weather
         case let .timeOfDay(timeOfDay): context.timeOfDay = timeOfDay
+        case let .habitat(habitat): context.habitat = habitat
+        case let .progress(progress): context.barProgress = progress
         default: break
         }
         return context
@@ -53,6 +57,13 @@ struct DiverLinePoolTests {
         #expect(count(.joke) == 30)
         #expect(count(.tease) == 6)
         #expect(count(.outOfLines) == 3)
+        #expect(count(.species) == 4)
+        for habitat in SpeciesTheme.allCases {
+            #expect(count(.habitat(habitat)) == 2, "\(habitat)")
+        }
+        for progress in DiverLineContext.BarProgress.allCases {
+            #expect(count(.progress(progress)) == 3, "\(progress)")
+        }
         for weather in DiverLineContext.Weather.allCases {
             #expect(count(.weather(weather)) > 0, "\(weather)")
         }
@@ -104,6 +115,7 @@ struct DiverLinePoolTests {
         case .stage: "Juvenile"
         case .steps: 12_345.formatted(.number.locale(Self.english))
         case .days: "14"
+        case .species: "Goldfish"
         }
         #expect(accented == expected, "\(entry.key)")
         #expect(RevealedWords(text).heroes.count == (entry.hero == .none ? 0 : 1), "\(entry.key)")
