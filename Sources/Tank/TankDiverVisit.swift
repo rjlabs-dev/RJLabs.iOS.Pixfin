@@ -986,6 +986,8 @@ struct TankDiverVisitAnchor: View {
                         // Into the chrome's side margin: the canvas's empty trailing side
                         // reaches past the panel's edge, so the diver stands nearer the screen's.
                         .padding(.trailing, -TankDiverVisitView.edgeOverhang)
+                        // The line's key words take a colour that stands out on this water.
+                        .sceneOverlayWater(journeyID: store.currentTank?.journeyID ?? "")
                         .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -1057,17 +1059,18 @@ struct TankDiverVisitView: View {
     /// across the whole panel.
     static let maximumWidth: CGFloat = 520
 
-    /// The diver's canvas width for the room the buddy has: a little over half of it, at most
-    /// 290 pt, a step up from the onboarding diver page's (46%, at most 260 pt), so the buddy
-    /// standing on the tank reads at least as big as the one the tour introduced.
+    /// The diver's canvas width for the room the buddy has: 58% of it, at most 320 pt, well up
+    /// from the onboarding diver page's (46%, at most 260 pt), so the buddy standing on the tank
+    /// reads bigger than the one the tour introduced.
     static func diverWidth(forAvailableWidth width: CGFloat) -> CGFloat {
-        min(290, min(width, maximumWidth) * 0.52)
+        min(320, min(width, maximumWidth) * 0.58)
     }
 
-    /// How far the diver's canvas reaches past the edge's trailing end into the chrome's 20 pt
-    /// side margin. Only the canvas's empty trailing side (kept for the arms) goes there, so the
-    /// body stands nearer the screen's edge and never touches it.
-    static let edgeOverhang: CGFloat = 16
+    /// How far the diver's canvas reaches past the edge's trailing end: through the chrome's
+    /// 20 pt side margin and a little past the screen's edge. Only the canvas's empty trailing
+    /// side (kept for the arms, about a fifth of it) goes there, so the body stands close to the
+    /// screen's edge and never touches it.
+    static let edgeOverhang: CGFloat = 36
 
     /// The least room between the line (or the offer's buttons) and the creature above it or the
     /// edge below it.

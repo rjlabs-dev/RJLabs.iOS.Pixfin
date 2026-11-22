@@ -212,6 +212,10 @@ private struct SceneOverlayBrightInLightKey: EnvironmentKey {
     static let defaultValue = false
 }
 
+private struct SceneOverlayWaterIsWarmKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
 public extension EnvironmentValues {
     /// Whether the scene behind over-water chrome is **bright in Light mode**
     /// (its gradient is near-white at the top in Light appearance). When it is,
@@ -223,6 +227,26 @@ public extension EnvironmentValues {
     var sceneOverlayBackdropIsBrightInLight: Bool {
         get { self[SceneOverlayBrightInLightKey.self] }
         set { self[SceneOverlayBrightInLightKey.self] = newValue }
+    }
+
+    /// Whether the water behind this subtree is warm (sand, gold, autumn, leaf green) rather
+    /// than blue, purple or rose: `SceneOverlay.isWarmWater(journeyID:)`. Set with
+    /// `sceneOverlayWater(journeyID:)`; `false` by default, the blue water most scenes are.
+    var sceneOverlayWaterIsWarm: Bool {
+        get { self[SceneOverlayWaterIsWarmKey.self] }
+        set { self[SceneOverlayWaterIsWarmKey.self] = newValue }
+    }
+
+    /// Whether over-water words are drawn white here - the opposite of the adaptive dark ink
+    /// `sceneOverlayForegroundStyle` picks over the opaque fallback or a bright scene in Light
+    /// mode. Read-only: for a view that has to colour one run of a `Text` to suit the ink
+    /// around it (the diving buddy's key words).
+    var sceneOverlayUsesWhiteInk: Bool {
+        !SceneOverlay.usesAdaptiveInk(
+            liveGlass: pixfinGlassEnabled && !accessibilityReduceTransparency,
+            colorScheme: colorScheme,
+            backdropIsBrightInLight: sceneOverlayBackdropIsBrightInLight
+        )
     }
 }
 
@@ -264,6 +288,28 @@ public enum SceneOverlay {
 
     public static func isBrightInLightMode(journeyID: String) -> Bool {
         brightInLightJourneyIDs.contains(journeyID)
+    }
+
+    /// The journeys whose water is WARM - sand, gold, autumn orange, leaf green - rather than
+    /// blue, purple or rose. Measured off the stops at the line's depth in Light appearance:
+    /// Golden Shallows (hue ~45), Maple Fall (~30 easing to red), Snow Viewing (~45, a warm
+    /// grey), Dragon Gate (~95 ramping toward gold), Sunset Reef (the reef stops pushed 18-38
+    /// degrees into a golden band), and Amazon's Flooded Forest and River Storm (~125). A
+    /// colour picked out on the water has to differ from it in hue as well as brightness, so a
+    /// yellow that stands out on blue water vanishes on these, and the buddy's key words keep the
+    /// app's blue accent here instead.
+    static let warmWaterJourneyIDs: Set<String> = [
+        "golden-shallows",
+        "maple-fall",
+        "snow-viewing",
+        "dragon-gate",
+        "sunset-reef",
+        "flooded-forest",
+        "river-storm",
+    ]
+
+    public static func isWarmWater(journeyID: String) -> Bool {
+        warmWaterJourneyIDs.contains(journeyID)
     }
 
     /// Whether over-water words take the system's adaptive `.primary` / `.secondary` rather than
@@ -337,6 +383,18 @@ private struct SceneOverlayForegroundModifier: ViewModifier {
         case (false, false): content.foregroundStyle(.white)
         case (false, true):  content.foregroundStyle(.white.opacity(0.75))
         }
+    }
+}
+
+private struct SceneOverlayLegibilityShadowModifier: ViewModifier {
+    @Environment(\.sceneOverlayUsesWhiteInk) private var underWhite
+
+    func body(content: Content) -> some View {
+        // The same ink rule as `SceneOverlayForegroundModifier`, so the shadow is under
+        // white words only. Opacities rather than a branch, so the view keeps one identity.
+        content
+            .shadow(color: .black.opacity(underWhite ? 0.35 : 0), radius: 1.5, y: 1)
+            .shadow(color: .black.opacity(underWhite ? 0.3 : 0), radius: 10)
     }
 }
 
@@ -415,6 +473,14 @@ public extension View {
     /// journey id). Same effect as `sceneOverlayBackdrop(journeyID:)`: `true`
     /// makes descendant `sceneOverlayForegroundStyle` / `sceneOverlayNavigationBarStyle`
     /// render **dark** text in Light mode and **white** in Dark mode.
+    /// Declares the hue of the water behind this subtree, by journey id, for the colour a
+    /// word picked out on it takes (`sceneOverlayWaterIsWarm`). Separate from
+    /// `sceneOverlayBackdrop(journeyID:)` because the tank deliberately keeps its chrome white
+    /// on every journey while still needing this.
+    func sceneOverlayWater(journeyID: String) -> some View {
+        environment(\.sceneOverlayWaterIsWarm, SceneOverlay.isWarmWater(journeyID: journeyID))
+    }
+
     func sceneOverlayBackdrop(brightInLightMode: Bool) -> some View {
         environment(\.sceneOverlayBackdropIsBrightInLight, brightInLightMode)
     }
@@ -454,5 +520,16 @@ public extension View {
     /// which is light. Pass `secondary: true` for caption-weight text.
     func sceneOverlayForegroundStyle(secondary: Bool = false) -> some View {
         modifier(SceneOverlayForegroundModifier(secondary: secondary))
+    }
+
+    /// A soft dark shadow under white words drawn straight on the water, with no glass panel
+    /// behind them (the diving buddy's line). The water is pale at mid-depth on the light
+    /// journeys, and a light ray or a bubble drifting behind makes it paler still, so bare white
+    /// can fall to about 2:1 there. A tight shadow edges each letter and a wide one darkens the
+    /// water just around the words, so the white reads on every journey and at every depth
+    /// without a panel. Only under white ink: where `sceneOverlayForegroundStyle` picks the
+    /// adaptive dark ink (the opaque fallback, a bright scene in Light mode) it draws nothing.
+    func sceneOverlayLegibilityShadow() -> some View {
+        modifier(SceneOverlayLegibilityShadowModifier())
     }
 }

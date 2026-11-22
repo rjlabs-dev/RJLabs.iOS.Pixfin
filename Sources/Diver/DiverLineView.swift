@@ -5,7 +5,8 @@ import SwiftUI
 // MARK: - The line
 
 /// The diver's line, revealed a word at a time with the shared word reveal (`WordRevealRenderer`)
-/// in the paywall reel's style: heavy, in the over-water scene's foreground style, its hero word
+/// in the paywall reel's style: heavy, in the over-water scene's foreground style over a soft
+/// legibility shadow (`sceneOverlayLegibilityShadow`, never under blue key words), its hero word
 /// in the accent arriving larger and settling. It wraps rather than shrinks, and stops growing at
 /// the first accessibility text size, past which a line beside the diver would not fit.
 ///
@@ -20,6 +21,8 @@ public struct DiverLineView: View {
 
     @Environment(\.locale) private var locale
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.sceneOverlayUsesWhiteInk) private var whiteInk
+    @Environment(\.sceneOverlayWaterIsWarm) private var warmWater
     /// How many of the line's words have come in, animated from nothing to the line's end.
     @State private var revealed = 0.0
 
@@ -37,25 +40,91 @@ public struct DiverLineView: View {
 
     public var body: some View {
         let text = line.text(locale: locale)
+        // Hero words are read off the accent, so before the key words are recoloured.
         let words = RevealedWords(text)
         let animates = reveals && !reduceMotion
+        let keyColour = Self.keyWordColour(onWarmWater: warmWater)
+        let shown = whiteInk ? Self.keyWords(of: text, in: keyColour) : text
+        let renderer = WordRevealRenderer(
+            revealed: animates ? revealed : WordRevealRenderer.whole,
+            words: words
+        )
+        // The legibility shadow is for white words. Under the blue accent (the warm journeys'
+        // key words) it smudges the letters, so there the line is drawn in two exactly
+        // overlapping layers: the shadowed one with the key words clear, and above it the key
+        // words alone, unshadowed. Each glyph is drawn once, and the reveal runs the same in both.
+        ZStack(alignment: .topLeading) {
+            if whiteInk && keyColour == Color.accentColor {
+                styled(Self.keyWords(of: shown, in: .clear, matching: keyColour), renderer: renderer)
+                    .sceneOverlayLegibilityShadow()
+                styled(Self.onlyKeyWords(of: shown, in: keyColour), renderer: renderer)
+            } else {
+                // Drawn straight on the water with no panel, so white alone washes out over the
+                // light journeys' pale mid-water.
+                styled(shown, renderer: renderer)
+                    .sceneOverlayLegibilityShadow()
+            }
+        }
+        .multilineTextAlignment(.leading)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("Pixfin says: \(String(text.characters))", bundle: .module))
+        .task(id: Reveal(text: text, animates: animates)) {
+            await reveal(words, animates: animates)
+        }
+    }
+
+    /// The line's text as it is drawn: wrapped, revealed, heavy, in the over-water ink.
+    private func styled(_ text: AttributedString, renderer: WordRevealRenderer) -> some View {
         Text(text)
             // Wrapped rather than shrunk, so every line is drawn at one size.
             .fixedSize(horizontal: false, vertical: true)
-            .textRenderer(WordRevealRenderer(
-                revealed: animates ? revealed : WordRevealRenderer.whole,
-                words: words
-            ))
+            .textRenderer(renderer)
             .font(.title2.weight(.heavy))
             .sceneOverlayForegroundStyle()
-            .multilineTextAlignment(.leading)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text("Pixfin says: \(String(text.characters))", bundle: .module))
-            .task(id: Reveal(text: text, animates: animates)) {
-                await reveal(words, animates: animates)
-            }
+    }
+
+    /// The colour the line's key words (the accent runs: the companion's name, the stage, the
+    /// words a line marks) take under white ink straight on the water.
+    ///
+    /// Not the app's blue accent: it is a mid-tone like the water, so it read at about the
+    /// water's own brightness, and the legibility shadow under it blurred the letters into a
+    /// dark smudge rather than edging them. A light colour keeps the crisp edge white has over
+    /// that shadow. It must also differ from the water in HUE, so it follows the water: yellow,
+    /// Pixfin's own suit (the system yellow), on blue, purple and rose water, and the app's own
+    /// blue accent on the warm journeys' sand, gold, autumn and green, where yellow vanishes and
+    /// the blue is both darker than the water and opposite it in hue. (A pale sky blue was tried
+    /// there first and read washed out.) Under the adaptive dark ink (a light panel or a bright
+    /// scene in Light mode) the accent stays too: there it is the colour that reads.
+    static func keyWordColour(onWarmWater: Bool) -> Color {
+        onWarmWater ? Color.accentColor : Color.yellow
+    }
+
+    /// `text` with every run in `matching` (the accent by default) in `colour`, and nothing else
+    /// changed.
+    static func keyWords(
+        of text: AttributedString,
+        in colour: Color,
+        matching key: Color = Color.accentColor
+    ) -> AttributedString {
+        var recoloured = text
+        for (color, range) in text.runs[AttributeScopes.SwiftUIAttributes.ForegroundColorAttribute.self]
+        where color == key {
+            recoloured[range].swiftUI.foregroundColor = colour
+        }
+        return recoloured
+    }
+
+    /// `text` with only its `key`-coloured runs showing: every other run clear, so it lays out
+    /// exactly as the whole line does and draws nothing but the key words.
+    static func onlyKeyWords(of text: AttributedString, in key: Color) -> AttributedString {
+        var keyOnly = text
+        for (color, range) in text.runs[AttributeScopes.SwiftUIAttributes.ForegroundColorAttribute.self]
+        where color != key {
+            keyOnly[range].swiftUI.foregroundColor = Color.clear
+        }
+        return keyOnly
     }
 
     /// What starts the reveal over: a new line, or the reveal turning on or off.

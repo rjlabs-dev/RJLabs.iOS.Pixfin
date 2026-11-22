@@ -3943,8 +3943,8 @@ struct ActiveTankScreenContent<Scene: View>: View {
             .accessibilityIdentifier(AccessibilityID.Tank.root)
         }
         .modifier(CanvasFill(fixedHeight: minContentHeight))
-        // The buddy starting to talk, or its line starting to go, moves the creature, and so
-        // does a new size while it is up at the top.
+        // The buddy starting to talk, or its visit ending (the line faded out), moves the
+        // creature, and so does a new size while it is up at the top.
         .onChange(of: store.diverVisit?.phase) { _, _ in pushCreatureBand() }
         .onChange(of: store.simulation.creatureDisplayHeight) { _, _ in pushCreatureBand() }
     }
@@ -3973,7 +3973,10 @@ struct ActiveTankScreenContent<Scene: View>: View {
     /// **While the diving buddy talks, the creature rises to the top of the water**: the
     /// band shrinks to the creature's own height and a little swim room, just under the top
     /// of the water, and the creature glides there (the scene eases its rest point), then
-    /// back once the line starts to go. The line then centres itself in the water left
+    /// back only once the line has faded out entirely - the visit ending, not its line starting
+    /// to go. Released at the start of the fade, the creature swam down while the words were
+    /// still on screen, and the fading line, which follows it, slid down with it. The line then
+    /// centres itself in the water left
     /// between the creature and the panel (`creatureRestingBottomY`), which follows the
     /// creature but never moves it, so the two cannot chase each other. Without a measured
     /// creature (or with too little water) the band stays the whole water.
@@ -3982,7 +3985,7 @@ struct ActiveTankScreenContent<Scene: View>: View {
         var top = topChromeBottomY + 12
         var bottom = barsTopY - 12
         let height = store.simulation.creatureDisplayHeight
-        if let visit = store.diverVisit, visit.phase != .leaving, height > 0 {
+        if store.diverVisit != nil, height > 0 {
             top = topChromeBottomY + Self.talkingCreatureTopInset
             bottom = min(bottom, top + height + Self.talkingCreatureSwimRoom)
         }
