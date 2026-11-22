@@ -142,7 +142,7 @@ when there is no tank), **Progress**, **Gallery**, **Settings**.
   skips ahead), a reveal line whenever the tank comes back into view with the app open (tab switch, sheet closed;
   `revealed`), goal met (high five on the loop),
   stage-up (one visit per run), completed (stays), a once-ever tap tip ending the first hello
-  ("Psst! Tap me any time…", `diverTapTipSaid`), the tour's sound offer in place of its next
+  ("Psst! Tap me any time…", `diverTapTipSaid`; a ghost finger taps the helmet once as it is read), the tour's sound offer in place of its next
   line after the tip (tap, reveal or after a hello; Turn on sound / Not now, then where Settings
   keeps the switch; asked once, `diverSoundOfferAnswered`), then in place the creature-tap demo
   (a line, then the diver swims to the creature, taps it, rides a pretend sheet up by its

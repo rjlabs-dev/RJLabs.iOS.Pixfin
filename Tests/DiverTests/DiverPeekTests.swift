@@ -29,4 +29,15 @@ struct DiverPeekTests {
         let fromTop = shown - helmet
         #expect(abs(fromTop - canvas * DiverGeometry.helmetCentreShare) < 0.001)
     }
+
+    @Test("the viewport the tap tip's finger taps is the helmet's centre the peek lays out by", arguments: [120.0, 200.0])
+    func viewportMatchesTheHelmet(width: Double) {
+        let canvasWidth = CGFloat(width)
+        let viewport = DiverReach.viewport(canvasWidth: canvasWidth)
+        let fromTop = DiverPeek.shownHeight(canvasWidth: canvasWidth)
+            - DiverPeek.helmetHeightAboveEdge(canvasWidth: canvasWidth)
+        #expect(abs(viewport.centre.y - fromTop) < 0.001)
+        #expect(abs(viewport.centre.x - canvasWidth / 2) < canvasWidth * 0.01)
+        #expect(viewport.radius > .zero)
+    }
 }

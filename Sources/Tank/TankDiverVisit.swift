@@ -1065,6 +1065,8 @@ struct TankDiverVisitView: View {
     /// read before anything asks for an answer. Their room is kept from the start, so the line
     /// does not move when they arrive.
     @State private var buttonsShownFor: ButtonsReveal?
+    /// Counts the tap tip's ghost-finger taps played while this view is up: one per tip.
+    @State private var tapHints = 0
 
     private var buttonsReveal: ButtonsReveal { ButtonsReveal(visitID: visit?.id, line: visit?.line) }
     /// Keyed on the visit and its line, so a new offer never starts with the last one's buttons.
@@ -1169,6 +1171,23 @@ struct TankDiverVisitView: View {
                 }
                 .frame(width: diverWidth, height: shown, alignment: .top)
                 .clipped()
+                // The tap tip's ghost finger: one tap on the helmet, the diver squashing under it.
+                .keyframeAnimator(
+                    initialValue: TankDiverTapHint.Values(),
+                    trigger: tapHints
+                ) { [reduceMotion] content, hint in
+                    content
+                        .scaleEffect(
+                            x: 1 + TankDiverTapHint.squashWidth * (reduceMotion ? 0 : hint.squash),
+                            y: 1 - TankDiverTapHint.squashHeight * (reduceMotion ? 0 : hint.squash),
+                            anchor: .bottom
+                        )
+                        .overlay {
+                            TankDiverTapHint(values: hint, canvasWidth: diverWidth, reduceMotion: reduceMotion)
+                        }
+                } keyframes: { _ in
+                    TankDiverTapHint.keyframes()
+                }
                 .contentShape(Rectangle())
                 // Where the creature-tap demo takes the diver from and brings it back to.
                 .anchorPreference(key: DiverPerchAnchorKey.self, value: .bounds) { $0 }
@@ -1200,6 +1219,10 @@ struct TankDiverVisitView: View {
         // An offer's buttons wait for its line to come in whole.
         .task(id: buttonsReveal) {
             await revealButtons(animates: animates)
+        }
+        // The tap tip's line come in, the ghost finger shows the tap it talks about.
+        .task(id: tapHintCue) {
+            await cueTapHint(animates: animates)
         }
         // The goal's high five lands as the creature's loop-the-loop ends: the lamps flash.
         .task(id: visit?.moment) {
@@ -1233,6 +1256,27 @@ struct TankDiverVisitView: View {
         try? await Task.sleep(for: wait)
         guard !Task.isCancelled else { return }
         withAnimation(.easeOut(duration: 0.3)) { buttonsShownFor = reveal }
+    }
+
+    /// The visit saying the tap tip, which starts the ghost finger's wait; nil otherwise. The tip
+    /// is said once ever, so the finger taps once ever.
+    private var tapHintCue: Int? {
+        guard let visit, visit.line == .tapTip else { return nil }
+        return visit.id
+    }
+
+    /// Waits for the tap tip's line to come in whole (after the diver's arrival, as the line's
+    /// reveal starts over for it), and a beat to read it, then plays the ghost finger's tap. At
+    /// once and a beat where the line is drawn whole (Reduce Motion); never where nothing moves
+    /// (the snapshot suites). The tip's hold outlasts it (`TankDiverTapHintTests`).
+    private func cueTapHint(animates: Bool) async {
+        guard animates, let visit, visit.line == .tapTip else { return }
+        let lineIn: Duration = reduceMotion
+            ? .zero
+            : TankDiverTapHint.lineIn(RevealedWords(visit.line.text(locale: locale)))
+        try? await Task.sleep(for: lineIn + .seconds(TankDiverTapHint.lead))
+        guard !Task.isCancelled else { return }
+        tapHints += 1
     }
 
     /// The widget offer's answers, stacked full width in the line's column: the forward one first.

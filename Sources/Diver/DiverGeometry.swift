@@ -164,6 +164,12 @@ public enum DiverPeek {
 /// its armpits. Points are canvas-relative, from its top-left corner, without the idle bob.
 public enum DiverReach {
 
+    /// The helmet's viewport, where the face is: its centre and radius. The tap tip's ghost
+    /// finger taps it.
+    public static func viewport(canvasWidth: CGFloat) -> (centre: CGPoint, radius: CGFloat) {
+        DiverLayout(canvasWidth: canvasWidth).onBody(DiverGeometry.viewport)
+    }
+
     /// How far down the canvas the shoulder sockets' centres sit: the armpit line.
     public static func socketY(canvasWidth: CGFloat) -> CGFloat {
         DiverLayout(canvasWidth: canvasWidth).onBody(DiverGeometry.rightSocket).centre.y
