@@ -76,7 +76,7 @@ Instagram, creator seeding, ASO); no paid ads.
   catch-up and its owed stage-ups (`pendingStageAdvances`). A tank started off screen
   snaps (`displayedTankID`). Nothing waits on a background effect.
 - **Completion** (Features §3.7.1): archival waits for the travel to reach full and the
-  last stage-up; in-scene bloom (no push); `tank_archived_to_gallery` is the canonical
+  last stage-up, off screen too (held for the return's fill); in-scene bloom (no push); `tank_archived_to_gallery` is the canonical
   completion event (build funnels on it, not `progression_tank_completed`); completed
   screen keeps the live scene with stats grid, a Share circle beside "Start a new tank"; no
   auto-advance. A full bar found at launch is reconciled (`tankCompletedOnLaunch`).

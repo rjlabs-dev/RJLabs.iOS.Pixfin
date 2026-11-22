@@ -1722,12 +1722,13 @@ struct TankFeatureTests {
         await store.finish()
     }
 
-    /// The celebration is only ever held for somebody watching the bar. A user who leaves
-    /// mid-climb has a complete tank whether or not they come back to see the bar arrive,
-    /// so the archive goes ahead the moment the travel halts - and its bloom waits for the
-    /// return instead.
-    @Test("a completion held for the bar goes ahead the moment nobody is watching")
-    func heldCompletionArchivesWhenTheTravelHalts() async {
+    /// A user who leaves mid-climb comes back to the rest of the climb, not to the
+    /// celebration: the completion stays held while nobody is watching, the return's
+    /// catch-up carries the bar the rest of the way to full and plays the last stage-up,
+    /// and only then is the tank archived. It used to archive the moment the travel halted,
+    /// so the return opened on the completed screen with the fill thrown away.
+    @Test("a completion held for the bar stays held while nobody is watching, and follows the return's fill")
+    func heldCompletionWaitsOutADeparture() async throws {
         let steps = Shared<Int>(value: 30_000)
         let clock = TestClock()
         let store = Self.makeStore(
@@ -1735,11 +1736,7 @@ struct TankFeatureTests {
             lifetimeStepsShared: steps,
             lifetimeTanksStarted: 2,  // not the first tank → no review-prompt effect
             continuousClock: clock,
-            // No celebration-beat loop on the completed tank, so nothing is left sleeping.
-            configureState: {
-                $0.isSceneVisible = true
-                $0.reduceMotion = true
-            }
+            configureState: { $0.isSceneVisible = true }
         )
         store.exhaustivity = .off(showSkippedAssertions: false)
         await store.send(.progression(.start))
@@ -1747,17 +1744,80 @@ struct TankFeatureTests {
         steps.withLock { $0 = 40_000 }
         await store.send(.progression(.stepsChanged))
         await store.receive(\.progression.delegate.tankCompleted)
+        await store.receive(\.stepsBarLegStarted)
+        #expect(store.state.displayedStepDelta == 32_000.0)
+
+        // Gone mid-leg. Nothing is archived; the bar is held where it had got to.
+        await store.send(.foregroundChanged(false))
+        #expect(store.state.stepsBarTravel == nil)
+        #expect(store.state.completionAwaitsTravel)
+        await clock.advance(by: .seconds(30))
+        await store.skipReceivedActions(strict: false)
+        #expect(store.state.currentTank?.isCompleted == false)
+        #expect(store.state.galleryRecords.isEmpty)
+
+        // Back. The bar fills the rest of the way, the last stage-up plays, and the
+        // celebration follows it.
+        await store.send(.foregroundChanged(true))
+        await store.receive(\.stepsBarLegStarted)
+        #expect(store.state.displayedStepDelta == 40_000.0)
+        #expect(store.state.currentTank?.isCompleted == false)
+        try await Self.advanceLeg(of: store, clock: clock, from: 32_000, to: 40_000)
+        await store.receive(\.stepsBarLegFinished)
+        await store.receive(\.simulation.stageAdvanced)
         #expect(store.state.currentTank?.isCompleted == false)
 
-        await store.send(.foregroundChanged(false))
+        await clock.advance(by: StageTransition.duration)
+        await store.receive(\.simulation.stageTransitionFinished)
         #expect(store.state.currentTank?.isCompleted == true)
         #expect(store.state.galleryRecords.count == 1)
-        #expect(store.state.stepsBarTravel == nil)
+        #expect(store.state.completionAwaitsTravel == false)
+        await Self.settleCompletion(store: store, clock: clock)
+    }
 
-        // Nobody is watching, so the bloom is parked for the return rather than spent.
-        await store.receive(\.simulation.completionBloom)
-        #expect(store.state.simulation.hasParkedStageTransition)
-        await store.finish()
+    /// The last steps walked while the user was on another tab: coming back to the tank
+    /// shows the bar filling to full and the creature's last stage-up, and only then the
+    /// celebration - not the completed screen already up. The regression this pins: the
+    /// completion archived the tank at once with nobody looking.
+    @Test("a tank completed off screen fills its bar on the return before the celebration")
+    func offScreenCompletionFillsOnTheReturn() async throws {
+        let steps = Shared<Int>(value: 35_000)
+        let clock = TestClock()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            lifetimeStepsShared: steps,
+            lifetimeTanksStarted: 2,  // not the first tank → no review-prompt effect
+            continuousClock: clock,
+            configureState: { $0.isSceneVisible = true }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+        await store.send(.progression(.start))
+
+        // Another tab, and the last 5,000 steps land there.
+        await store.send(.sceneVisibilityChanged(false))
+        steps.withLock { $0 = 40_000 }
+        await store.send(.progression(.stepsChanged))
+        await store.receive(\.progression.delegate.tankCompleted)
+        #expect(store.state.currentTank?.isCompleted == false)
+        #expect(store.state.galleryRecords.isEmpty)
+        #expect(store.state.completionAwaitsTravel)
+        #expect(store.state.displayedStepDelta == 35_000.0)
+
+        // Back on the tank: the bar sets off from where it was left.
+        await store.send(.sceneVisibilityChanged(true))
+        await store.receive(\.stepsBarLegStarted)
+        #expect(store.state.displayedStepDelta == 40_000.0)
+        #expect(store.state.currentTank?.isCompleted == false)
+        try await Self.advanceLeg(of: store, clock: clock, from: 35_000, to: 40_000)
+        await store.receive(\.stepsBarLegFinished)
+        await store.receive(\.simulation.stageAdvanced)
+        #expect(store.state.currentTank?.isCompleted == false)
+
+        await clock.advance(by: StageTransition.duration)
+        await store.receive(\.simulation.stageTransitionFinished)
+        #expect(store.state.currentTank?.isCompleted == true)
+        #expect(store.state.galleryRecords.count == 1)
+        await Self.settleCompletion(store: store, clock: clock)
     }
 
     /// Leaving mid-leg halts the travel with the bar drawn at the leg's stop - the reducer

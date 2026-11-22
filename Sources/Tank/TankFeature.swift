@@ -264,15 +264,16 @@ public struct TankFeature {
         /// a flourish.
         var pendingStageAdvances: [ProgressionFeature.CreatureStageAdvance]
 
-        /// The tank completed while a travel was carrying the bar toward full in front of
-        /// somebody, so the archive waits for that travel to finish - its last stage-up
-        /// included - before the celebration takes the screen.
+        /// The tank completed while the drawn bar was still short of full - a travel
+        /// carrying it there in front of somebody, or the bar held off screen - so the
+        /// archive waits for the bar to arrive, its last stage-up included, before the
+        /// celebration takes the screen.
         ///
         /// The completed screen does not draw the bar, so archiving on contact took it off
         /// screen mid-fill: on a long walk read as the app opens, that threw away the whole
         /// climb and every stage-up along it, which is the payoff the tank was walked for.
-        /// Released by the travel's end, or by the travel halting when nobody can watch it
-        /// any more - a celebration is never held for a screen nobody is looking at.
+        /// Released only by the travel's end, so a tank completed off screen waits for the
+        /// return's catch-up (or, if the process dies first, the launch reconcile).
         var completionAwaitsTravel: Bool
 
         /// App-wide premium entitlement — written only by
@@ -1820,10 +1821,17 @@ extension TankFeature {
             // on the delivery that matters, a long walk read at the moment the app opens,
             // that throws away the entire climb and every stage-up along it.
             //
-            // Only ever a wait while a travel is actually running, so a completion with
-            // nobody looking archives exactly as it always did, and the launch
-            // reconcile below is untouched: it has no travel behind it.
-            if state.canAnimateScene, state.stepsBarTravel != nil {
+            // Held off screen too, while the drawn tank is still short of the walk that
+            // completed it: the bar is held where the user last saw it, so the return's
+            // catch-up carries it to full and the celebration follows the fill rather than
+            // being found already up. It used to archive at once with nobody looking, and a
+            // walk that closed the tank while the user was on another tab came back as the
+            // completed screen with the climb that earned it never shown.
+            //
+            // A completion with nothing left to draw - the bar already at the count that
+            // filled it - archives at once, and the launch reconcile below is untouched: it
+            // has no travel behind it.
+            if state.stepsBarTravel != nil || (!state.canAnimateScene && state.drawnTankLags) {
                 state.completionAwaitsTravel = true
                 return .none
             }
@@ -2142,8 +2150,13 @@ extension TankFeature {
     /// creature's stage and the scenery are left where the user last saw them, so the
     /// walk they took while the app was away is still ahead of the bar when they come
     /// back and fills in then, stage-ups and all. Everything else about those
-    /// deliveries has already happened - progression, the widget, the watch, a
-    /// completion - only the drawing waits.
+    /// deliveries has already happened - progression, the widget, the watch - only the
+    /// drawing waits, and so does the archive of a tank they completed: the completed
+    /// screen does not draw the bar, so it comes once the bar has filled.
+    ///
+    /// A held completion with nothing left to fill - a travel halted while the last
+    /// stage-up was playing, say - still sets a travel off: it waits out that stage-up
+    /// and then archives the tank, which is the travel's own ending.
     ///
     /// A travel already running is left alone: it reads the live count afresh at every
     /// stop, and paces its next leg from it there, so a delivery landing mid-way simply
@@ -2159,7 +2172,7 @@ extension TankFeature {
             let tank = state.currentTank,
             !tank.isCompleted,
             state.displayedTankID == tank.id,
-            state.drawnTankLags
+            state.drawnTankLags || state.completionAwaitsTravel
         else { return .none }
         state.stepsBarTravel = StepsBarTravel()
         return advanceStepsBarTravel(state: &state)
@@ -2286,16 +2299,17 @@ extension TankFeature {
     /// not been shown that stop yet, and catching them up to it - with the stage-up, if
     /// the stop was a line one was owed at - is the first thing the return does.
     ///
-    /// A completion held for the travel goes ahead here rather than waiting for the
-    /// return: the celebration is only ever held for somebody watching the bar, and the
-    /// tank is complete whether or not anybody comes back to see it arrive.
+    /// A completion held for the travel stays held, and that is a reversal. It used to go
+    /// ahead here, on the reasoning that the tank is complete whether or not anybody comes
+    /// back to see it arrive - but the return then opened on the completed screen with the
+    /// rest of the climb thrown away. Held, the return's catch-up finishes the fill and the
+    /// celebration follows it. Nothing else waits on it: progression, the widget and the
+    /// watch have the completion already, and a process that dies first has the tank
+    /// archived by the launch reconcile.
     private func haltStepsBar(state: inout State) -> Effect<Action> {
         guard state.stepsBarTravel != nil else { return .none }
         state.stepsBarTravel = nil
-        let cancel: Effect<Action> = .cancel(id: CancelID.stepsBarTravel)
-        guard state.completionAwaitsTravel else { return cancel }
-        state.completionAwaitsTravel = false
-        return .merge(cancel, archiveCompletedTank(state: &state))
+        return .cancel(id: CancelID.stepsBarTravel)
     }
 
     /// Decides, after every action, whether what the tank draws may keep lagging what its
