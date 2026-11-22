@@ -176,7 +176,8 @@ final class TankScene: SKScene {
     private weak var transitionGlowNode: SKNode?
     private weak var transitionBurstNode: SKEmitterNode?
 
-    private var bubbleStream: (vent: FartVent, emitter: SKEmitterNode)?
+    /// What a long press is releasing: bubbles from the species' vent, or a squid's ink.
+    private var bubbleStream: (plume: CreatureReactionAnimation.Plume, emitter: SKEmitterNode)?
 
     /// Reaction key used to schedule the visual `SKAction` exactly once
     /// per non-nil edge of `state.activeReaction`. Cleared on
@@ -465,7 +466,10 @@ final class TankScene: SKScene {
         )
         let vent = currentFartVent(state)
         applyReaction(state.activeReaction, vent: vent, speciesID: state.currentTank?.companionSpecies.id)
-        updateBubbleStream(isHolding: state.isHoldingForBubbles && !state.reduceMotion, vent: vent)
+        updateBubbleStream(
+            isHolding: state.isHoldingForBubbles && !state.reduceMotion,
+            plume: Self.holdPlume(speciesID: state.currentTank?.companionSpecies.id, vent: vent)
+        )
         lastTransformOwner = owner
 
         // The gradient backdrop and the journey's ambient particle field are
@@ -1312,8 +1316,14 @@ final class TankScene: SKScene {
 
     // MARK: - Bubble hold
 
-    private func updateBubbleStream(isHolding: Bool, vent: FartVent) {
-        if let stream = bubbleStream, !isHolding || stream.vent != vent {
+    /// What a long press on the creature releases while it holds: a squid's ink, as on a
+    /// showcase's hold, and bubbles from its vent for every other creature.
+    static func holdPlume(speciesID: String?, vent: FartVent) -> CreatureReactionAnimation.Plume {
+        CreatureReactionAnimation.Plume(speciesID: speciesID, vent: vent)
+    }
+
+    private func updateBubbleStream(isHolding: Bool, plume: CreatureReactionAnimation.Plume) {
+        if let stream = bubbleStream, !isHolding || stream.plume != plume {
             stream.emitter.particleBirthRate = 0
             CreatureReactionAnimation.retireEmitter(stream.emitter)
             bubbleStream = nil
@@ -1321,13 +1331,13 @@ final class TankScene: SKScene {
         guard isHolding else { return }
 
         if bubbleStream == nil {
-            let emitter = CreatureReactionAnimation.makePlumeStream(for: .bubbles(vent))
+            let emitter = CreatureReactionAnimation.makePlumeStream(for: plume)
             emitter.targetNode = self
             addChild(emitter)
-            bubbleStream = (vent, emitter)
+            bubbleStream = (plume, emitter)
         }
         if let stream = bubbleStream {
-            CreatureReactionAnimation.positionBubbleEmitter(stream.emitter, beside: creatureNode, vent: vent)
+            CreatureReactionAnimation.positionEmitter(stream.emitter, beside: creatureNode, in: self, plume: stream.plume)
         }
     }
 

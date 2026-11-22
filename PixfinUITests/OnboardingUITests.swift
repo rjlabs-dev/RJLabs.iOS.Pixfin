@@ -1975,18 +1975,25 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertFalse(app.buttons[AccessibilityID.Tank.diverWidgetGuideShow].exists,
                        "The widget offer must not follow the sound offer on the same look", file: file, line: line)
         // Then, in the same visit, the tour's next step: Pixfin says a tap on the companion opens
-        // its details and acts it out. Looking away before it has played would leave it owed.
-        let demoLine = app.descendants(matching: .any).matching(NSPredicate(
-            format: "identifier == %@ AND value CONTAINS %@",
-            AccessibilityID.Tank.diverVisit,
-            "once to open the details"
-        )).firstMatch
-        XCTAssertTrue(demoLine.waitForExistence(timeout: 15),
+        // its details and acts it out, then says and shows the double tap and the long press.
+        // Looking away before it has played would leave it owed.
+        func pixfinSays(_ words: String) -> XCUIElement {
+            app.descendants(matching: .any).matching(NSPredicate(
+                format: "identifier == %@ AND value CONTAINS %@",
+                AccessibilityID.Tank.diverVisit,
+                words
+            )).firstMatch
+        }
+        XCTAssertTrue(pixfinSays("once to open the details").waitForExistence(timeout: 15),
                       "After the sound answer Pixfin should show that a tap opens the details", file: file, line: line)
-        XCTAssertTrue(demoLine.waitForNonExistence(timeout: 20),
-                      "Pixfin's line should go as it acts the tap out", file: file, line: line)
-        // The demo itself, from the perch to the creature and home again.
-        Thread.sleep(forTimeInterval: 6.5)
+        XCTAssertTrue(pixfinSays("twice for a trick").waitForExistence(timeout: 25),
+                      "After the tap Pixfin should say the double tap is next", file: file, line: line)
+        let longPressLine = pixfinSays("for bubbles")
+        XCTAssertTrue(longPressLine.waitForExistence(timeout: 15),
+                      "After the double tap Pixfin should say the long press is next", file: file, line: line)
+        // The long press and the swim home end the visit, and the line with it.
+        XCTAssertTrue(longPressLine.waitForNonExistence(timeout: 15),
+                      "Pixfin should finish the demo and end its visit", file: file, line: line)
         openTab(AccessibilityID.Tab.progress, label: "Progress", fallbackIndex: 1, file: file, line: line)
         openTab(AccessibilityID.Tab.tank, label: "Tank", fallbackIndex: 0, file: file, line: line)
     }

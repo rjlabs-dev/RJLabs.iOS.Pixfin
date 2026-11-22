@@ -69,6 +69,16 @@ public enum DiverLine: Hashable, Sendable {
     /// shows it: swims to the companion, taps it, and rides a pretend sheet up and pushes it
     /// away again.
     case creatureTapDemo(name: String)
+    /// The creature-tap demo's next line, once the single tap has been shown, to the reader: "Now
+    /// tap {name} twice for a trick!", `name` being the companion's. The diver then double-taps it.
+    case doubleTapDemo(name: String)
+    /// The creature-tap demo's last line, once the double tap has been shown, to the reader: "And
+    /// hold your finger on {name} for bubbles!", `name` being the companion's. The diver then
+    /// presses and holds it.
+    case longPressDemo(name: String)
+    /// The same for a companion that inks rather than bubbles (the giant squid): "And hold your
+    /// finger on {name} for ink!"
+    case longPressInkDemo(name: String)
     /// The tank visit's daily announcement, said before its hello, to the reader: "Day {day}
     /// with {name}! Stage: {stage}.", `name` being the companion's and `stage` the display name of
     /// the growth stage it is drawn at, already localized. The tank shows neither anywhere else.
@@ -117,6 +127,12 @@ public enum DiverLine: Hashable, Sendable {
             Self.localized("No problem! You can turn the sound on any time in Settings.", locale: locale)
         case let .creatureTapDemo(name):
             Self.localized("One more trick! Tap \(Self.highlight(name)) once to open the details. Watch!", locale: locale)
+        case let .doubleTapDemo(name):
+            Self.localized("Now tap \(Self.highlight(name)) twice for a trick!", locale: locale)
+        case let .longPressDemo(name):
+            Self.localized("And hold your finger on \(Self.highlight(name)) for bubbles!", locale: locale)
+        case let .longPressInkDemo(name):
+            Self.localized("And hold your finger on \(Self.highlight(name)) for ink!", locale: locale)
         case let .dayAndStage(day, name, stage):
             Self.localized(
                 "Day \(day) with \(Self.highlight(name))! Stage: \(Self.highlight(stage)).",

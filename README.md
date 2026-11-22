@@ -145,7 +145,7 @@ when there is no tank), **Progress**, **Gallery**, **Settings**.
   line after the tip (tap, reveal or after a hello; Turn on sound / Not now, then where Settings
   keeps the switch; asked once, `diverSoundOfferAnswered`), then in place the creature-tap demo
   (a line, then the diver swims to the creature, taps it, rides a pretend sheet up by its
-  armpits and pushes it down; `TankDiverTapDemo`, shown once, `diverCreatureTapDemoShown`), and
+  armpits and pushes it down, then from its side says and shows the double tap (a reaction) and the long press (bubbles), unreported; `TankDiverTapDemo`, shown once, `diverCreatureTapDemoShown`), and
   the tour's widget offer after a hello (on the next look after the demo; Show me how / Not now buttons; the how-to never opens on its own). Any visit with buttons
   fades the steps panel for them; the diver stays put. Never delays anything;
   `diver_*` events carry `moment`, never the line.

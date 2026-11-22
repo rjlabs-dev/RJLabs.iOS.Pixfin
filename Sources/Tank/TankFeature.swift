@@ -1098,6 +1098,12 @@ public struct TankFeature {
         /// The creature-tap demo has played out and the diver is back on its perch: the visit
         /// ends.
         case diverTapDemoFinished(visitID: Int)
+        /// A step of the creature-tap demo has played (its touches, or its line read): the demo
+        /// moves on to the next.
+        case diverTapDemoStepEnded(visitID: Int)
+        /// The creature-tap demo's diver touches the creature as the reader can: the creature
+        /// answers as it would the reader, through `simulation`, unreported.
+        case diverTapDemoTouched(visitID: Int, DiverTapDemoTouch)
         /// The tour's hand-off curtain went up over the app, or has gone (`pixfinHandOffCurtainUp`).
         case handOffCurtainChanged(Bool)
         /// The quiet after the hand-off curtain is over: the diving buddy may speak.
@@ -1936,7 +1942,7 @@ extension TankFeature {
 
         case .diverVisitShown, .diverArrived, .diverDepartureDue, .diverLeft, .diverTapped,
              .diverWidgetGuideTapped, .diverWidgetGuideDeclined, .diverSoundTurnedOn, .diverSoundDeclined,
-             .diverTapDemoFinished,
+             .diverTapDemoFinished, .diverTapDemoTouched, .diverTapDemoStepEnded,
              .handOffCurtainChanged, .diverHandOffQuietEnded:
             return reduceDiverVisit(state: &state, action: action)
 
@@ -2341,6 +2347,9 @@ extension TankFeature {
             journey: resolvedJourney,
             reduceMotion: state.reduceMotion
         )
+        // While the diving buddy shows what touching the creature does, the reader's touches
+        // on it wait.
+        state.simulation.reduce(touchesLocked: state.diverVisit?.phase == .demonstrating)
     }
 
     /// Decides whether the active journey's ambient loops should be playing and

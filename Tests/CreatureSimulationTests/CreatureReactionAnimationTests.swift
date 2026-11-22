@@ -43,5 +43,16 @@ struct CreatureReactionAnimationTests {
             #expect(animation + Self.minimumMargin <= window + 0.000_1, "\(vent)")
         }
     }
+
+    /// A long press on the squid releases ink while it holds, as its showcase hold does; every
+    /// other creature releases bubbles from its vent. The tank once streamed bubbles for every
+    /// creature.
+    @Test("a long press on the squid inks; on any other creature it bubbles")
+    func holdPlume() {
+        #expect(TankScene.holdPlume(speciesID: "giant-squid", vent: .rear) == .ink)
+        #expect(TankScene.holdPlume(speciesID: "goldfish", vent: .rear) == .bubbles(.rear))
+        #expect(TankScene.holdPlume(speciesID: "goldfish", vent: .above) == .bubbles(.above))
+        #expect(TankScene.holdPlume(speciesID: nil, vent: .below) == .bubbles(.below))
+    }
 }
 #endif

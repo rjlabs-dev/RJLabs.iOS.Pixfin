@@ -126,6 +126,10 @@ public struct CreatureSimulationFeature {
 
         /// Set while a recognized long press is releasing bubbles.
         var bubbleHoldStartedAt: Date?
+        /// Set while someone else shows the reader what touching the creature does (the tank's
+        /// diving buddy): the reader's taps, double taps and presses on it do nothing then, and
+        /// are not reported.
+        var touchesLocked = false
         package var isHoldingForBubbles: Bool { bubbleHoldStartedAt != nil }
 
         // MARK: Stage-transition lifecycle
@@ -240,6 +244,13 @@ public struct CreatureSimulationFeature {
         /// almost never has anything to do. The one case that does need an
         /// effect - a parked transformation to restart - the parent asks for
         /// explicitly via `stageTransitionResumed`.
+        /// Locks or unlocks the reader's touches on the creature (`touchesLocked`). Locking lets
+        /// go of a press the reader is holding, so its end cannot end someone else's.
+        public mutating func reduce(touchesLocked locked: Bool) {
+            if locked, !touchesLocked { bubbleHoldStartedAt = nil }
+            touchesLocked = locked
+        }
+
         public mutating func reduce(visible: Bool) {
             isVisible = visible
             if !visible { bubbleHoldStartedAt = nil }
@@ -321,6 +332,15 @@ public struct CreatureSimulationFeature {
 
         /// Tapping the creature's name, on the completed tank's header, opens its detail sheet.
         case creatureNameTapped
+
+        /// Sent by the parent when someone other than the reader double-taps the creature (the
+        /// tank's diving buddy, showing the gesture): always the spin (`Reaction.flip`), so the
+        /// showing is the same every time, not reported.
+        case demonstratedDoubleTap
+        /// The same for a long press: the bubble hold starts, not reported.
+        case demonstratedLongPress
+        /// The demonstrated long press lets go: the bubble hold ends.
+        case demonstratedLongPressEnded
 
         /// Internal — dispatched after `reaction.duration` has elapsed to
         /// clear `activeReaction` so the next tap can fire.
@@ -450,6 +470,18 @@ public struct CreatureSimulationFeature {
     /// canonical stage index down so the sheet's hero sprite matches the scene's:
     /// `stageIndex` is recomputed by `recomputeTargets()` on every input change, so it
     /// reflects the freshest derivation here.
+    /// Plays a double tap's `reaction`. Dropped while a reaction OR a stage transition is
+    /// already playing - the scene's SKAction is still in flight, so re-firing would restart it
+    /// mid-animation and look glitchy (also keeps the transformation a clean share clip).
+    private func play(_ reaction: Reaction, state: inout State) -> Effect<Action> {
+        guard state.activeReaction == nil, state.activeStageTransition == nil else { return .none }
+        state.activeReaction = reaction
+        return .run { [duration = reaction.duration, clock] send in
+            try? await clock.sleep(for: duration)
+            await send(.reactionFinished)
+        }
+    }
+
     private func presentCreatureDetail(state: inout State) {
         guard let tank = state.currentTank else { return }
         state.creatureDetail = CreatureDetailFeature.State(
@@ -467,6 +499,7 @@ public struct CreatureSimulationFeature {
             case .creatureTapped:
                 // A tap opens the creature's detail sheet, whatever the creature is doing: the
                 // reactions are on the double tap.
+                guard !state.touchesLocked else { return .none }
                 presentCreatureDetail(state: &state)
                 return .none
 
@@ -475,21 +508,14 @@ public struct CreatureSimulationFeature {
                 return .none
 
             case .creatureDoubleTapped:
-                // Drop double taps while a reaction OR a stage transition is
-                // already playing - the scene's SKAction is still in flight, so
-                // re-firing would restart it mid-animation and look glitchy (also
-                // keeps the transformation a clean share clip).
-                guard state.activeReaction == nil,
-                      state.activeStageTransition == nil
-                else { return .none }
+                guard !state.touchesLocked else { return .none }
                 let reaction = withRandomNumberGenerator {
                     Reaction.doubleTapReactions.randomElement(using: &$0) ?? .wiggle
                 }
-                state.activeReaction = reaction
-                return .run { [duration = reaction.duration, clock] send in
-                    try? await clock.sleep(for: duration)
-                    await send(.reactionFinished)
-                }
+                return play(reaction, state: &state)
+
+            case .demonstratedDoubleTap:
+                return play(.flip, state: &state)
 
             case let .stageAdvanced(stage, index):
                 // Drop a new advance while one is already animating, rather
@@ -624,14 +650,18 @@ public struct CreatureSimulationFeature {
                 state.recomputeCreatureVerticalOffset()
                 return .none
 
-            case .creatureLongPressed:
+            case .creatureLongPressed where state.touchesLocked,
+                 .creatureLongPressEnded where state.touchesLocked:
+                return .none
+
+            case .creatureLongPressed, .demonstratedLongPress:
                 guard state.currentTank != nil, state.isVisible, state.bubbleHoldStartedAt == nil else {
                     return .none
                 }
                 state.bubbleHoldStartedAt = now
                 return .none
 
-            case .creatureLongPressEnded:
+            case .creatureLongPressEnded, .demonstratedLongPressEnded:
                 state.bubbleHoldStartedAt = nil
                 return .none
 
@@ -673,6 +703,11 @@ public struct CreatureSimulationFeature {
                 .creatureStageIndex: .int(state.stageIndex),
             ]
             switch action {
+            // A touch the reader made while the creature was locked did nothing: not reported.
+            case .creatureTapped where state.touchesLocked,
+                 .creatureDoubleTapped where state.touchesLocked,
+                 .creatureLongPressed where state.touchesLocked:
+                return []
             case .creatureTapped:
                 return [.track(.init(id: .tankCreatureTapped, properties: creatureProperties))]
             case .creatureDoubleTapped:

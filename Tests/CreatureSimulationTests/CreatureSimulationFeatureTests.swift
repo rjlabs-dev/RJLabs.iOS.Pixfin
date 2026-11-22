@@ -775,6 +775,88 @@ struct CreatureSimulationFeatureTests {
         ))])
     }
 
+    // MARK: - Someone else showing the gestures
+
+    /// The diving buddy's double tap always plays the spin, so the showing is the same every
+    /// time, and it is not the reader's: nothing is reported.
+    @Test("a demonstrated double tap plays the spin, unreported")
+    func demonstratedDoubleTapSpins() async {
+        let recorder = RecordingAnalyticsProvider()
+        let clock = TestClock()
+        var initial = CreatureSimulationFeature.State()
+        initial.reduce(
+            tank: Self.activeTank(species: Self.goldfish),
+            growthSegment: 0, stepsSegment: 0,
+            journey: Self.freshwaterDrift, reduceMotion: false
+        )
+        initial.reduce(touchesLocked: true)
+        let store = TestStore(initialState: initial) {
+            CreatureSimulationFeature()
+        } withDependencies: {
+            $0.continuousClock = clock
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.demonstratedDoubleTap) {
+            $0.activeReaction = .flip
+        }
+        await clock.advance(by: Reaction.flip.duration)
+        await store.receive(\.reactionFinished) {
+            $0.activeReaction = nil
+        }
+        await store.finish()
+        #expect(await recorder.commands == [])
+    }
+
+    /// While the creature is locked, the reader's touches do nothing and are not reported: no
+    /// sheet, no reaction, no bubbles, and a press ending cannot end the demonstrated one.
+    @Test("a locked creature ignores the reader's touches, unreported")
+    func lockedCreatureIgnoresTheReader() async {
+        let recorder = RecordingAnalyticsProvider()
+        let startedAt = Date(timeIntervalSince1970: 100)
+        var initial = CreatureSimulationFeature.State()
+        initial.reduce(
+            tank: Self.activeTank(species: Self.goldfish),
+            growthSegment: 0, stepsSegment: 0,
+            journey: Self.freshwaterDrift, reduceMotion: false
+        )
+        initial.reduce(touchesLocked: true)
+        let store = TestStore(initialState: initial) {
+            CreatureSimulationFeature()
+        } withDependencies: {
+            $0.continuousClock = ImmediateClock()
+            $0.date.now = startedAt
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.creatureTapped)
+        await store.send(.creatureDoubleTapped)
+        await store.send(.creatureLongPressed)
+        await store.send(.demonstratedLongPress) {
+            $0.bubbleHoldStartedAt = startedAt
+        }
+        // The reader lifting a finger does not end the demonstrated press.
+        await store.send(.creatureLongPressEnded)
+        await store.send(.demonstratedLongPressEnded) {
+            $0.bubbleHoldStartedAt = nil
+        }
+        await store.finish()
+        #expect(await recorder.commands == [])
+    }
+
+    /// Locking lets go of a press the reader is already holding, and unlocking gives the reader
+    /// the creature back.
+    @Test("locking ends the reader's press; unlocking gives the touches back")
+    func lockingEndsTheReadersPress() {
+        var state = CreatureSimulationFeature.State()
+        state.bubbleHoldStartedAt = Date(timeIntervalSince1970: 100)
+        state.reduce(touchesLocked: true)
+        #expect(state.bubbleHoldStartedAt == nil)
+        #expect(state.touchesLocked)
+        state.reduce(touchesLocked: false)
+        #expect(!state.touchesLocked)
+    }
+
     @Test("creatureLongPressed without a tank is a guarded no-op")
     func longPressWithoutTankNoOps() async {
         let recorder = RecordingAnalyticsProvider()

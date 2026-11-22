@@ -27,6 +27,10 @@ public enum DiverPose: String, CaseIterable, Hashable, Sendable {
     /// The push that follows `brace`: the elbows come down to about shoulder height and open
     /// out as the hands push down, the same distance out from the shoulders, the body still.
     case press
+    /// The diver's own right arm (the left one on screen, as the diver faces out) held out to
+    /// the side and a little up, touching something beside it; the other at rest: the
+    /// creature-tap demo's double tap and long press, from the companion's side.
+    case reach
 
     /// The left arm's turn from upright about its plug, in degrees clockwise; negative turns it
     /// outward, as the arm is the right one mirrored.
@@ -34,6 +38,8 @@ public enum DiverPose: String, CaseIterable, Hashable, Sendable {
         switch self {
         case .rest, .wave, .highFive: -Self.restAngle
         case .raised: -Self.raisedAngle
+        // Out to the side and a little up.
+        case .reach: -70
         case .hang: -Self.hangAngle
         case .brace: -Self.braceAngle
         case .press: -Self.pressAngle
@@ -44,7 +50,7 @@ public enum DiverPose: String, CaseIterable, Hashable, Sendable {
     /// outward.
     var rightAngle: Double {
         switch self {
-        case .rest: Self.restAngle
+        case .rest, .reach: Self.restAngle
         case .raised: Self.raisedAngle
         // Up and a little out, the swing going either side of it.
         case .wave: 20
@@ -61,7 +67,7 @@ public enum DiverPose: String, CaseIterable, Hashable, Sendable {
     /// `press` bend.
     var bend: Double {
         switch self {
-        case .rest, .raised, .wave, .highFive, .hang: 0
+        case .rest, .raised, .wave, .highFive, .hang, .reach: 0
         case .brace: Self.braceBend
         case .press: Self.pressBend
         }
@@ -72,7 +78,7 @@ public enum DiverPose: String, CaseIterable, Hashable, Sendable {
     /// slides out to it as a pose swings there, and back in after.
     var reach: Double {
         switch self {
-        case .rest, .raised, .wave, .highFive, .hang: 0
+        case .rest, .raised, .wave, .highFive, .hang, .reach: 0
         case .brace, .press: 1
         }
     }

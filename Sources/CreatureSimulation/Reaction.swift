@@ -64,6 +64,12 @@ public enum Reaction: String, Hashable, Sendable, CaseIterable {
         allCases.filter { $0 != .fart }
     }
 
+    /// Whether the creature of `speciesID` releases ink rather than bubbles, for the plume and
+    /// for a long press's stream: the giant squid alone.
+    public static func releasesInk(speciesID: String?) -> Bool {
+        speciesID == "giant-squid"
+    }
+
     /// What a double tap on the tank's creature picks from: every reaction, the plume
     /// included. The reducer picks from the same pool for every creature using an injected RNG.
     public static var doubleTapReactions: [Reaction] {

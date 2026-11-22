@@ -4106,6 +4106,17 @@ extension TankFeatureTests {
         symbolPlaceholder: "fish.fill"
     )
 
+    /// The one companion that inks rather than bubbles, with the goldfish's stages so the
+    /// fixture tank's bar fits it.
+    fileprivate static let giantSquid = Species(
+        id: "giant-squid",
+        theme: .deepSea,
+        scientificName: "Architeuthis dux",
+        conservationStatus: .leastConcern,
+        growthStages: goldfish.growthStages,
+        symbolPlaceholder: "fish.fill"
+    )
+
     /// A second species, for the one guard that has to distinguish them: the
     /// sheet is presented for one creature, and writing another's morph id onto
     /// this tank would resolve to no art at all.
@@ -4135,6 +4146,7 @@ extension TankFeatureTests {
     /// Day 2 - overridable for the one test that moves the clock across a local
     /// midnight and asserts the counter follows.
     fileprivate static func activeTank(
+        species: Species = goldfish,
         ordinal: Int = 1,
         journeyID: String = "",
         startedAt: Date? = nil,
@@ -4146,7 +4158,7 @@ extension TankFeatureTests {
             startedAt: startedAt ?? fixedNow.addingTimeInterval(-86400),
             tankStartStepsSnapshot: 0,
             tankOrdinal: ordinal,
-            companionSpecies: goldfish,
+            companionSpecies: species,
             journeyID: journeyID,
             // The two counts tank creation really snapshots for this species:
             // the goldfish's 5 stages give a 4-segment growth bar - one segment
@@ -5377,12 +5389,65 @@ extension TankFeatureTests {
 
         await store.send(.diverTapped)
         #expect(store.state.diverVisit?.phase == .demonstrating, "a tap does not interrupt the demo")
+        // Nor do the reader's touches on the creature: they wait until the demo is over.
+        await store.send(.simulation(.creatureTapped))
+        await store.send(.simulation(.creatureDoubleTapped))
+        await store.send(.simulation(.creatureLongPressed))
+        #expect(store.state.simulation.creatureDetail == nil, "no sheet for the reader's tap")
+        #expect(store.state.simulation.activeReaction == nil, "no reaction to the reader's double tap")
+        #expect(!store.state.simulation.isHoldingForBubbles, "no bubbles for the reader's press")
 
-        await clock.advance(by: TankFeature.diverTapDemoDuration)
+        // After the tap and the sheet, from the creature's side: the double tap's line, then the
+        // double tap, which the creature reacts to; the long press's line, then the long press,
+        // and its bubbles stream until the hand lets go.
+        typealias Choreography = TankDiverTapDemo.Choreography
+        #expect(store.state.diverVisit?.tapDemoStep == .tap)
+        #expect(store.state.diverVisit?.showsLine == false, "no line while it shows the tap")
+        await clock.advance(by: .seconds(Choreography.tapDuration))
+        await store.receive(\.diverTapDemoStepEnded)
+        let doubleTapLine = DiverLine.doubleTapDemo(name: "Goldie")
+        #expect(store.state.diverVisit?.tapDemoStep == .doubleTapLine)
+        #expect(store.state.diverVisit?.line == doubleTapLine)
+        #expect(store.state.diverVisit?.showsLine == true, "it says the double tap first")
+        #expect(store.state.simulation.activeReaction == nil, "and touches nothing while it talks")
+
+        await clock.advance(by: Self.diverReadingWait(doubleTapLine))
+        await store.receive(\.diverTapDemoStepEnded)
+        #expect(store.state.diverVisit?.tapDemoStep == .doubleTap)
+        #expect(store.state.diverVisit?.showsLine == false)
+        await clock.advance(by: .seconds(Choreography.doubleTapCue))
+        await store.receive(\.diverTapDemoTouched)
+        await store.receive(\.simulation.demonstratedDoubleTap)
+        #expect(store.state.simulation.activeReaction == .flip, "the creature spins for the double tap")
+
+        await clock.advance(by: .seconds(Choreography.doubleTapDuration - Choreography.doubleTapCue))
+        await store.receive(\.diverTapDemoStepEnded)
+        let longPressLine = DiverLine.longPressDemo(name: "Goldie")
+        #expect(store.state.diverVisit?.tapDemoStep == .longPressLine)
+        #expect(store.state.diverVisit?.line == longPressLine)
+        #expect(store.state.diverVisit?.showsLine == true, "it says the long press first")
+        #expect(!store.state.simulation.isHoldingForBubbles)
+
+        await clock.advance(by: Self.diverReadingWait(longPressLine))
+        await store.receive(\.diverTapDemoStepEnded)
+        #expect(store.state.diverVisit?.tapDemoStep == .longPress)
+        await clock.advance(by: .seconds(Choreography.longPressCue.lowerBound))
+        await store.receive(\.diverTapDemoTouched)
+        await store.receive(\.simulation.demonstratedLongPress)
+        #expect(store.state.simulation.isHoldingForBubbles, "the bubbles stream while it holds")
+        await clock.advance(by: .seconds(Choreography.longPressCue.upperBound - Choreography.longPressCue.lowerBound))
+        await store.receive(\.diverTapDemoTouched)
+        await store.receive(\.simulation.demonstratedLongPressEnded)
+        #expect(!store.state.simulation.isHoldingForBubbles, "and stop when it lets go")
+
+        await clock.advance(by: .seconds(Choreography.longPressDuration - Choreography.longPressCue.upperBound))
         await store.receive(\.diverTapDemoFinished)
         #expect(store.state.diverVisit == nil, "home on its perch, the visit is over")
         #expect(store.state.diverCreatureTapDemoShown)
         #expect(store.state.diverWidgetOfferWaitsForNextLook)
+        // The creature is the reader's again.
+        await store.send(.simulation(.creatureDoubleTapped))
+        #expect(store.state.simulation.activeReaction != nil, "the reader's double tap plays again")
 
         await store.send(.diverTapped)
         #expect(store.state.diverVisit?.moment == .tapped, "shown once")
@@ -5394,6 +5459,100 @@ extension TankFeatureTests {
             .track(.init(id: .diverVisitShown, properties: Self.diverPayload("creature_tap_demo"))),
             .track(.init(id: .diverVisitShown, properties: Self.diverPayload("tapped"))),
         ])
+        let gestures = await Self.trackedIDs(recorder).filter {
+            $0 == .tankCreatureTapped || $0 == .tankCreatureDoubleTapped || $0 == .tankCreatureLongPressed
+        }
+        #expect(gestures == [.tankCreatureDoubleTapped],
+                "the diver's touches and the reader's during the demo are not reported; the reader's after it are")
+    }
+
+    /// A moment taking the demo over while the diver holds the creature lets go of it: the
+    /// bubbles do not stream on with no hand on the creature.
+    @Test("a met goal taking the demo over mid-press stops the creature's bubbles")
+    func creatureTapDemoTakenOverMidPress() async throws {
+        let clock = TestClock()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            dailyWalkGoal: 4_800,
+            diverCreatureTapDemoShown: false,
+            healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 5_200)),
+            continuousClock: clock,
+            configureState: { state in
+                _ = state.reduce(canReadSteps: true)
+                state.isSceneVisible = true
+                Self.measureCreature(&state)
+            }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.diverTapped)
+        let demoLine = try #require(store.state.diverVisit?.line)
+        #expect(store.state.diverVisit?.moment == .creatureTapDemo)
+        await clock.advance(by: TankFeature.diverArrival)
+        await clock.advance(by: Self.diverReadingWait(demoLine))
+        await store.receive(\.diverDepartureDue)
+        typealias Choreography = TankDiverTapDemo.Choreography
+        for wait in [
+            .seconds(Choreography.tapDuration),
+            Self.diverReadingWait(.doubleTapDemo(name: "Goldie")),
+            .seconds(Choreography.doubleTapDuration),
+            Self.diverReadingWait(.longPressDemo(name: "Goldie")),
+        ] {
+            await clock.advance(by: wait)
+            await store.receive(\.diverTapDemoStepEnded)
+        }
+        #expect(store.state.diverVisit?.tapDemoStep == .longPress)
+        await clock.advance(by: .seconds(Choreography.longPressCue.lowerBound))
+        await store.receive(\.simulation.demonstratedLongPress)
+        #expect(store.state.simulation.isHoldingForBubbles)
+
+        await store.send(.refreshDailyWalk)
+        await store.receive(\.dailyWalkLoaded)
+        #expect(store.state.diverVisit?.moment == .goalMet, "the high five takes the demo over")
+        await store.receive(\.simulation.demonstratedLongPressEnded)
+        #expect(!store.state.simulation.isHoldingForBubbles, "and the diver lets go")
+
+        await clock.advance(by: .seconds(Choreography.longPressDuration))
+        #expect(!store.state.simulation.isHoldingForBubbles, "nothing presses it again")
+        await store.skipInFlightEffects()
+        await store.finish()
+    }
+
+    /// A squid answers a long press with ink, so the buddy promises ink, not bubbles.
+    @Test("for a squid the buddy says a hold makes ink")
+    func creatureTapDemoPromisesInkForASquid() async throws {
+        let clock = TestClock()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(species: Self.giantSquid),
+            diverCreatureTapDemoShown: false,
+            healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 1_000)),
+            continuousClock: clock,
+            configureState: { state in
+                _ = state.reduce(canReadSteps: true)
+                state.isSceneVisible = true
+                Self.measureCreature(&state)
+            }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.diverTapped)
+        let demoLine = try #require(store.state.diverVisit?.line)
+        await clock.advance(by: TankFeature.diverArrival)
+        await clock.advance(by: Self.diverReadingWait(demoLine))
+        await store.receive(\.diverDepartureDue)
+        typealias Choreography = TankDiverTapDemo.Choreography
+        for wait in [
+            .seconds(Choreography.tapDuration),
+            Self.diverReadingWait(.doubleTapDemo(name: "Goldie")),
+            .seconds(Choreography.doubleTapDuration),
+        ] {
+            await clock.advance(by: wait)
+            await store.receive(\.diverTapDemoStepEnded)
+        }
+        #expect(store.state.diverVisit?.tapDemoStep == .longPressLine)
+        #expect(store.state.diverVisit?.line == .longPressInkDemo(name: "Goldie"))
+        await store.skipInFlightEffects()
+        await store.finish()
     }
 
     /// A reader with sound already on is never asked about it, so the tour's next talk after the
@@ -5455,8 +5614,8 @@ extension TankFeatureTests {
             size: CGSize(width: 400, height: 900)
         )
         typealias C = TankDiverTapDemo.Choreography
-        let first = choreography.frame(at: 0)
-        let last = choreography.frame(at: C.duration)
+        let first = choreography.frame(at: 0, step: .tap)
+        let last = choreography.frame(at: C.longPressDuration, step: .longPress)
         // Drawn fitted into the perch's height, centred in its width.
         let homeWidth = perch.height / DiverPeek.canvasHeight(canvasWidth: 1)
         func isHome(_ point: CGPoint) -> Bool {
@@ -5471,25 +5630,25 @@ extension TankFeatureTests {
 
         #expect(abs(first.canvasWidth - homeWidth) < 0.001, "the size it is drawn at on its perch")
         #expect(abs(last.canvasWidth - homeWidth) < 0.001, "back to its perch size")
-        let early = choreography.frame(at: 0.1).canvasWidth
+        let early = choreography.frame(at: 0.1, step: .tap).canvasWidth
         #expect(early > homeWidth && early < homeWidth * 1.1, "it grows gradually, not at once")
-        #expect(choreography.frame(at: C.poke.lowerBound).canvasWidth > homeWidth, "bigger by the creature")
+        #expect(choreography.frame(at: C.poke.lowerBound, step: .tap).canvasWidth > homeWidth, "bigger by the creature")
         let canvasWidth = perch.width * C.travelScale
         let socket = DiverReach.socketY(canvasWidth: canvasWidth)
         for time in [C.lift.lowerBound, C.lift.upperBound, C.grip.lowerBound - 0.01] {
-            let frame = choreography.frame(at: time)
+            let frame = choreography.frame(at: time, step: .tap)
             #expect(frame.pose == .hang)
             #expect(abs(frame.canvasWidth - canvasWidth) < 0.001)
             #expect(abs(frame.diverOrigin.y + socket - frame.sheetTop) < 0.001, "hanging under the arms at \(time)")
         }
-        let settled = choreography.frame(at: C.grip.lowerBound)
+        let settled = choreography.frame(at: C.grip.lowerBound, step: .tap)
         #expect(abs(settled.sheetTop - (choreography.catchLine - choreography.lift)) < 0.001, "lifted")
         #expect(settled.sheetTop <= 900 * C.settledShare + 0.001, "settled high")
 
         // The push: the body holds still while the elbows rise above the shoulders, bent, with
         // the hands just below the edge; then the arms push the sheet down, the hands on it.
-        let braced = choreography.frame(at: C.push.lowerBound)
-        let pushed = choreography.frame(at: C.drop.lowerBound)
+        let braced = choreography.frame(at: C.push.lowerBound, step: .tap)
+        let pushed = choreography.frame(at: C.drop.lowerBound, step: .tap)
         #expect(braced.pose == .brace)
         #expect(pushed.pose == .press)
         #expect(braced.diverOrigin == settled.diverOrigin, "the body does not rise to grip")
@@ -5506,10 +5665,34 @@ extension TankFeatureTests {
         let end = DiverReach.rightHand(canvasWidth: canvasWidth, pose: .press).x
         #expect(abs(start - end) < canvasWidth * 0.02, "the hands push straight down")
 
-        for time in stride(from: 0.0, through: C.duration, by: 0.5) {
-            let still = choreography.stillFrame(at: time)
-            #expect(still.diverOpacity >= 0 && still.diverOpacity <= 1)
+        // Then to the companion's side, where it waits through each line and touches it with its
+        // own right hand (the left on screen), its body on screen beside it.
+        let atSide = choreography.frame(at: C.tapDuration, step: .tap)
+        #expect(atSide == choreography.besideCompanion, "the tap step ends where the lines are said")
+        #expect(choreography.frame(at: 3, step: .doubleTapLine) == atSide)
+        #expect(choreography.frame(at: 0, step: .doubleTap) == atSide)
+        #expect(choreography.frame(at: 3, step: .longPressLine) == atSide)
+        #expect(choreography.frame(at: 0, step: .longPress) == atSide)
+        #expect(atSide.pose == .reach)
+        let sideWidth = perch.width * C.sideScale
+        let touchesAt = { (frame: C.Frame) in frame.diverOrigin.x + DiverReach.leftHand(canvasWidth: sideWidth, pose: .reach).x }
+        let tapped = choreography.frame(at: C.doubleTapCue, step: .doubleTap)
+        #expect(abs(touchesAt(tapped) - choreography.sideTouch.x) < 0.01, "the second poke lands on its side")
+        #expect(tapped.diverOrigin.x + sideWidth / 2 > choreography.sideTouch.x, "from the right of it")
+        #expect(tapped.diverOrigin.x + sideWidth * 0.8 <= 400, "its body on screen")
+        #expect(tapped.rings.count == 2, "a ring from each poke")
+        let held = choreography.frame(at: (C.longPressCue.lowerBound + C.longPressCue.upperBound) / 2, step: .longPress)
+        #expect(abs(touchesAt(held) - choreography.sideTouch.x) < 0.01, "held on its side")
+        #expect(held.pressRing == 1)
+
+        for step in [C.Step.tap, .doubleTapLine, .doubleTap, .longPressLine, .longPress] {
+            for time in stride(from: 0.0, through: C.duration(of: step) ?? 3, by: 0.25) {
+                let still = choreography.stillFrame(at: time, step: step)
+                #expect(still.diverOpacity >= 0 && still.diverOpacity <= 1)
+            }
         }
+        #expect(choreography.stillFrame(at: C.longPressDuration, step: .longPress).diverOrigin == first.diverOrigin,
+                "home on its perch under Reduce Motion too")
     }
 
     /// The sound offer is the tour's step before the widget offer: an owed widget offer waits

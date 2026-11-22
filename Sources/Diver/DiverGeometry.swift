@@ -179,6 +179,22 @@ public enum DiverReach {
         return CGPoint(x: socket.x + upperArm * sin(shoulder), y: socket.y - upperArm * cos(shoulder))
     }
 
+    /// The tip of the left hand (the diver's own right) in `pose`, at rest in the pose. The left
+    /// arm is the right one mirrored: its angle turns the other way, and so does its bend.
+    public static func leftHand(canvasWidth: CGFloat, pose: DiverPose) -> CGPoint {
+        let layout = DiverLayout(canvasWidth: canvasWidth)
+        let socket = layout.onBody(DiverGeometry.leftSocket).centre
+        let height = layout.armSize.height
+        let upperArm = DiverGeometry.upperArmLength(reach: pose.reach) * height
+        let forearm = DiverGeometry.armElbow.y * height
+        let shoulder = pose.leftAngle * .pi / 180
+        let hand = (pose.leftAngle - pose.bend) * .pi / 180
+        return CGPoint(
+            x: socket.x + upperArm * sin(shoulder) + forearm * sin(hand),
+            y: socket.y - upperArm * cos(shoulder) - forearm * cos(hand)
+        )
+    }
+
     /// The tip of the right hand in `pose`, at rest in the pose (a wave's swing left out).
     public static func rightHand(canvasWidth: CGFloat, pose: DiverPose) -> CGPoint {
         let elbow = rightElbow(canvasWidth: canvasWidth, pose: pose)

@@ -23,7 +23,7 @@ enum CreatureReactionAnimation {
         case ink
 
         init(speciesID: String?, vent: TankScene.FartVent) {
-            self = speciesID == "giant-squid" ? .ink : .bubbles(vent)
+            self = Reaction.releasesInk(speciesID: speciesID) ? .ink : .bubbles(vent)
         }
     }
 
