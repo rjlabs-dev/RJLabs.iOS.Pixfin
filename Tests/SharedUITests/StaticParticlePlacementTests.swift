@@ -121,6 +121,38 @@ struct StaticParticlePlacementTests {
         #expect(abs(Self.spec(alpha: 1, drift: 0, samples: [0, 0.5, 1, 0.1]).visibleShare - 0.5) < 0.0001)
     }
 
+    /// The extra-large widget drew about three baitfish for every one in the tank,
+    /// because its budget counted each mark's opacity while the live standard is
+    /// priced at full opacity and then fades.
+    @Test("the live field's mean alpha is its alpha averaged over a life")
+    func meanLiveAlphaAveragesTheFade() {
+        // Baitfish: born at 0.5, losing 0.3 over a life, so 0.35 on average.
+        #expect(abs(Self.spec(alpha: 0.5, drift: -0.3).meanLiveAlpha - 0.35) < 0.001)
+        #expect(abs(Self.spec(alpha: 0.8, drift: 0).meanLiveAlpha - 0.8) < 0.001)
+        // A bubble fades out a little over a third of the way through; the
+        // rest of its life adds nothing rather than taking alpha away.
+        #expect(abs(Self.spec(alpha: 0.6, drift: -1.6).meanLiveAlpha - 0.1125) < 0.002)
+        // A keyframe sequence: the mean of its samples.
+        #expect(abs(Self.spec(alpha: 1, drift: 0, samples: [0, 0.5, 1, 0.5]).meanLiveAlpha - 0.5) < 0.0001)
+    }
+
+    /// The widget's sky, words and creature are kept clear, and pricing them in
+    /// crowded the whole canvas's budget into the water left over.
+    @Test("the open area leaves out the union of the exclusions, inside the canvas")
+    func openAreaLeavesOutTheExclusions() {
+        let size = CGSize(width: 100, height: 200)
+        #expect(abs(Spec.openArea(of: size, excluding: []) - 20_000) < 0.001)
+        // The top quarter, clearance spilling past the canvas edges.
+        let sky = CGRect(x: -10, y: -10, width: 120, height: 60)
+        #expect(abs(Spec.openArea(of: size, excluding: [sky]) - 15_000) < 1)
+        // A word inside the sky's band costs nothing more.
+        let word = CGRect(x: 20, y: 10, width: 40, height: 20)
+        #expect(abs(Spec.openArea(of: size, excluding: [sky, word]) - 15_000) < 1)
+        // Everything covered leaves nothing to price.
+        let everything = CGRect(x: 0, y: 0, width: 100, height: 200)
+        #expect(Spec.openArea(of: size, excluding: [everything]) < 0.001)
+    }
+
     @Test("ages go one to each slice of a life, in no particular order")
     func agesSpreadThroughALife() {
         var rng = SplitMix64(seed: StaticParticleField.seed(for: "freshwater-drift"))

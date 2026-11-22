@@ -133,7 +133,9 @@ public struct StaticParticleField: View {
 
 /// Distributes visible particles around measured content on a still surface.
 /// Coverage includes size and opacity, so faded particles cannot make a widget
-/// or share card appear empty. Protected bounds include the caller's clearance.
+/// or share card appear empty. The budget is the ink the live tank shows over the
+/// same open water, so the surface reads no busier than the tank it pictures.
+/// Protected bounds include the caller's clearance.
 public struct VisibleParticleField: View {
     private let config: ParticleConfig
     private let seed: UInt64
@@ -813,6 +815,54 @@ extension StaticParticleField.Spec {
         StaticParticleMetrics.litShare(alphaBase: alphaBase, alphaDrift: alphaDrift, alphaSamples: alphaSamples)
     }
 
+    /// The mean opacity a steady-state live field's particles carry: their alpha
+    /// averaged over a life, without jitter (which averages out). The live field
+    /// prices its count at full opacity, so this is the share of that ink it
+    /// actually puts on screen.
+    var meanLiveAlpha: CGFloat {
+        if !alphaSamples.isEmpty {
+            return alphaSamples.map { min(1, max(0, $0)) }.reduce(0, +) / CGFloat(alphaSamples.count)
+        }
+        // Mean of a clamped straight line over a life, integrated in steps:
+        // fine enough for a budget, and free of the clamp's piecewise cases.
+        let steps = 64
+        let total = (0..<steps).reduce(CGFloat(0)) { sum, step in
+            let age = (CGFloat(step) + 0.5) / CGFloat(steps)
+            return sum + min(1, max(0, alphaBase + alphaDrift * age))
+        }
+        return total / CGFloat(steps)
+    }
+
+    /// The part of the canvas no exclusion covers: the water a still field's
+    /// particles may land in, so its budget is priced over that water alone.
+    /// Sampled on a 4 pt grid, because the rects overlap (a word inside the
+    /// sky's band) and only their union is excluded.
+    static func openArea(of size: CGSize, excluding rects: [CGRect]) -> CGFloat {
+        guard size.width.isFinite, size.height.isFinite, size.width > 0, size.height > 0 else { return 0 }
+        let full = size.width * size.height
+        guard !rects.isEmpty else { return full }
+        let step: CGFloat = 4
+        // Bounded, so a malformed canvas thins the sampling rather than the frame rate.
+        let columns = min(1000, max(1, Int((size.width / step).rounded(.up))))
+        let rows = min(1000, max(1, Int((size.height / step).rounded(.up))))
+        let cellWidth = size.width / CGFloat(columns)
+        let cellHeight = size.height / CGFloat(rows)
+        var open = 0
+        for row in 0..<rows {
+            let y = (CGFloat(row) + 0.5) * cellHeight
+            let crossing = rects.filter { $0.minY <= y && y < $0.maxY }
+            if crossing.isEmpty {
+                open += columns
+                continue
+            }
+            for column in 0..<columns {
+                let x = (CGFloat(column) + 0.5) * cellWidth
+                if !crossing.contains(where: { $0.minX <= x && x < $0.maxX }) { open += 1 }
+            }
+        }
+        return CGFloat(open) * cellWidth * cellHeight
+    }
+
     /// Rounds a coverage-derived count into a drawable one.
     ///
     /// The `isFinite` guard is not defensive theatre: this runs inside the share
@@ -989,10 +1039,20 @@ extension StaticParticleField.Spec {
         minimumCount: Int
     ) {
         guard !variants.isEmpty, size.width > 0, size.height > 0 else { return }
-        // The same fraction of the whole canvas for every kind and aspect. This
-        // budget includes texture alpha, sampled size and lifetime opacity, and
-        // is spent around the creature rather than lost behind it.
-        let target = size.width * size.height * StaticParticleMetrics.standardCoverage
+        // The ink the live tank shows over the same stretch of open water. Two
+        // corrections keep it from reading several times busier than the tank:
+        //
+        // - The live standard prices its count at full opacity, then lets each
+        //   particle fade through its life, so what it actually shows is that
+        //   ink times its mean lifetime alpha. This budget counts each mark's
+        //   opacity, so it is priced at that mean too; priced at full opacity,
+        //   it drew about three baitfish for every one in the tank.
+        // - It is priced over the water particles may land in, not the whole
+        //   canvas. A widget keeps its sky, words and creature clear, and pricing
+        //   those in crowded the whole budget into the water left over.
+        let liveAlpha: CGFloat = if case .ambient = config.motion { meanLiveAlpha } else { 1 }
+        let target = Self.openArea(of: size, excluding: exclusionRects)
+            * StaticParticleMetrics.standardCoverage * liveAlpha
         guard target.isFinite, target > 0 else { return }
         let canvas = CGRect(origin: .zero, size: size)
         var context = context
