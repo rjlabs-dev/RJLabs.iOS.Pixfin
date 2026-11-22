@@ -646,29 +646,42 @@ struct CreatureDetailContent: View {
         .frame(maxWidth: .infinity, alignment: .trailing)
     }
 
+    /// The tank's day and the stage the creature is drawn at - the two things the tank itself
+    /// no longer prints, so a tap on the creature answers them - over its steps. The stage
+    /// cell is full width: a stage name is a word, and some run long in German.
     private var statsGrid: some View {
-        HStack(spacing: 12) {
-            StatCell(
-                value: String(daysOnTank),
-                labelKey: "CreatureDetail.Stats.Days"
-            )
-            StatCell(
-                value: String(stepsSoFar),
-                labelKey: "CreatureDetail.Stats.Steps"
-            )
+        VStack(spacing: 12) {
+            if let currentStage {
+                StatCell(
+                    value: Text(LocalizedStringKey(currentStage.nameKey), bundle: .sharedUI),
+                    labelKey: "CreatureDetail.Stats.Stage"
+                )
+            }
+            HStack(spacing: 12) {
+                StatCell(
+                    value: Text(verbatim: String(daysOnTank)),
+                    labelKey: "CreatureDetail.Stats.Days"
+                )
+                StatCell(
+                    value: Text(verbatim: String(stepsSoFar)),
+                    labelKey: "CreatureDetail.Stats.Steps"
+                )
+            }
         }
     }
 }
 
 private struct StatCell: View {
-    let value: String
+    let value: Text
     let labelKey: LocalizedStringKey
 
     var body: some View {
         VStack(spacing: 4) {
-            Text(verbatim: value)
+            value
                 .font(.title2.bold())
                 .monospacedDigit()
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
             Text(labelKey, bundle: .module)
                 .font(.caption)
                 .foregroundStyle(.secondary)

@@ -178,8 +178,8 @@ when there is no tank), **Progress**, **Gallery**, **Settings**.
 - **§3.12 Naming:** empty field with a per-species suggested name as placeholder
   (`Species.<id>.SuggestedName`); 32-character cap (characters, clamped one turn later,
   never at persistence); "12/32" counter; vertical fields, newlines stripped, Done
-  dismisses. A single tap on the creature opens the detail sheet (so does the completed
-  header's name; VoiceOver activates the scene); double tap plays a random reaction (plume
+  dismisses. A single tap on the creature opens the detail sheet (stats: stage, day,
+  steps; so does the completed header's name; VoiceOver activates the scene); double tap plays a random reaction (plume
   included); long press holds a bubble stream.
 - **§3.13 Decor:** deferred; `decorPlacements` stays `[]` in the schema.
 - **§3.14 Encyclopedia:** real species, real facts; every section open to all; species
