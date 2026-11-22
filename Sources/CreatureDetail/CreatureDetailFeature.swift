@@ -1,7 +1,9 @@
+import Analytics
 import AppDependencies
 import ComposableArchitecture
 import Encyclopedia
 import Models
+import Morph
 import SharedUI
 import Sharing
 import SwiftUI
@@ -13,6 +15,16 @@ import SwiftUI
 /// allowed any time before tank archival; gallery records are name-frozen),
 /// shows the per-tank effort grid (days, steps), and the full
 /// species reference reused from the Encyclopedia.
+///
+/// **The colour row opens the colour-morph sheet, nested over this one.** It
+/// took over from the 56pt morph circle that stood on the tank above the steps
+/// panel: the tank keeps only the water and the panel, and the creature's
+/// sheet is where everything about the creature already lives - its name, its
+/// stage, its species. The sheet is this feature's own rather than Tank's
+/// because SwiftUI presents one sheet per presenter, and Tank's slot is an
+/// ancestor of this one. A morph is free and a plain field write, so there is
+/// nothing to hand up: the apply goes through the same `sharedTank` writer the
+/// rename uses, under the same id guard.
 ///
 /// **Rename commits through `@Shared(.currentTank)`**, not via a delegate
 /// chain up through `CreatureSimulationFeature` and `TankFeature`. The sheet
@@ -61,17 +73,44 @@ public struct CreatureDetailFeature {
         /// (`currentLifetimeSteps - tank.tankStartStepsSnapshot`).
         @Shared public var lifetimeSteps: Int
 
+        /// The morph the creature is wearing, or nil for the species' own
+        /// colouring. Starts as the snapshot's and follows every apply made from
+        /// this sheet, so the hero, the caption and the colour row redraw on the
+        /// creature the user just chose rather than on the one the sheet opened on.
+        var variantID: String?
+
+        /// Every morph the species offers that has art for every stage, resolved
+        /// on load. Empty hides the colour row, as does a completed tank.
+        var availableMorphs: [CreatureVariant] = []
+
+        /// The colour-morph sheet, opened by the colour row.
+        @Presents var morphSheet: MorphFeature.State?
+
+        /// The reader's tier, for `is_premium` on `morph_applied` - the cohort,
+        /// never a gate: every morph is free.
+        @Shared var entitlement: Entitlement
+
         public init(
             tank: Tank,
             stageIndex: Int = 0,
             sharedTank: Shared<Tank?> = Shared(wrappedValue: nil, .currentTank),
-            lifetimeSteps: Shared<Int> = Shared(wrappedValue: 0, .currentLifetimeSteps)
+            lifetimeSteps: Shared<Int> = Shared(wrappedValue: 0, .currentLifetimeSteps),
+            entitlement: Shared<Entitlement> = Shared(wrappedValue: .notSubscribed, .iapEntitlements)
         ) {
             self.tank = tank
             self.stageIndex = stageIndex
             self.draftName = tank.companionName
+            self.variantID = tank.variantID
             self._sharedTank = sharedTank
             self._lifetimeSteps = lifetimeSteps
+            self._entitlement = entitlement
+        }
+
+        /// Whether the colour row is on the sheet: a running tank whose species
+        /// offers a morph. A morph is editable until the tank completes and
+        /// frozen once it archives.
+        var showsMorphRow: Bool {
+            !tank.isCompleted && !availableMorphs.isEmpty
         }
 
         /// Per-tank step delta, clamped to ≥ 0 — defensive against a stale
@@ -99,7 +138,12 @@ public struct CreatureDetailFeature {
 
     public enum Action: BindableAction, Sendable {
         case binding(BindingAction<State>)
+        case onLoad
         case closeTapped
+        /// The colour row was tapped: opens the colour-morph sheet on the
+        /// creature's current colouring.
+        case morphRowTapped
+        case morphSheet(PresentationAction<MorphFeature.Action>)
 
         /// Internal - shortens `draftName` to the cap. Dispatched by the binding
         /// case as an *effect* rather than clamping inline, and that indirection
@@ -114,11 +158,62 @@ public struct CreatureDetailFeature {
         case dismissed
     }
 
+    @Dependency(\.variantRepository) var variantRepository
+
     public var body: some ReducerOf<Self> {
         BindingReducer()
 
         Reduce { state, action in
             switch action {
+
+            // Re-derived on every open rather than handed in: the species is
+            // fixed for the sheet's life, and the art gate's answer changes the
+            // day a morph's sprites ship.
+            case .onLoad:
+                let species = state.tank.companionSpecies
+                state.availableMorphs = variantRepository
+                    .variants(forSpeciesID: species.id)
+                    .filter { species.resolvesEveryStage(variant: $0.id) }
+                return .none
+
+            case .morphRowTapped:
+                guard state.showsMorphRow else { return .none }
+                state.morphSheet = MorphFeature.State(
+                    species: state.tank.companionSpecies,
+                    variants: state.availableMorphs,
+                    entryPoint: .creatureDetail,
+                    // Open on the creature actually in the tank, so the CTA
+                    // never re-applies a colouring it is not wearing.
+                    selecting: state.variantID,
+                    entitlement: state.$entitlement
+                )
+                return .none
+
+            // A field write and a sprite swap: a morph is pigment, so changing
+            // one on a creature that has swum for days abandons nothing. Nil is
+            // the way back to the species' own colouring.
+            case let .morphSheet(.presented(.delegate(.applied(variantID)))):
+                state.morphSheet = nil
+                guard !state.tank.isCompleted else { return .none }
+                let tankID = state.tank.id
+                var wrote = false
+                state.$sharedTank.withLock { live in
+                    // The tank may have completed, or another surface started a
+                    // new one, while this sheet was open: only the same running
+                    // tank takes the colour.
+                    guard let current = live, current.id == tankID, !current.isCompleted else { return }
+                    live?.variantID = variantID
+                    wrote = true
+                }
+                if wrote { state.variantID = variantID }
+                return .none
+
+            case .morphSheet(.presented(.delegate(.dismissed))):
+                state.morphSheet = nil
+                return .none
+
+            case .morphSheet:
+                return .none
 
             // Over-long input is let INTO state and shortened one turn later,
             // rather than clamped inline here - the long way round, and the only
@@ -181,6 +276,41 @@ public struct CreatureDetailFeature {
                 return .none
             }
         }
+        .ifLet(\.$morphSheet, action: \.morphSheet) { MorphFeature() }
+        .analytics { state, action in
+            switch action {
+            // Pre-base, so the tank still wears the morph it had: the outgoing one
+            // is what a revert names. Mirrors the reducer's guards, so an apply that
+            // writes nothing reports nothing.
+            case let .morphSheet(.presented(.delegate(.applied(variantID)))):
+                guard
+                    !state.tank.isCompleted,
+                    let live = state.sharedTank,
+                    live.id == state.tank.id,
+                    !live.isCompleted
+                else { return [] }
+                // Taking a morph off is its own event rather than a `morph_applied`
+                // with no morph: that one is the funnel's terminal step, and a change
+                // of mind does not complete it.
+                var properties: [AnalyticsParameterId: AnalyticsValue] = [
+                    .tankId:          .string(state.tank.id.uuidString),
+                    .speciesId:       .string(state.tank.companionSpecies.id),
+                    .tankOrdinal:     .int(state.tank.tankOrdinal),
+                    .morphEntryPoint: .string(MorphEntryPoint.creatureDetail.rawValue),
+                    .isPremium:       .bool(state.entitlement.isPremium),
+                ]
+                // Absent rather than blank: an empty string reads as its own variety.
+                if let reported = variantID ?? state.variantID {
+                    properties[.variantId] = .string(reported)
+                }
+                return [.track(.init(
+                    id: variantID == nil ? .morphReverted : .morphApplied,
+                    properties: properties
+                ))]
+            default:
+                return []
+            }
+        }
     }
 }
 
@@ -199,8 +329,11 @@ public struct CreatureDetailView: View {
             ScrollView(.vertical) {
                 CreatureDetailContent(
                     tank: store.tank,
+                    variantID: store.variantID,
                     stageIndex: store.stageIndex,
                     draftName: $store.draftName,
+                    morphChoiceCount: store.showsMorphRow ? store.availableMorphs.count : 0,
+                    onMorphRowTapped: { store.send(.morphRowTapped) },
                     stepsSoFar: store.stepsSoFar,
                     // `store.daysOnTank(now:)` would route through the
                     // `@ObservableState` macro's dynamic-member-lookup,
@@ -229,6 +362,12 @@ public struct CreatureDetailView: View {
                 }
             }
         }
+        // Nested over this sheet: a presenter shows one sheet at a time, and the
+        // tank's own slot is the one presenting this.
+        .sheet(item: $store.scope(state: \.morphSheet, action: \.morphSheet)) { childStore in
+            MorphView(store: childStore)
+        }
+        .onLoad { store.send(.onLoad) }
         // iPad: full-page card instead of the small default sheet (iPhone unaffected).
         .presentationSizing(.page)
     }
@@ -245,8 +384,15 @@ struct CreatureDetailContent: View {
     @FocusState private var isNameFocused: Bool
 
     let tank: Tank
+    /// The morph the creature is wearing - the state's, which follows an apply
+    /// made from this sheet, rather than the snapshot tank's.
+    let variantID: String?
     let stageIndex: Int
     @Binding var draftName: String
+    /// How many morphs the colour row offers; 0 hides the row (no morph on
+    /// offer, or a completed tank).
+    var morphChoiceCount: Int = 0
+    var onMorphRowTapped: () -> Void = {}
     let stepsSoFar: Int
     /// Precomputed calendar-day count from `State.daysOnTank(now:)`. Passed
     /// in (rather than recomputed via `Date()` inside the View) so snapshot
@@ -261,10 +407,80 @@ struct CreatureDetailContent: View {
                 characterCount
             }
             speciesCaption
+            if morphChoiceCount > 0 {
+                morphRow
+            }
             statsGrid
-            SpeciesInfoSections(species: tank.companionSpecies, variantID: tank.variantID)
+            SpeciesInfoSections(species: tank.companionSpecies, variantID: variantID)
         }
         .frame(maxWidth: .infinity)
+    }
+
+    /// The door to the colour-morph sheet: the creature's hero in its current
+    /// colouring, what that colouring is called, and a chevron. Built like the
+    /// naming step's morph row so the two doors to one sheet look alike, on this
+    /// sheet's plain background rather than over water.
+    ///
+    /// Under the species caption, because a morph is the next answer to "what
+    /// is this creature" after its species.
+    private var morphRow: some View {
+        Button(action: onMorphRowTapped) {
+            HStack(spacing: 12) {
+                morphThumbnail
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("CreatureDetail.Morph.Caption", bundle: .module)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Group {
+                        if let variantID {
+                            CreatureVariant.displayNameText(id: variantID)
+                        } else {
+                            Text("CreatureDetail.Morph.Choices \(morphChoiceCount)", bundle: .module)
+                        }
+                    }
+                    .font(.body.weight(.medium))
+                    .foregroundStyle(.primary)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 8)
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+                    .accessibilityHidden(true)
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+            .frame(maxWidth: .infinity)
+            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            // Inside the label: a plain button hit-tests only drawn content, so
+            // without it the gap beside the Spacer would take no tap.
+            .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityIdentifier(AccessibilityID.CreatureDetail.morphRow)
+    }
+
+    /// The hero in the colouring the creature wears, the species' own on a
+    /// canonical tank: square and legible small, where a profile stage sprite
+    /// would be a thin band across a 44pt circle.
+    private var morphThumbnail: some View {
+        Group {
+            if let hero = tank.companionSpecies.image(.hero, variant: variantID) {
+                hero.resizable().scaledToFit()
+            } else {
+                Image(systemName: tank.companionSpecies.symbolPlaceholder)
+                    .font(.system(size: 22, weight: .regular))
+                    .symbolRenderingMode(.hierarchical)
+                    .foregroundStyle(.tint)
+            }
+        }
+        .padding(5)
+        .frame(width: 44, height: 44)
+        .background(Circle().fill(.tertiary))
+        .accessibilityHidden(true)
     }
 
     /// The hero card — theme gradient + the creature's current-stage sprite,
@@ -310,7 +526,7 @@ struct CreatureDetailContent: View {
     /// caption at the two lines it has always been.
     private var speciesCaption: some View {
         VStack(spacing: 2) {
-            if let variantID = tank.variantID {
+            if let variantID {
                 CreatureVariant.displayNameText(id: variantID)
                     .font(.title3.weight(.semibold))
                     .fixedSize(horizontal: false, vertical: true)
@@ -354,7 +570,7 @@ struct CreatureDetailContent: View {
         CreatureHeroArt(
             species: tank.companionSpecies,
             stage: currentStage,
-            variantID: tank.variantID,
+            variantID: variantID,
             metrics: .heroCard
         )
     }

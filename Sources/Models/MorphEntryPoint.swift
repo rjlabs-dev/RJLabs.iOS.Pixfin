@@ -10,9 +10,8 @@ import Foundation
 ///
 /// **It lives here, in `Models`, rather than beside the sheet it configures,
 /// because the funnel is wider than the sheet.** Its three heads are emitted by
-/// three different feature targets - the naming step, the tank's morph button
-/// and a variety's encyclopedia entry - and only one of them links
-/// `Morph`. While the type lived there, the other two could only have
+/// different feature targets - the naming step, the creature detail sheet
+/// and a variety's encyclopedia entry. While the type lived there, the other two could only have
 /// named their own surface as a bare string, which is the stringly-typed
 /// duplicate of an enum that drifts the moment a fourth surface is added.
 /// `Models` is the one target all three already depend on.
@@ -23,8 +22,13 @@ import Foundation
 public enum MorphEntryPoint: String, Hashable, Sendable {
     /// The naming step of the new-tank flow, before the tank exists.
     case creatureNaming = "creature_naming"
-    /// The morph button on a running tank.
+    /// The morph button that stood on a running tank until 2026-11-22. Nothing
+    /// emits it any more; kept so the raw value is never handed to another
+    /// surface, since older rows still read `tank`.
     case tank
+    /// The colour row in a running tank's creature detail sheet, which took
+    /// over from the tank's morph button.
+    case creatureDetail = "creature_detail"
     /// A variety's encyclopedia entry, which routes to the Tank tab and opens
     /// the morph sheet over the tank it found there.
     ///

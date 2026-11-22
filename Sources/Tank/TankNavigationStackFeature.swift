@@ -426,7 +426,7 @@ public struct TankNavigationStackFeature {
         /// (`Species.defaultCompanionName`, the placeholder the naming step shows) when
         /// nobody named it - a creature chosen on the paywall's own carousel - and
         /// the canonical colouring. Both stay open for the tank's whole life: the
-        /// name button renames it and the morph button recolours it.
+        /// creature's detail sheet renames and recolours it.
         ///
         /// Committed through `confirmNewTank`, the path the naming step's confirm
         /// takes, so the tank is built, anchored, counted and reported exactly as
@@ -517,8 +517,8 @@ public struct TankNavigationStackFeature {
         /// state owns what the Tank tab looks like when it arrives, so the
         /// caller announces an intent and this decides what to open.
         ///
-        /// **The sheet is built exactly as the tank's own morph button builds
-        /// it, and only then is the selection moved.** `selecting:` is not a
+        /// **The sheet is built exactly as the creature detail sheet's colour row
+        /// builds its own, and only then is the selection moved.** `selecting:` is not a
         /// "show me this one" argument - it means the morph the creature is
         /// *already wearing*, and passing the requested variety in there would
         /// tell the sheet the fish is wearing something it is not.
@@ -817,7 +817,7 @@ public struct TankNavigationStackFeature {
             // Tank, so the sheet's action passes through it.
             //
             // Tank sees the same action first and handles the OTHER surface -
-            // the morph button on a running tank, where the morph is written
+            // a variety's encyclopedia entry over a running tank, where the morph is written
             // straight onto `currentTank`. The two never both fire: mid-tank
             // this path is empty, because a tank cannot be started while one is
             // running, and mid-creation there is no active tank to write to.
@@ -937,6 +937,19 @@ public struct TankNavigationStackFeature {
                     Self.revealedScreen(surviving: state.path.ids, in: state.path, root: state.rootScreen),
                     tank: state.tank
                 )
+
+            // Closing the creature detail sheet reveals the tank. The sheet reports no screen
+            // of its own, but the colour-morph sheet it opens over itself does (`morph`), and
+            // nothing else re-reports on the way back - so without this every event after a
+            // look at the colours kept reading `morph` until the next tab switch or return
+            // from the background. The SCREEN only: `tank_viewed` on every close of a sheet
+            // most people open just to look at their creature would inflate the tank's view
+            // count against every earlier build. Only ever over the tank itself: the
+            // creature is drawn only when nothing is pushed.
+            case .tank(.simulation(.creatureDetail(.presented(.delegate(.dismissed))))),
+                 .tank(.simulation(.creatureDetail(.dismiss))):
+                guard state.path.isEmpty else { return [] }
+                return [.screen(.tank)]
 
             // The hard paywall closes only on a purchase, and a purchase reveals the
             // tank underneath - the tab loaded under the sheet and reported nothing,
@@ -1187,8 +1200,8 @@ public struct TankNavigationStack: View {
             PaywallView(store: childStore)
         }
         // **The colour-morph sheet is presented here too, for the cover's reason.** Its slot
-        // is Tank's (`TankFeature.State.morphSheet`), seated by the morph button on a running
-        // tank and by the naming step's morph row - and with no tank that step is pushed over
+        // is Tank's (`TankFeature.State.morphSheet`), seated by a variety's encyclopedia entry
+        // over a running tank and by the naming step's morph row - and with no tank that step is pushed over
         // the theme-step root, with `TankView` not mounted. Left on `TankView`, the row seated
         // a sheet nothing presented, so it did nothing for anybody starting a tank with none
         // running.

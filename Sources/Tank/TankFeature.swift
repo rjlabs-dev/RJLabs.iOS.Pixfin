@@ -724,16 +724,6 @@ public struct TankFeature {
             return tank.isCompleted ? .completed : .active
         }
 
-        /// Whether the morph button is on the bottom row.
-        ///
-        /// Active tanks only, per the rule that a morph is editable right up
-        /// until the tank completes and frozen the moment it archives. Also
-        /// hidden when the species has no drawable morph, which is every
-        /// premium species in v1.
-        public var showsMorphButton: Bool {
-            phase == .active && !availableMorphs.isEmpty
-        }
-
         /// Re-derive `availableMorphs` from the active tank's species.
         ///
         /// Called on load and on every new tank rather than cached, for the
@@ -1066,10 +1056,6 @@ public struct TankFeature {
         /// was confirmed) without a visibility/foreground transition. Sent from
         /// the view on `currentTank.journeyID` change.
         case ambientAudioReevaluate
-        /// The morph button on the bottom row was tapped — opens the morph
-        /// sheet on a running tank, which is the surface the naming step's row
-        /// cannot be: that step opens once per tank, and a tank runs a fortnight.
-        case morphButtonTapped
         /// The resubscribe banner came on screen. Analytics only: its impression, against which
         /// its taps are read.
         case resubscribeBannerAppeared
@@ -1414,26 +1400,6 @@ extension TankFeature {
             guard state.currentTank?.isCompleted == true else { return .none }
             return .send(.simulation(.completionBloom))
 
-        case .morphButtonTapped:
-            // Re-read the guard rather than trusting the view: a step delivery
-            // can complete the tank between the render that drew the button and
-            // the tap that reaches here.
-            guard
-                let tank = state.currentTank,
-                !tank.isCompleted,
-                !state.availableMorphs.isEmpty
-            else { return .none }
-            state.morphSheet = MorphFeature.State(
-                species: tank.companionSpecies,
-                variants: state.availableMorphs,
-                entryPoint: .tank,
-                // Open on the creature that is actually in the tank. Otherwise
-                // the sheet describes a fish the user is not looking at, and
-                // its CTA re-applies the wrong one.
-                selecting: tank.variantID
-            )
-            return .none
-
         // MARK: New-tank flow entry points
 
         case .startNewTankTapped:
@@ -1719,8 +1685,9 @@ extension TankFeature {
 
         // MARK: Morph sheet
 
-        // A morph confirmed on a RUNNING tank - the mid-tank apply, which is
-        // what the morph button opens.
+        // A morph confirmed on a RUNNING tank - the mid-tank apply a variety's
+        // encyclopedia entry opens. (The creature detail sheet's colour row
+        // presents and applies its own sheet.)
         //
         // The creation flow reaches this same delegate and never gets past the
         // guard: a tank cannot be started while one is running, so through the
@@ -2842,7 +2809,7 @@ extension TankFeature {
             // The stale-read window is a fresh install whose CloudKit restore
             // has not landed: the slice is persisted, so a normal launch reads
             // last-known-good before the StoreKit reconcile confirms it. Same
-            // caveat `morph_button_tapped`'s copy of this property carries.
+            // caveat `morph_applied`'s copy of this property carries.
             //
             // Note what is deliberately NOT here: whether steps are readable at
             // all. That answer comes from an async HealthKit probe that resolves
@@ -2933,8 +2900,8 @@ extension TankFeature {
             //
             // The MORPH SHEET is absent because it is the
             // one this comment's own keep-the-lists-in-step rule failed to catch. It is
-            // seated here but opened from two places: the tank's morph button, where closing
-            // it reveals the tank, and the creature-naming step, where the sheet sits over a
+            // seated here but opened from two places: a variety's encyclopedia entry, where
+            // closing it reveals the tank, and the creature-naming step, where the sheet sits over a
             // pushed picker and closing it reveals that picker. Only the stack can tell
             // those apart, so `TankNavigationStackFeature` owns the case - and adding it
             // here as well would announce two screens for one reveal.
@@ -2995,88 +2962,6 @@ extension TankFeature {
                 properties: Self.stepsConnectPromptProperties(state: state)
             ))]
 
-        case .morphButtonTapped:
-            // Re-checks the reducer's own guard so a tap that opens nothing
-            // reports nothing - otherwise the button's tap-through rate would
-            // be measured against opens that never happened. Mirrors that
-            // guard's own three conditions rather than standing in a fourth
-            // that happens to imply them.
-            guard
-                let tank = state.currentTank,
-                !tank.isCompleted,
-                !state.availableMorphs.isEmpty
-            else { return [] }
-            // Deliberately not carrying "is this a switch": a repeat
-            // `morph_applied` on the same `tank_id` already says that. Nor under
-            // the retired `has_bought_morph`, which is never to be reused -
-            // property names are global, so older rows keep meaning what they
-            // meant.
-            //
-            // `morph_entry_point` is constant here - nothing else emits this
-            // event - and it rides along for the reason every other step of the
-            // funnel carries it: this is the *denominator* the tank surface's
-            // `morph_opened` is read against, and a rate whose numerator
-            // names its surface while its denominator does not can only be
-            // computed by someone who already knows which feature file emits
-            // which event. An event that needs a hidden mapping to be read is
-            // one that rots.
-            // The tank rides along because this is the one funnel head that is
-            // emitted from a target holding one. A morph belongs to a single
-            // tank, and a tank runs about a fortnight, so the ordinal is the
-            // axis this funnel is read on - without it the tank surface has a
-            // terminal step that splits by ordinal (`morph_applied`) and a
-            // denominator that does not, which is exactly the comparison the
-            // button was built to settle. The naming step's own head already
-            // carries it, from the ordinal of the tank it is about to create.
-            //
-            // The rest of the funnel sits between the two and carries neither,
-            // and that is a different thing rather than the same omission:
-            // `morph_opened` and its siblings come from `Morph`, a
-            // leaf that knows a species and an entry point and deliberately
-            // nothing about tanks. This event had one in hand and dropped it.
-            var properties: [AnalyticsParameterId: AnalyticsValue] = [
-                .morphEntryPoint:  .string(MorphEntryPoint.tank.rawValue),
-                .tankId:           .string(tank.id.uuidString),
-                .tankOrdinal:      .int(tank.tankOrdinal),
-                .speciesId:        .string(tank.companionSpecies.id),
-                .morphChoiceCount: .int(state.availableMorphs.count),
-                .isPremium:        .bool(state.entitlement.isPremium),
-            ]
-            // The morph the creature is WEARING, absent when it is canonical.
-            // The same value `selecting:` hands the sheet - and it now always
-            // agrees with the `morph_opened` a beat later, because over a
-            // tank the strip always carries the way back so the sheet can
-            // always open on "none of these". They used to part company on a
-            // tank that had never owned a morph: with no way back to land on,
-            // the sheet opened on the first variety while this reported
-            // nothing, which a device log caught on a fresh tank's first tap.
-            // **Rows recorded before that still carry the disagreement**, so a
-            // join across the change has to allow for it.
-            //
-            // It is also exactly what the button draws, so the event names the
-            // art with no lookup. That agreement is new. The button's art used
-            // to be the *alternative* to the fish on screen - the worn morph,
-            // else the first entry on offer - and this event once reported that
-            // read, which made one property name carry two meanings: a device
-            // log recorded `shubunkin` for a creature wearing shubunkin and
-            // `shubunkin` again, five taps later, for one wearing nothing, with
-            // nothing on either event to separate them. Since the fallback was
-            // always the catalog's first entry, every canonical tap in the app
-            // piled onto whichever variety happens to lead its species - which
-            // is exactly the breakdown the property exists to support.
-            //
-            // Absent is the signal, on the rule `morph_applied` already keeps:
-            // a blank string would read as its own variety. It is also what the
-            // button now draws on a canonical tank - the species' own hero - so
-            // neither the art nor the property ever names a variety the
-            // creature is not wearing. `morph_opened` is still not where
-            // to recover the art, for the reason above: on a tank that has never
-            // owned a morph it opens on a variety the button is not drawing.
-            if let variantID = tank.variantID {
-                properties[.variantId] = .string(variantID)
-            }
-            return [.track(.init(id: .morphButtonTapped, properties: properties))]
-
         // The mid-tank apply. This closure runs before the reducer, so the tank
         // here still carries whatever morph it had - which is exactly why the
         // variant comes off the action rather than off `currentTank`.
@@ -3103,10 +2988,8 @@ extension TankFeature {
                     // one place that can still see: it runs ahead of the
                     // reducer, so the tank here is the one still wearing it.
                     variantID: variantID ?? tank.variantID,
-                    // Read off the sheet, not hardcoded: a mid-tank apply can
-                    // now start on the tank's own morph button OR on a variety's
-                    // encyclopedia entry, and the whole point of a third entry
-                    // point is that the two are separable in the funnel.
+                    // Read off the sheet, not hardcoded: the entry point is what
+                    // keeps the funnel's surfaces separable.
                     entryPoint: sheet.entryPoint,
                     isPremium: state.entitlement.isPremium
                 )
@@ -3958,7 +3841,7 @@ struct ActiveTankContent: View {
 
     var body: some View {
         // The tank scene is now the screen's full-bleed background; the chrome
-        // (steps bar, morph button) floats over it on Liquid Glass.
+        // (the steps bar) floats over it on Liquid Glass.
         // No ScrollView / GeometryReader — the layout is one fixed screen with
         // the water filling everything behind the floating controls.
         // `store.chromeNow` is read for two reasons at once. It is the observed
@@ -3981,7 +3864,7 @@ struct ActiveTankContent: View {
 
 /// The active tank as a full-bleed scene with floating Liquid Glass chrome: the
 /// scene is the background layer (edge to edge, under the status bar and behind
-/// the floating tab bar); the steps bar and morph button float over
+/// the floating tab bar); the steps bar floats over
 /// it on glass, kept legible by soft top/bottom scrims.
 ///
 /// Extracted from `ActiveTankContent` so snapshot tests can render it at a fixed
@@ -4066,33 +3949,16 @@ struct ActiveTankScreenContent<Scene: View>: View {
         .onChange(of: store.simulation.creatureDisplayHeight) { _, _ in pushCreatureBand() }
     }
 
-    /// The morph button's width and a gap: the room the diving buddy leaves it at the panel's
-    /// trailing end.
-    static var morphButtonClearance: CGFloat { 56 + 12 }
-
     /// Reports the visible water band so the creature can rest centred in it.
     ///
     /// The band runs from the top of the water (under the resubscribe banner while one
     /// is up) to the top of the steps bar's panel. It sits above screen centre because
     /// the bottom cluster is tall, which is the whole reason an offset exists at all.
     ///
-    /// **The morph button floats inside the band rather than bounding it, and that
-    /// reverses the rule this measurement shipped with.** The button used to BE the
-    /// band's bottom edge wherever it was shown, on the argument that the creature
-    /// is drawn at the band's centre at full size, so a band measured past that row
-    /// would centre it low enough to meet the 56pt circle. What it cost is that the
-    /// creature rested in a different place depending on whether its species
-    /// happens to offer morphs - half the button's row higher, ~40pt, on the three
-    /// free-tier fish than on the other twenty-nine - which is a difference with no
-    /// visible cause. The band is now the water between the two blocks of chrome
-    /// that actually span the screen, so every creature rests in the same place on
-    /// every tank.
-    ///
-    /// **What that accepts:** the button is a 56pt circle pinned to the trailing
-    /// edge with open water either side of it, so the creature can now pass behind
-    /// it - a tall one at rest, or any of them on a dart, which travels 80pt. If
-    /// that reads badly on device, the fix is to shrink the band by the button's
-    /// row again rather than to move the button, which is where it belongs.
+    /// The band is the water between the two blocks of chrome that span the screen, so
+    /// every creature rests in the same place on every tank. (A morph button stood on its
+    /// own row above the panel until 2026-11-22, inside the band rather than bounding it;
+    /// the colour row in the creature's detail sheet replaced it.)
     ///
     /// This view reports the BAND only. It used to also report the scene's centre,
     /// measured off the invisible slot standing where the scene would be, and
@@ -4161,28 +4027,15 @@ struct ActiveTankScreenContent<Scene: View>: View {
                     $0.frame(in: .global).maxY
                 } action: { topChromeBottomY = $0; pushCreatureBand() }
                 Spacer(minLength: 8)
-                // As in the floating chrome: the morph button on its own row over the panel,
-                // trailing, inside the creature's band rather than bounding it.
-                VStack(alignment: .trailing, spacing: 24) {
-                    if store.showsMorphButton {
-                        MorphButton(species: tank.companionSpecies, variantID: tank.variantID) {
-                            store.send(.morphButtonTapped)
-                        }
+                bars
+                    .onGeometryChange(for: CGFloat.self) {
+                        $0.frame(in: .global).minY
+                    } action: { barsTopY = $0; pushCreatureBand() }
+                    .modifier(StepsPanelYield(hidden: store.diverHidesStepsPanel))
+                    // The diving buddy peeks over the panel.
+                    .overlay(alignment: .top) {
+                        TankDiverVisitAnchor(store: store)
                     }
-                    bars
-                        .onGeometryChange(for: CGFloat.self) {
-                            $0.frame(in: .global).minY
-                        } action: { barsTopY = $0; pushCreatureBand() }
-                        .modifier(StepsPanelYield(hidden: store.diverHidesStepsPanel))
-                        // The diving buddy peeks over the panel, beside the morph button where
-                        // there is one rather than on it.
-                        .overlay(alignment: .top) {
-                            TankDiverVisitAnchor(
-                                store: store,
-                                trailingInset: store.showsMorphButton ? Self.morphButtonClearance : 0
-                            )
-                        }
-                }
             }
             .padding(.horizontal, 20)
             .padding(.top, 8)
@@ -4204,41 +4057,16 @@ struct ActiveTankScreenContent<Scene: View>: View {
                 $0.frame(in: .global).maxY
             } action: { topChromeBottomY = $0; pushCreatureBand() }
             Spacer(minLength: 8)
-            // The morph button sits on its own row above the steps bar,
-            // trailing-aligned, rather than floating beside the creature. It sat
-            // at the leading end while the water FAB held the trailing one, and
-            // took the FAB's corner once the row held it alone. A species with no
-            // morph on offer has no row at all.
-            VStack(alignment: .trailing, spacing: 24) {
-                if store.showsMorphButton {
-                    // The creature in the tank, morph and all - the same
-                    // `variantID` the scene draws its sprite from.
-                    MorphButton(
-                        species: tank.companionSpecies,
-                        variantID: tank.variantID
-                    ) {
-                        store.send(.morphButtonTapped)
-                    }
+            // The bar panel's top edge (global) = the bottom of the creature's band.
+            bars
+                .onGeometryChange(for: CGFloat.self) {
+                    $0.frame(in: .global).minY
+                } action: { barsTopY = $0; pushCreatureBand() }
+                .modifier(StepsPanelYield(hidden: store.diverHidesStepsPanel))
+                // The diving buddy peeks over the panel.
+                .overlay(alignment: .top) {
+                    TankDiverVisitAnchor(store: store)
                 }
-                // The bar panel's top edge (global) = the bottom of the creature's
-                // band. Measured on the BAR rather than on the cluster around it,
-                // which is what lets the morph button float inside the band instead
-                // of raising its floor by a row on the species that offer morphs -
-                // `pushCreatureBand()` carries the argument and what it accepts.
-                bars
-                    .onGeometryChange(for: CGFloat.self) {
-                        $0.frame(in: .global).minY
-                    } action: { barsTopY = $0; pushCreatureBand() }
-                    .modifier(StepsPanelYield(hidden: store.diverHidesStepsPanel))
-                    // The diving buddy peeks over the panel, beside the morph button where
-                    // there is one rather than on it.
-                    .overlay(alignment: .top) {
-                        TankDiverVisitAnchor(
-                            store: store,
-                            trailingInset: store.showsMorphButton ? Self.morphButtonClearance : 0
-                        )
-                    }
-            }
         }
         .padding(.horizontal, 20)
         .padding(.top, 8)
@@ -4451,7 +4279,7 @@ struct CompletedTankScreenContent<Scene: View>: View {
             // The diving buddy peeks over the stats card, cheering, and stays - over the banner
             // instead while one is up, so it never covers it.
             .overlay(alignment: .top) {
-                TankDiverVisitAnchor(store: store, trailingInset: 0)
+                TankDiverVisitAnchor(store: store)
             }
         }
         .padding(.horizontal, 20)

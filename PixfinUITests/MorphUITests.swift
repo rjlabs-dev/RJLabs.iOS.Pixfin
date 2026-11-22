@@ -88,53 +88,54 @@ final class MorphUITests: PixfinUITestCase {
         assertTankCreated()
     }
 
-    // MARK: - The tank button
+    // MARK: - The creature detail sheet's colour row
 
-    /// The button is the *existing* user's only route in - they have no naming
+    /// The row is the *existing* user's only route in - they have no naming
     /// step until their current tank ends, which is five to fifteen days away.
-    func testMorphButtonOnARunningTankOpensTheSheet() {
-        launch(onboardingSeen: true, seedActiveTank: true)
+    func testColourRowInCreatureDetailOpensTheSheet() {
+        launch(onboardingSeen: true, seedActiveTank: true, creatureTouchAnywhere: true)
 
-        tapAny(AccessibilityID.Tank.morphButton)
+        openMorphSheetFromCreatureDetail()
         XCTAssertTrue(element(AccessibilityID.Morph.root).waitForExistence(timeout: 5),
-                      "morph button did not open the morph sheet")
+                      "the colour row did not open the morph sheet")
     }
 
-    /// Applying mid-tank closes the sheet and leaves the tank running. Nothing
-    /// is created, nothing is abandoned - a morph is pigment, so this is a field
-    /// write and a sprite swap on a creature that keeps swimming.
-    func testApplyingFromTheMorphButtonClosesTheSheetAndKeepsTheTank() {
+    /// The tank no longer draws a morph button: the colour row in the creature's
+    /// detail sheet replaced it.
+    func testTankDrawsNoMorphButton() {
         launch(onboardingSeen: true, seedActiveTank: true)
 
-        tapAny(AccessibilityID.Tank.morphButton)
+        XCTAssertTrue(element(AccessibilityID.Tank.stepsBar).waitForExistence(timeout: 5))
+        XCTAssertFalse(element("tank.morph-button").exists, "no morph button on the tank")
+    }
+
+    /// Applying mid-tank closes the morph sheet and returns to the detail sheet,
+    /// with the tank still running. Nothing is created, nothing is abandoned - a
+    /// morph is pigment, so this is a field write and a sprite swap.
+    func testApplyingFromTheColourRowReturnsToTheDetailSheet() {
+        launch(onboardingSeen: true, seedActiveTank: true, creatureTouchAnywhere: true)
+
+        openMorphSheetFromCreatureDetail()
         let sheet = element(AccessibilityID.Morph.root)
         XCTAssertTrue(sheet.waitForExistence(timeout: 5))
 
         // The sheet opens on the way back, because the seeded creature wears no
-        // morph - so pick a colouring before confirming, or this applies
-        // nothing.
+        // morph - so pick a colouring before confirming, or this applies nothing.
         tapAny(AccessibilityID.Morph.option("marble"))
         tapAny(AccessibilityID.Morph.apply)
         XCTAssertTrue(sheet.waitForNonExistence(timeout: 5), "Applying did not dismiss the sheet")
-        // Still a running tank, so the button is still there to change it again.
-        XCTAssertTrue(element(AccessibilityID.Tank.morphButton).waitForExistence(timeout: 5),
-                      "The tank did not survive applying a morph to it")
+        // Back on the detail sheet of a still-running tank, so the row is there to
+        // change it again.
+        XCTAssertTrue(element(AccessibilityID.CreatureDetail.morphRow).waitForExistence(timeout: 5),
+                      "The detail sheet did not survive applying a morph")
     }
 
-    /// The way back. A morph is applied to be *changed* mid-tank, so being
-    /// unable to change it back to the creature you started with left a
-    /// mis-tapped confirm costing the rest of a fortnight-long tank.
-    ///
-    /// **The way back is now on the strip from the first open**, which reverses
-    /// the rule this test used to pin: it appeared only once the tank had a
-    /// morph to come back from, because a reverted one had to stay free to put
-    /// back on and the sheet had to remember that. Nothing costs anything, so
-    /// there is nothing to remember - and the sheet can open on what the
-    /// creature actually wears instead of on a variety it is not in.
+    /// The way back. A morph is applied to be *changed* mid-tank, so the strip
+    /// carries the species' own colouring from the first open.
     func testAMorphCanBeTakenBackOff() {
-        launch(onboardingSeen: true, seedActiveTank: true)
+        launch(onboardingSeen: true, seedActiveTank: true, creatureTouchAnywhere: true)
 
-        tapAny(AccessibilityID.Tank.morphButton)
+        openMorphSheetFromCreatureDetail()
         let sheet = element(AccessibilityID.Morph.root)
         XCTAssertTrue(sheet.waitForExistence(timeout: 5))
 
@@ -147,19 +148,30 @@ final class MorphUITests: PixfinUITestCase {
         XCTAssertTrue(sheet.waitForNonExistence(timeout: 5))
 
         // Now it is on the creature, and applying the way back puts it right.
-        tapAny(AccessibilityID.Tank.morphButton)
+        tapAny(AccessibilityID.CreatureDetail.morphRow)
         XCTAssertTrue(sheet.waitForExistence(timeout: 5))
         tapAny(AccessibilityID.Morph.option(nil))
         tapAny(AccessibilityID.Morph.apply)
         XCTAssertTrue(sheet.waitForNonExistence(timeout: 5), "reverting did not dismiss the sheet")
 
         // And the tank is still running, so the morph can go straight back on.
-        tapAny(AccessibilityID.Tank.morphButton)
+        tapAny(AccessibilityID.CreatureDetail.morphRow)
         XCTAssertTrue(sheet.waitForExistence(timeout: 5))
         XCTAssertTrue(element(AccessibilityID.Morph.option("marble")).waitForExistence(timeout: 5))
     }
 
     // MARK: - Helpers
+
+    /// Taps the creature (under `creatureTouchAnywhere`) to open its detail sheet, then the
+    /// sheet's colour row.
+    private func openMorphSheetFromCreatureDetail(file: StaticString = #filePath, line: UInt = #line) {
+        let scene = element(AccessibilityID.Tank.creatureScene)
+        XCTAssertTrue(scene.waitForExistence(timeout: 5), "Creature scene missing", file: file, line: line)
+        scene.tap()
+        XCTAssertTrue(element(AccessibilityID.CreatureDetail.root).waitForExistence(timeout: 5),
+                      "Creature detail did not open", file: file, line: line)
+        tapAny(AccessibilityID.CreatureDetail.morphRow)
+    }
 
     /// Freshwater, its canonical drift scene, named species, stopping at the naming step.
     /// A local copy rather than a shared one: `CreateTankUITests` keeps its

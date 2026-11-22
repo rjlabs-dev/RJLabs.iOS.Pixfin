@@ -172,53 +172,6 @@ struct TankFeatureSnapshotTests {
     // the hard paywall, so every user's row is the same four pills and `active-`
     // above is the only rendering there is.
 
-    /// The morph button, in both of the states it has: on a canonical creature,
-    /// drawing the species' own hero, and on one wearing a morph, drawing that
-    /// morph's hero. Either way it is the creature actually in the tank.
-    ///
-    /// A fixed 56pt circle now, so it cannot overflow the way the labelled
-    /// capsule it replaced could - what the baseline pins is that it is there at
-    /// all, that it sits trailing-aligned on its own row above the bar, and that
-    /// the art differs between the two states, since the art is the only thing
-    /// left saying which morph this is.
-    ///
-    /// The canonical state keeps its `offered` name from when the button drew
-    /// the first variety on offer there instead; its baselines show the plain
-    /// goldfish now.
-    @Test(arguments: SnapshotLanguage.allCases, [nil, "shubunkin"] as [String?])
-    func snapshotActiveStateMorphButton(language: SnapshotLanguage, variantID: String?) {
-        for theme in language.themes {
-            for device in language.devices(for: theme) {
-                let height: CGFloat = device.width > 500 ? 1366 : 844
-                let tank = Self.activeTank(variantID: variantID)
-                let store = Self.store(currentTank: tank, availableMorphs: Self.goldfishMorphs)
-                let view = ActiveTankScreenContent(
-                    store: store,
-                    tank: tank,
-                    now: Self.fixedNow,
-                    minContentHeight: height
-                ) {
-                    ScenePlaceholder()
-                }
-                .frame(width: device.width)
-                .background(.background)
-                .snapshotLanguage(language)
-                .preferredColorScheme(theme.colorScheme).snapshotGlassDisabled()
-                .environment(\.colorScheme, theme.colorScheme)
-
-                assertSnapshot(
-                    of: view,
-                    as: .image(
-                        layout: .fixed(width: device.width, height: height),
-                        traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
-                    ),
-                    named: "morph-button-\(variantID ?? "canonical")-\(theme.label)-\(device.label)",
-                    language: language
-                )
-            }
-        }
-    }
-
     /// Active state with no readable steps - the same screen plus the connect
     /// prompt under the steps bar.
     ///
@@ -481,48 +434,6 @@ extension TankFeatureSnapshotTests {
                         traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
                     ),
                     named: "active-diver-\(moment.rawValue)-\(theme.label)-\(device.label)",
-                    language: language
-                )
-            }
-        }
-    }
-
-    /// The hello beside the morph button, which keeps its place at the panel's trailing end:
-    /// the buddy stands on the panel to its leading side.
-    @Test(arguments: SnapshotLanguage.allCases)
-    func snapshotActiveStateDiverVisitBesideMorphButton(language: SnapshotLanguage) {
-        for theme in language.themes {
-            for device in language.devices(for: theme) {
-                let height: CGFloat = device.width > 500 ? 1366 : 844
-                let tank = Self.activeTank()
-                let store = Self.store(
-                    currentTank: tank,
-                    availableMorphs: Self.goldfishMorphs,
-                    diverVisit: Self.diverVisit(.hello)
-                )
-                let view = ActiveTankScreenContent(
-                    store: store,
-                    tank: tank,
-                    now: Self.fixedNow,
-                    minContentHeight: height
-                ) {
-                    ScenePlaceholder()
-                }
-                .frame(width: device.width)
-                .background(.background)
-                .snapshotLanguage(language)
-                .preferredColorScheme(theme.colorScheme).snapshotGlassDisabled()
-                .environment(\.colorScheme, theme.colorScheme)
-                .snapshotCreatureScenesDisabled()
-                .snapshotTankParticlesDisabled()
-
-                assertSnapshot(
-                    of: view,
-                    as: .image(
-                        layout: .fixed(width: device.width, height: height),
-                        traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
-                    ),
-                    named: "active-diver-morph-\(theme.label)-\(device.label)",
                     language: language
                 )
             }

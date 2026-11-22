@@ -94,7 +94,8 @@ when there is no tank), **Progress**, **Gallery**, **Settings**.
 
 - With no tank, the Home tab's root *is* `ThemePickerFeature` (no empty state). The
   hard paywall's `.fullScreenCover` lives on the Tank navigation stack (not `TankView`),
-  and the gate brings the Tank tab forward. The colour-morph sheet is also on the stack.
+  and the gate brings the Tank tab forward. The colour-morph sheet is also on the stack
+  (naming step, Encyclopedia "Use"); the creature detail sheet nests its own.
 - `TankView` is built mid-session when a tank is seated; `tankReportAlreadyMade`
   suppresses the duplicate load report.
 - Other surfaces: walk reminders (sheet from Settings' Walk reminders row), HealthSync (no UI),
@@ -185,7 +186,8 @@ when there is no tank), **Progress**, **Gallery**, **Settings**.
   entry has a collection strip and a "Raise" nav-bar CTA (hidden mid-tank); each colour
   morph has its own entry with a "Use" CTA.
 - **§3.15 Tank chrome:** no quick-stat pills, name or day line (all removed 2026-11-21):
-  the active tank is the water, the morph button and the steps panel. Reminders live in
+  the active tank is the water and the steps panel. Colour morphs change from the colour
+  row in the creature detail sheet (the tank's morph button went 2026-11-22). Reminders live in
   Settings, sound in Settings' Sound switch, sharing on the completed screen.
 - **§3.15.1 Weather sky:** on by default with When-In-Use location; WeatherKit forecast,
   30-minute cache, 8 s bound, neutral "Weather unavailable" sky on failure (tap to

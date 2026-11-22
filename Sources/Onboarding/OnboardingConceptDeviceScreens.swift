@@ -11,7 +11,7 @@ import TankBackground
 
 /// The tank tab as the app draws it: the tank's water with its
 /// silhouettes drifting and the creature swimming in it, and over them the tank's chrome - the
-/// clear sky and forecast at the top, the morph button above the steps panel.
+/// clear sky and forecast at the top, the steps panel at the bottom.
 ///
 /// **The water and the creature are the tank's own views.** `TankBackgroundView` draws the
 /// journey's water, particles and far-plane blobs, and `CreatureShowcaseView` swims the creature on
@@ -120,14 +120,6 @@ struct OnboardingConceptTankScreen: View {
     private var tank: Tank? { snapshot.tank }
 
     private var species: Species? { tank?.companionSpecies }
-
-    /// Match the tank's morph availability: a catalog entry with art for every growth stage.
-    private var showsMorphButton: Bool {
-        guard let species else { return false }
-        return BundledVariantRepository()
-            .variants(forSpeciesID: species.id)
-            .contains { species.resolvesEveryStage(variant: $0.id) }
-    }
 
     private var stage: GrowthStage? { snapshot.creature?.stage }
 
@@ -260,7 +252,7 @@ struct OnboardingConceptTankScreen: View {
         }
     }
 
-    /// The forecast above the open water (with weather), and the morph button and steps panel
+    /// The forecast above the open water (with weather), and the steps panel
     /// below it. Nothing else: the tank draws no name, day line or pills.
     private var tankChrome: some View {
         VStack(spacing: 12) {
@@ -272,12 +264,7 @@ struct OnboardingConceptTankScreen: View {
                     .offset(y: -14)
             }
             Spacer(minLength: 8)
-            VStack(alignment: .trailing, spacing: 24) {
-                if showsMorphButton {
-                    morphButton
-                }
-                panel
-            }
+            panel
         }
         .padding(.top, TankChrome.topPadding)
         .padding(.bottom, TankChrome.bottomPadding)
@@ -366,25 +353,6 @@ struct OnboardingConceptTankScreen: View {
     private var creatureName: Text {
         if let given = tank?.companionName, !given.isEmpty { return Text(verbatim: given) }
         return species.map { $0.suggestedNameText ?? $0.displayNameText } ?? Text(verbatim: "")
-    }
-
-    /// The creature's hero in a clear glass circle, the button that changes its colours.
-    private var morphButton: some View {
-        Group {
-            if let species, let hero = species.image(.hero, variant: tank?.variantID) {
-                hero
-                    .resizable()
-                    .scaledToFit()
-            } else if let species {
-                Image(systemName: species.symbolPlaceholder)
-                    .font(.title2.weight(.semibold))
-                    .symbolRenderingMode(.hierarchical)
-                    .sceneOverlayForegroundStyle(secondary: true)
-            }
-        }
-        .padding(9)
-        .frame(width: 56, height: 56)
-        .onboardingConceptGlass(in: Circle(), .clear)
     }
 
     /// The steps bar, and today's walk under it, in the tank's clear glass panel. White over the

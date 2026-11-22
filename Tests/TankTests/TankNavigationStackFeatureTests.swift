@@ -2,6 +2,7 @@ import Analytics
 import AppDependencies
 import AppTesting
 import ComposableArchitecture
+import CreatureDetail
 import Foundation
 import Models
 import Morph
@@ -1432,7 +1433,7 @@ struct TankNavigationStackFeatureTests {
         initial.tank.morphSheet = MorphFeature.State(
             species: Self.goldfish,
             variants: Self.goldfishMorphs,
-            entryPoint: .tank
+            entryPoint: .encyclopedia
         )
         let store = Self.makeStore(initial, recorder: recorder)
 
@@ -1450,6 +1451,36 @@ struct TankNavigationStackFeatureTests {
                 return false
             },
             "and its view event, so `tank_viewed` keeps counting what `$screen: tank` counts (\(dismissal))"
+        )
+    }
+
+    /// The creature detail sheet reports no screen, but the morph sheet it opens over itself
+    /// reports `morph`, so closing the detail sheet has to put `tank` back - the screen only,
+    /// never `tank_viewed`, which would count every look at the creature as a tank view.
+    @Test("closing the creature detail sheet re-announces the tank screen, without tank_viewed",
+          arguments: CreatureDetailDismissal.allCases)
+    func creatureDetailDismissalAnnouncesTheTankScreen(dismissal: CreatureDetailDismissal) async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = TankNavigationStackFeature.State()
+        let tank = Self.activeTank()
+        initial.tank.$currentTank.withLock { $0 = tank }
+        initial.tank.simulation.creatureDetail = CreatureDetailFeature.State(tank: tank)
+        let store = Self.makeStore(initial, recorder: recorder)
+
+        await store.send(dismissal.action)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(
+            recorded.filter { $0 == .screen(.tank) }.count == 1,
+            "closing the sheet reveals the tank, so it owes its screen once (\(dismissal))"
+        )
+        #expect(
+            !recorded.contains { command in
+                if case let .track(event) = command { return event.id == .tankViewed }
+                return false
+            },
+            "the screen only - no tank view for a look at the creature (\(dismissal))"
         )
     }
 
@@ -1955,6 +1986,20 @@ enum MorphSheetDismissal: CaseIterable, Sendable {
         case .dismissed: return .tank(.morphSheet(.presented(.delegate(.dismissed))))
         case .swipeDown: return .tank(.morphSheet(.dismiss))
         case .applied:   return .tank(.morphSheet(.presented(.delegate(.applied(variantID: "shubunkin")))))
+        }
+    }
+}
+
+/// The two ways the creature detail sheet closes: its close button, which commits a rename
+/// and reports `dismissed`, and an interactive swipe-down, which the child never reports.
+enum CreatureDetailDismissal: CaseIterable, Sendable {
+    case closeButton
+    case swipeDown
+
+    var action: TankNavigationStackFeature.Action {
+        switch self {
+        case .closeButton: return .tank(.simulation(.creatureDetail(.presented(.delegate(.dismissed)))))
+        case .swipeDown:   return .tank(.simulation(.creatureDetail(.dismiss)))
         }
     }
 }

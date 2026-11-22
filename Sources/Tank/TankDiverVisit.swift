@@ -960,9 +960,6 @@ extension TankFeature {
 struct TankDiverVisitAnchor: View {
 
     let store: StoreOf<TankFeature>
-    /// Room kept clear at the trailing end, for a control standing on the panel beside the diver
-    /// (the morph button).
-    let trailingInset: CGFloat
 
     var body: some View {
         GeometryReader { geometry in
@@ -972,7 +969,7 @@ struct TankDiverVisitAnchor: View {
                     if store.showsDiver {
                         TankDiverVisitView(
                             visit: store.diverVisit,
-                            availableWidth: max(0, geometry.size.width - trailingInset),
+                            availableWidth: geometry.size.width,
                             lineRoom: store.creatureRestingBottomY.map {
                                 geometry.frame(in: .global).minY - $0
                             },
@@ -988,8 +985,7 @@ struct TankDiverVisitAnchor: View {
                         )
                         // Into the chrome's side margin: the canvas's empty trailing side
                         // reaches past the panel's edge, so the diver stands nearer the screen's.
-                        // Beside the morph button it keeps its distance instead, the arms clear.
-                        .padding(.trailing, trailingInset > 0 ? trailingInset : -TankDiverVisitView.edgeOverhang)
+                        .padding(.trailing, -TankDiverVisitView.edgeOverhang)
                         .fixedSize(horizontal: false, vertical: true)
                     }
                 }

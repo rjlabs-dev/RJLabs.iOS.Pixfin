@@ -74,14 +74,6 @@ public struct CreatureSimulationFeature {
         /// Global midY of the water band the creature should rest in - between the
         /// bottom of the tank's top row and the top of the steps bar's panel. `nil`
         /// on the completed screen, which wants the creature at scene centre.
-        ///
-        /// The morph button floats inside that band rather than bounding it, which
-        /// reverses the rule this shipped with. The button used to be the band's
-        /// bottom edge wherever it was shown, to keep the creature clear of the
-        /// 56pt circle; the cost was that the creature rested ~40pt higher on a
-        /// species that offers morphs than on one that does not, for no reason a
-        /// user could see. The Tank screen's `pushCreatureBand()` carries the full
-        /// argument and what the reversal accepts.
         public var bandCenterY: CGFloat?
         /// The sky layout's measured water limits, in global points. Nil in the original layout.
         public var waterBand: ClosedRange<CGFloat>?

@@ -466,6 +466,10 @@ let package = Package(
                 "SharedUI",
                 "AppDependencies",
                 "Encyclopedia",
+                // The colour-morph sheet opens from the detail sheet's colour row, nested
+                // over it, so the apply is written from here.
+                "Morph",
+                "Analytics",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 .product(name: "Sharing",                package: "swift-sharing"),
             ],
@@ -977,6 +981,8 @@ let package = Package(
             name: "CreatureDetailTests",
             dependencies: [
                 "CreatureDetail",
+                "Morph",
+                "Analytics",
                 "Models",
                 "SharedUI",
                 "AppDependencies",

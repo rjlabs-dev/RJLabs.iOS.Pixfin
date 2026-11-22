@@ -427,11 +427,6 @@ public enum AccessibilityID {
         public static let resubscribeBanner = "tank.resubscribe-banner"
         /// The banner's Resubscribe button, which opens the special offer.
         public static let resubscribeBannerButton = "tank.resubscribe-banner.button"
-        /// The morph button on the active tank's bottom row, above the steps bar -
-        /// a clear-glass circle carrying the hero of the creature in the tank: the
-        /// morph it is wearing, or the species' own colouring. Opens the same sheet
-        /// the naming step's row does.
-        public static let morphButton = "tank.morph-button"
         /// The connect-Health prompt shown under the steps bar when steps are
         /// unreadable. Opens the Health app.
         public static let connectHealth = "tank.connect-health"
@@ -693,6 +688,9 @@ public enum AccessibilityID {
         /// The inline rename field. The edit commits to `currentTank.companionName` on close
         /// (the X), not on swipe-down.
         public static let nameField = "creature-detail.name-field"
+        /// The colour row, which opens the colour-morph sheet over the detail sheet. Only on a
+        /// running tank whose species offers a morph.
+        public static let morphRow = "creature-detail.morph-row"
     }
 
     /// The changelog screen pushed from Settings. Read-only, so the root anchor

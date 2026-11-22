@@ -67,6 +67,7 @@ struct CreatureDetailSnapshotTests {
             for device in language.devices(for: theme) {
                 let view = CreatureDetailContent(
                     tank: Self.tank,
+                    variantID: nil,
                     stageIndex: 2,
                     draftName: .constant(variant.draftName),
                     stepsSoFar: 26_400,
@@ -87,6 +88,43 @@ struct CreatureDetailSnapshotTests {
                         traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
                     ),
                     named: "goldfish-\(variant.label)-\(theme.label)-\(device.label)",
+                    language: language
+                )
+            }
+        }
+    }
+
+    /// The colour row that opens the colour-morph sheet, under the species caption: on a
+    /// canonical creature it counts the morphs on offer; on one wearing a morph it names it,
+    /// and the hero, the caption and the thumbnail all draw that morph.
+    @Test(arguments: SnapshotLanguage.allCases, [nil, "shubunkin"] as [String?])
+    func snapshotMorphRow(language: SnapshotLanguage, variantID: String?) {
+        for theme in language.themes {
+            for device in language.devices(for: theme) {
+                let view = CreatureDetailContent(
+                    tank: Self.tank,
+                    variantID: variantID,
+                    stageIndex: 2,
+                    draftName: .constant("Goldie"),
+                    morphChoiceCount: 5,
+                    stepsSoFar: 26_400,
+                    daysOnTank: 3
+                )
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 24)
+                    .frame(width: device.width)
+                    .background(.background)
+                    .snapshotLanguage(language)
+                    .preferredColorScheme(theme.colorScheme)
+                    .environment(\.colorScheme, theme.colorScheme)
+
+                assertSnapshot(
+                    of: view,
+                    as: .image(
+                        layout: .sizeThatFits,
+                        traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
+                    ),
+                    named: "goldfish-morph-row-\(variantID ?? "canonical")-\(theme.label)-\(device.label)",
                     language: language
                 )
             }

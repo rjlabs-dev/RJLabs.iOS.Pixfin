@@ -89,7 +89,7 @@ public struct MorphFeature {
         /// attached to Tank while the naming screen is pushed above it, and its content is
         /// built twice: a device log shows `morph_opened` and `$screen morph`
         /// arriving in pairs with nothing between them, on every open made that way.
-        /// Opened from the tank's own morph button - no pushed destination - it fires
+        /// Opened from a variety's encyclopedia entry - no pushed destination - it fires
         /// exactly once.
         ///
         /// The same shape, the same route and the same guard as `PaywallFeature.didLoad`,
@@ -584,8 +584,10 @@ struct MorphScreenContent: View {
     /// three days old and the tap recolours it.
     private var ctaLabel: Text {
         switch store.entryPoint {
-        case .creatureNaming:      Text("Morph.CTA.Apply", bundle: .module)
-        case .tank, .encyclopedia: Text("Morph.CTA.Use", bundle: .module)
+        case .creatureNaming:
+            Text("Morph.CTA.Apply", bundle: .module)
+        case .tank, .creatureDetail, .encyclopedia:
+            Text("Morph.CTA.Use", bundle: .module)
         }
     }
 
@@ -623,7 +625,7 @@ struct MorphScreenContent: View {
                 switch store.entryPoint {
                 case .creatureNaming:
                     Text("Morph.CTA.KeepCanonical", bundle: .module)
-                case .tank, .encyclopedia:
+                case .tank, .creatureDetail, .encyclopedia:
                     Text("Morph.CTA.NotNow", bundle: .module)
                 }
             }

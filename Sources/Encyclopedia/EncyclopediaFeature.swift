@@ -835,7 +835,7 @@ public struct SpeciesInfoSections: View {
     /// verbatim by three screens, only two of which can push. The Gallery tab's
     /// two hosts - the species entry and the archived-creature entry - pass one
     /// and get the morph entry; the tank's creature-detail sheet passes nothing,
-    /// because there the tank's own morph button is the way to change colours
+    /// because there the sheet's own colour row is the way to change colours
     /// and a page offering to do it again from inside a modal is a second door
     /// to the same room.
     ///

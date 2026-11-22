@@ -116,101 +116,11 @@ struct TankFeatureTests {
         ))))
     }
 
-    // MARK: Mid-tank apply (the morph button)
-
-    /// The whole reason the button exists. The naming step opens once per tank
-    /// against a tank that runs about a fortnight, so before this a mis-tapped
-    /// Continue cost two weeks with no way back.
-    @Test("the button opens the sheet on a running tank, for that tank's species")
-    func morphButtonOpensTheSheet() async {
-        let recorder = RecordingAnalyticsProvider()
-        let store = Self.makeStore(
-            currentTank: Self.activeTank(),
-            variantRepository: StubVariantRepository(variants: Self.goldfishMorphs),
-            recorder: recorder
-        )
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.onLoad)
-        #expect(store.state.availableMorphs.count == 2)
-        #expect(store.state.showsMorphButton)
-
-        await store.send(.morphButtonTapped)
-        #expect(store.state.morphSheet?.species.id == "goldfish")
-        #expect(store.state.morphSheet?.variants == Self.goldfishMorphs)
-        // The funnel's whole question is whether this surface converts better
-        // than the one that opens once a fortnight, which one merged count
-        // cannot answer.
-        #expect(store.state.morphSheet?.entryPoint == .tank)
-
-        await store.finish()
-        let recorded = await recorder.commands
-        // The whole payload, not just the id. This event is the denominator the tank
-        // surface's downstream `morph_opened` is read against, so it names its own
-        // surface - constant here, because nothing else emits it, and carried anyway
-        // because a rate whose numerator names its surface while its denominator does
-        // not can only be computed by someone who knows which file emits which event.
-        //
-        // **No `variant_id`**: this tank is canonical, and the button draws the
-        // plain goldfish. It used to report `shubunkin` here, back when the
-        // button drew the first variety on offer as the alternative to the fish
-        // already on screen - and that made one property name mean two things
-        // on one event, with every canonical tap in the app landing on
-        // whichever variety leads its species. The worn case is pinned by the
-        // test below.
-        #expect(recorded.contains(.track(.init(
-            id: .morphButtonTapped,
-            properties: [
-                .morphEntryPoint:  .string("tank"),
-                .tankId:           .string(Self.tankID.uuidString),
-                .tankOrdinal:      .int(1),
-                .speciesId:        .string("goldfish"),
-                .morphChoiceCount: .int(2),
-                .isPremium:        .bool(false),
-            ]
-        ))))
-    }
-
-    /// The other half of the rule above, and the one that makes the pair
-    /// readable: on a tank that IS wearing a morph the head reports it, and
-    /// reports the same one the sheet is seated on. Those two events describe a
-    /// single tap a beat apart, so a disagreement between them is unreadable
-    /// rather than merely noisy.
-    @Test("a worn morph rides the button tap, and matches what the sheet opens on")
-    func morphButtonTapNamesTheWornMorph() async {
-        let recorder = RecordingAnalyticsProvider()
-        let store = Self.makeStore(
-            // A third tank rather than a first, so the ordinal is proven to
-            // come off the tank rather than from a default that happens to
-            // match. It is the axis the two morph surfaces are compared on.
-            currentTank: Self.activeTank(ordinal: 3, variantID: "sarasa"),
-            variantRepository: StubVariantRepository(variants: Self.goldfishMorphs),
-            recorder: recorder
-        )
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.onLoad)
-        await store.send(.morphButtonTapped)
-
-        // The sheet opens on the creature actually in the tank, and the event
-        // reports that same value - which is also the morph the button draws.
-        #expect(store.state.morphSheet?.variant?.id == "sarasa")
-
-        await store.finish()
-        let recorded = await recorder.commands
-        #expect(recorded.contains(.track(.init(
-            id: .morphButtonTapped,
-            properties: [
-                .morphEntryPoint:  .string("tank"),
-                .tankId:           .string(Self.tankID.uuidString),
-                .tankOrdinal:      .int(3),
-                .speciesId:        .string("goldfish"),
-                .variantId:        .string("sarasa"),
-                .morphChoiceCount: .int(2),
-                .isPremium:        .bool(false),
-            ]
-        ))))
-    }
+    // MARK: Mid-tank apply (a variety's encyclopedia entry)
+    //
+    // The creature detail sheet's colour row applies through its own sheet
+    // (CreatureDetailFeatureTests); these cover the sheet Tank seats for a
+    // variety's "Use", seeded directly.
 
     /// A morph is pigment, so applying one to a creature that is already
     /// swimming costs a sprite swap. Mid-tank abandonment is what the rules
@@ -222,17 +132,19 @@ struct TankFeatureTests {
             currentTank: Self.activeTank(),
             variantRepository: StubVariantRepository(variants: Self.goldfishMorphs),
             recorder: recorder
-        )
+        ) {
+            $0.morphSheet = MorphFeature.State(
+                species: Self.goldfish,
+                variants: Self.goldfishMorphs,
+                entryPoint: .encyclopedia
+            )
+        }
         store.exhaustivity = .off(showSkippedAssertions: false)
 
         await store.send(.onLoad)
-        await store.send(.morphButtonTapped)
         await store.send(.morphSheet(.presented(.delegate(.applied(variantID: "sarasa")))))
         await store.finish()
 
-        // The morph button draws from this same field - the creature actually in
-        // the tank - so the apply changes its art and its VoiceOver label with no
-        // state of its own to keep in step.
         #expect(store.state.currentTank?.variantID == "sarasa")
         #expect(store.state.morphSheet == nil)
 
@@ -244,7 +156,7 @@ struct TankFeatureTests {
                 .tankId:          .string(Self.tankID.uuidString),
                 .speciesId:       .string("goldfish"),
                 .tankOrdinal:     .int(1),
-                .morphEntryPoint: .string("tank"),
+                .morphEntryPoint: .string("encyclopedia"),
                 .isPremium:       .bool(false),
                 .variantId:       .string("sarasa"),
             ]
@@ -259,11 +171,17 @@ struct TankFeatureTests {
             currentTank: Self.activeTank(variantID: "sarasa"),
             variantRepository: StubVariantRepository(variants: Self.goldfishMorphs),
             recorder: recorder
-        )
+        ) {
+            $0.morphSheet = MorphFeature.State(
+                species: Self.goldfish,
+                variants: Self.goldfishMorphs,
+                entryPoint: .encyclopedia,
+                selecting: "sarasa"
+            )
+        }
         store.exhaustivity = .off(showSkippedAssertions: false)
 
         await store.send(.onLoad)
-        await store.send(.morphButtonTapped)
         // Over a tank the way back is always on the strip, so the sheet can
         // always open on what the creature is actually wearing.
         #expect(store.state.morphSheet?.includesCanonical == true)
@@ -284,7 +202,7 @@ struct TankFeatureTests {
                 .tankId:          .string(Self.tankID.uuidString),
                 .speciesId:       .string("goldfish"),
                 .tankOrdinal:     .int(1),
-                .morphEntryPoint: .string("tank"),
+                .morphEntryPoint: .string("encyclopedia"),
                 .isPremium:       .bool(false),
                 .variantId:       .string("sarasa"),
             ]
@@ -306,11 +224,15 @@ struct TankFeatureTests {
             recorder: recorder
         ) {
             $0.$entitlement.withLock { $0 = .lifetime }
+            $0.morphSheet = MorphFeature.State(
+                species: Self.goldfish,
+                variants: Self.goldfishMorphs,
+                entryPoint: .encyclopedia
+            )
         }
         store.exhaustivity = .off(showSkippedAssertions: false)
 
         await store.send(.onLoad)
-        await store.send(.morphButtonTapped)
         await store.send(.morphSheet(.presented(.delegate(.applied(variantID: "shubunkin")))))
         await store.finish()
 
@@ -322,42 +244,15 @@ struct TankFeatureTests {
                 .tankId:          .string(Self.tankID.uuidString),
                 .speciesId:       .string("goldfish"),
                 .tankOrdinal:     .int(1),
-                .morphEntryPoint: .string("tank"),
+                .morphEntryPoint: .string("encyclopedia"),
                 .isPremium:       .bool(true),
                 .variantId:       .string("shubunkin"),
             ]
         ))))
     }
 
-    /// The one bound the user asked for: changeable at any time *until the tank
-    /// completes*. After that the record is frozen and re-colouring it would be
-    /// revisionism - the creature's earlier stages, its share cards and its
-    /// gallery entry all happened to a different fish.
-    @Test("a completed tank shows no morph button")
-    func completedTankShowsNoMorphButton() async {
-        let store = Self.makeStore(
-            currentTank: Self.activeTank(completedAt: Self.fixedNow),
-            variantRepository: StubVariantRepository(variants: Self.goldfishMorphs)
-        )
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.onLoad)
-        #expect(!store.state.showsMorphButton, "the offers resolve; the button does not show")
-
-        await store.send(.morphButtonTapped)
-        #expect(store.state.morphSheet == nil)
-    }
-
-    /// The other half of that bound. Reached some other way - a sheet left
-    /// standing as the tank completes underneath it - the write is refused
-    /// too, so the button's absence is a convenience rather than the only
-    /// thing holding the line.
-    ///
-    /// Split from the button test rather than tacked onto it: `.presented`
-    /// cannot be delivered to an absent destination, and that test's whole
-    /// point is that the sheet is absent. So this one seeds the sheet through
-    /// `configureState`, which is the same shape `applyIgnoresAMismatchedSpecies`
-    /// uses below.
+    /// A morph is changeable until the tank completes and frozen after: a sheet
+    /// left standing as the tank completes underneath it has its write refused.
     ///
     /// Seeded on the tank's OWN species deliberately. The reducer guards on
     /// completion *and* on a species match, so a betta sheet over a goldfish
@@ -373,7 +268,7 @@ struct TankFeatureTests {
             $0.morphSheet = MorphFeature.State(
                 species: Self.goldfish,
                 variants: Self.goldfishMorphs,
-                entryPoint: .tank
+                entryPoint: .encyclopedia
             )
         }
         store.exhaustivity = .off(showSkippedAssertions: false)

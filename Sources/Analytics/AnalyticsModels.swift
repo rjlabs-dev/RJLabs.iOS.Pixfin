@@ -535,42 +535,18 @@ public enum AnalyticsEventId: String, Sendable {
     /// turned into a rate by someone who already knows which feature file emits
     /// which event.
     ///
-    /// **No `variant_id`**, on the rule `morph_button_tapped` below keeps: a head
-    /// names a morph only when the creature already has one, and this fires on
+    /// **No `variant_id`**: a head names a morph only when the creature already
+    /// has one, and this fires on
     /// the step's first load, before anything can have been chosen. It carried
     /// the row's preview until that was read off a device log, which is the
     /// species' first variety by construction - so every naming impression piled
     /// onto the variety that leads its species, and nothing in it said more than
     /// `species_id` already does.
     case morphViewed                       = "morph_viewed"
-    /// The morph button on the tank, which is the only morph surface a user
-    /// meets more than once a fortnight - the naming step it shares the sheet
-    /// with opens once per tank, and a tank runs about fifteen days.
-    ///
-    /// The second funnel's impression, carrying `morph_entry_point: tank` on the
-    /// same rule as the head above.
-    ///
-    /// **`variant_id` here is the morph the creature is wearing, and is absent
-    /// on a canonical tank** - which is also exactly what the button draws, so
-    /// the property names the art. The two used to part company: the button
-    /// drew the catalog's first entry when nothing was worn, and reporting that
-    /// made one property name mean two things on one event and piled every
-    /// canonical tap in the app onto whichever variety leads its species.
-    ///
-    /// **It now always matches the `morph_opened` it seats a beat later,
-    /// and rows recorded before 2.4.0 do not.** Over a tank the sheet's strip
-    /// always carries the way back, so it can always open on "none of these" -
-    /// which is what the creature wears on a canonical tank. Before that the
-    /// way back appeared only once a tank had owned a morph, so a tank that
-    /// never had one opened the sheet on its first variety while this carried
-    /// nothing. A join across the change has to allow for the disagreement.
-    ///
-    /// Carries the tank too, which the rest of the funnel between here and
-    /// `morph_applied` does not: those events come from `Morph`, a leaf
-    /// that knows nothing about tanks, while this one is emitted from a target
-    /// holding one. Without it the tank surface had a terminal step that splits
-    /// by `tank_ordinal` and a denominator that did not.
-    case morphButtonTapped                 = "morph_button_tapped"
+    // `morph_button_tapped` was retired 2026-11-22, never to be reused: the tank's
+    // morph button went, and the creature detail sheet's colour row that replaced
+    // it opens the sheet on every tap, so `morph_opened` with
+    // `morph_entry_point: creature_detail` is that surface's head.
     case morphOpened                       = "morph_opened"
     /// The selector strip moved onto a variety - the only record of what anyone
     /// actually looks at.
@@ -1281,7 +1257,8 @@ public enum AnalyticsParameterId: String, Sendable {
     // as a lead-in to a subscription. Neither describes anything now that the
     // morph is free to everyone who can open the app - and `has_bought_morph`
     // never had a true value to carry, because no morph was ever bought.
-    /// Where a morph event happened - the naming step, the tank's morph button,
+    /// Where a morph event happened - the naming step, the creature detail
+    /// sheet's colour row (the tank's morph button, `tank`, until 2026-11-22),
     /// or a variety's encyclopedia entry. Its own axis rather than a generic
     /// `source`: PostHog keeps the history behind that older, retired name, so
     /// reusing it would mix two unrelated vocabularies in one global property.
@@ -1291,7 +1268,7 @@ public enum AnalyticsParameterId: String, Sendable {
     /// indistinguishable and that guess stays unmeasured.
     ///
     /// **It rides the three funnel HEADS too, where it is constant.**
-    /// `morph_viewed`, `morph_button_tapped` and
+    /// `morph_viewed`, `morph_button_tapped` (retired) and
     /// `encyclopedia_wear_morph_tapped` are each emitted from exactly one
     /// surface, so the value never varies within any of them - and they are
     /// precisely the denominators the attributed events downstream are read

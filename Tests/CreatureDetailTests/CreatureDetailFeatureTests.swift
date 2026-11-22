@@ -1,6 +1,10 @@
+import Analytics
+import AppDependencies
+import AppTesting
 import ComposableArchitecture
 import Foundation
 import Models
+import Morph
 import Sharing
 import Testing
 
@@ -321,5 +325,266 @@ struct CreatureDetailFeatureTests {
 
         // Different live tank — its name is unchanged.
         #expect(shared.wrappedValue?.companionName == "Splash")
+    }
+
+    // MARK: - Colour row
+
+    private static let goldfish = BundledSpeciesRepository().species(id: "goldfish")!
+    private static let goldfishMorphs = [
+        CreatureVariant(id: "shubunkin", speciesID: "goldfish"),
+        CreatureVariant(id: "sarasa", speciesID: "goldfish"),
+    ]
+    private static let morphTankID = UUID(uuidString: "22222222-2222-2222-2222-222222222222")!
+
+    private static func morphTank(variantID: String? = nil, completedAt: Date? = nil) -> Tank {
+        Tank(
+            id: morphTankID,
+            startedAt: Date(timeIntervalSince1970: 0),
+            tankStartStepsSnapshot: 0,
+            tankOrdinal: 2,
+            companionSpecies: goldfish,
+            companionName: "Goldie",
+            completedAt: completedAt,
+            variantID: variantID
+        )
+    }
+
+    private struct StubVariantRepository: VariantRepository {
+        var variants: [CreatureVariant]
+        func allVariants() -> [CreatureVariant] { variants }
+        func variants(forSpeciesID id: String) -> [CreatureVariant] {
+            variants.filter { $0.speciesID == id }
+        }
+    }
+
+    /// A store whose morphs are already resolved, as `.onLoad` leaves them.
+    private static func morphStore(
+        tank: Tank,
+        shared: Shared<Tank?>,
+        entitlement: Entitlement = .notSubscribed,
+        recorder: RecordingAnalyticsProvider,
+        configure: (inout CreatureDetailFeature.State) -> Void = { _ in }
+    ) -> TestStoreOf<CreatureDetailFeature> {
+        var state = CreatureDetailFeature.State(
+            tank: tank,
+            sharedTank: shared,
+            entitlement: Shared(value: entitlement)
+        )
+        state.availableMorphs = goldfishMorphs
+        configure(&state)
+        return TestStore(initialState: state) {
+            CreatureDetailFeature()
+        } withDependencies: {
+            $0.variantRepository = StubVariantRepository(variants: goldfishMorphs)
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+    }
+
+    @Test("onLoad resolves the species' morphs, which puts the colour row on a running tank")
+    func onLoadResolvesMorphs() async {
+        let tank = Self.morphTank()
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.morphStore(tank: tank, shared: Self.isolatedSharedTank(tank), recorder: recorder) {
+            $0.availableMorphs = []
+        }
+        #expect(!store.state.showsMorphRow)
+
+        await store.send(.onLoad) {
+            $0.availableMorphs = Self.goldfishMorphs
+        }
+        #expect(store.state.showsMorphRow)
+
+        await store.finish()
+        #expect(await recorder.commands == [])
+    }
+
+    @Test("the colour row opens the morph sheet on the morph the creature wears")
+    func morphRowOpensTheSheet() async {
+        let tank = Self.morphTank(variantID: "sarasa")
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.morphStore(tank: tank, shared: Self.isolatedSharedTank(tank), recorder: recorder)
+
+        await store.send(.morphRowTapped) {
+            $0.morphSheet = MorphFeature.State(
+                species: Self.goldfish,
+                variants: Self.goldfishMorphs,
+                entryPoint: .creatureDetail,
+                selecting: "sarasa",
+                entitlement: $0.$entitlement
+            )
+        }
+        #expect(store.state.morphSheet?.variant?.id == "sarasa")
+        #expect(store.state.morphSheet?.includesCanonical == true)
+
+        await store.finish()
+        #expect(await recorder.commands == [])
+    }
+
+    /// A morph is changeable until the tank completes and frozen after, so a
+    /// completed tank's sheet has no row, and a stray tap opens nothing.
+    @Test("a completed tank has no colour row")
+    func completedTankHasNoMorphRow() async {
+        let tank = Self.morphTank(completedAt: Date(timeIntervalSince1970: 1_000))
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.morphStore(tank: tank, shared: Self.isolatedSharedTank(tank), recorder: recorder)
+
+        #expect(!store.state.showsMorphRow)
+        await store.send(.morphRowTapped)
+
+        await store.finish()
+        #expect(await recorder.commands == [])
+    }
+
+    @Test("applying writes the morph to the live tank, redraws the sheet and reports it")
+    func applyWritesToTheLiveTank() async {
+        let tank = Self.morphTank()
+        let shared = Self.isolatedSharedTank(tank)
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.morphStore(tank: tank, shared: shared, recorder: recorder)
+
+        await store.send(.morphRowTapped) {
+            $0.morphSheet = MorphFeature.State(
+                species: Self.goldfish,
+                variants: Self.goldfishMorphs,
+                entryPoint: .creatureDetail,
+                entitlement: $0.$entitlement
+            )
+        }
+        await store.send(.morphSheet(.presented(.delegate(.applied(variantID: "sarasa"))))) {
+            $0.morphSheet = nil
+            $0.variantID = "sarasa"
+            $0.$sharedTank.withLock { $0?.variantID = "sarasa" }
+        }
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(
+                id: .morphApplied,
+                properties: [
+                    .tankId:          .string(Self.morphTankID.uuidString),
+                    .speciesId:       .string("goldfish"),
+                    .tankOrdinal:     .int(2),
+                    .morphEntryPoint: .string("creature_detail"),
+                    .isPremium:       .bool(false),
+                    .variantId:       .string("sarasa"),
+                ]
+            )),
+        ])
+    }
+
+    /// The way back off a morph names the morph that came off, under its own id.
+    @Test("taking a morph off leaves the creature canonical and reports the revert")
+    func revertReportsTheOutgoingMorph() async {
+        let tank = Self.morphTank(variantID: "sarasa")
+        let shared = Self.isolatedSharedTank(tank)
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.morphStore(tank: tank, shared: shared, entitlement: .lifetime, recorder: recorder) {
+            $0.morphSheet = MorphFeature.State(
+                species: Self.goldfish,
+                variants: Self.goldfishMorphs,
+                entryPoint: .creatureDetail,
+                selecting: "sarasa",
+                entitlement: $0.$entitlement
+            )
+        }
+
+        await store.send(.morphSheet(.presented(.delegate(.applied(variantID: nil))))) {
+            $0.morphSheet = nil
+            $0.variantID = nil
+            $0.$sharedTank.withLock { $0?.variantID = nil }
+        }
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(
+                id: .morphReverted,
+                properties: [
+                    .tankId:          .string(Self.morphTankID.uuidString),
+                    .speciesId:       .string("goldfish"),
+                    .tankOrdinal:     .int(2),
+                    .morphEntryPoint: .string("creature_detail"),
+                    .isPremium:       .bool(true),
+                    .variantId:       .string("sarasa"),
+                ]
+            )),
+        ])
+    }
+
+    /// The tank may complete, or another surface start a new one, while the
+    /// sheet is open: the colour lands only on the same running tank.
+    @Test("an apply over a tank that has since completed writes and reports nothing")
+    func applyRefusedOnceTheLiveTankCompleted() async {
+        let tank = Self.morphTank()
+        let shared = Self.isolatedSharedTank(Self.morphTank(completedAt: Date(timeIntervalSince1970: 1_000)))
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.morphStore(tank: tank, shared: shared, recorder: recorder) {
+            $0.morphSheet = MorphFeature.State(
+                species: Self.goldfish,
+                variants: Self.goldfishMorphs,
+                entryPoint: .creatureDetail,
+                entitlement: $0.$entitlement
+            )
+        }
+
+        await store.send(.morphSheet(.presented(.delegate(.applied(variantID: "sarasa"))))) {
+            $0.morphSheet = nil
+        }
+
+        await store.finish()
+        #expect(shared.wrappedValue?.variantID == nil)
+        #expect(await recorder.commands == [])
+    }
+
+    @Test("an apply never lands on a different tank")
+    func applyRefusedOnAnotherTank() async {
+        let tank = Self.morphTank()
+        let other = Tank(
+            startedAt: Date(timeIntervalSince1970: 0),
+            tankStartStepsSnapshot: 0,
+            tankOrdinal: 3,
+            companionSpecies: Self.goldfish,
+            companionName: "Splash"
+        )
+        let shared = Self.isolatedSharedTank(other)
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.morphStore(tank: tank, shared: shared, recorder: recorder) {
+            $0.morphSheet = MorphFeature.State(
+                species: Self.goldfish,
+                variants: Self.goldfishMorphs,
+                entryPoint: .creatureDetail,
+                entitlement: $0.$entitlement
+            )
+        }
+
+        await store.send(.morphSheet(.presented(.delegate(.applied(variantID: "sarasa"))))) {
+            $0.morphSheet = nil
+        }
+
+        await store.finish()
+        #expect(shared.wrappedValue?.variantID == nil)
+        #expect(await recorder.commands == [])
+    }
+
+    @Test("dismissing the morph sheet closes it and changes nothing")
+    func dismissClosesTheSheet() async {
+        let tank = Self.morphTank()
+        let shared = Self.isolatedSharedTank(tank)
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.morphStore(tank: tank, shared: shared, recorder: recorder) {
+            $0.morphSheet = MorphFeature.State(
+                species: Self.goldfish,
+                variants: Self.goldfishMorphs,
+                entryPoint: .creatureDetail,
+                entitlement: $0.$entitlement
+            )
+        }
+
+        await store.send(.morphSheet(.presented(.delegate(.dismissed)))) {
+            $0.morphSheet = nil
+        }
+
+        await store.finish()
+        #expect(shared.wrappedValue?.variantID == nil)
+        #expect(await recorder.commands == [])
     }
 }
