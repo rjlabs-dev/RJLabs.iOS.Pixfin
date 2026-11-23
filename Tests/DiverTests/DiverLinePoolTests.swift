@@ -55,7 +55,7 @@ struct DiverLinePoolTests {
         #expect(count(.goalMet) == 20)
         #expect(count(.stageUp) == 18)
         #expect(count(.completed) == 6)
-        #expect(count(.joke) == 30)
+        #expect(count(.joke) == 60)
         #expect(count(.tease) == 6)
         #expect(count(.outOfLines) == 3)
         #expect(count(.species) == 4)
