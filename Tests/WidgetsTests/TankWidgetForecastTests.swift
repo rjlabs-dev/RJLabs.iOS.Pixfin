@@ -12,6 +12,10 @@ import Testing
 /// reload budget could be hours. Now one fetch is saved, draws an entry for every hour it
 /// covers, and a failed fetch keeps drawing it.
 ///
+/// Regression: past the forecast's last hour the tile read "Weather unavailable" until the
+/// reload it asked for came, which WidgetKit can put off for hours. Now the last hour stays
+/// up for `TankWidgetForecast.overrun` while that reload is on its way.
+///
 /// Everything here is pure: the forecast is built in the test and handed to `plan`, so no
 /// case touches the App Group file the live source saves to. A UTC calendar pins the hours.
 struct TankWidgetForecastTests {
@@ -80,14 +84,18 @@ struct TankWidgetForecastTests {
         #expect(forecast.reading(at: Self.at(hour: 13, minute: 30), calendar: Self.utc)?.celsius == 18.0)
     }
 
-    @Test("nothing is drawn before the fetch, past the last hour, or in an hour the forecast left out")
-    func readingsOutsideTheForecastAreNil() {
+    @Test("an hour the forecast left out draws the one before it, and the last hour stays up three hours past the end")
+    func readingsOutsideTheForecastHoldTheLastOne() {
         let forecast = Self.forecast(hourCount: 5, skipping: [2])
-        #expect(forecast.reading(at: Self.at(hour: 10), calendar: Self.utc) == nil)
-        #expect(forecast.reading(at: Self.at(hour: 13, minute: 10), calendar: Self.utc) == nil)
-        // Five hours from 11:00 end at 16:00.
+        // A clock turned back before the fetch draws the fetched conditions.
+        #expect(forecast.reading(at: Self.at(hour: 10), calendar: Self.utc)?.celsius == 15.0)
+        // 13:00 was left out: 12:00's reading holds.
+        #expect(forecast.reading(at: Self.at(hour: 13, minute: 10), calendar: Self.utc)?.celsius == 17.0)
+        // Five hours from 11:00 end at 16:00; 15:00's reading holds until 19:00.
         #expect(forecast.coverageEnd(calendar: Self.utc) == Self.at(hour: 16))
-        #expect(forecast.reading(at: Self.at(hour: 16), calendar: Self.utc) == nil)
+        #expect(forecast.reading(at: Self.at(hour: 16), calendar: Self.utc)?.celsius == 20.0)
+        #expect(forecast.reading(at: Self.at(hour: 18, minute: 59), calendar: Self.utc)?.celsius == 20.0)
+        #expect(forecast.reading(at: Self.at(hour: 19), calendar: Self.utc) == nil)
     }
 
     @Test("a forecast is drawn at most twelve hours past its fetch")
@@ -137,20 +145,35 @@ struct TankWidgetForecastTests {
             fallback: nil, calendar: Self.utc
         )
         let dates = plan.entries.map(\.date)
-        #expect(dates == [now] + (11...16).map { Self.at(hour: $0) } + [Self.at(hour: 0, day: 4)])
+        #expect(dates == [now] + (11...15).map { Self.at(hour: $0) } + [Self.at(hour: 19), Self.at(hour: 0, day: 4)])
         #expect(plan.entries.prefix(6).map { Self.celsius($0.weather) } == [15.0, 16.0, 17.0, 18.0, 19.0, 20.0])
     }
 
-    @Test("where the forecast runs out the tile says so, and asks for a reload from then")
-    func forecastRunningOutIsUnavailable() {
+    @Test("where the forecast runs out it asks for a reload, and holds its last hour three hours before saying unavailable")
+    func forecastRunningOutHoldsTheLastHour() {
         let plan = TankWidgetProvider.plan(
             for: Self.entry(at: Self.at(hour: 10, minute: 40)), forecast: Self.forecast(),
             refreshesWeather: true, fallback: nil, calendar: Self.utc
         )
-        let end = plan.entries.first { $0.date == Self.at(hour: 16) }
-        #expect(end.map { Self.isUnavailable($0.weather) } == true)
-        #expect(Self.isUnavailable(plan.entries.last!.weather))
         #expect(plan.reloadAfter == Self.at(hour: 16))
+        // No entry at 16:00: the 15:00 entry's 20 °C stays up while the reload is on its way.
+        #expect(!plan.entries.contains { $0.date == Self.at(hour: 16) })
+        let overrunEnd = plan.entries.first { $0.date == Self.at(hour: 19) }
+        #expect(overrunEnd.map { Self.isUnavailable($0.weather) } == true)
+        #expect(Self.isUnavailable(plan.entries.last!.weather))
+    }
+
+    @Test("a failed fetch just past the forecast's end draws its last hour, not unavailable")
+    func failedFetchJustPastTheEndHoldsTheLastHour() {
+        // The reload asked for at 16:00 came at 16:30, and its fetch failed.
+        let now = Self.at(hour: 16, minute: 30)
+        let plan = TankWidgetProvider.plan(
+            for: Self.entry(at: now), forecast: Self.forecast(), refreshesWeather: true,
+            fallback: nil, calendar: Self.utc
+        )
+        #expect(plan.entries.map(\.date) == [now, Self.at(hour: 19), Self.at(hour: 0, day: 4)])
+        #expect(plan.entries.first.map { Self.celsius($0.weather) } == 20.0)
+        #expect(Self.isUnavailable(plan.entries[1].weather))
     }
 
     @Test("a saved forecast from an earlier reload still draws the hours it covers")

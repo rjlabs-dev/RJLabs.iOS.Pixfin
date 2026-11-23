@@ -42,13 +42,13 @@ extension TankFeature {
         else { return .none }
         state.isRetryingWeather = false
         state.weatherRetryMinimumElapsed = false
-        return .send(.weatherRetryResolved(succeeded: state.forecast != nil))
+        return .send(.weatherRetryResolved(succeeded: state.forecast != nil && !state.weatherUnavailable))
     }
 
-    /// A failed fetch. The previous forecast goes with it: nothing is ever shown as old
-    /// weather, so the sky turns neutral and offers a retry instead.
+    /// A failed fetch. The sky turns neutral and offers a retry rather than show old
+    /// weather, but the previous forecast is kept for the next request to draw while it
+    /// runs, so a return from the background never opens on "Weather unavailable".
     private func markWeatherUnavailable(state: inout State) {
-        state.forecast = nil
         state.weatherUnavailable = true
         state.showsForecast = false
     }
@@ -89,9 +89,9 @@ extension TankFeature {
                 state.weatherRequestID = nil
                 return .merge(.cancel(id: CancelID.weatherTimeout), finishWeatherRetryIfReady(state: &state))
             }
-            // The 30-minute floor. A retry tap never meets it: it is only offered once a
-            // failure has dropped the forecast.
-            if let forecast = state.forecast, !forecast.isStale(at: now) {
+            // The 30-minute floor. A forecast a failure left behind never meets it, so a
+            // retry tap, and the next return, always fetch.
+            if let forecast = state.forecast, !state.weatherUnavailable, !forecast.isStale(at: now) {
                 state.weatherRequestID = nil
                 return .merge(.cancel(id: CancelID.weatherTimeout), finishWeatherRetryIfReady(state: &state))
             }
@@ -149,8 +149,8 @@ extension TankFeature {
             guard state.weatherSky == .unavailable(updating: false) else { return .none }
             state.isRetryingWeather = true
             state.weatherRetryMinimumElapsed = false
-            // A request already in flight - a return from the background, say - is the
-            // retry; the tap only puts the spinner up over it.
+            // Only offered with no request in flight (one in flight after a failure draws
+            // the last forecast or "Updating…"), so the tap always starts its own.
             let refresh = refreshWeather(state: &state)
             return .merge(
                 refresh,

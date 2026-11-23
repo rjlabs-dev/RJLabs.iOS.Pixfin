@@ -229,7 +229,7 @@ struct TankWeatherTests {
         #expect(location.reads.value == 2)
     }
 
-    @Test("A request still unanswered after 8 s, quiet retry included, fails and drops the old forecast")
+    @Test("A request still unanswered after 8 s, quiet retry included, fails, keeping the old forecast only for the next request")
     func timeout() async {
         let clock = TestClock()
         let recorder = RecordingAnalyticsProvider()
@@ -248,7 +248,6 @@ struct TankWeatherTests {
         await clock.advance(by: .seconds(1))
         await store.receive(\.weatherRequestTimedOut) {
             $0.weatherRequestID = nil
-            $0.forecast = nil
             $0.weatherUnavailable = true
         }
         await store.finish()
@@ -366,7 +365,7 @@ struct TankWeatherTests {
         #expect(service.requests.value == 1)
     }
 
-    @Test("A failed refresh drops the old forecast but keeps the sky layout, and an obsolete response cannot restore it")
+    @Test("A failed refresh stops drawing the old forecast but keeps the sky layout, and an obsolete response cannot restore it")
     func staleFailureAndObsoleteResponse() async {
         let recorder = RecordingAnalyticsProvider()
         var state = Self.skyState()
@@ -375,7 +374,6 @@ struct TankWeatherTests {
         let store = Self.store(state: state, recorder: recorder)
         await store.send(.forecastLoaded(.success(Self.forecast), requestID: 1))
         await store.send(.forecastLoaded(.failure(WeatherServiceError.unavailable), requestID: 2)) {
-            $0.forecast = nil
             $0.weatherUnavailable = true
             $0.showsForecast = false
             $0.weatherRequestID = nil
@@ -386,6 +384,81 @@ struct TankWeatherTests {
         #expect(store.state.showsSky)
         #expect(store.state.weatherSky == .unavailable(updating: false))
         #expect(await recorder.commands == [])
+    }
+
+    /// Regression: a failure dropped the forecast, so the next request - the return from the
+    /// background, after the app had been away a while - opened on "Weather unavailable" for
+    /// the second it took to answer, then swapped in the weather.
+    @Test("A request in flight after a failure draws the last forecast, or Updating… with none, never Weather unavailable")
+    func requestAfterAFailureDrawsTheLastForecast() {
+        var state = Self.unavailableState()
+        state.forecast = Self.forecast
+        #expect(state.weatherSky == .unavailable(updating: false))
+        #expect(state.loadedForecast == nil)
+        state.weatherRequestID = 1
+        #expect(state.weatherSky == .loaded(Self.forecast))
+        #expect(!state.isWeatherUnavailable)
+        state.forecast = nil
+        #expect(state.weatherSky == .unavailable(updating: true))
+    }
+
+    @Test("The return after a failure fetches past the 30-minute floor, drawing the last forecast until it answers")
+    func returnAfterAFailureFetches() async {
+        let clock = TestClock()
+        let recorder = RecordingAnalyticsProvider()
+        // Failed a moment ago, with a forecast from inside the 30 minutes left behind.
+        var state = Self.unavailableState()
+        var earlier = Self.forecast
+        earlier.fetchedAt = Self.now.addingTimeInterval(-60)
+        state.forecast = earlier
+        let fresh = Self.forecast
+        let service = WeatherStub([.fail, .succeed(fresh)])
+        let store = Self.store(state: state, location: WeatherLocationStub(.allowed), weather: service,
+                               clock: clock, recorder: recorder)
+        await store.send(.refreshWeather) { $0.weatherRequestSequence = 1; $0.weatherRequestID = 1 }
+        await store.receive(\.weatherAuthorizationResolved)
+        #expect(store.state.weatherSky == .loaded(earlier))
+        await clock.advance(by: .milliseconds(2_500))
+        await store.receive(\.forecastLoaded) {
+            $0.weatherRequestID = nil
+            $0.forecast = fresh
+            $0.weatherUnavailable = false
+        }
+        await store.finish()
+        #expect(store.state.weatherSky == .loaded(fresh))
+        #expect(service.requests.value == 2)
+        #expect(await recorder.commands == [])
+    }
+
+    @Test("A retry tap that fails again reports failure even with an old forecast kept")
+    func retryTapFailsWithAKeptForecast() async {
+        let clock = TestClock()
+        let recorder = RecordingAnalyticsProvider()
+        var state = Self.unavailableState()
+        state.forecast = Self.forecast
+        let service = WeatherStub([.fail, .fail])
+        let store = Self.store(state: state, location: WeatherLocationStub(.allowed),
+                               weather: service, clock: clock, recorder: recorder)
+        await store.send(.weatherRetryTapped) {
+            $0.isRetryingWeather = true
+            $0.weatherRequestSequence = 1
+            $0.weatherRequestID = 1
+        }
+        await store.receive(\.weatherAuthorizationResolved)
+        await clock.advance(by: .milliseconds(500))
+        await store.receive(\.weatherRetryMinimumElapsed) { $0.weatherRetryMinimumElapsed = true }
+        await clock.advance(by: .seconds(2))
+        await store.receive(\.forecastLoaded) {
+            $0.weatherRequestID = nil
+            $0.isRetryingWeather = false
+            $0.weatherRetryMinimumElapsed = false
+        }
+        await store.receive(\.weatherRetryResolved)
+        await store.finish()
+        #expect(store.state.weatherSky == .unavailable(updating: false))
+        #expect(await recorder.commands == [
+            .track(.init(id: .tankWeatherRetryTapped, properties: [.succeeded: .bool(false)])),
+        ])
     }
 
     @Test("A retry tap fetches past the 30-minute floor, holds Updating… for its minimum, and reports success")

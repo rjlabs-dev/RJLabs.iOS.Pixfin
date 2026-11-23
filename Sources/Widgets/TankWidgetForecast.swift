@@ -14,8 +14,11 @@ import Models
 /// reuses it, and a failed fetch keeps drawing it.
 ///
 /// It is the forecast for each hour, not an old reading: an entry at 15:00 draws what
-/// WeatherKit forecast for 15:00. Past `coverageEnd` it says nothing, and the tile shows
-/// "Weather unavailable" rather than a forecast that has run out.
+/// WeatherKit forecast for 15:00. Past `coverageEnd` it keeps drawing its last hour for up
+/// to `overrun` while the reload it asked for is on its way: when that reload comes is
+/// WidgetKit's call, and the tile reading "Weather unavailable" while it waited said the
+/// weather had failed when nothing had. Past that, the tile does say unavailable rather than
+/// hold a reading that old.
 ///
 /// Only the widget reads and writes it. It holds no location: the coordinates the fetch
 /// used are not kept.
@@ -64,6 +67,10 @@ struct TankWidgetForecast: Codable, Equatable, Sendable {
     /// spending a location fix and a WeatherKit call on the same forecast.
     static let refetchAge: TimeInterval = 3600
 
+    /// How long past `coverageEnd` the last hour stays up, waiting on the reload asked for
+    /// there, before the tile reads "Weather unavailable".
+    static let overrun: TimeInterval = 3 * 3600
+
     /// Whether a reload at `now` should fetch rather than draw this.
     func needsRefetch(at now: Date) -> Bool {
         now < fetchedAt || now.timeIntervalSince(fetchedAt) >= Self.refetchAge
@@ -78,16 +85,22 @@ struct TankWidgetForecast: Codable, Equatable, Sendable {
         return min(fetchedAt.addingTimeInterval(Self.horizon), max(fetchHourEnd, lastHourEnd))
     }
 
-    /// The stretch of weather that describes `date`: the fetched conditions for the rest of
-    /// the fetch's hour, then the forecast hour `date` falls in. `nil` before the fetch,
-    /// past `coverageEnd`, or in an hour the forecast left out.
+    /// The stretch of weather that describes `date`: the fetched conditions up to the end
+    /// of the fetch's hour (a clock turned back included), then the latest forecast hour
+    /// that has started by `date`. So an hour the forecast left out draws the one before
+    /// it, and past `coverageEnd` the last one stays up for `overrun`. `nil` after that.
     func reading(at date: Date, calendar: Calendar = .current) -> Reading? {
-        guard date >= fetchedAt, date < coverageEnd(calendar: calendar) else { return nil }
+        guard date < overrunEnd(calendar: calendar) else { return nil }
         if date < Self.hourEnd(of: fetchedAt, calendar: calendar) { return current }
-        return hours.last { $0.date <= date && date < $0.date.addingTimeInterval(3600) }
+        return hours.last { $0.date <= date } ?? current
     }
 
-    /// What the tile draws at `date`, or `nil` when this forecast does not cover it.
+    /// The first instant this forecast is no longer drawn at all: `overrun` past `coverageEnd`.
+    func overrunEnd(calendar: Calendar = .current) -> Date {
+        coverageEnd(calendar: calendar).addingTimeInterval(Self.overrun)
+    }
+
+    /// What the tile draws at `date`, or `nil` once this forecast is too old to draw.
     func weather(at date: Date, calendar: Calendar = .current) -> TankWidgetWeather? {
         guard let reading = reading(at: date, calendar: calendar) else { return nil }
         let sun = days.first { calendar.isDate($0.date, inSameDayAs: date) }

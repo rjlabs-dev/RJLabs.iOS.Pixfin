@@ -319,8 +319,9 @@ public struct TankFeature {
 
         /// Device-local weather and chrome, never stored or mirrored.
         public var locationAuthorization: LocationAuthorization = .notDetermined
-        /// The last forecast fetched, dropped the moment a fetch fails: nothing older is
-        /// ever shown, so a failure reads as unavailable rather than as old weather.
+        /// The last forecast fetched. A failed fetch keeps it, but only for the next request
+        /// to draw while it runs (`weatherSky`): once a fetch has failed and nothing is in
+        /// flight, the sky reads as unavailable rather than as old weather.
         public var forecast: TankForecast?
         /// The last fetch failed - no network, a timeout, a location fix that never came.
         /// Cleared by the next success, and by weather or location going away.
@@ -350,7 +351,8 @@ public struct TankFeature {
             /// A forecast: the sky and the readout.
             case loaded(TankForecast)
             /// A fetch failed: the sky layout with a neutral sky and the retry button,
-            /// `updating` while a tap on it is being answered.
+            /// `updating` while a tap on it, or a request with no forecast to draw, is being
+            /// answered.
             case unavailable(updating: Bool)
         }
 
@@ -359,8 +361,15 @@ public struct TankFeature {
             // Held through the spinner's minimum even when the retry already succeeded,
             // so "Updating…" never flickers.
             if isRetryingWeather { return .unavailable(updating: true) }
+            if weatherUnavailable {
+                // A request in flight after a failure - the return from the background, say -
+                // keeps the last forecast up until it answers, rather than "Weather
+                // unavailable" for the second it takes. With none to keep, "Updating…".
+                guard weatherRequestID != nil else { return .unavailable(updating: false) }
+                return forecast.map(WeatherSky.loaded) ?? .unavailable(updating: true)
+            }
             if let forecast { return .loaded(forecast) }
-            return weatherUnavailable ? .unavailable(updating: false) : .none
+            return .none
         }
 
         /// The sky layout, which success and failure share. Completed tanks keep their layout.

@@ -227,8 +227,10 @@ public struct TankWidgetProvider: TimelineProvider {
     /// Without weather, now and the next midnight, where the walk and the day counter
     /// roll over, reloaded after midnight. With weather, an entry at the top of every hour
     /// the forecast covers as well, each drawing that hour's forecast, so the sky keeps time
-    /// without a reload. Where the forecast runs out before midnight an entry draws the
-    /// unavailable state, and the timeline asks to be reloaded from then on. When WidgetKit
+    /// without a reload. Where the forecast runs out before midnight the timeline asks to be
+    /// reloaded from then on, and its last hour stays up while that reload is on its way
+    /// (`TankWidgetForecast.overrun`), rather than "Weather unavailable" for the wait; an
+    /// entry where the overrun ends draws the unavailable state, if no reload came. When WidgetKit
     /// does reload is its decision, against its daily budget: nothing here asks for sooner.
     /// With no forecast at all it asks again an hour on.
     static func plan(
@@ -252,7 +254,8 @@ public struct TankWidgetProvider: TimelineProvider {
                     dates.append(hour)
                     hour = calendar.date(byAdding: .hour, value: 1, to: hour) ?? midnight
                 }
-                if end > now, end < midnight { dates.append(end) }
+                let overrunEnd = forecast.overrunEnd(calendar: calendar)
+                if overrunEnd > now, overrunEnd < midnight { dates.append(overrunEnd) }
                 reloadAfter = min(max(end, now), midnight)
             } else {
                 reloadAfter = min(now.addingTimeInterval(3600), midnight)
