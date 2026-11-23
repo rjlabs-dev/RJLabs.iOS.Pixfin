@@ -245,7 +245,7 @@ export const SCREENSHOT_DESIGNS: readonly ScreenshotDesign[] = [
     frame: "04_GrowUp",
     iphone: {
       // Your companion from the Progress tab, the second screen: the ladder Goldie climbed, a
-      // stage a day, pixel for pixel over the bottom of the finished tank - the stats, the button
+      // stage a day, pixel for pixel over the bottom of the finished tank - the button
       // and the tab bar, whose labels would otherwise peek out from under it. Pinned by its bottom
       // to the button's and moved down to the screen's bottom edge, so it grows up only as far as
       // the water under the grown goldfish: the title and the goldfish stay whole above it. Its 20 pt
@@ -256,7 +256,7 @@ export const SCREENSHOT_DESIGNS: readonly ScreenshotDesign[] = [
     },
     // The iPad's card is narrower than its screen, so pixel for pixel it floats inside the
     // device: pinned by its bottom, it is moved down to sit as far above the screen's bottom edge
-    // as it sits in from its sides, over the stats and the button.
+    // as it sits in from its sides, over the button.
     ipad: {
       cutouts: [
         { part: "card", regions: ["card"], cornerRadius: 20, scale: 1, over: ["startNewTank"], pin: "bottom", offset: [0, 41] },

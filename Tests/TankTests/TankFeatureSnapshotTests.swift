@@ -689,7 +689,6 @@ extension TankFeatureSnapshotTests {
             $0.date.now = fixedNow
             $0.continuousClock = ImmediateClock()
             $0.notificationsService = InertNotificationsService()
-            $0.reviewPromptService  = InertReviewPromptService()
             $0.hapticsService       = InertHapticsService()
             $0.sharingService       = InertSharingService()
             $0.ambientAudioService  = InertAmbientAudioService()

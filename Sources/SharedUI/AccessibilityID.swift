@@ -461,17 +461,20 @@ public enum AccessibilityID {
         public static let diverSoundNotNow = "tank.diver-visit.sound.not-now"
         public static let diverWeatherTurnOn = "tank.diver-visit.weather.turn-on"
         public static let diverWeatherNotNow = "tank.diver-visit.weather.not-now"
+        /// "Share" and "Not now" under the diving buddy's share offer on a second tank's
+        /// completed screen.
+        public static let diverShare = "tank.diver-visit.share.share"
+        public static let diverShareNotNow = "tank.diver-visit.share.not-now"
 
         /// The completed-tank celebration scene (root anchor), its "Start a new tank" CTA, and the
         /// Share button (presents the system share sheet) — all shown once the steps bar fills and
         /// the tank archives.
         public static let completedRoot = "tank.completed"
         public static let startNewTank = "tank.start-new-tank"
-        /// The finished tank's subtitle ("Your betta has fully matured.") and its stats (days to
-        /// complete, total steps): with `completedRoot`, the header and the stats the App Store
-        /// search asset's payoff card is cut from, by the regions the screenshot suite records.
+        /// The finished tank's subtitle ("Your betta has fully matured."): with `completedRoot`,
+        /// the header the App Store search asset's payoff card is cut from, by the regions the
+        /// screenshot suite records.
         public static let completedSubtitle = "tank.completed-subtitle"
-        public static let completedStats = "tank.completed-stats"
         public static let shareCompletion = "tank.share-completion"
     }
 

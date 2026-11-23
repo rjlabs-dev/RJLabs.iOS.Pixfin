@@ -184,9 +184,9 @@ public enum AppLaunch {
                 defaults.removePersistentDomain(forName: suiteName)
                 $0.defaultAppStorage = defaults
             }
-            // No rating dialog under test. A development build shows Apple's on every request
-            // - onboarding's commit page asks on every run - and it would sit over the app and
-            // over every tap the test makes after it. A normal development run keeps it.
+            // No rating dialog under test. A development build shows Apple's on every request,
+            // and it would sit over the app and over every tap the test makes after it. A normal
+            // development run keeps it.
             $0.reviewPromptService = MockReviewPromptService()
             // Pick the subscription mock for the active paywall/entitlement flag. The real
             // service is never used under test: it re-derives from the simulator-wide StoreKit

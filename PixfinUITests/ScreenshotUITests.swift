@@ -228,9 +228,8 @@ final class ScreenshotUITests: PixfinUITestCase {
             "title": AccessibilityID.Tank.completedRoot,
             "creature": AccessibilityID.Tank.creature,
             "startNewTank": AccessibilityID.Tank.startNewTank,
-            // The header and the stats, for the App Store search asset's payoff card.
+            // The header, for the App Store search asset's payoff card.
             "subtitle": AccessibilityID.Tank.completedSubtitle,
-            "stats": AccessibilityID.Tank.completedStats,
         ])
 
         // By position on the phone, as 03_Collect opens the Gallery: the position is the same in

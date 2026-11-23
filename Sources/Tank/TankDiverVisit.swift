@@ -15,7 +15,7 @@ import UIKit
 extension TankFeature {
 
     /// The diving buddy's visit to the tank: the diver, always there peeking over the steps panel
-    /// (over the stats card on a completed tank), turns to its moment's pose and face and says
+    /// (over the Share and "Start a new tank" row on a completed tank), turns to its moment's pose and face and says
     /// one line beside it, and the line goes again. The creature stays the star, and nothing on
     /// the tank waits for the buddy.
     struct DiverVisit: Equatable {
@@ -171,13 +171,20 @@ extension TankFeature {
             return true
         }
 
+        /// Whether the visit is offering to share a second tank's completion, "Share" and "Not now"
+        /// under the line: the completed moment saying the offer, until it is answered.
+        var asksAboutSharing: Bool {
+            guard moment == .completed, case .shareOffer = line else { return false }
+            return true
+        }
+
         /// "Turn on weather" was tapped and the location answer is not in yet (the system's
         /// prompt may be up): the buttons are gone, and the visit waits for the answer.
         var awaitsLocation = false
 
         /// Whether the visit draws buttons under its line, which hides the steps panel for them.
         /// Every visit that asks something with buttons belongs here.
-        var hasButtons: Bool { asksAboutWidgetGuide || asksAboutSound || asksAboutWeather }
+        var hasButtons: Bool { asksAboutWidgetGuide || asksAboutSound || asksAboutWeather || asksAboutSharing }
 
         /// Whether the visit stays rather than leaving once its line is read: the completed
         /// tank's, a question waiting for its answer, and the weather offer waiting on location.
@@ -245,6 +252,36 @@ extension TankFeature.State {
         return true
     }
 
+    /// Whether the buddy talks a completed tank through to "Start a new tank": a first or second
+    /// tank (`TankFeature.diverTalkedThroughTankOrdinals`) it has not yet talked through in this
+    /// process. After the numbers, a second tank is offered a share first; a first tank goes
+    /// straight to the next tank.
+    var isDiverCompletionTalkDue: Bool {
+        guard
+            phase == .completed,
+            let tank = currentTank,
+            TankFeature.diverTalkedThroughTankOrdinals.contains(tank.tankOrdinal)
+        else { return false }
+        return diverCompletionTalkFinishedTankID != tank.id
+    }
+
+    /// Whether the talk-through offers to share the moment after the tank's numbers: a second
+    /// tank's, whose completed screen draws no Share circle of its own.
+    var isDiverShareOfferDue: Bool {
+        isDiverCompletionTalkDue && currentTank?.tankOrdinal == TankFeature.diverShareOfferTankOrdinal
+    }
+
+    /// Whether "Start a new tank" waits under a talked-through tank's completed visit: until the
+    /// buddy has said everything it has to say there - the congratulation, the numbers, and on a
+    /// second tank the share offer and its answer - and its line pointing at the button
+    /// (`startNewTankNudge`) has come in whole (`diverStartNewTankNudgeShown`). Only while that
+    /// visit is up: with no buddy to say it (nobody looking, no visit allowed) the button is
+    /// there, so a tank can never be left with no way on.
+    var holdsStartNewTankForDiver: Bool {
+        guard isDiverCompletionTalkDue, let visit = diverVisit else { return false }
+        return visit.moment == .completed && visit.phase != .leaving
+    }
+
     /// Whether the steps panel steps aside for the buddy's buttons: from a visit with buttons
     /// until its line starts to go, so the line and its buttons have the panel's room as well.
     /// The panel fades and keeps its place, and the diver stays where it stands, on its edge.
@@ -277,6 +314,13 @@ extension TankFeature.State {
             && canAnimateScene
             && isTankUncovered
             && !diverQuietAfterHandOff
+    }
+
+    /// Whether the buddy is saying a stage-up line in front of somebody: its visit arriving or
+    /// talking. A completion reached meanwhile waits for the line (`completionAwaitsDiverLine`).
+    var isDiverStageUpLineUp: Bool {
+        guard canAnimateScene, let visit = diverVisit else { return false }
+        return visit.moment == .stageUp && visit.phase.showsLine && visit.tankID == currentTank?.id
     }
 
     /// A stage-up is playing on a running tank, or the bar has just stopped at its line to
@@ -579,6 +623,11 @@ extension TankFeature {
             line = announcement.line
             state.$diverLineHistory.withLock { $0.announcedProgress = announcement.progress }
         }
+        // The completed tank's congratulation is followed in place by the days it took and the
+        // steps walked, which the completed screen no longer shows anywhere else.
+        if moment == .completed, let record = state.shareableRecord {
+            nextLine = .completionStats(days: record.daysToComplete, steps: record.totalSteps)
+        }
 
         if var visit = state.diverVisit, visit.tankID == tankID, visit.phase != .leaving {
             // A moment taking over the demo (a stage-up, a met goal) brings the diver home, and
@@ -603,7 +652,7 @@ extension TankFeature {
             // The demo's line is read the same way before the diver shows it.
             let leavesAfterLine = moment == .hello || moment == .goalMet || moment == .tapped || moment == .revealed
                 || moment == .creatureTapDemo || moment == .remindersTip
-            guard visit.phase == .talking, leavesAfterLine else {
+            guard visit.phase == .talking, leavesAfterLine || nextLine != nil else {
                 return .merge(shown, letGo, .cancel(id: CancelID.diverDeparture))
             }
             return .merge(shown, letGo, scheduleDiverDeparture(state: &state))
@@ -632,11 +681,45 @@ extension TankFeature {
         )
     }
 
+    /// Says the line waiting behind the visit's own, and queues the one after it: on a first or
+    /// second tank's completed screen the tank's numbers are followed by the share offer (second)
+    /// or the pointer at "Start a new tank" (first).
+    private func sayDiverNextLine(state: inout State) -> Effect<Action> {
+        guard let next = state.diverVisit?.nextLine, let visitID = state.diverVisit?.id else { return .none }
+        state.diverVisit?.line = next
+        state.diverVisit?.nextLine = nil
+        // The numbers said: a second tank is offered a share, a first one pointed at the next tank.
+        if case .completionStats = next, state.isDiverCompletionTalkDue {
+            let after: DiverLine = state.isDiverShareOfferDue ? .shareOffer : .startNewTankNudge
+            state.diverVisit?.nextLine = after
+        }
+        // The talk-through's last line: once it has come in whole, the talk is over and "Start a
+        // new tank" fades in. The wait is the line's own word reveal, after the beat a new line
+        // waits for the diver (as an offer's buttons wait); none under Reduce Motion, where the
+        // line is drawn whole.
+        guard next == .startNewTankNudge else { return .none }
+        let wait: Duration = state.reduceMotion
+            ? .zero
+            : Self.diverArrival + .milliseconds(32) + .seconds(RevealedWords(next.text(locale: locale)).revealDuration)
+        return .run { [clock] send in
+            try await clock.sleep(for: wait)
+            await send(.diverStartNewTankNudgeShown(visitID: visitID))
+        }
+        .cancellable(id: CancelID.diverStartNewTankNudge, cancelInFlight: true)
+    }
+
     /// Starts the wait before the visit leaves: the shared word reveal's time to bring the line
     /// in and read it, and a short hold. Replaces a wait already running, which is how a tap's
     /// new line gets its own time.
+    /// A visit that stays (the completed tank's, an offer's) waits only to say the line behind
+    /// its first, and then stays.
     func scheduleDiverDeparture(state: inout State) -> Effect<Action> {
-        guard var visit = state.diverVisit, !visit.stays else { return .none }
+        guard var visit = state.diverVisit else { return .none }
+        guard !visit.stays || visit.nextLine != nil else {
+            guard visit.isDepartureScheduled else { return .none }
+            state.diverVisit?.isDepartureScheduled = false
+            return .cancel(id: CancelID.diverDeparture)
+        }
         visit.isDepartureScheduled = true
         state.diverVisit = visit
         let wait = diverLineWait(visit.line, state: state)
@@ -738,7 +821,7 @@ extension TankFeature {
             // A stage-up's visit starts its wait when its stage-ups are over, which the check
             // after this action decides; a completed tank's stays, and so do the two offers
             // until they are answered (an answer while one was still rising leaves from here).
-            guard visit.moment != .stageUp, !visit.stays else { return .none }
+            guard visit.moment != .stageUp, !visit.stays || visit.nextLine != nil else { return .none }
             return scheduleDiverDeparture(state: &state)
 
         case let .diverDepartureDue(visitID):
@@ -746,7 +829,7 @@ extension TankFeature {
                 let visit = state.diverVisit,
                 visit.id == visitID,
                 visit.phase == .talking,
-                !visit.stays
+                !visit.stays || visit.nextLine != nil
             else { return .none }
             // The demo's line read, the diver shows what it said: off its perch to the creature,
             // then the double tap and the long press, each said first, and home again, which
@@ -754,11 +837,16 @@ extension TankFeature {
             if visit.moment == .creatureTapDemo {
                 return playDiverTapDemoStep(.tap, state: &state)
             }
+            // The last stage-up's line read, the completion held for it goes ahead, and the
+            // buddy, still up, turns to congratulating the reader in place.
+            if visit.moment == .stageUp, state.completionAwaitsDiverLine {
+                state.completionAwaitsDiverLine = false
+                return archiveCompletedTank(state: &state)
+            }
             // The announcement read, the hello follows in place, with its own time to be read.
-            if let next = visit.nextLine {
-                state.diverVisit?.line = next
-                state.diverVisit?.nextLine = nil
-                return scheduleDiverDeparture(state: &state)
+            if visit.nextLine != nil {
+                let said = sayDiverNextLine(state: &state)
+                return .merge(said, scheduleDiverDeparture(state: &state))
             }
             // The first hello or goal's line read, the buddy says once that a tap on it says
             // more, then leaves: an owed widget offer waits for the next look rather than
@@ -848,12 +936,11 @@ extension TankFeature {
             // while it is off its perch for the demo.
             guard !visit.hasButtons, !visit.awaitsLocation, visit.phase != .demonstrating else { return .none }
             // A tap on the day's announcement moves on to the hello waiting behind it.
-            if let next = visit.nextLine {
+            if visit.nextLine != nil {
                 markDiverTapTipMoot(state: &state)
-                state.diverVisit?.line = next
-                state.diverVisit?.nextLine = nil
-                guard visit.isDepartureScheduled else { return .none }
-                return scheduleDiverDeparture(state: &state)
+                let said = sayDiverNextLine(state: &state)
+                guard visit.isDepartureScheduled else { return said }
+                return .merge(said, scheduleDiverDeparture(state: &state))
             }
             // The tour's next talk after the tap tip, in place: its next step.
             if let step = state.diverTourStepDue { return beginDiverVisit(step, state: &state) }
@@ -964,6 +1051,35 @@ extension TankFeature {
             state.diverVisit?.line = .weatherDeclined
             if visit.phase == .arriving { return .none }
             return scheduleDiverDeparture(state: &state)
+
+        case let .diverStartNewTankNudgeShown(visitID):
+            // The talk-through is over: "Start a new tank" fades in, and a later look at this
+            // tank is congratulated without the offer again.
+            guard
+                let visit = state.diverVisit,
+                visit.id == visitID,
+                visit.line == .startNewTankNudge
+            else { return .none }
+            state.diverCompletionTalkFinishedTankID = state.currentTank?.id
+            return .none
+
+        case .diverShareTapped, .diverShareDeclined:
+            guard
+                let visit = state.diverVisit,
+                visit.phase != .leaving,
+                visit.asksAboutSharing,
+                let name = state.currentTank?.companionName
+            else { return .none }
+            // Either way the buddy stays, as the completed tank's visit does, and says where the
+            // creature can be shared from later: its Gallery entry.
+            // Then, its answer read, it points at the next tank, and "Start a new tank" comes in.
+            state.diverVisit?.nextLine = .startNewTankNudge
+            guard case .diverShareTapped = action else {
+                state.diverVisit?.line = .shareDeclined(name: name)
+                return scheduleDiverDeparture(state: &state)
+            }
+            state.diverVisit?.line = .shareTaken(name: name)
+            return .merge(.send(.shareCompletionTapped), scheduleDiverDeparture(state: &state))
 
         case .diverSoundTurnedOn, .diverSoundDeclined:
             guard let visit = state.diverVisit, visit.phase != .leaving, visit.asksAboutSound else {
@@ -1129,7 +1245,7 @@ extension TankFeature {
 // MARK: - The view
 
 /// Where the diving buddy is drawn: hung off the top edge of the view it peeks over (the steps
-/// panel, or the stats card on a completed tank), trailing, its bottom on that edge. An overlay,
+/// panel, or the Share and "Start a new tank" row on a completed tank), trailing, its bottom on that edge. An overlay,
 /// so the panel under it never moves.
 ///
 /// A zero-height strip along the edge carries the diver as an overlay aligned to its bottom, so
@@ -1207,7 +1323,9 @@ struct TankDiverVisitAnchor: View {
                             onTurnOnSound: { store.send(.diverSoundTurnedOn) },
                             onDeclineSound: { store.send(.diverSoundDeclined) },
                             onTurnOnWeather: { store.send(.diverWeatherTurnedOn) },
-                            onDeclineWeather: { store.send(.diverWeatherDeclined) }
+                            onDeclineWeather: { store.send(.diverWeatherDeclined) },
+                            onShare: { store.send(.diverShareTapped) },
+                            onDeclineShare: { store.send(.diverShareDeclined) }
                         )
                         // Into the chrome's side margin: the canvas's empty trailing side
                         // reaches past the panel's edge, so the diver stands nearer the screen's.
@@ -1273,6 +1391,10 @@ struct TankDiverVisitView: View {
     var onTurnOnWeather: () -> Void = {}
     /// "Not now" under the weather offer.
     var onDeclineWeather: () -> Void = {}
+    /// "Share" under a second tank's share offer.
+    var onShare: () -> Void = {}
+    /// "Not now" under the share offer.
+    var onDeclineShare: () -> Void = {}
 
     @Environment(\.pixfinCreatureScenesEnabled) private var scenesEnabled
     @Environment(\.locale) private var locale
@@ -1484,6 +1606,8 @@ struct TankDiverVisitView: View {
                     soundButtons
                 } else if visit.asksAboutWeather {
                     weatherButtons
+                } else if visit.asksAboutSharing {
+                    shareButtons
                 }
             }
             .opacity(buttonsShown ? 1 : 0)
@@ -1612,6 +1736,25 @@ struct TankDiverVisitView: View {
             .glassButtonStyle()
             .contentShape(Capsule())
             .accessibilityIdentifier(AccessibilityID.Tank.diverWeatherNotNow)
+        }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+    }
+
+    private var shareButtons: some View {
+        VStack(spacing: 8) {
+            Button(action: onShare) {
+                Text("Tank.Diver.Share.Share", bundle: .module)
+            }
+            .glassButtonStyle(tint: .accentColor)
+            .contentShape(Capsule())
+            .accessibilityIdentifier(AccessibilityID.Tank.diverShare)
+
+            Button(action: onDeclineShare) {
+                Text("Tank.Diver.Share.NotNow", bundle: .module)
+            }
+            .glassButtonStyle()
+            .contentShape(Capsule())
+            .accessibilityIdentifier(AccessibilityID.Tank.diverShareNotNow)
         }
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }

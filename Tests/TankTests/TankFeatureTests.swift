@@ -450,7 +450,6 @@ struct TankFeatureTests {
             currentTank: Self.activeTank(ordinal: ordinal),
             lifetimeTanksStarted: ordinal,
             daysActive: Set((0..<3).map { DayKey(Self.fixedNow.addingTimeInterval(Double(-86400 * $0))) }),
-            reviewPromptService: InertReviewPromptService(),
             hapticsService: SpyHapticsService(),
             continuousClock: clock,
             recorder: recorder
@@ -475,47 +474,6 @@ struct TankFeatureTests {
             .journeyId: .string(""),
             .daysToComplete: .int(2),
         ]))))
-    }
-
-    /// The tank's own ask for a rating, the second of Pixfin's two after onboarding's rating
-    /// page: a first tank completed after at least three active days, and nothing else. Counted
-    /// once `requestReview()` returns, which says nothing about whether the dialog showed, with
-    /// the tank that asked. It was declared and never sent, so the one prompt there was went
-    /// unmeasured.
-    @Test("a first tank completed after three active days asks for a rating and reports it with the tank; other completions ask nothing and report nothing",
-          arguments: [(1, 3, true), (1, 2, false), (2, 3, false), (3, 5, false)] as [(Int, Int, Bool)])
-    func completionAsksForARatingOnlyOnAFirstTank(ordinal: Int, activeDays: Int, asks: Bool) async {
-        let clock = TestClock()
-        let recorder = RecordingAnalyticsProvider()
-        let reviewPrompt = RecordingReviewPromptService()
-        let store = Self.makeStore(
-            currentTank: Self.activeTank(ordinal: ordinal),
-            lifetimeTanksStarted: ordinal,
-            daysActive: Set((0..<activeDays).map { DayKey(Self.fixedNow.addingTimeInterval(Double(-86400 * $0))) }),
-            reviewPromptService: reviewPrompt,
-            hapticsService: SpyHapticsService(),
-            continuousClock: clock,
-            recorder: recorder
-        ) { $0.reduceMotion = true }
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.progression(.delegate(.tankCompleted)))
-        await store.receive(\.simulation.completionBloom)
-        await store.receive(\.delegate.tankCompleted)
-        await clock.advance(by: StageTransition.duration)
-        await store.finish()
-
-        #expect(await reviewPrompt.requests == (asks ? 1 : 0))
-        let requested = await recorder.commands.filter {
-            guard case let .track(event) = $0 else { return false }
-            return event.id == .tankReviewPromptRequested
-        }
-        #expect(requested == (asks ? [
-            .track(.init(id: .tankReviewPromptRequested, properties: [
-                .tankId: .string(Self.tankID.uuidString),
-                .tankOrdinal: .int(ordinal),
-            ])),
-        ] : []))
     }
 
     // MARK: - Tank viewed
@@ -4290,7 +4248,6 @@ extension TankFeatureTests {
         // the in-memory mock returns a clean per-day series so completion tests
         // don't hang (Inert) or fail (Unimplemented) on it.
         healthKitService: any HealthKitService & Sendable = MockHealthKitService(),
-        reviewPromptService: any ReviewPromptService = InertReviewPromptService(),
         // Completing default (not Inert), same reason as the haptics and sound
         // services below: the reminders sheet this feature presents reads
         // authorization on load, and a suspend-forever stub would hang
@@ -4366,7 +4323,6 @@ extension TankFeatureTests {
             $0.weatherService       = UnimplementedWeatherService()
             $0.healthKitService     = healthKitService
             $0.notificationsService = notificationsService
-            $0.reviewPromptService  = reviewPromptService
             $0.hapticsService       = hapticsService
             $0.sharingService       = sharingService
             $0.ambientAudioService  = ambientAudioService
@@ -4827,6 +4783,11 @@ extension TankFeatureTests {
         let words = RevealedWords(line.text(locale: Locale(identifier: "en_US"))).count
         let reading = WordRevealRenderer.readingTime(words: words, reveals: true, reduceMotion: false)
         return .seconds(reading + TankFeature.diverHold)
+    }
+
+    /// The days the fixture tank takes when it completes at `fixedNow`: it started the day before.
+    fileprivate static var fixtureDaysToComplete: Int {
+        TankDayCounter.dayNumber(startedAt: activeTank().startedAt, now: fixedNow)
     }
 
     /// The day's hello opens on this for the fixture tank: its day (it started the day before
@@ -6529,15 +6490,18 @@ extension TankFeatureTests {
     }
 
     /// The completed tank's visit arrives with the completion bloom, which plays as it always
-    /// has, cheering - and stays: no line read or tap sends it away.
-    @Test("a completed tank brings the buddy cheering with the bloom, and it stays, a tap included")
+    /// has, cheering. Its congratulation read, it says the days the tank took and the steps
+    /// walked (the screen shows them nowhere else) - and stays: no line read or tap sends it away.
+    @Test("a completed tank brings the buddy cheering with the bloom, says its numbers, and stays, a tap included")
     func completedVisitArrivesWithTheBloomAndStays() async throws {
         let recorder = RecordingAnalyticsProvider()
         let clock = TestClock()
+        // A third tank: a first or second one is talked through to Start a new tank
+        // (`firstTankCompletionPointsAtTheNextTank`, `secondTankCompletionOffersToShare`).
         let store = Self.makeStore(
-            currentTank: Self.activeTank(),
+            currentTank: Self.activeTank(ordinal: 3),
             lifetimeSteps: 40_000,
-            lifetimeTanksStarted: 1,
+            lifetimeTanksStarted: 3,
             continuousClock: clock,
             recorder: recorder,
             configureState: { state in
@@ -6560,18 +6524,30 @@ extension TankFeatureTests {
         #expect(store.state.simulation.activeStageTransition != nil)
         await store.receive(\.diverVisitShown)
 
+        let stats = DiverLine.completionStats(days: Self.fixtureDaysToComplete, steps: 40_000)
+        #expect(visit.nextLine == stats)
+
         await clock.advance(by: TankFeature.diverArrival)
         await store.receive(\.diverArrived)
         #expect(store.state.diverVisit?.phase == .talking)
+        // Only to say the numbers behind its congratulation.
+        #expect(store.state.diverVisit?.isDepartureScheduled == true)
+
+        // Read under Reduce Motion, which this store runs with: well within half a minute.
+        await clock.advance(by: .seconds(30))
+        await store.receive(\.diverDepartureDue)
+        #expect(store.state.diverVisit?.line == stats)
+        #expect(store.state.diverVisit?.nextLine == nil)
         #expect(store.state.diverVisit?.isDepartureScheduled == false)
 
         await clock.advance(by: .seconds(120))
         await store.skipReceivedActions()
         #expect(store.state.diverVisit?.id == visit.id)
         #expect(store.state.diverVisit?.phase == .talking)
+        #expect(store.state.diverVisit?.line == stats)
 
         await store.send(.diverTapped)
-        #expect(store.state.diverVisit?.line != visit.line)
+        #expect(store.state.diverVisit?.line != stats)
         #expect(store.state.diverVisit?.isDepartureScheduled == false)
         await clock.advance(by: .seconds(120))
         await store.skipReceivedActions()
@@ -6585,6 +6561,246 @@ extension TankFeatureTests {
         #expect(await Self.tracked(.diverLineTapped, in: recorder) == [
             .track(.init(id: .diverLineTapped, properties: completed)),
         ])
+    }
+
+    /// A second tank's completed screen draws no Share button: after the tank's numbers, the
+    /// buddy offers to share the moment, "Share" and "Not now" under its line, which fades the
+    /// button row for them. "Share" brings the share sheet, as the Share circle does from the third
+    /// tank on, and the buddy says the Gallery keeps the creature to share again; then it points
+    /// at the next tank, and only then does "Start a new tank" come in. It stays either way.
+    @Test("a second tank's completion offers to share after its numbers, then points at Start a new tank, which waits for it",
+          arguments: [true, false])
+    func secondTankCompletionOffersToShare(shares: Bool) async throws {
+        let recorder = RecordingAnalyticsProvider()
+        let sharer = RecordingSharingService()
+        let clock = TestClock()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(ordinal: 2),
+            lifetimeSteps: 40_000,
+            lifetimeTanksStarted: 2,
+            sharingService: sharer,
+            continuousClock: clock,
+            recorder: recorder,
+            configureState: { state in
+                _ = state.reduce(canReadSteps: true)
+                state.isSceneVisible = true
+                state.reduceMotion = true
+            }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.progression(.delegate(.tankCompletedOnLaunch)))
+        let visit = try #require(store.state.diverVisit)
+        #expect(visit.moment == .completed)
+        // "Start a new tank" waits for the buddy's talk.
+        #expect(store.state.holdsStartNewTankForDiver)
+        await clock.advance(by: TankFeature.diverArrival)
+        await store.receive(\.diverArrived)
+
+        // The congratulation, then the numbers with the offer queued behind them.
+        await clock.advance(by: .seconds(30))
+        await store.receive(\.diverDepartureDue)
+        #expect(store.state.diverVisit?.line == .completionStats(days: Self.fixtureDaysToComplete, steps: 40_000))
+        #expect(store.state.diverVisit?.nextLine == .shareOffer)
+        #expect(store.state.diverHidesStepsPanel == false)
+
+        await clock.advance(by: .seconds(30))
+        await store.receive(\.diverDepartureDue)
+        #expect(store.state.diverVisit?.line == .shareOffer)
+        #expect(store.state.diverVisit?.asksAboutSharing == true)
+        #expect(store.state.diverVisit?.isDepartureScheduled == false)
+        #expect(store.state.diverHidesStepsPanel)
+
+        // It waits for the answer: a tap changes nothing.
+        await clock.advance(by: .seconds(120))
+        await store.skipReceivedActions()
+        await store.send(.diverTapped)
+        #expect(store.state.diverVisit?.line == .shareOffer)
+
+        if shares {
+            await store.send(.diverShareTapped)
+            #expect(store.state.diverVisit?.line == .shareTaken(name: "Goldie"))
+            await store.receive(\.shareCompletionTapped)
+        } else {
+            await store.send(.diverShareDeclined)
+            #expect(store.state.diverVisit?.line == .shareDeclined(name: "Goldie"))
+        }
+        #expect(store.state.diverVisit?.id == visit.id)
+        #expect(store.state.diverVisit?.asksAboutSharing == false)
+        #expect(store.state.diverHidesStepsPanel == false)
+        #expect(store.state.diverVisit?.nextLine == .startNewTankNudge)
+        #expect(store.state.holdsStartNewTankForDiver)
+
+        // The answer read, the buddy points at the next tank; the button waits for that line to
+        // come in whole (at once here, under Reduce Motion, where the line is drawn whole).
+        await clock.advance(by: .seconds(30))
+        await store.receive(\.diverDepartureDue)
+        #expect(store.state.diverVisit?.line == .startNewTankNudge)
+        #expect(store.state.diverVisit?.nextLine == nil)
+        #expect(store.state.diverVisit?.isDepartureScheduled == false)
+        #expect(store.state.holdsStartNewTankForDiver)
+        await store.receive(\.diverStartNewTankNudgeShown)
+        #expect(store.state.holdsStartNewTankForDiver == false)
+        #expect(store.state.diverCompletionTalkFinishedTankID == Self.tankID)
+        await clock.advance(by: .seconds(120))
+        await store.skipReceivedActions()
+        #expect(store.state.diverVisit?.phase == .talking)
+        #expect(store.state.diverVisit?.line == .startNewTankNudge)
+
+        // A later look at the tank: congratulated again, with no offer and the button there.
+        await store.send(.sceneVisibilityChanged(false))
+        #expect(store.state.diverVisit == nil)
+        await store.send(.sceneVisibilityChanged(true))
+        await store.skipReceivedActions()
+        #expect(store.state.diverVisit?.moment == .completed)
+        #expect(store.state.holdsStartNewTankForDiver == false)
+        await clock.advance(by: .seconds(120))
+        await store.skipReceivedActions()
+        #expect(store.state.diverVisit?.line == .completionStats(days: Self.fixtureDaysToComplete, steps: 40_000))
+        await store.finish()
+
+        #expect(await sharer.shared.count == (shares ? 1 : 0))
+        let answer: AnalyticsEventId = shares ? .diverShareTapped : .diverShareDeclined
+        #expect(await Self.tracked(answer, in: recorder) == [
+            .track(.init(id: answer, properties: Self.diverPayload("completed", stage: "mature", index: 4))),
+        ])
+    }
+
+    /// A first tank has no sharing: no Share circle and no offer. The buddy congratulates, says the
+    /// tank's numbers, and points at the next tank, and "Start a new tank" waits for that line.
+    @Test("a first tank's completion offers no share and points at Start a new tank after its numbers")
+    func firstTankCompletionPointsAtTheNextTank() async throws {
+        let clock = TestClock()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            lifetimeSteps: 40_000,
+            lifetimeTanksStarted: 1,
+            continuousClock: clock,
+            configureState: { state in
+                _ = state.reduce(canReadSteps: true)
+                state.isSceneVisible = true
+                state.reduceMotion = true
+            }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.progression(.delegate(.tankCompletedOnLaunch)))
+        #expect(store.state.isDiverShareOfferDue == false)
+        #expect(store.state.holdsStartNewTankForDiver)
+        await clock.advance(by: TankFeature.diverArrival)
+        await store.receive(\.diverArrived)
+
+        await clock.advance(by: .seconds(30))
+        await store.receive(\.diverDepartureDue)
+        #expect(store.state.diverVisit?.line == .completionStats(days: Self.fixtureDaysToComplete, steps: 40_000))
+        #expect(store.state.diverVisit?.nextLine == .startNewTankNudge)
+        #expect(store.state.holdsStartNewTankForDiver)
+
+        await clock.advance(by: .seconds(30))
+        await store.receive(\.diverDepartureDue)
+        #expect(store.state.diverVisit?.line == .startNewTankNudge)
+        #expect(store.state.diverVisit?.hasButtons == false)
+        await store.receive(\.diverStartNewTankNudgeShown)
+        #expect(store.state.holdsStartNewTankForDiver == false)
+        await clock.advance(by: .seconds(120))
+        await store.skipReceivedActions()
+        #expect(store.state.diverVisit?.line == .startNewTankNudge)
+        await store.finish()
+    }
+
+    /// With motion, "Start a new tank" waits for the last line's word reveal - the beat a new line
+    /// waits for the diver and its words coming in - not just for the line to be said.
+    @Test("a first tank's Start a new tank fades in only once the last line has come in whole")
+    func firstTankStartNewTankWaitsForTheLastLinesReveal() async throws {
+        let clock = TestClock()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(completedAt: Self.fixedNow),
+            lifetimeSteps: 40_000,
+            lifetimeTanksStarted: 1,
+            continuousClock: clock,
+            configureState: { state in
+                _ = state.reduce(canReadSteps: true)
+                state.isSceneVisible = true
+                state.diverVisitCount = 1
+                state.diverVisit = TankFeature.DiverVisit(
+                    id: 1,
+                    tankID: Self.tankID,
+                    moment: .completed,
+                    line: .completionStats(days: Self.fixtureDaysToComplete, steps: 40_000),
+                    nextLine: .startNewTankNudge,
+                    phase: .talking,
+                    isDepartureScheduled: false
+                )
+            }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.diverTapped)
+        #expect(store.state.diverVisit?.line == .startNewTankNudge)
+        #expect(store.state.holdsStartNewTankForDiver)
+
+        let reveal = TankFeature.diverArrival + .milliseconds(32)
+            + .seconds(RevealedWords(DiverLine.startNewTankNudge.text(locale: Locale(identifier: "en_US"))).revealDuration)
+        await clock.advance(by: reveal - .milliseconds(1))
+        #expect(store.state.holdsStartNewTankForDiver)
+        await clock.advance(by: .milliseconds(1))
+        await store.receive(\.diverStartNewTankNudgeShown)
+        #expect(store.state.holdsStartNewTankForDiver == false)
+        #expect(store.state.diverCompletionTalkFinishedTankID == Self.tankID)
+        await store.send(.reduceMotionChanged(true))
+        await clock.advance(by: .seconds(120))
+        await store.skipReceivedActions()
+        await store.finish()
+    }
+
+    /// The button never waits on a buddy who is not there: a first tank with no completed visit
+    /// up (nobody looking yet, or no visit allowed) shows "Start a new tank" at once.
+    @Test("a first tank's Start a new tank is there when no buddy is talking")
+    func firstTankStartNewTankIsThereWithNoVisit() async {
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(completedAt: Self.fixedNow),
+            lifetimeSteps: 40_000,
+            lifetimeTanksStarted: 1
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+        #expect(store.state.diverVisit == nil)
+        #expect(store.state.isDiverCompletionTalkDue)
+        #expect(store.state.holdsStartNewTankForDiver == false)
+        await store.finish()
+    }
+
+    /// From the third tank on, the numbers end the completed visit's talk: no share offer, since
+    /// the screen draws its own Share circle there, and no pointer at "Start a new tank", which is
+    /// there from the start.
+    @Test("a third tank's completion offers no share and holds no button after its numbers")
+    func laterTankCompletionOffersNoShare() async throws {
+        let clock = TestClock()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(ordinal: 3),
+            lifetimeSteps: 40_000,
+            lifetimeTanksStarted: 3,
+            continuousClock: clock,
+            configureState: { state in
+                _ = state.reduce(canReadSteps: true)
+                state.isSceneVisible = true
+                state.reduceMotion = true
+            }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.progression(.delegate(.tankCompletedOnLaunch)))
+        await clock.advance(by: TankFeature.diverArrival)
+        await store.receive(\.diverArrived)
+        await clock.advance(by: .seconds(30))
+        await store.receive(\.diverDepartureDue)
+        #expect(store.state.diverVisit?.line == .completionStats(days: Self.fixtureDaysToComplete, steps: 40_000))
+        #expect(store.state.diverVisit?.nextLine == nil)
+        #expect(store.state.holdsStartNewTankForDiver == false)
+        await clock.advance(by: .seconds(120))
+        await store.skipReceivedActions()
+        #expect(store.state.diverVisit?.line == .completionStats(days: Self.fixtureDaysToComplete, steps: 40_000))
+        #expect(store.state.diverVisit?.hasButtons == false)
+        await store.finish()
     }
 
     /// A buddy on screen when the tank completes - a stage-up's, at the last stage - turns to
@@ -6617,7 +6833,126 @@ extension TankFeatureTests {
         #expect(visit.id == 1)
         #expect(visit.moment == .completed)
         #expect(visit.phase == .talking)
-        #expect(visit.isDepartureScheduled == false)
+        // Its congratulation is followed by the tank's numbers, and the wait is for that alone.
+        #expect(visit.nextLine == .completionStats(days: Self.fixtureDaysToComplete, steps: 40_000))
+        #expect(visit.isDepartureScheduled == true)
+        await store.skipReceivedActions()
+        await store.finish()
+    }
+
+    /// The walk that completes the tank plays its last stage-up with the buddy saying its
+    /// stage-up line. The celebration waits for that line to be read, then the buddy, still up,
+    /// turns to congratulating in place. Archiving as the stage-up ended cut the line off
+    /// mid-sentence for the completed one.
+    @Test("a completion waits for the buddy's stage-up line, then the buddy congratulates in place")
+    func completionWaitsForTheStageUpLine() async throws {
+        let steps = Shared<Int>(value: 30_000)
+        let clock = TestClock()
+        let store = Self.makeStore(
+            // A third tank, so the visit ends on the tank's numbers rather than a talk-through.
+            currentTank: Self.activeTank(ordinal: 3),
+            lifetimeStepsShared: steps,
+            lifetimeTanksStarted: 3,
+            healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 1_000)),
+            continuousClock: clock,
+            configureState: { state in
+                _ = state.reduce(canReadSteps: true)
+                state.isSceneVisible = true
+            }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+        await store.send(.progression(.start))
+
+        steps.withLock { $0 = 40_000 }
+        await store.send(.progression(.stepsChanged))
+        await store.receive(\.progression.delegate.tankCompleted)
+        await store.receive(\.stepsBarLegStarted)
+        try await Self.advanceLeg(of: store, clock: clock, from: 30_000, to: 32_000)
+        await store.receive(\.stepsBarLegFinished)
+        await store.receive(\.stepsBarLegStarted)
+        try await Self.advanceLeg(of: store, clock: clock, from: 32_000, to: 40_000)
+        await store.receive(\.stepsBarLegFinished)
+        await store.receive(\.simulation.stageAdvanced)
+        let visit = try #require(store.state.diverVisit)
+        #expect(visit.moment == .stageUp)
+
+        // The last stage-up over and the bar full, but the buddy is still talking: held.
+        await clock.advance(by: StageTransition.duration)
+        await store.receive(\.simulation.stageTransitionFinished)
+        #expect(store.state.stepsBarTravel == nil)
+        #expect(store.state.completionAwaitsDiverLine)
+        #expect(store.state.currentTank?.isCompleted == false)
+        #expect(store.state.galleryRecords.isEmpty)
+        #expect(store.state.diverVisit?.moment == .stageUp)
+        #expect(store.state.diverVisit?.isDepartureScheduled == true)
+
+        // The line read: the celebration takes the screen, and the same visit congratulates.
+        await clock.advance(by: Self.diverReadingWait(visit.line))
+        await store.receive(\.diverDepartureDue)
+        #expect(store.state.completionAwaitsDiverLine == false)
+        #expect(store.state.currentTank?.isCompleted == true)
+        #expect(store.state.galleryRecords.count == 1)
+        let completed = try #require(store.state.diverVisit)
+        #expect(completed.id == visit.id)
+        #expect(completed.moment == .completed)
+        #expect(completed.phase == .talking)
+
+        await store.receive(\.simulation.completionBloom)
+        await store.receive(\.delegate.tankCompleted)
+        await clock.advance(by: StageTransition.duration)
+        await store.receive(\.simulation.stageTransitionFinished)
+        await store.send(.reduceMotionChanged(true))
+        await clock.advance(by: .seconds(CreatureSimulationFeature.celebrationBeatInterval))
+        // Past the congratulation's wait, so the numbers behind it are said and nothing is left
+        // in flight.
+        await clock.advance(by: .seconds(60))
+        await store.skipReceivedActions()
+        #expect(store.state.diverVisit?.line == .completionStats(days: Self.fixtureDaysToComplete, steps: 40_000))
+        await store.finish()
+    }
+
+    /// A completion held for the buddy's stage-up line never outlasts the line: the tank going
+    /// out of sight ends the visit, and the archive goes ahead then.
+    @Test("a completion held for the buddy's line goes ahead when the tank leaves the screen")
+    func completionHeldForTheLineGoesAheadOffScreen() async throws {
+        let steps = Shared<Int>(value: 30_000)
+        let clock = TestClock()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            lifetimeStepsShared: steps,
+            lifetimeTanksStarted: 2,
+            healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 1_000)),
+            continuousClock: clock,
+            configureState: { state in
+                _ = state.reduce(canReadSteps: true)
+                state.isSceneVisible = true
+                state.reduceMotion = true
+            }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+        await store.send(.progression(.start))
+
+        steps.withLock { $0 = 40_000 }
+        await store.send(.progression(.stepsChanged))
+        await store.receive(\.progression.delegate.tankCompleted)
+        await store.receive(\.stepsBarLegStarted)
+        try await Self.advanceLeg(of: store, clock: clock, from: 30_000, to: 32_000)
+        await store.receive(\.stepsBarLegFinished)
+        await store.receive(\.stepsBarLegStarted)
+        try await Self.advanceLeg(of: store, clock: clock, from: 32_000, to: 40_000)
+        await store.receive(\.stepsBarLegFinished)
+        await store.receive(\.simulation.stageAdvanced)
+        await clock.advance(by: StageTransition.duration)
+        await store.receive(\.simulation.stageTransitionFinished)
+        #expect(store.state.completionAwaitsDiverLine)
+        #expect(store.state.currentTank?.isCompleted == false)
+
+        await store.send(.sceneVisibilityChanged(false))
+        #expect(store.state.diverVisit == nil)
+        #expect(store.state.completionAwaitsDiverLine == false)
+        #expect(store.state.currentTank?.isCompleted == true)
+        #expect(store.state.galleryRecords.count == 1)
+        await clock.advance(by: .seconds(60))
         await store.skipReceivedActions()
         await store.finish()
     }

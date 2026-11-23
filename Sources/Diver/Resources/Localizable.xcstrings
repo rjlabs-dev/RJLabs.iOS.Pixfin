@@ -1,6 +1,96 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ is in your **Gallery** too, ready to **share** again any time." : {
+      "comment" : "The diving buddy, Pixfin, after the reader tapped 'Share' under its offer on the second tank's completed screen (the share sheet is coming up): the grown creature also has its entry in the app's Gallery tab, where it can be shared again later. Use the Gallery tab's name. %@ is the name the reader gave their creature (a proper noun), drawn in the accent colour; no adjective or article that agrees with it. The words between ** are drawn in the accent colour, the line's key words: mark the words that say the same thing in the translation, the same number of them, and never inside a word. Said to the reader. Pixfin is the diving buddy's own name: never translated, and nothing may agree with it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ist auch in deiner **Galerie** – jederzeit bereit zum **Teilen**."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is in your **Gallery** too, ready to **share** again any time."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is in your **Gallery** too, ready to **share** again any time."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is in your **Gallery** too, ready to **share** again any time."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is in your **Gallery** too, ready to **share** again any time."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is in your **Gallery** too, ready to **share** again any time."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ también está en tu **Galería**, para **compartir** de nuevo cuando quieras."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ est aussi dans ta **Galerie**, à **partager** de nouveau quand tu veux."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ est aussi dans ta **Galerie**, à **partager** de nouveau quand tu veux."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ è anche nella tua **Galleria**, da **condividere** di nuovo quando vuoi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@は**ギャラリー**にもいるよ。いつでもまた**シェア**できるよ。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ também está na sua **Galeria**, para **compartilhar** de novo quando quiser."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@也在你的**图鉴**里，随时可以再次**分享**。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@也在你的**圖鑑**裡，隨時可以再次**分享**。"
+          }
+        }
+      }
+    },
     "%@ loves walking with you! Your first walk starts today." : {
       "comment" : "A line the cartoon diving buddy Pixfin says on the onboarding page where the reader holds a button to watch their companion creature's tricks, the words appearing one at a time beside it. It speaks to the reader (as 'you') and names the companion in the third person: warm, playful, encouraging, never a reproach. Said once the hold is complete, cheering; the reader then taps Let's go to start their first tank. %@ is the name the reader gave their companion creature (a proper noun), drawn in the accent colour; no adjective or article that agrees with it, and nothing that gives the reader or Pixfin a gender.",
       "extractionState" : "manual",
@@ -627,6 +717,96 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "和%2$@在一起的第 %1$lld 天！階段：%3$@。"
+          }
+        }
+      }
+    },
+    "Days together: %@. Steps walked: %@." : {
+      "comment" : "The diving buddy's line on the completed tank, said right after its congratulation: a cartoon diver peeking over the buttons says it, the words appearing one at a time beside it. It replaces a card that showed the same two numbers. %1$@ is how many days the tank took (1 on the day it started), %2$@ how many steps the reader walked for it; both already formatted for the language and drawn in the accent colour. Two short labels rather than a sentence, so no word has to agree with either number. Cheerful, short.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tage zusammen: %1$@. Schritte gegangen: %2$@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Days together: %1$@. Steps walked: %2$@."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Days together: %1$@. Steps walked: %2$@."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Days together: %1$@. Steps walked: %2$@."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Days together: %1$@. Steps walked: %2$@."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Days together: %1$@. Steps walked: %2$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Días juntos: %1$@. Pasos caminados: %2$@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jours ensemble : %1$@. Pas parcourus : %2$@."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jours ensemble : %1$@. Pas parcourus : %2$@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giorni insieme: %1$@. Passi fatti: %2$@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "いっしょに過ごした日数：%1$@。歩いた歩数：%2$@。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dias juntos: %1$@. Passos dados: %2$@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一起度过的天数：%1$@。走过的步数：%2$@。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一起度過的天數：%1$@。走過的步數：%2$@。"
           }
         }
       }
@@ -15481,6 +15661,96 @@
         }
       }
     },
+    "No problem! %@ is in your **Gallery**, ready to **share** any time." : {
+      "comment" : "The diving buddy, Pixfin, after the reader tapped 'Not now' under its offer to share the second tank's completion: the grown creature has its entry in the app's Gallery tab, where it can be shared any time. Use the Gallery tab's name. Friendly, never a reproach. %@ is the name the reader gave their creature (a proper noun), drawn in the accent colour; no adjective or article that agrees with it. The words between ** are drawn in the accent colour, the line's key words: mark the words that say the same thing in the translation, the same number of them, and never inside a word. Said to the reader. Pixfin is the diving buddy's own name: never translated, and nothing may agree with it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Problem! %@ ist in deiner **Galerie** – jederzeit bereit zum **Teilen**."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No problem! %@ is in your **Gallery**, ready to **share** any time."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No problem! %@ is in your **Gallery**, ready to **share** any time."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No problem! %@ is in your **Gallery**, ready to **share** any time."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No problem! %@ is in your **Gallery**, ready to **share** any time."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No problem! %@ is in your **Gallery**, ready to **share** any time."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Sin problema! %@ está en tu **Galería**, para **compartir** cuando quieras."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas de souci ! %@ est dans ta **Galerie**, à **partager** quand tu veux."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas de souci! %@ est dans ta **Galerie**, à **partager** quand tu veux."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun problema! %@ è nella tua **Galleria**, da **condividere** quando vuoi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大丈夫！%@は**ギャラリー**にいるから、いつでも**シェア**できるよ。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem problema! %@ está na sua **Galeria**, para **compartilhar** quando quiser."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没问题！%@在你的**图鉴**里，随时都能**分享**。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒問題！%@在你的**圖鑑**裡，隨時都能**分享**。"
+          }
+        }
+      }
+    },
     "No problem! The **how-to** is in **Settings** whenever you want it." : {
       "comment" : "The diving buddy, Pixfin, after the reader tapped 'Not now' on its offer to show how to put their companion on the Home Screen, Lock Screen or Apple Watch. Then it ducks away. 'Settings' is Pixfin's own Settings tab, whose Widgets section opens the same how-to: use the tab's name. Friendly, never a reproach. Said to the reader. Pixfin is the diving buddy's own name: never translated, and nothing may agree with it. The words between ** are drawn in the accent colour, the line's key words: mark the words that say the same thing in the translation, the same number of them, and never inside a word.",
       "extractionState" : "manual",
@@ -16111,6 +16381,96 @@
         }
       }
     },
+    "Ready for the next one? Tap **Start a new tank** to meet a new companion!" : {
+      "comment" : "The diving buddy, Pixfin, on the completed screen of the reader's first or second tank, its last line there, after the tank's numbers, or on a second tank after the reader answered its offer to share: it points at the 'Start a new tank' button, which appears under it as it says this. The words between ** must be the button's exact label in the translation (de 'Neues Becken starten', es 'Crear un acuario nuevo', fr 'Créer un nouvel aquarium', it 'Crea un nuovo acquario', ja '新しい水槽を始める', pt 'Começar um novo aquário', zh-Hans '开始新鱼缸', zh-Hant '開始新的魚缸'), drawn in the accent colour, never split. Cheerful, short. Said to the reader; no word that agrees with the reader's gender. Pixfin is the diving buddy's own name: never translated, and nothing may agree with it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weiter geht’s! Tippe auf **Neues Becken starten** und triff ein neues Wesen!"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ready for the next one? Tap **Start a new tank** to meet a new companion!"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ready for the next one? Tap **Start a new tank** to meet a new companion!"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ready for the next one? Tap **Start a new tank** to meet a new companion!"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ready for the next one? Tap **Start a new tank** to meet a new companion!"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ready for the next one? Tap **Start a new tank** to meet a new companion!"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Seguimos? Toca **Crear un acuario nuevo** y conoce a otra criatura."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On continue ? Touche **Créer un nouvel aquarium** pour rencontrer une nouvelle créature !"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On continue? Touche **Créer un nouvel aquarium** pour rencontrer une nouvelle créature!"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si continua? Tocca **Crea un nuovo acquario** e incontra una nuova creatura!"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次へ進もう！**新しい水槽を始める**をタップして、新しい仲間に会いに行こう！"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vamos continuar? Toque em **Começar um novo aquário** e conheça uma nova criatura!"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "继续出发吧！点按**开始新鱼缸**，认识新的伙伴！"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "繼續出發吧！點按**開始新的魚缸**，認識新的夥伴！"
+          }
+        }
+      }
+    },
     "Ready to walk with %@? Hold the button and watch!" : {
       "comment" : "A line the cartoon diving buddy Pixfin says on the onboarding page where the reader holds a button to watch their companion creature's tricks, the words appearing one at a time beside it. It speaks to the reader (as 'you') and names the companion in the third person: warm, playful, encouraging, never a reproach. Said as the page opens, before the hold: an invitation to hold the button below. %@ is the name the reader gave their companion creature (a proper noun), drawn in the accent colour; no adjective or article that agrees with it, and nothing that gives the reader or Pixfin a gender.",
       "extractionState" : "manual",
@@ -16467,6 +16827,96 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "想聽聽水聲嗎？我可以幫你打開**聲音**。"
+          }
+        }
+      }
+    },
+    "What a proud moment! Want to **share** it?" : {
+      "comment" : "The diving buddy, Pixfin, on the completed screen of the reader's second tank, right after saying how many days it took and how many steps they walked: it offers to share the moment, with 'Share' and 'Not now' buttons under the line. 'It' is the moment (the grown creature's portrait card). Proud and warm, short. The words between ** are drawn in the accent colour, the line's key words: mark the words that say the same thing in the translation, the same number of them, and never inside a word. Said to the reader. Pixfin is the diving buddy's own name: never translated, and nothing may agree with it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was für ein stolzer Moment! Willst du ihn **teilen**?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What a proud moment! Want to **share** it?"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What a proud moment! Want to **share** it?"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What a proud moment! Want to **share** it?"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What a proud moment! Want to **share** it?"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What a proud moment! Want to **share** it?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Qué momento de orgullo! ¿Quieres **compartirlo**?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quel moment de fierté ! Tu veux le **partager** ?"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quel moment de fierté! Tu veux le **partager**?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Che momento d’orgoglio! Vuoi **condividerlo**?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "誇らしい瞬間だね！**シェア**する？"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Que momento de orgulho! Quer **compartilhar**?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "真是值得骄傲的时刻！要**分享**一下吗？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "真是值得驕傲的時刻！要**分享**一下嗎？"
           }
         }
       }

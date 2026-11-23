@@ -205,6 +205,23 @@ struct DiverAppearanceTests {
         #expect(String(line.text(locale: Locale(identifier: "ja")).characters) == "Pipといっしょに12日目！ステージ：Fry。")
     }
 
+    /// The completed tank's numbers, said by the buddy since the card that showed them went: the
+    /// days and the steps are its heroes, each formatted in the line's language.
+    @Test("the completion's numbers are said with both counts in the accent, formatted per language")
+    func completionStatsPicksOutBothCounts() {
+        let line = DiverLine.completionStats(days: 12, steps: 40_000)
+        let text = line.text(locale: Locale(identifier: "en_US"))
+        #expect(String(text.characters) == "Days together: 12. Steps walked: 40,000.")
+        var accented: [String] = []
+        for (color, range) in text.runs[AttributeScopes.SwiftUIAttributes.ForegroundColorAttribute.self]
+        where color == Color.accentColor {
+            accented.append(String(text[range].characters))
+        }
+        #expect(accented == ["12", "40,000"])
+        #expect(String(line.text(locale: Locale(identifier: "de_DE")).characters)
+            == "Tage zusammen: 12. Schritte gegangen: 40.000.")
+    }
+
     /// After the hello, what keeping up today's walk buys the companion: its next stage, or its
     /// last one, today, tomorrow or by a weekday the line's language names. Only the name is in
     /// the accent.

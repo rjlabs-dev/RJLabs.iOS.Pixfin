@@ -645,17 +645,10 @@ public enum AnalyticsEventId: String, Sendable {
     case tankConnectHealthViewed           = "tank_connect_health_viewed"
     case tankCreated                       = "tank_created"
     case tankArchivedToGallery             = "tank_archived_to_gallery"
-    /// Apple's rating dialog was asked for as a tank completed: a first tank, after at least
-    /// three active days. Pixfin's one ask since onboarding's (`onboarding_review_requested`, now
-    /// retired) went. Carries `tank_id` and `tank_ordinal`.
-    ///
-    /// Declared long before it was sent: until onboarding's ask arrived nothing emitted it, so
-    /// the only rating prompt there was went unmeasured. **Requested, never shown**: Apple says
-    /// nothing about whether its dialog appeared - at most three times a year per app, not at all
-    /// once the reader has turned in-app rating requests off, never in TestFlight - and a
-    /// completion landed off a background step delivery asks with no scene to present in, which
-    /// the background gate drops with it.
-    case tankReviewPromptRequested         = "tank_review_prompt_requested"
+    // `tank_review_prompt_requested` is retired with the completed tank's rating ask
+    // (2026-11-23), on the never-to-be-reused rule: Apple's rating dialog was asked for as a
+    // first tank completed after three active days. The app asks for no rating now. Rows
+    // recorded before keep it.
     case tankCompletionShareTapped         = "tank_completion_share_tapped"
     /// The day's walking goal, first seen met - the moment the creature loops and the
     /// phone buzzes under the steps bar. Once a day at most, and only in front of
@@ -708,6 +701,14 @@ public enum AnalyticsEventId: String, Sendable {
     /// "Not now" under the same offer: the buddy says Settings keeps the switch, and the offer
     /// is not made again. The same properties. Foreground only.
     case diverWeatherDeclined              = "diver_weather_declined"
+    /// "Share" under the diving buddy's share offer on a second tank's completed screen, whose
+    /// screen draws no Share button of its own: the share sheet comes up, which reports
+    /// `tank_completion_share_tapped` beside it. Carries `moment` (`completed`) and the creature
+    /// context. Foreground only, like the visit.
+    case diverShareTapped                  = "diver_share_tapped"
+    /// "Not now" under the same offer: the buddy says the Gallery keeps it to share later. The
+    /// same properties. Foreground only.
+    case diverShareDeclined                = "diver_share_declined"
     /// The resubscribe banner came on screen: a subscriber who has switched renewal off - a
     /// free trial, a paid month or year, the discounted plan or an offer code's free period -
     /// is still inside the period they have. Counted per appearance of the banner, so read its
@@ -974,7 +975,8 @@ extension AnalyticsEventId {
         // Nor are the diving buddy's (`diver_visit_shown`, `diver_line_tapped`, and the widget
         // offer's `diver_widget_guide_opened` and `diver_widget_guide_declined`, the sound offer's
         // `diver_sound_turned_on` and `diver_sound_declined`, the weather offer's
-        // `diver_weather_turned_on` and `diver_weather_declined`): a visit begins
+        // `diver_weather_turned_on` and `diver_weather_declined`, the share offer's
+        // `diver_share_tapped` and `diver_share_declined`): a visit begins
         // only with the tank on screen, in the foreground, so one reported from the background
         // could only be a visit nobody saw.
         default:

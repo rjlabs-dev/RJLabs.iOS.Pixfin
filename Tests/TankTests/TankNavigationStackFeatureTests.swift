@@ -46,7 +46,6 @@ struct TankNavigationStackFeatureTests {
             $0.date.now = Date(timeIntervalSinceReferenceDate: 0)
             $0.uuid = .incrementing
             $0.notificationsService = InertNotificationsService()
-            $0.reviewPromptService  = InertReviewPromptService()
             $0.hapticsService       = InertHapticsService()
             $0.speciesRepository    = UnimplementedSpeciesRepository()
             $0.journeyRepository    = BundledJourneyRepository()

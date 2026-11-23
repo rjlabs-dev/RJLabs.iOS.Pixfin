@@ -76,11 +76,15 @@ Instagram, creator seeding, ASO); no paid ads.
   catch-up and its owed stage-ups (`pendingStageAdvances`). A tank started off screen
   snaps (`displayedTankID`). Nothing waits on a background effect.
 - **Completion** (Features §3.7.1): archival waits for the travel to reach full and the
-  last stage-up, off screen too (held for the return's fill); in-scene bloom (no push); `tank_archived_to_gallery` is the canonical
+  last stage-up, off screen too (held for the return's fill), then for Pixfin's stage-up line
+  to be read (it then congratulates in place); in-scene bloom (no push); `tank_archived_to_gallery` is the canonical
   completion event (build funnels on it, not `progression_tank_completed`); completed
-  screen keeps the live scene with stats grid, a Share circle beside "Start a new tank"; no
+  screen keeps the live scene, a Share circle beside "Start a new tank" (no stats card: Pixfin
+  says the days and steps after congratulating). Tanks 1-2 have no circle: Pixfin offers Share /
+  Not now (tank 2 only), then points at "Start a new tank", which fades in once that line is in
+  whole; no
   auto-advance. A full bar found at launch is reconciled (`tankCompletedOnLaunch`).
-  First completion + ≥3 active days asks for a review after the gallery animation.
+  No rating ask (removed 2026-11-23); Settings' Write a Review is the only door.
 - **Mid-tank abandonment is forbidden**; theme and species are locked; name and colour
   morph are editable until completion and freeze at archival.
 - **Haptics:** stage advance = one `.heavy`; completion = `.heavy` + `.success`.
@@ -137,7 +141,7 @@ when there is no tank), **Progress**, **Gallery**, **Settings**.
   is a `tapped` visit); one visit at a time on the cheer's conditions (readable steps
   not needed: its hello then points at the connect note), peeking over the steps panel, a bit bigger than on
   the onboarding diver page and close to the right edge, while it talks the creature rises to the top of the water (on a wide landscape tank it stays, its line and buttons beside it, `TankDiverSideLine`) and its line centres between the
-  creature and the panel, 16 pt clear of each (stats card when completed, creature unmoved): hello on every launch and
+  creature and the panel, 16 pt clear of each (the buttons when completed, creature unmoved): hello on every launch and
   return from the background (opens on "Day N with {name}! Stage: {stage}." only when the day, stage or tank changed since it last said it, then its hello line in place, then "Keep it up and {name} reaches the next stage {today / tomorrow / by Thursday}." while that projection is honest (≤6 days) and no tour step or offer follows; a tap
   skips ahead), a reveal line whenever the tank comes back into view with the app open (tab switch, sheet closed;
   `revealed`), goal met (high five on the loop),
@@ -175,7 +179,7 @@ when there is no tank), **Progress**, **Gallery**, **Settings**.
   in Continue that presents the system prompt (no skip before it, App Store 5.1.1(iv));
   every way off a page leads forward; HealthKit numbers and body answers never leave
   the device; no adjective agreeing with the companion's name; no rating ask
-  (the tank's first completion is the app's one ask); only honest numbers.
+  (the app makes none); only honest numbers.
 - **§3.11 Accessibility:** Dynamic Type, VoiceOver, high contrast (see Conventions §6.8-6.9).
 - **§3.12 Naming:** empty field with a per-species suggested name as placeholder
   (`Species.<id>.SuggestedName`); 32-character cap (characters, clamped one turn later,

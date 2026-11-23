@@ -274,30 +274,24 @@ struct OnboardingConceptTankScreen: View {
 
     /// The completed tank's chrome, drawn to its measurements (`CompletedTankScreenContent` in the
     /// Tank module): "Tank complete!", the creature's name and "Your goldfish has fully
-    /// matured.", then the water with the grown creature, then the days it took and the steps
-    /// walked over the Share circle and "Start a new tank". The words are the tank's own, from
+    /// matured.", then the water with the grown creature, then the Share circle and "Start a new
+    /// tank". The words are the tank's own, from
     /// SharedUI's catalog, which both read.
     private var completedChrome: some View {
         VStack(spacing: 16) {
             completedHeader
                 .sceneOverlayBackdrop(journeyID: journeyID)
             Spacer(minLength: 8)
-            VStack(spacing: 16) {
-                HStack(spacing: 12) {
-                    completedStat(Text(snapshot.dayNumber, format: .number), label: "Tank.Completion.Stat.Days")
-                    completedStat(Text(steps, format: .number), label: "Tank.Completion.Stat.Steps")
+            HStack(spacing: 12) {
+                Button {} label: {
+                    Image(systemName: "square.and.arrow.up")
                 }
-                HStack(spacing: 12) {
-                    Button {} label: {
-                        Image(systemName: "square.and.arrow.up")
-                    }
-                    .glassButtonStyle()
-                    .frame(width: 56)
-                    Button {} label: {
-                        Text("Tank.Completion.CTA.StartNew", bundle: .sharedUI)
-                    }
-                    .glassButtonStyle(tint: .accentColor)
+                .glassButtonStyle()
+                .frame(width: 56)
+                Button {} label: {
+                    Text("Tank.Completion.CTA.StartNew", bundle: .sharedUI)
                 }
+                .glassButtonStyle(tint: .accentColor)
             }
             // White over the foot of the water, which is dark on every journey, as the tank's is.
             .sceneOverlayBackdrop(brightInLightMode: false)
@@ -326,24 +320,6 @@ struct OnboardingConceptTankScreen: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-    }
-
-    /// One cell of the completed tank's stats: the number over what it counts, in clear glass.
-    private func completedStat(_ value: Text, label: LocalizedStringKey) -> some View {
-        VStack(spacing: 4) {
-            value
-                .font(.title2.bold())
-                .monospacedDigit()
-                .sceneOverlayForegroundStyle()
-            Text(label, bundle: .sharedUI)
-                .font(.caption)
-                .sceneOverlayForegroundStyle(secondary: true)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 16)
-        .onboardingConceptGlass(in: RoundedRectangle(cornerRadius: 12, style: .continuous), .clear)
     }
 
     // MARK: The active tank's chrome

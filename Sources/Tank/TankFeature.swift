@@ -154,6 +154,11 @@ public struct TankFeature {
         /// How many visits have begun in this process, which numbers the next one. A visit's
         /// timers carry its number, so a timer left over from an earlier visit changes nothing.
         var diverVisitCount = 0
+        /// The first or second tank whose completed visit the buddy has talked through to its end
+        /// (a second tank's share offer answered) and "Start a new tank" pointed at, in this
+        /// process. A later look
+        /// at it is congratulated without the offer, and its button is there at once.
+        var diverCompletionTalkFinishedTankID: UUID?
 
         /// The reader's answers to the onboarding tour, read for one of them: how active they
         /// said their days are, which sets today's goal while Health has too little of their
@@ -275,6 +280,15 @@ public struct TankFeature {
         /// Released only by the travel's end, so a tank completed off screen waits for the
         /// return's catch-up (or, if the process dies first, the launch reconcile).
         var completionAwaitsTravel: Bool
+
+        /// The bar has arrived at full with the creature's last stage-up played, but the
+        /// diving buddy is still saying its stage-up line: the archive waits for that line
+        /// to be read, then the buddy turns to congratulating the reader in place. Archiving
+        /// as the travel ended cut the stage-up line off mid-sentence for the completed one.
+        /// Released when the line has been read (`diverDepartureDue`), or by
+        /// `releaseCompletionHeldForDiverLine` once no stage-up line is up any more (the tank
+        /// out of sight, the visit ended), so the hold can never outlast the line.
+        var completionAwaitsDiverLine: Bool
 
         /// App-wide premium entitlement — written only by
         /// `SubscriptionService` implementations (purchase / restore /
@@ -704,6 +718,7 @@ public struct TankFeature {
             self.stepsBarTravel = nil
             self.pendingStageAdvances = []
             self.completionAwaitsTravel = false
+            self.completionAwaitsDiverLine = false
             self._entitlement = entitlement
             self._subscriptionEnding = subscriptionEnding
             self.reduceMotion = false
@@ -862,8 +877,8 @@ public struct TankFeature {
 
         /// The gallery record to Share for the completed tank: the archived
         /// record if it's resolvable in `galleryRecords`, otherwise one derived
-        /// from `currentTank`. Mirrors `stats`' defensive fallback so Share
-        /// works even when the archived record can't be found — e.g. DEBUG's
+        /// from `currentTank`, so Share - and the diving buddy's line naming the
+        /// tank's days and steps - works even when the archived record can't be found — e.g. DEBUG's
         /// in-memory gallery resets to its seed on relaunch while the completed
         /// tank persists, so `completedRecord` is nil while the completed scene
         /// (and its Share button) are still on screen. The derived record is
@@ -1103,6 +1118,15 @@ public struct TankFeature {
         case diverWeatherLocationAnswered(LocationAuthorization?, prompted: Bool)
         /// "Not now" under the weather offer: the diver says Settings keeps the switch.
         case diverWeatherDeclined
+        /// "Share" under a second tank's share offer: the share sheet comes up with the creature's
+        /// portrait, as the Share circle on later tanks brings it, and the diver says the
+        /// Gallery keeps it to share again.
+        case diverShareTapped
+        /// "Not now" under the share offer: the diver says the Gallery keeps it to share later.
+        case diverShareDeclined
+        /// A talked-through tank's last line, pointing at "Start a new tank", has come in whole: the
+        /// button fades in.
+        case diverStartNewTankNudgeShown(visitID: Int)
         /// The creature-tap demo has played out and the diver is back on its perch: the visit
         /// ends.
         case diverTapDemoFinished(visitID: Int)
@@ -1125,11 +1149,6 @@ public struct TankFeature {
         /// thread (per-day steps need a HealthKit query). Patches the matching
         /// gallery record's `dailyEffort` by `tankID`.
         case dailyEffortComputed(tankID: UUID, Result<[DayEffort], Error>)
-        /// Apple's rating dialog has been asked for, for the tank that just completed: a first
-        /// tank, after at least three active days. Analytics only, sent once `requestReview()`
-        /// returns, which says nothing about whether the dialog showed. It carries the tank so
-        /// the event names the one that asked, whatever the tank slice holds by the time it lands.
-        case reviewPromptRequested(tankID: UUID, tankOrdinal: Int)
 
         // Parent-driven new-tank commit (dispatched from TankNavigationStack
         // when the naming step emits `.delegate(.confirmed(...))`, or when a
@@ -1186,7 +1205,6 @@ public struct TankFeature {
     @Dependency(\.openURL)               var openURL
     @Dependency(\.weatherService)        var weatherService
     @Dependency(\.healthKitService)      var healthKitService
-    @Dependency(\.reviewPromptService)   var reviewPromptService
     @Dependency(\.hapticsService)        var hapticsService
     // Only to re-queue the walk reminders when the day's goal moves: their text states it.
     @Dependency(\.notificationsService)  var notificationsService
@@ -1208,6 +1226,14 @@ public struct TankFeature {
     // line is measured in for how long it takes to read.
     @Dependency(\.withRandomNumberGenerator) var withRandomNumberGenerator
     @Dependency(\.locale)                var locale
+
+    /// The tanks whose completed screen the diving buddy talks through to "Start a new tank",
+    /// which waits for it, with no Share circle of their own: the first and second.
+    static let diverTalkedThroughTankOrdinals: ClosedRange<Int> = 1...2
+    /// The tank whose talk-through offers to share the moment, Share and Not now on the buddy's
+    /// own buttons: the second. The first has no sharing; from the third on the Share circle is
+    /// back beside "Start a new tank".
+    static let diverShareOfferTankOrdinal = 2
 
     // MARK: Body
 
@@ -1265,6 +1291,9 @@ public struct TankFeature {
             // every action is what lets it go the moment they have - with no hook of its own
             // on each of the ways a travel or a flourish can end.
             let cheer = self.cheerDailyWalkIfDue(state: &state)
+            // A completion held for the buddy's stage-up line goes ahead once that line is no
+            // longer up, before the buddy is asked, so it turns to the completed tank at once.
+            let heldCompletion = self.releaseCompletionHeldForDiverLine(state: &state)
             // The diving buddy, asked the cheer's way and after it: a met goal's visit rides on
             // the cheer, and an owed hello waits for any other moment that is due. It also
             // offers an owed widget how-to after its hello, and says a line for a tank that has
@@ -1273,7 +1302,7 @@ public struct TankFeature {
             // The weather layer follows the sky, the sound switch and whether anybody is
             // looking, all of which several actions move; asked here, it needs none of them.
             let weather = self.updateWeatherAudio(state: &state)
-            return .merge(effect, cheer, diver, weather)
+            return .merge(effect, cheer, heldCompletion, diver, weather)
         }
         .ifLet(\.$paywall,        action: \.paywall)        { PaywallFeature() }
         .ifLet(\.$resubscribeOffer, action: \.resubscribeOffer) { PaywallFeature() }
@@ -1954,6 +1983,7 @@ extension TankFeature {
         case .diverVisitShown, .diverArrived, .diverDepartureDue, .diverLeft, .diverTapped,
              .diverWidgetGuideTapped, .diverWidgetGuideDeclined, .diverSoundTurnedOn, .diverSoundDeclined,
              .diverWeatherTurnedOn, .diverWeatherLocationAnswered, .diverWeatherDeclined,
+             .diverShareTapped, .diverShareDeclined, .diverStartNewTankNudgeShown,
              .diverTapDemoFinished, .diverTapDemoTouched, .diverTapDemoStepEnded,
              .handOffCurtainChanged, .diverHandOffQuietEnded:
             return reduceDiverVisit(state: &state, action: action)
@@ -1973,10 +2003,6 @@ extension TankFeature {
         case .dailyEffortComputed(_, .failure):
             // Leave `dailyEffort` empty; the gallery breakdown stays hidden for
             // this tank. Totals are unaffected.
-            return .none
-
-        case .reviewPromptRequested:
-            // Counted by the analytics map; nothing to change here.
             return .none
 
         // MARK: Delegate (no internal handling)
@@ -2287,6 +2313,21 @@ extension TankFeature {
         state.forgetShownStageAdvances()
         guard state.completionAwaitsTravel else { return .none }
         state.completionAwaitsTravel = false
+        // The buddy still saying its stage-up line: the celebration waits for it to be read.
+        if state.isDiverStageUpLineUp {
+            state.completionAwaitsDiverLine = true
+            return .none
+        }
+        return archiveCompletedTank(state: &state)
+    }
+
+    /// Archives a completion held for the buddy's stage-up line once no such line is up any
+    /// more - the tank gone out of sight, or the visit ended some other way - so the hold
+    /// never outlasts the line. The line read in front of somebody archives from
+    /// `diverDepartureDue` instead, which keeps the visit up to congratulate in place.
+    private func releaseCompletionHeldForDiverLine(state: inout State) -> Effect<Action> {
+        guard state.completionAwaitsDiverLine, !state.isDiverStageUpLineUp else { return .none }
+        state.completionAwaitsDiverLine = false
         return archiveCompletedTank(state: &state)
     }
 
@@ -2335,6 +2376,7 @@ extension TankFeature {
         guard state.displayedTankID == tankID else {
             state.stepsBarTravel = nil
             state.completionAwaitsTravel = false
+            state.completionAwaitsDiverLine = false
             state.pendingStageAdvances = []
             state.displayedTankID = tankID
             state.drawLiveTank()
@@ -2429,7 +2471,7 @@ extension TankFeature {
     /// app is dead - is the case iOS is least willing to relaunch for, so the
     /// promise it made to the user was one the app could not keep. The payoff is
     /// now entirely in-scene, and the two paths are the same archival.
-    private func archiveCompletedTank(state: inout State) -> Effect<Action> {
+    func archiveCompletedTank(state: inout State) -> Effect<Action> {
         guard let tank = state.currentTank, !tank.isCompleted else { return .none }
         let completionDate = now
         let daysToComplete = TankDayCounter.dayNumber(
@@ -2469,23 +2511,9 @@ extension TankFeature {
         // celebration: the gate arrives at the next launch, or the moment they
         // ask for another tank. See `PremiumGate`.
 
-        let isFirstTank = state.lifetimeTanksStarted == 1
-        let hasEnoughActiveDays = state.daysActive.count >= 3
-
-        // The second of Pixfin's two asks for a rating: onboarding's commit page asks
-        // first, after its last trick and before the price, and this is the one a subscriber meets when their
-        // creature grows up, which is where written reviews come from.
-        //
-        // Nothing else takes this presentation slot at archival any more, but
-        // the check is kept: a gate settled in the same turn (a cloud restore
-        // landing, say) would still be a purchase decision to avoid stacking a
-        // review request on.
-        let reviewEffect: Effect<Action> = (isFirstTank && hasEnoughActiveDays && state.paywall == nil)
-            ? .run { [reviewPromptService, tankID = archived.id, tankOrdinal = archived.tankOrdinal] send in
-                await reviewPromptService.requestReview()
-                await send(.reviewPromptRequested(tankID: tankID, tankOrdinal: tankOrdinal))
-            }
-            : .none
+        // No rating request here either (removed 2026-11-23): the celebration is the
+        // reader's, with nothing laid over it. Settings' Write a Review is the app's one door
+        // to a rating.
 
         // Celebratory payoff buzz at the completion moment. Fired here (not on
         // every `.completedSceneAppeared`) so a tab-return / pop-back / relaunch
@@ -2516,7 +2544,6 @@ extension TankFeature {
         }
 
         return .merge(
-            reviewEffect,
             hapticEffect,
             audioEffect,
             dailyEffortEffect,
@@ -3111,14 +3138,6 @@ extension TankFeature {
             }
             return [.track(.init(id: .tankArchivedToGallery, properties: archivedProperties))]
 
-        // The rating dialog asked for at a first completion. Read off the action rather
-        // than the slice: it names the tank that asked, which is the one it describes.
-        case let .reviewPromptRequested(tankID, tankOrdinal):
-            return [.track(.init(id: .tankReviewPromptRequested, properties: [
-                .tankId:      .string(tankID.uuidString),
-                .tankOrdinal: .int(tankOrdinal),
-            ]))]
-
         case .shareCompletionTapped:
             guard let record = state.shareableRecord else { return [] }
             // Journey and days-to-complete come off the archived record because
@@ -3194,6 +3213,16 @@ extension TankFeature {
             }
             let id: AnalyticsEventId
             if case .diverWeatherTurnedOn = action { id = .diverWeatherTurnedOn } else { id = .diverWeatherDeclined }
+            return [.track(.init(id: id, properties: Self.diverVisitProperties(visit, state: state)))]
+
+        // The reader's answer to a second tank's share offer, guarded like the reducer. "Share"
+        // also reports `tank_completion_share_tapped` through the share it sends.
+        case .diverShareTapped, .diverShareDeclined:
+            guard let visit = state.diverVisit, visit.phase != .leaving, visit.asksAboutSharing else {
+                return []
+            }
+            let id: AnalyticsEventId
+            if case .diverShareTapped = action { id = .diverShareTapped } else { id = .diverShareDeclined }
             return [.track(.init(id: id, properties: Self.diverVisitProperties(visit, state: state)))]
 
         default:
@@ -3291,6 +3320,8 @@ extension TankFeature {
         case diverDeparture
         /// The diving buddy's quiet after the tour's hand-off curtain.
         case diverHandOffQuiet
+        /// A talked-through tank's last line coming in, which "Start a new tank" waits for.
+        case diverStartNewTankNudge
     }
 }
 
@@ -4043,7 +4074,14 @@ struct ActiveTankScreenContent<Scene: View>: View {
         // Beside the creature on a wide tank, the line needs no room under it: the creature
         // stays where it rests.
         if store.diverVisit != nil, height > 0, diverSideLine == nil {
-            top = topChromeBottomY + Self.talkingCreatureTopInset
+            // Without the weather sky the water reaches up to the status bar, and rising to
+            // its top put the creature far higher than with the sky. It rises only as far as
+            // the sky chrome's bottom edge would be (the readout's frame ends at the sky's
+            // height, then the stack's 12 pt spacing), so it rests at one height either way.
+            let waterTop = store.showsSky
+                ? topChromeBottomY
+                : max(topChromeBottomY, skyMetrics.skyHeight + 12)
+            top = waterTop + Self.talkingCreatureTopInset
             bottom = min(bottom, top + height + Self.talkingCreatureSwimRoom)
         }
         guard bottom > top else { return }
@@ -4330,20 +4368,20 @@ struct CompletedTankScreenContent<Scene: View>: View {
         }
     }
 
-    /// The floating celebration chrome — the header pinned to the top, stats
-    /// grid + actions to the bottom, the water (and swimming creature) visible
+    /// The floating celebration chrome — the header pinned to the top, the
+    /// actions to the bottom, the water (and swimming creature) visible
     /// between. Respects the safe area so nothing collides with the status bar
     /// or the tab bar.
     private var floatingChrome: some View {
         VStack(spacing: 16) {
             // Only the TOP chrome adapts to the scene (dark text over a bright
-            // scene in Light mode); the bottom stats grid + CTA stay white,
+            // scene in Light mode); the bottom CTA row stays white,
             // because the water gradient's bottom stop is dark on EVERY journey.
             header
                 .sceneOverlayBackdrop(journeyID: tank.journeyID)
             Spacer(minLength: 8)
             VStack(spacing: 16) {
-                // Above the stats and the "Start a new tank" button, leaving the celebration's
+                // Above the Share and "Start a new tank" row, leaving the celebration's
                 // header to itself: starting the next tank is what a subscription that runs out
                 // would stop.
                 if store.showsResubscribeBanner, let ending = store.subscriptionEnding {
@@ -4352,13 +4390,18 @@ struct CompletedTankScreenContent<Scene: View>: View {
                     }
                     .onAppear { store.send(.resubscribeBannerAppeared) }
                 }
-                VStack(spacing: 16) {
-                    statsGrid
-                    actions
-                }
+                // The days it took and the steps walked are the diving buddy's to say (its
+                // completed visit), not a card of their own.
+                actions
+                    // On a first or second tank, held back while the buddy talks it through, and faded in
+                    // once its line pointing at it has come in whole.
+                    .modifier(StepsPanelYield(hidden: store.holdsStartNewTankForDiver))
             }
-            // The diving buddy peeks over the stats card, cheering, and stays - over the banner
-            // instead while one is up, so it never covers it.
+            // Faded for the buddy's share offer on a second tank, whose line and buttons take
+            // this room, as the steps panel fades for an offer on a running tank.
+            .modifier(StepsPanelYield(hidden: store.diverHidesStepsPanel))
+            // The diving buddy peeks over the Share and "Start a new tank" row, cheering, and
+            // stays - over the banner instead while one is up, so it never covers it.
             .overlay(alignment: .top) {
                 TankDiverVisitAnchor(store: store)
             }
@@ -4412,60 +4455,27 @@ struct CompletedTankScreenContent<Scene: View>: View {
         .offset(y: store.reduceMotion ? 0 : (headerIn ? 0 : 10))
     }
 
-    /// Per-tank completion stats. Prefers the archived `GalleryRecord`
-    /// (precomputed + frozen at the completion instant); falls back to
-    /// deriving from the tank if the record can't be resolved (defensive —
-    /// archiving is automatic and persisted, so this should always hit).
-    private var stats: (days: Int, steps: Int) {
-        if let record = store.completedRecord {
-            return (record.daysToComplete, record.totalSteps)
-        }
-        let days = tank.completedAt.map {
-            TankDayCounter.dayNumber(startedAt: tank.startedAt, now: $0)
-        } ?? 0
-        return (
-            days,
-            // `lifetimeSteps` is already this tank's own count (HealthSync
-            // anchors the observer at the tank's startedAt), so read it directly
-            // — no snapshot subtraction (the snapshot is vestigial / may carry a
-            // stale baseline from an older build).
-            max(0, store.lifetimeSteps)
-        )
-    }
-
-    /// Days and steps.
-    private var statsGrid: some View {
-        let s = stats
-        return HStack(spacing: 12) {
-            CompletionStatCell(
-                value: s.days.formatted(),
-                labelKey: "Tank.Completion.Stat.Days"
-            )
-            CompletionStatCell(
-                value: s.steps.formatted(),
-                labelKey: "Tank.Completion.Stat.Steps"
-            )
-        }
-        // A container of its own, so its id names the grid and leaks onto neither cell.
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier(AccessibilityID.Tank.completedStats)
-    }
-
     /// Share beside "Start a new tank": a glass circle carrying the share glyph, then the
     /// accent-tinted CTA taking the rest of the row. Share is the trophy's portrait
     /// (`.shareCompletionTapped`); it is not a forward control, so it carries no tint.
+    ///
+    /// Not on a first or second tank (`diverTalkedThroughTankOrdinals`): the diving buddy talks
+    /// those through, a second one with an offer to share it on buttons of its own, and "Start a
+    /// new tank" takes the whole row.
     private var actions: some View {
         HStack(spacing: 12) {
-            Button {
-                store.send(.shareCompletionTapped)
-            } label: {
-                Image(systemName: "square.and.arrow.up")
-                    .accessibilityHidden(true)
+            if !TankFeature.diverTalkedThroughTankOrdinals.contains(tank.tankOrdinal) {
+                Button {
+                    store.send(.shareCompletionTapped)
+                } label: {
+                    Image(systemName: "square.and.arrow.up")
+                        .accessibilityHidden(true)
+                }
+                .glassButtonStyle()
+                .frame(width: 56)
+                .accessibilityLabel(Text("Tank.Completion.CTA.Share", bundle: .module))
+                .accessibilityIdentifier(AccessibilityID.Tank.shareCompletion)
             }
-            .glassButtonStyle()
-            .frame(width: 56)
-            .accessibilityLabel(Text("Tank.Completion.CTA.Share", bundle: .module))
-            .accessibilityIdentifier(AccessibilityID.Tank.shareCompletion)
             // The reusable translucent glass CTA (this button is its reference
             // shape). Same clear-glass capsule + white label, now shared with
             // onboarding and any other over-water screen.
@@ -4484,32 +4494,3 @@ struct CompletedTankScreenContent<Scene: View>: View {
     }
 }
 
-/// One cell of the completed-scene stats grid (days / steps).
-/// Mirrors the gallery detail's stat cell so the completion screen and the
-/// later gallery entry read consistently.
-private struct CompletionStatCell: View {
-
-    let value: String
-    let labelKey: LocalizedStringKey
-
-    var body: some View {
-        VStack(spacing: 4) {
-            Text(verbatim: value)
-                .font(.title2.bold())
-                .monospacedDigit()
-                .sceneOverlayForegroundStyle()
-            Text(labelKey, bundle: .sharedUI)
-                .font(.caption)
-                .sceneOverlayForegroundStyle(secondary: true)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 16)
-        // Clear Liquid Glass panel (iOS 26) so the celebration water reads
-        // through it, matching the active screen's steps panel.
-        .glassSurface(in: RoundedRectangle(cornerRadius: 12, style: .continuous), clear: true)
-        // One element ("5, Days") instead of value + label as two VoiceOver stops.
-        .accessibilityElement(children: .combine)
-    }
-}

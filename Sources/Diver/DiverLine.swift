@@ -108,6 +108,26 @@ public enum DiverLine: Hashable, Sendable {
     /// with {name}! Stage: {stage}.", `name` being the companion's and `stage` the display name of
     /// the growth stage it is drawn at, already localized. The tank shows neither anywhere else.
     case dayAndStage(day: Int, name: String, stage: String)
+    /// Said on the completed tank after its congratulation, to the reader: how long the tank took
+    /// and how far they walked for it. "Days together: {days}. Steps walked: {steps}." The
+    /// completed screen shows neither anywhere else. Labels rather than a sentence, so no
+    /// language has to agree a word with either count.
+    case completionStats(days: Int, steps: Int)
+    /// On a second tank's completed screen, after its numbers: the offer to share the moment, with
+    /// "Share" and "Not now" under it. "What a proud moment! Want to share it?" The screen draws
+    /// no Share button of its own on a second tank, so this is the way to it there.
+    case shareOffer
+    /// The share offer's "Share" tapped, the share sheet coming up: "{name} is in your Gallery
+    /// too, ready to share again any time."
+    case shareTaken(name: String)
+    /// The share offer's "Not now": "No problem! {name} is in your Gallery, ready to share any
+    /// time."
+    case shareDeclined(name: String)
+    /// The last of a first or second tank's completed visit, after the numbers (a first tank) or
+    /// the share offer's answer (a second): the reader is pointed at the next tank, and "Start a
+    /// new tank" comes in under the buddy once it has been said.
+    /// "Ready for the next one? Tap Start a new tank to meet a new companion!"
+    case startNewTankNudge
     /// Said after the hello's line, to the reader: what keeping up today's walk buys the
     /// companion. "Keep it up and {name} reaches the next stage {day}.", or "… finishes growing
     /// {day}." where the next stage is its last, `name` being the companion's. Only ever the
@@ -178,6 +198,25 @@ public enum DiverLine: Hashable, Sendable {
                 "Day \(day) with \(Self.highlight(name))! Stage: \(Self.highlight(stage)).",
                 locale: locale
             )
+        case let .completionStats(days, steps):
+            Self.localized(
+                "Days together: \(Self.highlight(days.formatted(.number.locale(locale)))). Steps walked: \(Self.highlight(steps.formatted(.number.locale(locale)))).",
+                locale: locale
+            )
+        case .shareOffer:
+            Self.localized("What a proud moment! Want to **share** it?", locale: locale)
+        case let .shareTaken(name):
+            Self.localized(
+                "\(Self.highlight(name)) is in your **Gallery** too, ready to **share** again any time.",
+                locale: locale
+            )
+        case let .shareDeclined(name):
+            Self.localized(
+                "No problem! \(Self.highlight(name)) is in your **Gallery**, ready to **share** any time.",
+                locale: locale
+            )
+        case .startNewTankNudge:
+            Self.localized("Ready for the next one? Tap **Start a new tank** to meet a new companion!", locale: locale)
         case let .walkProjection(name, growsUp, day):
             growsUp
                 ? Self.localized(

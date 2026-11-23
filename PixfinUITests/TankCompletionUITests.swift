@@ -7,7 +7,8 @@ import XCTest
 /// DEBUG HealthKit mock delivers the steps that finish it a few seconds after launch, the way a
 /// real step delivery fills the bar. So nothing is tapped: each test launches, waits, and asserts
 /// what the completion put on screen - the celebration, whose "Start a new tank" CTA opens the
-/// next-tank flow and whose Share button offers the matured creature.
+/// next-tank flow and whose Share button offers the matured creature (from the third tank on; on
+/// a second tank the diving buddy's offer does, and a first tank has none).
 ///
 /// The two shapes answer different questions. **One step short** (`seedNearCompleteTank`) proves a
 /// completion happens: the bar barely moves, and what is under test is everything after it.
@@ -43,6 +44,7 @@ final class TankCompletionUITests: PixfinUITestCase {
     /// The step that fills the bar completes the tank and shows the completion screen + its CTA.
     func testStepDeliveryCompletesTankAndShowsCompletionScreen() {
         completeTank()
+        finishFirstTankTalk()
         XCTAssertTrue(app.buttons[AccessibilityID.Tank.startNewTank].waitForExistence(timeout: 5),
                       "Completion screen is missing the Start a new tank CTA")
     }
@@ -50,20 +52,36 @@ final class TankCompletionUITests: PixfinUITestCase {
     /// "Start a new tank" on the completion screen opens the next-tank (theme) flow.
     func testStartNewTankOpensCreateFlow() {
         completeTank()
+        finishFirstTankTalk()
         tapButton(AccessibilityID.Tank.startNewTank)
         XCTAssertTrue(app.buttons[AccessibilityID.CreateTank.theme(.freshwater)].waitForExistence(timeout: 5),
                       "Start a new tank did not open the theme picker")
     }
 
-    /// The completion screen's Share button, beside "Start a new tank", is reachable. It presents
-    /// the system share sheet, which is fragile to assert/dismiss across iOS versions (its
-    /// presentation is a reducer-test concern), so the e2e only confirms the button is present and
-    /// hittable - mirroring the Progress tab's share check.
+    /// From the third tank on, the completion screen has its Share button, beside "Start a new
+    /// tank", and it is reachable. It presents the system share sheet, which is fragile to assert/dismiss across
+    /// iOS versions (its presentation is a reducer-test concern), so the e2e only confirms the
+    /// button is present and hittable - mirroring the Progress tab's share check.
     func testCompletionShareButtonIsReachable() {
-        completeTank()
+        awaitCompletion(ordinal: 3)
         let share = element(AccessibilityID.Tank.shareCompletion)
         XCTAssertTrue(share.waitForExistence(timeout: 5), "Completion screen is missing the Share button")
         XCTAssertTrue(share.isHittable, "Share button is not reachable")
+    }
+
+    /// A second tank's completion screen draws no Share button: the diving buddy offers to share
+    /// the moment once it has said the tank's numbers, with a Share button of its own.
+    func testSecondCompletionSharesThroughTheDiver() {
+        awaitCompletion(ordinal: 2)
+        let offer = element(AccessibilityID.Tank.diverShare)
+        XCTAssertTrue(waitUntilHittable(offer, timeout: 30), "The diving buddy never offered to share")
+        XCTAssertFalse(element(AccessibilityID.Tank.shareCompletion).exists,
+                       "A second tank's completion screen must not draw its own Share button")
+        XCTAssertTrue(element(AccessibilityID.Tank.diverShareNotNow).exists,
+                      "The share offer is missing its Not now")
+        let startNewTank = app.buttons[AccessibilityID.Tank.startNewTank]
+        XCTAssertFalse(startNewTank.exists && startNewTank.isHittable,
+                       "Start a new tank waits for the buddy's talk to end")
     }
 
 
@@ -93,6 +111,7 @@ final class TankCompletionUITests: PixfinUITestCase {
         XCTAssertFalse(element(AccessibilityID.Paywall.guided).exists,
                        "The celebration keeps its moment - the gate waits for the next tank")
 
+        finishFirstTankTalk()
         tapButton(AccessibilityID.Tank.startNewTank)
 
         XCTAssertTrue(element(AccessibilityID.Paywall.guided).waitForExistence(timeout: 5),
@@ -131,6 +150,7 @@ final class TankCompletionUITests: PixfinUITestCase {
 
         openTab(AccessibilityID.Tab.settings, label: "Settings", fallbackIndex: 3)
         openTab(AccessibilityID.Tab.tank, label: "Tank", fallbackIndex: 0)
+        finishFirstTankTalk()
         tapButton(AccessibilityID.Tank.startNewTank)
 
         XCTAssertTrue(element(AccessibilityID.Paywall.guided).waitForExistence(timeout: 5),
@@ -201,6 +221,7 @@ final class TankCompletionUITests: PixfinUITestCase {
         // ...and the travel ends on the celebration, with the payoff it owes.
         XCTAssertTrue(element(AccessibilityID.Tank.completedRoot).waitForExistence(timeout: Self.wholeWalkTimeout),
                       "The filled bar never completed the tank")
+        finishFirstTankTalk()
         XCTAssertTrue(app.buttons[AccessibilityID.Tank.startNewTank].waitForExistence(timeout: 5),
                       "Completion screen is missing the Start a new tank CTA")
     }
@@ -216,6 +237,7 @@ final class TankCompletionUITests: PixfinUITestCase {
         XCTAssertFalse(element(AccessibilityID.Paywall.guided).exists,
                        "The celebration keeps its moment - the gate waits for the next tank")
 
+        finishFirstTankTalk()
         tapButton(AccessibilityID.Tank.startNewTank)
         XCTAssertTrue(element(AccessibilityID.Paywall.guided).waitForExistence(timeout: 5),
                       "Asking for another tank without a subscription must open the gate")
@@ -281,6 +303,18 @@ final class TankCompletionUITests: PixfinUITestCase {
         XCTAssertTrue(element(AccessibilityID.Tank.completedRoot).waitForExistence(timeout: Self.completionTimeout),
                       "Completion \(ordinal) never landed - check that the seed scheduled the final step",
                       file: file, line: line)
+    }
+
+    /// A first tank's "Start a new tank" waits for the diving buddy to talk the completion
+    /// through - the congratulation, the numbers, and its line pointing at the button - with no
+    /// share offer to answer and no Share button at any point.
+    private func finishFirstTankTalk(file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Tank.startNewTank], timeout: 40),
+                      "Start a new tank never came in after the buddy's last line", file: file, line: line)
+        XCTAssertFalse(element(AccessibilityID.Tank.diverShare).exists,
+                       "A first tank's completion offers no share", file: file, line: line)
+        XCTAssertFalse(element(AccessibilityID.Tank.shareCompletion).exists,
+                       "A first tank's completion screen draws no Share button", file: file, line: line)
     }
 
     /// Complete the first tank, then exercise the payoff.

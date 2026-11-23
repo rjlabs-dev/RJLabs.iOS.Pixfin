@@ -8,10 +8,10 @@ import UIKit
 
 /// Wraps the App Store rating prompt. Apple rate-limits to 3 prompts per
 /// rolling 365-day window automatically; the app just calls `requestReview()`
-/// at its two moments and the system decides whether to actually show the
-/// sheet. The first is onboarding's commit page, a second after the reader's
-/// hold there completes, before the reader has seen a price; the second is a first tank completing
-/// after at least three active days.
+/// and the system decides whether to actually show the sheet. Nothing calls it
+/// right now: onboarding's commit page stopped asking (2026-11-21) and so did the
+/// completed tank (2026-11-23), whose celebration is left to the reader. Kept for
+/// the asks still to come.
 ///
 /// It returns without saying whether anything showed - Apple never tells, the
 /// reader can turn the requests off, and TestFlight ignores the call - so a
