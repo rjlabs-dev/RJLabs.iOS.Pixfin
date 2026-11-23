@@ -866,7 +866,7 @@ Each journey carries its own **ambient soundscape** — a quiet, looping audio b
 
 **Opt-in, off by default.** Audio **never auto-plays.** This extends §5 principle 5 (*notifications must earn attention*) to sound: a habit tracker opened briefly and often, in quiet or public settings, must not surprise the user with audio. The soundscape is silent until the user turns it on.
 
-**One switch, in Settings** (2026-11-21). The **Sound row in Settings** (§3.17) writes the single `soundEnabled` preference, and the tank reacts to it at once. A speaker toggle on the tank (a §3.15 pill) used to be the primary control, sound flipping where you hear it; it went with the pills.
+**One switch, in Settings** (2026-11-21). The **Sound row in Settings** (§3.17) writes the single `soundEnabled` preference, and the tank reacts to it at once. **It switches the ambient soundscape only** (the journey loop, the weather rain and thunder): the creature's own sounds - tap reactions, the long press's bubble stream and the stage-up flourish - play with it off (2026-11-23), still only while the tank is on screen and foregrounded, and the ring/silent switch still mutes them. A speaker toggle on the tank (a §3.15 pill) used to be the primary control, sound flipping where you hear it; it went with the pills.
 
 **Analytics: `settings_sound_toggled`, carrying the state the tap lands on** (`enabled`, true when the tap turns sound *on*). `tank_sound_toggled`, the retired pill's, counted the other surface until 2026-11-21 (§3.15). Two ids rather than one shared event with a `source`, matching how the share action is already split per surface (`tank_completion_share_tapped` / `gallery_share_tapped` / `progress_share_tapped`); the on/off rate is the union of the two. Since audio is opt-in and off by default (below), these were the only measurement of whether anyone turns it on at all — the pill and the row were both silent until v1.0's fix. **They count flips, though, not listeners**, so `tank_viewed` carries the standing state as `sound_enabled`: the share of tank views with sound on is what says whether anyone is actually listening, and no number of toggle events can be summed into it (a user who turns it on once and leaves it on contributes one flip and hundreds of sessions).
 
@@ -1312,7 +1312,7 @@ APPEARANCE
 └── Language                                → opens the system per-app Settings pane, where iOS surfaces "Preferred Language" (§3.21). A footnote states that iOS restarts the app on change; the row is a deep link only — there is no in-app language switcher
 
 SOUND
-├── Ambient sounds            · Off          → toggles the per-journey soundscape (§3.8.2); off by default, the only sound control since the tank's speaker pill went
+├── Ambient sounds            · Off          → toggles the per-journey soundscape (§3.8.2) only, never the creature's reaction, bubble and stage-up sounds; off by default
 └── Pixfin's voice            · Off          → Pixfin reads its lines aloud (§3.7.4 Pixfin's voice); off by default, also switched by the buddy's voice offer; `settings_voice_toggled { enabled }`
 
 HELP

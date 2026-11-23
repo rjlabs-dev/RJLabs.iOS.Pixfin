@@ -2804,8 +2804,8 @@ struct TankFeatureTests {
         #expect(await sfx.calls == [.play(name: reaction.soundEffectName)])
     }
 
-    @Test("a creature reaction is silent when sound is off")
-    func reactionSilentWhenSoundOff() async {
+    @Test("a creature reaction still plays its effect with Ambient sounds off")
+    func reactionPlaysWithAmbientSoundOff() async throws {
         let active = Self.activeTank()
         let sfx = RecordingSoundEffectService()
         let store = Self.makeStore(
@@ -2815,10 +2815,28 @@ struct TankFeatureTests {
         )
         store.exhaustivity = .off(showSkippedAssertions: false)
 
-        // Visible + foregrounded, but sound is off → the gate suppresses it (and
-        // sound-off means no ambient `play` fires, so the default Inert ambient
-        // service is never touched).
+        // Visible + foregrounded with the ambient switch off: the switch is the
+        // soundscape's only, so the reaction's own cue plays (and no ambient `play`
+        // fires, so the default Inert ambient service is never touched).
         await store.send(.sceneVisibilityChanged(true)) { $0.isSceneVisible = true }
+        await store.send(.simulation(.creatureDoubleTapped))
+        let reaction = try #require(store.state.simulation.activeReaction)
+        await store.finish()
+
+        #expect(await sfx.calls == [.play(name: reaction.soundEffectName)])
+    }
+
+    @Test("a creature reaction is silent while the scene is not visible")
+    func reactionSilentWhenSceneHidden() async {
+        let sfx = RecordingSoundEffectService()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            soundEnabled: true,
+            soundEffectService: sfx
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        // Never made visible: an off-screen reaction stays silent.
         await store.send(.simulation(.creatureDoubleTapped))
         await store.finish()
 
@@ -2848,6 +2866,23 @@ struct TankFeatureTests {
         // Tank hook turns into the one-shot stage-up flourish. (The default
         // ImmediateClock fires the transition timer right away and clears it, but
         // the nil->non-nil edge already played the cue.)
+        await store.send(.simulation(.stageAdvanced(stage: Self.goldfish.growthStages[1], index: 1)))
+        await store.finish()
+
+        #expect(await sfx.calls == [.play(name: "stage-up")])
+    }
+
+    @Test("a growth-stage transition plays the stage-up cue with Ambient sounds off")
+    func stageTransitionPlaysStageUpWithAmbientSoundOff() async {
+        let sfx = RecordingSoundEffectService()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            soundEnabled: false,
+            soundEffectService: sfx
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.sceneVisibilityChanged(true)) { $0.isSceneVisible = true }
         await store.send(.simulation(.stageAdvanced(stage: Self.goldfish.growthStages[1], index: 1)))
         await store.finish()
 

@@ -1297,18 +1297,20 @@ public struct TankFeature {
         Scope(\.simulation,  action: \.simulation)  { CreatureSimulationFeature() }
             // A reaction starting — a tap blip, a double-tap fart, or a periodic
             // celebration beat — flips `simulation.activeReaction` non-nil. Play
-            // that reaction's one-shot SFX over the ambient bed. Gated on the
-            // same predicate as the ambient loop (sound on + scene visible +
-            // foregrounded) so an off-screen or backgrounded celebration beat
-            // stays silent. CreatureSimulation owns the reaction lifecycle but is
-            // kept free of audio/AppDependencies deps, so playback is
-            // orchestrated here, where the sound service and the `soundEnabled`
-            // flag already live.
+            // that reaction's one-shot SFX. Not gated on `soundEnabled`: that switch
+            // is the tank's ambient soundscape only (the journey bed, rain and
+            // thunder), and the creature's own sounds play with it off - a tap
+            // answered in silence reads as broken. Still gated on scene visible +
+            // foregrounded, so an off-screen or backgrounded celebration beat stays
+            // silent; the `.ambient` session keeps the ring/silent switch in charge.
+            // CreatureSimulation owns the reaction lifecycle but is kept free of
+            // audio/AppDependencies deps, so playback is orchestrated here, where
+            // the sound service already lives.
             .onChange(of: \.simulation.activeReaction) { _, reaction in
                 Reduce { state, _ in
                     guard
                         let reaction,
-                        state.soundEnabled, state.isSceneVisible, state.isForeground
+                        state.isSceneVisible, state.isForeground
                     else { return .none }
                     return .run { [soundEffectService] _ in
                         await soundEffectService.play(reaction.soundEffectName)
@@ -1317,12 +1319,13 @@ public struct TankFeature {
             }
             // A growth-stage advance — or the completion bloom, which reuses the
             // same transition — flips `simulation.activeStageTransition` non-nil.
-            // Play the one-shot stage-up flourish, gated like the reaction cue.
+            // Play the one-shot stage-up flourish, gated like the reaction cue (a
+            // creature sound, so not on the ambient switch).
             .onChange(of: \.simulation.activeStageTransition) { _, transition in
                 Reduce { state, _ in
                     guard
                         transition != nil,
-                        state.soundEnabled, state.isSceneVisible, state.isForeground
+                        state.isSceneVisible, state.isForeground
                     else { return .none }
                     return .run { [soundEffectService] _ in
                         await soundEffectService.play(SoundEffectID.stageUp)
@@ -3870,7 +3873,9 @@ private struct TankSceneLayer: View {
     @State private var bubbleSound = SustainedSoundEffectPlayer(SoundEffectID.bubbleStream, loops: true)
 
     var body: some View {
-        let playsBubbleSound = store.soundEnabled && store.canAnimateScene && store.simulation.isHoldingForBubbles
+        // The long press's bubble stream is the creature's sound, not the ambient soundscape,
+        // so it plays with Ambient sounds off.
+        let playsBubbleSound = store.canAnimateScene && store.simulation.isHoldingForBubbles
         GeometryReader { geometry in
             let inset: CGFloat = store.showsSky ? skyMetrics.waterTop : 0
             ZStack(alignment: .top) {
