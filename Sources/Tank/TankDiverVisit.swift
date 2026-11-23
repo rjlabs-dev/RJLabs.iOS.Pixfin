@@ -1285,6 +1285,7 @@ extension TankFeature {
             habitat: species.theme,
             // A missing catalog entry resolves to its key, which is never said.
             speciesName: speciesName == species.displayNameKey ? nil : speciesName,
+            speciesID: species.id,
             barProgress: state.diverBarProgress
         )
     }

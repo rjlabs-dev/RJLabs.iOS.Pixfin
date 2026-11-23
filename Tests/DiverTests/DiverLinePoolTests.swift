@@ -28,6 +28,7 @@ struct DiverLinePoolTests {
         case let .timeOfDay(timeOfDay): context.timeOfDay = timeOfDay
         case let .habitat(habitat): context.habitat = habitat
         case let .progress(progress): context.barProgress = progress
+        case let .fact(species): context.speciesID = species
         default: break
         }
         return context
@@ -63,6 +64,10 @@ struct DiverLinePoolTests {
         }
         for progress in DiverLineContext.BarProgress.allCases {
             #expect(count(.progress(progress)) == 3, "\(progress)")
+        }
+        #expect(DiverLineEntry.factSpecies.count == 32)
+        for species in DiverLineEntry.factSpecies {
+            #expect(count(.fact(species)) == 3, "\(species)")
         }
         for weather in DiverLineContext.Weather.allCases {
             #expect(count(.weather(weather)) > 0, "\(weather)")
@@ -147,6 +152,22 @@ struct DiverLinePoolTests {
     func catalogMatchesPool() throws {
         let catalogued = Set(try Self.catalogStrings().keys.filter { $0.hasPrefix("Diver.Line.") })
         #expect(catalogued == Set(DiverLineEntry.all.map(Self.catalogKey)))
+    }
+
+    /// The facts are retold from the Encyclopedia's, so every species it has facts for has its
+    /// own, and none it lacks.
+    @Test("every species with Encyclopedia facts has facts of its own, and no other")
+    func factsMatchTheEncyclopedia() throws {
+        let url = Self.repositoryRoot.appending(path: "Sources/Encyclopedia/Resources/Localizable.xcstrings")
+        let catalog = try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any]
+        let keys = try #require(catalog?["strings"] as? [String: Any]).keys
+        let prefix = "Encyclopedia.Species."
+        let species = Set(keys.compactMap { key -> String? in
+            guard key.hasPrefix(prefix), key.hasSuffix(".Fact1") else { return nil }
+            return String(key.dropFirst(prefix.count).dropLast(".Fact1".count))
+        })
+        #expect(!species.isEmpty)
+        #expect(DiverLineEntry.factSpecies == species)
     }
 
     /// The lines are looked up by key, and a language without one shows the key itself, so

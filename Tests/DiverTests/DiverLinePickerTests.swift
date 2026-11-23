@@ -237,6 +237,35 @@ struct DiverLinePickerTests {
         }
     }
 
+    @Test("taps tell facts about the companion's own species, and no other's")
+    func tapsTellTheSpeciesFacts() {
+        var run = Run()
+        let context = DiverLineContext(name: "Pip", speciesID: "goldfish")
+        let facts = Self.keys(in: .fact("goldfish"))
+        let otherFacts = DiverLineEntry.all.filter {
+            if case let .fact(species) = $0.pool { species != "goldfish" } else { false }
+        }.map(\.key)
+        let drawn = (0..<120).map { run.pick(.tapped, context, on: Self.day($0 / DiverLinePicker.dailyCap)) }
+        #expect(drawn.contains(where: facts.contains))
+        #expect(!drawn.contains(where: otherFacts.contains))
+        for key in drawn {
+            #expect(Self.keys(in: .joke).union(facts).contains(key), "\(key)")
+        }
+    }
+
+    @Test("a species without facts, or none at all, draws only jokes on a tap")
+    func noFactsWithoutTheSpecies() {
+        for speciesID in ["not-a-species", nil] as [String?] {
+            var run = Run()
+            let context = DiverLineContext(name: "Pip", speciesID: speciesID)
+            let jokes = Self.keys(in: .joke)
+            for index in 0..<80 {
+                let key = run.pick(.tapped, context, on: Self.day(index / DiverLinePicker.dailyCap))
+                #expect(jokes.contains(key), "\(key) for \(String(describing: speciesID))")
+            }
+        }
+    }
+
     @Test("every third hello after the story can be about the companion's home or the bar")
     func helloReactsToTheTank() {
         var run = Run(history: DiverLineHistory(storyPartsTold: 14))

@@ -28,6 +28,8 @@ public struct DiverLineContext: Equatable, Sendable {
     /// The display name of the companion's species, already localized, or `nil` where there
     /// is none to name.
     public var speciesName: String?
+    /// The companion's species id, for the facts about it, or `nil` where there is none.
+    public var speciesID: String?
     /// How far the steps bar is drawn on a running tank, where it is somewhere the diver has
     /// lines for.
     public var barProgress: BarProgress?
@@ -42,6 +44,7 @@ public struct DiverLineContext: Equatable, Sendable {
         daysTogether: Int? = nil,
         habitat: SpeciesTheme? = nil,
         speciesName: String? = nil,
+        speciesID: String? = nil,
         barProgress: BarProgress? = nil
     ) {
         self.name = name
@@ -53,6 +56,7 @@ public struct DiverLineContext: Equatable, Sendable {
         self.daysTogether = daysTogether
         self.habitat = habitat
         self.speciesName = speciesName
+        self.speciesID = speciesID
         self.barProgress = barProgress
     }
 
@@ -162,6 +166,9 @@ struct DiverLineEntry: Hashable, Sendable {
         case habitat(SpeciesTheme)
         /// About the companion's species, naming it.
         case species
+        /// A real fact about one species, retold from its Encyclopedia entry, for the species
+        /// id it is about.
+        case fact(String)
         /// About how far the steps bar has come.
         case progress(DiverLineContext.BarProgress)
         case tease
@@ -181,6 +188,7 @@ struct DiverLineEntry: Hashable, Sendable {
             case .timeOfDay: "timeOfDay"
             case .habitat: "habitat"
             case .species: "species"
+            case .fact: "fact"
             case .progress: "progress"
             case .tease: "tease"
             case .outOfLines: "outOfLines"
@@ -200,6 +208,7 @@ struct DiverLineEntry: Hashable, Sendable {
         case let .timeOfDay(timeOfDay) where timeOfDay != context.timeOfDay: return nil
         case let .habitat(habitat) where habitat != context.habitat: return nil
         case let .progress(progress) where progress != context.barProgress: return nil
+        case let .fact(species) where species != context.speciesID: return nil
         default: break
         }
         let hero: DiverPooledLine.Hero?
@@ -366,6 +375,102 @@ extension DiverLineEntry {
         DiverLineEntry("Diver.Line.Species.02", .species, hero: .species),
         DiverLineEntry("Diver.Line.Species.03", .species, hero: .species),
         DiverLineEntry("Diver.Line.Species.04", .species, hero: .species),
+        DiverLineEntry("Diver.Line.Fact.goldfish.01", .fact("goldfish"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.goldfish.02", .fact("goldfish"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.goldfish.03", .fact("goldfish"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.betta.01", .fact("betta"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.betta.02", .fact("betta"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.betta.03", .fact("betta"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.guppy.01", .fact("guppy"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.guppy.02", .fact("guppy"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.guppy.03", .fact("guppy"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.clownfish.01", .fact("clownfish"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.clownfish.02", .fact("clownfish"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.clownfish.03", .fact("clownfish"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.blue-tang.01", .fact("blue-tang"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.blue-tang.02", .fact("blue-tang"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.blue-tang.03", .fact("blue-tang"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.seahorse.01", .fact("seahorse"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.seahorse.02", .fact("seahorse"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.seahorse.03", .fact("seahorse"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.octopus.01", .fact("octopus"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.octopus.02", .fact("octopus"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.octopus.03", .fact("octopus"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.snowflake-moray.01", .fact("snowflake-moray"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.snowflake-moray.02", .fact("snowflake-moray"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.snowflake-moray.03", .fact("snowflake-moray"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.mantis-shrimp.01", .fact("mantis-shrimp"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.mantis-shrimp.02", .fact("mantis-shrimp"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.mantis-shrimp.03", .fact("mantis-shrimp"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.blacktip-reef-shark.01", .fact("blacktip-reef-shark"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.blacktip-reef-shark.02", .fact("blacktip-reef-shark"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.blacktip-reef-shark.03", .fact("blacktip-reef-shark"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.anglerfish.01", .fact("anglerfish"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.anglerfish.02", .fact("anglerfish"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.anglerfish.03", .fact("anglerfish"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.viperfish.01", .fact("viperfish"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.viperfish.02", .fact("viperfish"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.viperfish.03", .fact("viperfish"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.gulper-eel.01", .fact("gulper-eel"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.gulper-eel.02", .fact("gulper-eel"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.gulper-eel.03", .fact("gulper-eel"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.jellyfish.01", .fact("jellyfish"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.jellyfish.02", .fact("jellyfish"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.jellyfish.03", .fact("jellyfish"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.giant-squid.01", .fact("giant-squid"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.giant-squid.02", .fact("giant-squid"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.giant-squid.03", .fact("giant-squid"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.sea-pig.01", .fact("sea-pig"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.sea-pig.02", .fact("sea-pig"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.sea-pig.03", .fact("sea-pig"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.blobfish.01", .fact("blobfish"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.blobfish.02", .fact("blobfish"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.blobfish.03", .fact("blobfish"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.freshwater-crab.01", .fact("freshwater-crab"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.freshwater-crab.02", .fact("freshwater-crab"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.freshwater-crab.03", .fact("freshwater-crab"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.medaka.01", .fact("medaka"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.medaka.02", .fact("medaka"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.medaka.03", .fact("medaka"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.japanese-pond-turtle.01", .fact("japanese-pond-turtle"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.japanese-pond-turtle.02", .fact("japanese-pond-turtle"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.japanese-pond-turtle.03", .fact("japanese-pond-turtle"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.rosy-bitterling.01", .fact("rosy-bitterling"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.rosy-bitterling.02", .fact("rosy-bitterling"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.rosy-bitterling.03", .fact("rosy-bitterling"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.koi.01", .fact("koi"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.koi.02", .fact("koi"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.koi.03", .fact("koi"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.genji-firefly.01", .fact("genji-firefly"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.genji-firefly.02", .fact("genji-firefly"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.genji-firefly.03", .fact("genji-firefly"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.giant-salamander.01", .fact("giant-salamander"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.giant-salamander.02", .fact("giant-salamander"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.giant-salamander.03", .fact("giant-salamander"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.angelfish.01", .fact("angelfish"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.angelfish.02", .fact("angelfish"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.angelfish.03", .fact("angelfish"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.river-stingray.01", .fact("river-stingray"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.river-stingray.02", .fact("river-stingray"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.river-stingray.03", .fact("river-stingray"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.river-dolphin.01", .fact("river-dolphin"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.river-dolphin.02", .fact("river-dolphin"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.river-dolphin.03", .fact("river-dolphin"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.piranha.01", .fact("piranha"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.piranha.02", .fact("piranha"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.piranha.03", .fact("piranha"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.electric-eel.01", .fact("electric-eel"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.electric-eel.02", .fact("electric-eel"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.electric-eel.03", .fact("electric-eel"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.silver-arowana.01", .fact("silver-arowana"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.silver-arowana.02", .fact("silver-arowana"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.silver-arowana.03", .fact("silver-arowana"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.arapaima.01", .fact("arapaima"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.arapaima.02", .fact("arapaima"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.arapaima.03", .fact("arapaima"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.poison-frog.01", .fact("poison-frog"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.poison-frog.02", .fact("poison-frog"), hero: .name),
+        DiverLineEntry("Diver.Line.Fact.poison-frog.03", .fact("poison-frog"), hero: .name),
         DiverLineEntry("Diver.Line.Progress.JustStarted.01", .progress(.justStarted), hero: .name),
         DiverLineEntry("Diver.Line.Progress.JustStarted.02", .progress(.justStarted), hero: .name),
         DiverLineEntry("Diver.Line.Progress.JustStarted.03", .progress(.justStarted), hero: .name),
@@ -388,6 +493,12 @@ extension DiverLineEntry {
 
     /// The hello story's parts, in the order they are told.
     static let story = all.filter { $0.pool == .story }
+
+    /// The species the diver knows facts about, by id.
+    static let factSpecies: Set<String> = Set(all.compactMap { entry -> String? in
+        guard case let .fact(species) = entry.pool else { return nil }
+        return species
+    })
 
     /// The line named `key`.
     static func entry(_ key: String) -> DiverLineEntry? {

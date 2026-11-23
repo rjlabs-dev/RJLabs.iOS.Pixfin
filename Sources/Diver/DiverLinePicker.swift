@@ -32,7 +32,7 @@ public struct DiverPick: Equatable, Sendable {
 ///   the time of day, the companion's home or how far the bar has come.
 /// - The goal, stage and completion moments draw from their own pools and are never capped.
 /// - Taps and calls draw a mix of jokes, the reactions, lines about the companion's species,
-///   and a tease while the next stage is close. After `dailyCap` of them in a day comes an out-of-lines line, and
+///   real facts about it, and a tease while the next stage is close. After `dailyCap` of them in a day comes an out-of-lines line, and
 ///   further taps and calls repeat the day's earlier lines.
 /// - A pool's lines come back only once all of them have been used, and a new round never
 ///   opens with the line the last one closed on.
@@ -135,13 +135,15 @@ public enum DiverLinePicker {
     }
 
     /// The pools a tap or call chooses among, weighted by repetition: mostly jokes, then the
-    /// reactions and the species, and a tease while the next stage is close.
+    /// reactions, the species and its facts, and a tease while the next stage is close.
     private static func tapPools(in context: DiverLineContext) -> [DiverLineEntry.Pool] {
         var pools: [DiverLineEntry.Pool] = Array(repeating: .joke, count: 5)
         if let weather = context.weather { pools += Array(repeating: .weather(weather), count: 2) }
         if let timeOfDay = context.timeOfDay { pools.append(.timeOfDay(timeOfDay)) }
         if let habitat = context.habitat { pools.append(.habitat(habitat)) }
         if let species = context.speciesName, !species.isEmpty { pools.append(.species) }
+        // Only a species with facts of its own, or the draw would come up empty.
+        if let species = context.speciesID, DiverLineEntry.factSpecies.contains(species) { pools.append(.fact(species)) }
         if let progress = context.barProgress { pools.append(.progress(progress)) }
         if context.stageUpIsClose { pools += Array(repeating: .tease, count: 2) }
         return pools
