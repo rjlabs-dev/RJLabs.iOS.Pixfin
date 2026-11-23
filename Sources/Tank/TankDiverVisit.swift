@@ -57,6 +57,12 @@ extension TankFeature {
             /// After the onboarding tour, for a reader with no walk reminder on: one line saying
             /// Settings can set them, in place of the buddy's next line. Said once.
             case remindersTip = "reminders_tip"
+            /// On the fourth tap in a row on a first tank past 15,000 steps: the buddy asks for an
+            /// App Store rating, "Rate Pixfin" and "Not now" under the line. It stays until it is
+            /// answered, then leaves like a hello. Asked once per install (`diverReviewOfferMade`);
+            /// a first tank that never asks here asks on its completed screen, in the completed
+            /// moment.
+            case reviewOffer = "review_offer"
             /// A tap on the resting diver, between visits: another line, which goes like a hello's.
             case tapped
             /// The tank coming into view with the app already open - a tab switch back, a sheet
@@ -66,7 +72,7 @@ extension TankFeature {
             var pose: DiverPose {
                 switch self {
                 case .hello, .stageUp, .widgetSuggestion, .soundOffer, .creatureTapDemo, .weatherOffer, .remindersTip,
-                     .tapped, .revealed: .wave
+                     .reviewOffer, .tapped, .revealed: .wave
                 // An arm up and across, ready for the high five the loop ends on.
                 case .goalMet: .highFive
                 case .completed: .raised
@@ -76,7 +82,7 @@ extension TankFeature {
             var expression: DiverExpression {
                 switch self {
                 case .hello, .goalMet, .widgetSuggestion, .soundOffer, .creatureTapDemo, .weatherOffer, .remindersTip,
-                     .tapped, .revealed: .happy
+                     .reviewOffer, .tapped, .revealed: .happy
                 case .stageUp: .amazed
                 case .completed: .cheering
                 }
@@ -178,13 +184,20 @@ extension TankFeature {
             return true
         }
 
+        /// Whether the visit is asking for an App Store rating, "Rate Pixfin" and "Not now" under
+        /// the line, until it is answered: on taps (the review-offer moment) or on a first tank's
+        /// completed screen (the completed moment).
+        var asksForReview: Bool { line == .reviewOffer }
+
         /// "Turn on weather" was tapped and the location answer is not in yet (the system's
         /// prompt may be up): the buttons are gone, and the visit waits for the answer.
         var awaitsLocation = false
 
         /// Whether the visit draws buttons under its line, which hides the steps panel for them.
         /// Every visit that asks something with buttons belongs here.
-        var hasButtons: Bool { asksAboutWidgetGuide || asksAboutSound || asksAboutWeather || asksAboutSharing }
+        var hasButtons: Bool {
+            asksAboutWidgetGuide || asksAboutSound || asksAboutWeather || asksAboutSharing || asksForReview
+        }
 
         /// Whether the visit stays rather than leaving once its line is read: the completed
         /// tank's, a question waiting for its answer, and the weather offer waiting on location.
@@ -269,6 +282,25 @@ extension TankFeature.State {
     /// tank's, whose completed screen draws no Share circle of its own.
     var isDiverShareOfferDue: Bool {
         isDiverCompletionTalkDue && currentTank?.tankOrdinal == TankFeature.diverShareOfferTankOrdinal
+    }
+
+    /// Whether a tap asks for an App Store rating: from the fourth tap in a row on one look at the
+    /// tank (`diverConsecutiveTaps`, across the buddy's talks), on a running first tank whose
+    /// drawn bar is past 15,000 steps, never asked before on this install.
+    var isDiverTapReviewOfferDue: Bool {
+        guard
+            !diverReviewOfferMade,
+            phase == .active,
+            currentTank?.tankOrdinal == 1,
+            displayedStepDelta > Double(TankFeature.diverReviewOfferMinimumSteps)
+        else { return false }
+        return diverConsecutiveTaps >= TankFeature.diverReviewOfferTap
+    }
+
+    /// Whether a first tank's completed visit asks for a rating after its numbers: the tank's
+    /// taps never asked, so its celebration does. Then it points at the next tank.
+    var isDiverCompletionReviewOfferDue: Bool {
+        isDiverCompletionTalkDue && currentTank?.tankOrdinal == 1 && !diverReviewOfferMade
     }
 
     /// Whether "Start a new tank" waits under a talked-through tank's completed visit: until the
@@ -517,6 +549,8 @@ extension TankFeature {
         state.diverTankWasInView = inView
         guard inView else {
             state.diverRevealOwed = false
+            // Taps in a row are taps on one look at the tank.
+            state.diverConsecutiveTaps = 0
             return
         }
         let visitUp = state.diverVisit.map { $0.phase != .leaving } ?? false
@@ -606,6 +640,7 @@ extension TankFeature {
         case .creatureTapDemo: .creatureTapDemo(name: tank.companionName)
         case .weatherOffer: .weatherOffer
         case .remindersTip: .remindersTip
+        case .reviewOffer: .reviewOffer
         case .tapped: pickDiverLine(.tapped, state: &state)
         case .revealed: pickDiverLine(.called, state: &state)
         }
@@ -614,6 +649,8 @@ extension TankFeature {
         // A tip is said once, whatever comes after it.
         if moment == .weatherOffer { state.$diverWeatherTipSaid.withLock { $0 = true } }
         if moment == .remindersTip { state.$diverRemindersTipSaid.withLock { $0 = true } }
+        // Asked once per install, whatever the answer.
+        if moment == .reviewOffer { state.$diverReviewOfferMade.withLock { $0 = true } }
         // The hello opens on the progress - what day it is and the stage the creature is at, the
         // one place the tank says either - and says its hello line once that has been read. Only
         // when one of them has changed since the last hello said them, so it is news.
@@ -688,11 +725,20 @@ extension TankFeature {
         guard let next = state.diverVisit?.nextLine, let visitID = state.diverVisit?.id else { return .none }
         state.diverVisit?.line = next
         state.diverVisit?.nextLine = nil
-        // The numbers said: a second tank is offered a share, a first one pointed at the next tank.
+        // The numbers said: a second tank is offered a share, a first one asked for a rating if
+        // its taps never asked, and then each is pointed at the next tank.
         if case .completionStats = next, state.isDiverCompletionTalkDue {
-            let after: DiverLine = state.isDiverShareOfferDue ? .shareOffer : .startNewTankNudge
+            let after: DiverLine = if state.isDiverShareOfferDue {
+                .shareOffer
+            } else if state.isDiverCompletionReviewOfferDue {
+                .reviewOffer
+            } else {
+                .startNewTankNudge
+            }
             state.diverVisit?.nextLine = after
         }
+        // Asked once per install, whatever the answer.
+        if next == .reviewOffer { state.$diverReviewOfferMade.withLock { $0 = true } }
         // The talk-through's last line: once it has come in whole, the talk is over and "Start a
         // new tank" fades in. The wait is the line's own word reveal, after the beat a new line
         // waits for the diver (as an offer's buttons wait); none under Reduce Motion, where the
@@ -848,6 +894,10 @@ extension TankFeature {
                 let said = sayDiverNextLine(state: &state)
                 return .merge(said, scheduleDiverDeparture(state: &state))
             }
+            // The rating request's answer read: a talk of its own, nothing follows it in place.
+            if visit.moment == .reviewOffer {
+                return leaveDiverVisit(state: &state)
+            }
             // The first hello or goal's line read, the buddy says once that a tap on it says
             // more, then leaves: an owed widget offer waits for the next look rather than
             // following the tip straight away.
@@ -927,6 +977,13 @@ extension TankFeature {
             // line. Not while the scene is still, which would end it on the spot.
             guard let visit = state.diverVisit, visit.phase != .leaving else {
                 guard state.showsDiver, state.canAnimateScene else { return .none }
+                state.diverConsecutiveTaps += 1
+                // The fourth tap in a row on a first tank well on its way: the buddy asks for a
+                // rating, as its own talk.
+                if state.isDiverTapReviewOfferDue {
+                    markDiverTapTipMoot(state: &state)
+                    return beginDiverVisit(.reviewOffer, state: &state)
+                }
                 // The tour's next talk after the tap tip: the tap is answered with its next step.
                 if let step = state.diverTourStepDue { return beginDiverVisit(step, state: &state) }
                 markDiverTapTipMoot(state: &state)
@@ -935,6 +992,13 @@ extension TankFeature {
             // Not while it asks something: the question stays until a button answers it. Nor
             // while it is off its perch for the demo.
             guard !visit.hasButtons, !visit.awaitsLocation, visit.phase != .demonstrating else { return .none }
+            state.diverConsecutiveTaps += 1
+            // The fourth tap in a row on a first tank well on its way: the buddy asks for a rating,
+            // in place.
+            if state.isDiverTapReviewOfferDue {
+                markDiverTapTipMoot(state: &state)
+                return beginDiverVisit(.reviewOffer, state: &state)
+            }
             // A tap on the day's announcement moves on to the hello waiting behind it.
             if visit.nextLine != nil {
                 markDiverTapTipMoot(state: &state)
@@ -1062,6 +1126,24 @@ extension TankFeature {
             else { return .none }
             state.diverCompletionTalkFinishedTankID = state.currentTank?.id
             return .none
+
+        case .diverReviewAccepted, .diverReviewDeclined:
+            guard let visit = state.diverVisit, visit.phase != .leaving, visit.asksForReview else {
+                return .none
+            }
+            let accepted: Bool
+            if case .diverReviewAccepted = action { accepted = true } else { accepted = false }
+            state.diverVisit?.line = accepted ? .reviewThanks : .reviewDeclined
+            // Apple decides whether its dialog shows (at most three times a year, never once the
+            // reader has turned rating requests off), and says nothing either way.
+            let review: Effect<Action> = accepted
+                ? .run { [reviewPromptService] _ in await reviewPromptService.requestReview() }
+                : .none
+            // On a first tank's completed screen the talk goes on to the next tank; on taps the
+            // visit leaves once the answer is read.
+            if visit.moment == .completed { state.diverVisit?.nextLine = .startNewTankNudge }
+            if visit.phase == .arriving { return review }
+            return .merge(review, scheduleDiverDeparture(state: &state))
 
         case .diverShareTapped, .diverShareDeclined:
             guard
@@ -1325,7 +1407,9 @@ struct TankDiverVisitAnchor: View {
                             onTurnOnWeather: { store.send(.diverWeatherTurnedOn) },
                             onDeclineWeather: { store.send(.diverWeatherDeclined) },
                             onShare: { store.send(.diverShareTapped) },
-                            onDeclineShare: { store.send(.diverShareDeclined) }
+                            onDeclineShare: { store.send(.diverShareDeclined) },
+                            onRate: { store.send(.diverReviewAccepted) },
+                            onDeclineReview: { store.send(.diverReviewDeclined) }
                         )
                         // Into the chrome's side margin: the canvas's empty trailing side
                         // reaches past the panel's edge, so the diver stands nearer the screen's.
@@ -1395,6 +1479,10 @@ struct TankDiverVisitView: View {
     var onShare: () -> Void = {}
     /// "Not now" under the share offer.
     var onDeclineShare: () -> Void = {}
+    /// "Rate Pixfin" under the rating request.
+    var onRate: () -> Void = {}
+    /// "Not now" under the rating request.
+    var onDeclineReview: () -> Void = {}
 
     @Environment(\.pixfinCreatureScenesEnabled) private var scenesEnabled
     @Environment(\.locale) private var locale
@@ -1608,6 +1696,8 @@ struct TankDiverVisitView: View {
                     weatherButtons
                 } else if visit.asksAboutSharing {
                     shareButtons
+                } else if visit.asksForReview {
+                    reviewButtons
                 }
             }
             .opacity(buttonsShown ? 1 : 0)
@@ -1736,6 +1826,25 @@ struct TankDiverVisitView: View {
             .glassButtonStyle()
             .contentShape(Capsule())
             .accessibilityIdentifier(AccessibilityID.Tank.diverWeatherNotNow)
+        }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+    }
+
+    private var reviewButtons: some View {
+        VStack(spacing: 8) {
+            Button(action: onRate) {
+                Text("Tank.Diver.Review.Rate", bundle: .module)
+            }
+            .glassButtonStyle(tint: .accentColor)
+            .contentShape(Capsule())
+            .accessibilityIdentifier(AccessibilityID.Tank.diverReviewRate)
+
+            Button(action: onDeclineReview) {
+                Text("Tank.Diver.Review.NotNow", bundle: .module)
+            }
+            .glassButtonStyle()
+            .contentShape(Capsule())
+            .accessibilityIdentifier(AccessibilityID.Tank.diverReviewNotNow)
         }
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }

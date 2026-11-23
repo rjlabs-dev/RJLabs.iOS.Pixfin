@@ -386,6 +386,13 @@ extension SharedReaderKey where Self == AppStorageKey<Bool>.Default {
     public static var diverRemindersTipSaid: Self {
         Self[.appStorage("diverRemindersTipSaid"), default: false]
     }
+
+    /// Whether the diving buddy has asked for an App Store rating, on its buttons: on the fourth
+    /// tap in a row on a first tank past 15,000 steps, or else on that tank's completed screen.
+    /// Persisted so it is asked once per install, whatever the answer; never reset with a tank.
+    public static var diverReviewOfferMade: Self {
+        Self[.appStorage("diverReviewOfferMade"), default: false]
+    }
 }
 
 // Identical in both configs (no DEBUG/#else split): the tour's answers record one

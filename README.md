@@ -84,7 +84,8 @@ Instagram, creator seeding, ASO); no paid ads.
   Not now (tank 2 only), then points at "Start a new tank", which fades in once that line is in
   whole; no
   auto-advance. A full bar found at launch is reconciled (`tankCompletedOnLaunch`).
-  No rating ask (removed 2026-11-23); Settings' Write a Review is the only door.
+  Rating: Pixfin asks once per install on its own buttons (Rate Pixfin / Not now), on the 4th tap
+  in a row on a first tank past 15,000 steps, else on that tank's celebration (Features §3.7.1).
 - **Mid-tank abandonment is forbidden**; theme and species are locked; name and colour
   morph are editable until completion and freeze at archival.
 - **Haptics:** stage advance = one `.heavy`; completion = `.heavy` + `.success`.
@@ -179,7 +180,7 @@ when there is no tank), **Progress**, **Gallery**, **Settings**.
   in Continue that presents the system prompt (no skip before it, App Store 5.1.1(iv));
   every way off a page leads forward; HealthKit numbers and body answers never leave
   the device; no adjective agreeing with the companion's name; no rating ask
-  (the app makes none); only honest numbers.
+  (Pixfin asks on the tank, Features §3.7.1); only honest numbers.
 - **§3.11 Accessibility:** Dynamic Type, VoiceOver, high contrast (see Conventions §6.8-6.9).
 - **§3.12 Naming:** empty field with a per-species suggested name as placeholder
   (`Species.<id>.SuggestedName`); 32-character cap (characters, clamped one turn later,

@@ -141,6 +141,14 @@ public struct TankFeature {
         /// said once.
         @Shared var diverWeatherTipSaid: Bool
         @Shared var diverRemindersTipSaid: Bool
+        /// Whether the diving buddy has asked for an App Store rating, once per install
+        /// (`DiverLine.reviewOffer`). Not reset with a tank.
+        @Shared var diverReviewOfferMade: Bool
+        /// Taps on the diving buddy in a row while the tank stays in view, across its talks (a
+        /// reader taps, reads the line, and taps again once it has gone), started over when the
+        /// tank leaves the screen. The fourth asks for a rating on a first tank past 15,000 steps
+        /// (`isDiverTapReviewOfferDue`).
+        var diverConsecutiveTaps = 0
 
         /// The tap tip has just been said (or made moot by a tap) in the visit still up: the
         /// sound offer waits for the buddy's next talk, a new visit. Cleared when a visit ends.
@@ -671,7 +679,8 @@ public struct TankFeature {
             diverSoundOfferAnswered: Shared<Bool> = Shared(wrappedValue: false, .diverSoundOfferAnswered),
             diverCreatureTapDemoShown: Shared<Bool> = Shared(wrappedValue: false, .diverCreatureTapDemoShown),
             diverWeatherTipSaid: Shared<Bool> = Shared(wrappedValue: false, .diverWeatherTipSaid),
-            diverRemindersTipSaid: Shared<Bool> = Shared(wrappedValue: false, .diverRemindersTipSaid)
+            diverRemindersTipSaid: Shared<Bool> = Shared(wrappedValue: false, .diverRemindersTipSaid),
+            diverReviewOfferMade: Shared<Bool> = Shared(wrappedValue: false, .diverReviewOfferMade)
         ) {
             self._currentTank = currentTank
             self._lifetimeSteps = lifetimeSteps
@@ -693,6 +702,7 @@ public struct TankFeature {
             self._diverCreatureTapDemoShown = diverCreatureTapDemoShown
             self._diverWeatherTipSaid = diverWeatherTipSaid
             self._diverRemindersTipSaid = diverRemindersTipSaid
+            self._diverReviewOfferMade = diverReviewOfferMade
             // Progression shares the same two slices, so the bar and the creature's
             // stage derive from exactly what this feature reads.
             //
@@ -1124,6 +1134,11 @@ public struct TankFeature {
         case diverShareTapped
         /// "Not now" under the share offer: the diver says the Gallery keeps it to share later.
         case diverShareDeclined
+        /// "Rate Pixfin" under the buddy's rating request: Apple's rating dialog is asked for, which
+        /// may or may not show, and the buddy thanks the reader.
+        case diverReviewAccepted
+        /// "Not now" under the rating request: the buddy says Settings can rate the app any time.
+        case diverReviewDeclined
         /// A talked-through tank's last line, pointing at "Start a new tank", has come in whole: the
         /// button fades in.
         case diverStartNewTankNudgeShown(visitID: Int)
@@ -1226,6 +1241,7 @@ public struct TankFeature {
     // line is measured in for how long it takes to read.
     @Dependency(\.withRandomNumberGenerator) var withRandomNumberGenerator
     @Dependency(\.locale)                var locale
+    @Dependency(\.reviewPromptService)   var reviewPromptService
 
     /// The tanks whose completed screen the diving buddy talks through to "Start a new tank",
     /// which waits for it, with no Share circle of their own: the first and second.
@@ -1234,6 +1250,10 @@ public struct TankFeature {
     /// own buttons: the second. The first has no sharing; from the third on the Share circle is
     /// back beside "Start a new tank".
     static let diverShareOfferTankOrdinal = 2
+    /// The rating request on taps: from the fourth tap in a row, on a first tank whose drawn bar is
+    /// past this many steps. A first tank that never asks there asks on its completed screen.
+    static let diverReviewOfferTap = 4
+    static let diverReviewOfferMinimumSteps = 15_000
 
     // MARK: Body
 
@@ -1575,6 +1595,10 @@ extension TankFeature {
             state.$diverCreatureTapDemoShown.withLock { $0 = false }
             state.$diverWeatherTipSaid.withLock { $0 = false }
             state.$diverRemindersTipSaid.withLock { $0 = false }
+            // Debug tooling: a reset tank can be asked for a rating again, which is otherwise
+            // asked once per install.
+            state.$diverReviewOfferMade.withLock { $0 = false }
+            state.diverConsecutiveTaps = 0
             state.diverWidgetOfferWaitsForNextLook = false
             state.diverSoundOfferWaitsForNextTalk = false
             state.diverHelloOwed = true
@@ -1984,6 +2008,7 @@ extension TankFeature {
              .diverWidgetGuideTapped, .diverWidgetGuideDeclined, .diverSoundTurnedOn, .diverSoundDeclined,
              .diverWeatherTurnedOn, .diverWeatherLocationAnswered, .diverWeatherDeclined,
              .diverShareTapped, .diverShareDeclined, .diverStartNewTankNudgeShown,
+             .diverReviewAccepted, .diverReviewDeclined,
              .diverTapDemoFinished, .diverTapDemoTouched, .diverTapDemoStepEnded,
              .handOffCurtainChanged, .diverHandOffQuietEnded:
             return reduceDiverVisit(state: &state, action: action)
@@ -3213,6 +3238,16 @@ extension TankFeature {
             }
             let id: AnalyticsEventId
             if case .diverWeatherTurnedOn = action { id = .diverWeatherTurnedOn } else { id = .diverWeatherDeclined }
+            return [.track(.init(id: id, properties: Self.diverVisitProperties(visit, state: state)))]
+
+        // The reader's answer to the buddy's rating request, guarded like the reducer. Whether
+        // Apple then showed its dialog is never known, so it is not claimed.
+        case .diverReviewAccepted, .diverReviewDeclined:
+            guard let visit = state.diverVisit, visit.phase != .leaving, visit.asksForReview else {
+                return []
+            }
+            let id: AnalyticsEventId
+            if case .diverReviewAccepted = action { id = .diverReviewAccepted } else { id = .diverReviewDeclined }
             return [.track(.init(id: id, properties: Self.diverVisitProperties(visit, state: state)))]
 
         // The reader's answer to a second tank's share offer, guarded like the reducer. "Share"

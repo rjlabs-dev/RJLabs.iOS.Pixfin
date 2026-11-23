@@ -128,6 +128,16 @@ public enum DiverLine: Hashable, Sendable {
     /// new tank" comes in under the buddy once it has been said.
     /// "Ready for the next one? Tap Start a new tank to meet a new companion!"
     case startNewTankNudge
+    /// The buddy asking for an App Store rating, "Rate Pixfin" and "Not now" under it: on the
+    /// fourth tap in a row on a first tank past 15,000 steps, or else on that tank's completed
+    /// screen. Asked once. "Enjoying our dives together? A quick rating would mean the world to
+    /// me!"
+    case reviewOffer
+    /// "Rate Pixfin" tapped, Apple's rating dialog asked for (which may or may not show): "Thank
+    /// you so much! That means a lot to me."
+    case reviewThanks
+    /// "Not now": "No problem! You can rate Pixfin any time in Settings."
+    case reviewDeclined
     /// Said after the hello's line, to the reader: what keeping up today's walk buys the
     /// companion. "Keep it up and {name} reaches the next stage {day}.", or "… finishes growing
     /// {day}." where the next stage is its last, `name` being the companion's. Only ever the
@@ -215,6 +225,12 @@ public enum DiverLine: Hashable, Sendable {
                 "No problem! \(Self.highlight(name)) is in your **Gallery**, ready to **share** any time.",
                 locale: locale
             )
+        case .reviewOffer:
+            Self.localized("Enjoying our dives together? A quick **rating** would mean the world to me!", locale: locale)
+        case .reviewThanks:
+            Self.localized("Thank you so much! That means a lot to me.", locale: locale)
+        case .reviewDeclined:
+            Self.localized("No problem! You can rate **Pixfin** any time in **Settings**.", locale: locale)
         case .startNewTankNudge:
             Self.localized("Ready for the next one? Tap **Start a new tank** to meet a new companion!", locale: locale)
         case let .walkProjection(name, growsUp, day):

@@ -709,6 +709,15 @@ public enum AnalyticsEventId: String, Sendable {
     /// "Not now" under the same offer: the buddy says the Gallery keeps it to share later. The
     /// same properties. Foreground only.
     case diverShareDeclined                = "diver_share_declined"
+    /// "Rate Pixfin" under the diving buddy's rating request - on the fourth tap in a row on a
+    /// first tank past 15,000 steps (`moment: review_offer`), or on that tank's completed screen
+    /// if its taps never asked (`moment: completed`): Apple's rating dialog is asked for.
+    /// **Requested, never shown**: Apple says nothing about whether it appeared. Asked once per
+    /// install. Carries `moment` and the creature context. Foreground only, like the visit.
+    case diverReviewAccepted               = "diver_review_accepted"
+    /// "Not now" under the same request: the buddy says Settings can rate the app any time. The
+    /// same properties. Foreground only.
+    case diverReviewDeclined               = "diver_review_declined"
     /// The resubscribe banner came on screen: a subscriber who has switched renewal off - a
     /// free trial, a paid month or year, the discounted plan or an offer code's free period -
     /// is still inside the period they have. Counted per appearance of the banner, so read its
@@ -976,7 +985,8 @@ extension AnalyticsEventId {
         // offer's `diver_widget_guide_opened` and `diver_widget_guide_declined`, the sound offer's
         // `diver_sound_turned_on` and `diver_sound_declined`, the weather offer's
         // `diver_weather_turned_on` and `diver_weather_declined`, the share offer's
-        // `diver_share_tapped` and `diver_share_declined`): a visit begins
+        // `diver_share_tapped` and `diver_share_declined`, the rating request's
+        // `diver_review_accepted` and `diver_review_declined`): a visit begins
         // only with the tank on screen, in the foreground, so one reported from the background
         // could only be a visit nobody saw.
         default:

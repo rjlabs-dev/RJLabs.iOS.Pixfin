@@ -14851,6 +14851,96 @@
         }
       }
     },
+    "Enjoying our dives together? A quick **rating** would mean the world to me!" : {
+      "comment" : "The diving buddy, Pixfin, asking the reader for an App Store rating, with 'Rate Pixfin' and 'Not now' buttons under the line. Asked once: after the reader has tapped Pixfin several times in a row on their first tank, or on that tank's completed screen. Warm and light, never pushy; no stars or numbers. Said to the reader; no word that agrees with the reader's gender, and none with Pixfin's (Pixfin is the diving buddy's own name and the app's: never translated, and nothing may agree with it). The words between ** are drawn in the accent colour, the line's key words: mark the words that say the same thing in the translation, the same number of them, and never inside a word.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gefallen dir unsere Tauchgänge? Eine kurze **Bewertung** würde mir die Welt bedeuten!"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enjoying our dives together? A quick **rating** would mean the world to me!"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enjoying our dives together? A quick **rating** would mean the world to me!"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enjoying our dives together? A quick **rating** would mean the world to me!"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enjoying our dives together? A quick **rating** would mean the world to me!"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enjoying our dives together? A quick **rating** would mean the world to me!"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Te gustan nuestras inmersiones? ¡Una **valoración** rápida significaría muchísimo para mí!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu aimes nos plongées ? Une petite **note** me ferait vraiment plaisir !"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu aimes nos plongées? Une petite **note** me ferait vraiment plaisir!"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ti piacciono le nostre immersioni? Una **valutazione** veloce significherebbe tantissimo per me!"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "いっしょのダイビング、楽しんでる？**評価**してくれたら、すごくうれしいな！"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Está curtindo nossos mergulhos? Uma **avaliação** rapidinha significaria muito para mim!"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "喜欢我们一起潜水吗？给个**评分**的话，我会超开心！"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "喜歡我們一起潛水嗎？給個**評分**的話，我會超開心！"
+          }
+        }
+      }
+    },
     "Hi! I’m **Pixfin**, your diving buddy." : {
       "comment" : "The diving buddy's first line, on the onboarding page 'Meet Pixfin': a cartoon diver in a helmet says it to the reader (never to their companion creature), the words appearing one at a time beside it. Pixfin is the diving buddy's own name (the app's name too): never translated, written in Latin letters in every language, and nothing may agree with it - no article, pronoun, adjective or participle that would give it a gender, so use a word for 'diving buddy' with a fixed grammatical gender that fits anybody (German 'Tauchbegleitung', Spanish 'pareja de buceo', French 'binôme de plongée', Portuguese 'dupla de mergulho'), or say it another way (Italian 'e mi immergo con te'). Friendly and short: it is a greeting, not an explanation.",
       "extractionState" : "manual",
@@ -15841,6 +15931,96 @@
         }
       }
     },
+    "No problem! You can rate **Pixfin** any time in **Settings**." : {
+      "comment" : "The diving buddy, Pixfin, after the reader tapped 'Not now' under its request for an App Store rating: Pixfin's own Settings tab has a Write a Review row. Use the tab's name. Friendly, never a reproach. Said to the reader; no word that agrees with the reader's gender, and none with Pixfin's (Pixfin is the diving buddy's own name and the app's: never translated, and nothing may agree with it). The words between ** are drawn in the accent colour, the line's key words: mark the words that say the same thing in the translation, the same number of them, and never inside a word.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Problem! Du kannst **Pixfin** jederzeit in den **Einstellungen** bewerten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No problem! You can rate **Pixfin** any time in **Settings**."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No problem! You can rate **Pixfin** any time in **Settings**."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No problem! You can rate **Pixfin** any time in **Settings**."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No problem! You can rate **Pixfin** any time in **Settings**."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No problem! You can rate **Pixfin** any time in **Settings**."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Sin problema! Puedes valorar **Pixfin** cuando quieras en **Ajustes**."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas de souci ! Tu peux noter **Pixfin** quand tu veux dans **Réglages**."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas de souci! Tu peux noter **Pixfin** quand tu veux dans **Réglages**."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun problema! Puoi valutare **Pixfin** quando vuoi in **Impostazioni**."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大丈夫！**Pixfin**の評価は**設定**からいつでもできるよ。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem problema! Você pode avaliar **Pixfin** quando quiser em **Ajustes**."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没问题！随时可以在**设置**里给**Pixfin**评分。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒問題！隨時可以在**設定**裡給**Pixfin**評分。"
+          }
+        }
+      }
+    },
     "No problem! You can switch the **weather** on any time in **Settings**." : {
       "comment" : "The diving buddy, Pixfin, after the reader tapped 'Not now' under its offer to show the real weather in the sky: Pixfin's own Settings tab has the switch (its Appearance section). Use the tab's name. Friendly, never a reproach. Then it ducks away. Said to the reader. Pixfin is the diving buddy's own name: never translated, and nothing may agree with it. The words between ** are drawn in the accent colour, the line's key words: mark the words that say the same thing in the translation, the same number of them, and never inside a word.",
       "extractionState" : "manual",
@@ -16557,6 +16737,96 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "準備好和 %@ 一起走路了嗎？按住按鈕看看！"
+          }
+        }
+      }
+    },
+    "Thank you so much! That means a lot to me." : {
+      "comment" : "The diving buddy, Pixfin, after the reader tapped 'Rate Pixfin' under its request for an App Store rating (Apple's rating dialog may or may not appear). Grateful, short; never says the rating was given. Said to the reader; no word that agrees with the reader's gender, and none with Pixfin's (Pixfin is the diving buddy's own name and the app's: never translated, and nothing may agree with it). The words between ** are drawn in the accent colour, the line's key words: mark the words that say the same thing in the translation, the same number of them, and never inside a word.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vielen Dank! Das bedeutet mir echt viel."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thank you so much! That means a lot to me."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thank you so much! That means a lot to me."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thank you so much! That means a lot to me."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thank you so much! That means a lot to me."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thank you so much! That means a lot to me."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Muchísimas gracias! Significa mucho para mí."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Merci beaucoup ! Ça compte énormément pour moi."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Merci beaucoup! Ça compte énormément pour moi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grazie mille! Per me significa tanto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ほんとうにありがとう！すごくうれしいよ。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valeu demais! Isso significa muito para mim."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "太谢谢你了！这对我意义重大。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "太謝謝你了！這對我意義重大。"
           }
         }
       }

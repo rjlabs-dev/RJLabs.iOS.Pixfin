@@ -4237,6 +4237,9 @@ extension TankFeatureTests {
         // tips' tests pass `false`.
         diverWeatherTipSaid: Bool = true,
         diverRemindersTipSaid: Bool = true,
+        // Asked already by default, so the rating request stays out of every test that is not
+        // about it.
+        diverReviewOfferMade: Bool = true,
         now: Date = fixedNow,
         // Overrides `now` entirely, for the one thing a fixed instant cannot express: a
         // clock that MOVES. The day-scoped chrome's refresh reports a boundary only when
@@ -4258,6 +4261,8 @@ extension TankFeatureTests {
         // stub would hang `store.finish()` across much of this suite. Tests that
         // assert which haptic fired pass their own spy.
         hapticsService: any HapticsService = RecordingHapticsService(),
+        // Unimplemented: only a test answering the rating request with "Rate Pixfin" asks.
+        reviewPromptService: any ReviewPromptService = UnimplementedReviewPromptService(),
         sharingService: any SharingService & Sendable = InertSharingService(),
         ambientAudioService: any AmbientAudioService & Sendable = InertAmbientAudioService(),
         // Completing default (not Inert): the reaction + stage-transition SFX
@@ -4301,7 +4306,8 @@ extension TankFeatureTests {
             diverSoundOfferAnswered: Shared(value: diverSoundOfferAnswered),
             diverCreatureTapDemoShown: Shared(value: diverCreatureTapDemoShown),
             diverWeatherTipSaid: Shared(value: diverWeatherTipSaid),
-            diverRemindersTipSaid: Shared(value: diverRemindersTipSaid)
+            diverRemindersTipSaid: Shared(value: diverRemindersTipSaid),
+            diverReviewOfferMade: Shared(value: diverReviewOfferMade)
         )
         configureState(&initialState)
         // A store starts mid-session: a tank already in view has been seen, so only a test's own
@@ -4324,6 +4330,7 @@ extension TankFeatureTests {
             $0.healthKitService     = healthKitService
             $0.notificationsService = notificationsService
             $0.hapticsService       = hapticsService
+            $0.reviewPromptService  = reviewPromptService
             $0.sharingService       = sharingService
             $0.ambientAudioService  = ambientAudioService
             $0.soundEffectService   = soundEffectService
@@ -6664,6 +6671,202 @@ extension TankFeatureTests {
         #expect(await Self.tracked(answer, in: recorder) == [
             .track(.init(id: answer, properties: Self.diverPayload("completed", stage: "mature", index: 4))),
         ])
+    }
+
+    /// The rating request on taps: the fourth tap in a row on a first tank past 15,000 steps asks,
+    /// "Rate Pixfin" and "Not now" under the line, the steps panel fading for them. A tap changes
+    /// nothing until it is answered; "Rate Pixfin" asks Apple's dialog for itself, "Not now" says
+    /// Settings can rate the app. It is asked once per install, and the visit leaves once the
+    /// answer is read.
+    @Test("the fourth tap in a row on a first tank past 15,000 steps asks for a rating", arguments: [true, false])
+    func fourthTapAsksForARating(accepts: Bool) async throws {
+        let recorder = RecordingAnalyticsProvider()
+        let reviewPrompt = RecordingReviewPromptService()
+        let clock = TestClock()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            lifetimeSteps: 25_000,
+            diverReviewOfferMade: false,
+            reviewPromptService: reviewPrompt,
+            continuousClock: clock,
+            recorder: recorder,
+            configureState: { state in
+                _ = state.reduce(canReadSteps: true)
+                state.isSceneVisible = true
+                state.reduceMotion = true
+            }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        for tap in 1...3 {
+            await store.send(.diverTapped)
+            #expect(store.state.diverConsecutiveTaps == tap)
+            #expect(store.state.diverVisit?.asksForReview == false)
+        }
+        await store.send(.diverTapped)
+        let visit = try #require(store.state.diverVisit)
+        #expect(visit.moment == .reviewOffer)
+        #expect(visit.line == .reviewOffer)
+        #expect(visit.hasButtons)
+        #expect(store.state.diverReviewOfferMade)
+        #expect(store.state.diverHidesStepsPanel)
+
+        // It waits for the answer: a tap changes nothing.
+        await clock.advance(by: .seconds(120))
+        await store.skipReceivedActions()
+        await store.send(.diverTapped)
+        #expect(store.state.diverVisit?.line == .reviewOffer)
+
+        await store.send(accepts ? .diverReviewAccepted : .diverReviewDeclined)
+        #expect(store.state.diverVisit?.line == (accepts ? .reviewThanks : .reviewDeclined))
+        #expect(store.state.diverVisit?.hasButtons == false)
+        await clock.advance(by: .seconds(120))
+        await store.skipReceivedActions()
+        #expect(store.state.diverVisit == nil)
+        #expect(store.state.diverConsecutiveTaps == 0)
+        await store.finish()
+
+        #expect(await reviewPrompt.requests == (accepts ? 1 : 0))
+        let answer: AnalyticsEventId = accepts ? .diverReviewAccepted : .diverReviewDeclined
+        let answers = await Self.tracked(answer, in: recorder)
+        #expect(answers.count == 1)
+        if case let .track(event)? = answers.first {
+            #expect(event.properties[.moment] == .string("review_offer"))
+        }
+    }
+
+    /// The fourth tap asks only on a first tank past 15,000 steps, and only once per install.
+    @Test("the fourth tap asks for no rating at 15,000 steps or short of them, on a later tank, or once asked",
+          arguments: [(1, 15_000, false), (2, 25_000, false), (1, 25_000, true)] as [(Int, Int, Bool)])
+    func fourthTapAsksForNoRatingOtherwise(ordinal: Int, steps: Int, alreadyAsked: Bool) async {
+        let clock = TestClock()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(ordinal: ordinal),
+            lifetimeSteps: steps,
+            lifetimeTanksStarted: ordinal,
+            diverReviewOfferMade: alreadyAsked,
+            continuousClock: clock,
+            configureState: { state in
+                _ = state.reduce(canReadSteps: true)
+                state.isSceneVisible = true
+                state.reduceMotion = true
+            }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        for _ in 1...5 { await store.send(.diverTapped) }
+        #expect(store.state.diverConsecutiveTaps == 5)
+        #expect(store.state.diverVisit?.moment == .tapped)
+        #expect(store.state.diverVisit?.asksForReview == false)
+        #expect(store.state.diverReviewOfferMade == alreadyAsked)
+        await clock.advance(by: .seconds(120))
+        await store.skipReceivedActions()
+        await store.finish()
+    }
+
+    /// Taps in a row are counted across the buddy's talks - a reader taps, reads the line, and taps
+    /// again once it has gone - so the fourth still asks. A reader who tapped and read each line in
+    /// turn never got there while a talk's end started the count over. Leaving the tank starts it
+    /// over.
+    @Test("taps carry on across the buddy's talks, and start over when the tank leaves the screen")
+    func tapsCarryAcrossTalksAndStartOverOffScreen() async throws {
+        let clock = TestClock()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            lifetimeSteps: 25_000,
+            diverReviewOfferMade: false,
+            continuousClock: clock,
+            configureState: { state in
+                _ = state.reduce(canReadSteps: true)
+                state.isSceneVisible = true
+                state.reduceMotion = true
+            }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        // Three taps, each line read and gone before the next.
+        for tap in 1...3 {
+            await store.send(.diverTapped)
+            #expect(store.state.diverConsecutiveTaps == tap)
+            await clock.advance(by: .seconds(120))
+            await store.skipReceivedActions()
+            #expect(store.state.diverVisit == nil)
+        }
+        #expect(store.state.diverConsecutiveTaps == 3)
+
+        // Leaving the tank starts the count over.
+        await store.send(.sceneVisibilityChanged(false))
+        #expect(store.state.diverConsecutiveTaps == 0)
+        await store.send(.sceneVisibilityChanged(true))
+        await clock.advance(by: .seconds(120))
+        await store.skipReceivedActions()
+        for _ in 1...3 {
+            await store.send(.diverTapped)
+            await clock.advance(by: .seconds(120))
+            await store.skipReceivedActions()
+        }
+        #expect(store.state.diverReviewOfferMade == false)
+
+        // The fourth, on a resting buddy, asks.
+        await store.send(.diverTapped)
+        #expect(store.state.diverConsecutiveTaps == 4)
+        #expect(store.state.diverVisit?.moment == .reviewOffer)
+        #expect(store.state.diverVisit?.asksForReview == true)
+        #expect(store.state.diverReviewOfferMade)
+        await store.send(.diverReviewDeclined)
+        await clock.advance(by: .seconds(120))
+        await store.skipReceivedActions()
+        await store.finish()
+    }
+
+    /// A first tank whose taps never asked for a rating asks on its completed screen, after the
+    /// numbers, and then points at the next tank; "Start a new tank" waits for all of it.
+    @Test("a first tank never asked on taps asks for a rating on its completed screen, then points at Start a new tank")
+    func firstTankCompletionAsksForARatingIfTapsNeverDid() async throws {
+        let clock = TestClock()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            lifetimeSteps: 40_000,
+            lifetimeTanksStarted: 1,
+            diverReviewOfferMade: false,
+            continuousClock: clock,
+            configureState: { state in
+                _ = state.reduce(canReadSteps: true)
+                state.isSceneVisible = true
+                state.reduceMotion = true
+            }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.progression(.delegate(.tankCompletedOnLaunch)))
+        await clock.advance(by: TankFeature.diverArrival)
+        await store.receive(\.diverArrived)
+        await clock.advance(by: .seconds(30))
+        await store.receive(\.diverDepartureDue)
+        #expect(store.state.diverVisit?.line == .completionStats(days: Self.fixtureDaysToComplete, steps: 40_000))
+        #expect(store.state.diverVisit?.nextLine == .reviewOffer)
+
+        await clock.advance(by: .seconds(30))
+        await store.receive(\.diverDepartureDue)
+        #expect(store.state.diverVisit?.moment == .completed)
+        #expect(store.state.diverVisit?.asksForReview == true)
+        #expect(store.state.diverReviewOfferMade)
+        #expect(store.state.holdsStartNewTankForDiver)
+
+        await store.send(.diverReviewDeclined)
+        #expect(store.state.diverVisit?.line == .reviewDeclined)
+        #expect(store.state.diverVisit?.nextLine == .startNewTankNudge)
+        #expect(store.state.holdsStartNewTankForDiver)
+
+        await clock.advance(by: .seconds(30))
+        await store.receive(\.diverDepartureDue)
+        #expect(store.state.diverVisit?.line == .startNewTankNudge)
+        await store.receive(\.diverStartNewTankNudgeShown)
+        #expect(store.state.holdsStartNewTankForDiver == false)
+        await clock.advance(by: .seconds(120))
+        await store.skipReceivedActions()
+        #expect(store.state.diverVisit?.phase == .talking)
+        await store.finish()
     }
 
     /// A first tank has no sharing: no Share circle and no offer. The buddy congratulates, says the
