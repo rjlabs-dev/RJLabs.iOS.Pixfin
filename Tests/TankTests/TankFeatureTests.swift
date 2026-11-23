@@ -4880,6 +4880,13 @@ extension TankFeatureTests {
         return hello
     }
 
+    /// Whether `line` is what keeping up today's walk buys the fixture's companion: its next
+    /// stage, not its last, the fixture tank having walked nothing yet.
+    fileprivate static func isWalkProjection(_ line: DiverLine?) -> Bool {
+        guard case let .walkProjection(name, growsUp, _)? = line else { return false }
+        return name == "Goldie" && !growsUp
+    }
+
     /// The hello story's first part, as a buddy that has said nothing yet tells it. The story
     /// names only the companion and draws on no chance, so any seed gives the same pick.
     fileprivate static func firstHello(history: DiverLineHistory = .fresh) -> DiverPick {
@@ -4941,6 +4948,14 @@ extension TankFeatureTests {
         #expect(store.state.diverVisit?.phase == .talking)
         await clock.advance(by: .milliseconds(50))
         await store.receive(\.diverDepartureDue)
+
+        // The hello's line is followed in place by what keeping up today's walk buys the
+        // companion, read and held in turn.
+        let projection = try #require(store.state.diverVisit?.line)
+        #expect(Self.isWalkProjection(projection))
+        #expect(store.state.diverVisit?.phase == .talking)
+        await clock.advance(by: Self.diverReadingWait(projection))
+        await store.receive(\.diverDepartureDue)
         #expect(store.state.diverVisit?.phase == .leaving)
         await clock.advance(by: TankFeature.diverDeparture)
         await store.receive(\.diverLeft)
@@ -4951,6 +4966,38 @@ extension TankFeatureTests {
         #expect(await recorder.commands == [
             .track(.init(id: .diverVisitShown, properties: Self.diverPayload("hello"))),
         ])
+    }
+
+    /// The buddy only says what keeping up the walk buys where that is honest: at a goal that
+    /// puts the next stage more than six days out it says nothing about it, and the hello's line
+    /// is the last thing it says.
+    @Test("no walk projection after the hello while the next stage is more than six days out")
+    func helloProjectsNoStageMoreThanSixDaysOut() async throws {
+        let clock = TestClock()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            diverHelloOwed: true,
+            // A 1,000-step goal and 100 walked: the first stage line, 10,000 steps in, is ten
+            // days of goals away.
+            healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 100, usual: 300)),
+            continuousClock: clock,
+            configureState: { _ = $0.reduce(canReadSteps: true) }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.sceneVisibilityChanged(true))
+        await store.receive(\.diverVisitShown)
+        await clock.advance(by: TankFeature.diverArrival)
+        await store.receive(\.diverArrived)
+        let hello = try await Self.readHelloAnnouncement(store, clock: clock)
+        #expect(store.state.dailyWalk != nil)
+        #expect(store.state.dailyWalkProjection == nil)
+
+        await clock.advance(by: Self.diverReadingWait(hello))
+        await store.receive(\.diverDepartureDue)
+        #expect(store.state.diverVisit?.phase == .leaving)
+        await store.skipInFlightEffects()
+        await store.finish()
     }
 
     /// The tour hands the reader over under a curtain of bubbles. The buddy says nothing under
@@ -6600,10 +6647,16 @@ extension TankFeatureTests {
         await store.receive(\.diverArrived)
         let hello = try await Self.readHelloAnnouncement(store, clock: clock)
 
+        // A tap on the hello skips ahead to the walk projection behind it, no tap line drawn.
         await clock.advance(by: Self.diverReadingWait(hello) - .milliseconds(100))
         await store.send(.diverTapped)
+        let projection = try #require(store.state.diverVisit).line
+        #expect(Self.isWalkProjection(projection))
+        #expect(history.wrappedValue.linesToday == 0)
+
+        await store.send(.diverTapped)
         let tapped = try #require(store.state.diverVisit).line
-        #expect(tapped != hello)
+        #expect(tapped != projection)
         #expect(history.wrappedValue.day == Self.buddyToday)
         #expect(history.wrappedValue.linesToday == 1)
         #expect(history.wrappedValue.storyPartsTold == 1)
@@ -6631,6 +6684,7 @@ extension TankFeatureTests {
         await store.finish()
 
         #expect(await Self.tracked(.diverLineTapped, in: recorder) == [
+            .track(.init(id: .diverLineTapped, properties: Self.diverPayload("hello"))),
             .track(.init(id: .diverLineTapped, properties: Self.diverPayload("hello"))),
             .track(.init(id: .diverLineTapped, properties: Self.diverPayload("tapped"))),
         ])
@@ -6669,11 +6723,16 @@ extension TankFeatureTests {
         // No tap line drawn: the hello was already picked.
         #expect(history.wrappedValue.linesToday == 0)
 
-        // The hello's own reading time, from the tap.
+        // The hello's own reading time, from the tap, then the walk projection in place.
         await clock.advance(by: Self.diverReadingWait(hello) - .milliseconds(50))
         await store.skipReceivedActions()
         #expect(store.state.diverVisit?.phase == .talking)
         await clock.advance(by: .milliseconds(50))
+        await store.receive(\.diverDepartureDue)
+        let projection = try #require(store.state.diverVisit?.line)
+        #expect(Self.isWalkProjection(projection))
+        #expect(store.state.diverVisit?.phase == .talking)
+        await clock.advance(by: Self.diverReadingWait(projection))
         await store.receive(\.diverDepartureDue)
         #expect(store.state.diverVisit?.phase == .leaving)
         await clock.advance(by: TankFeature.diverDeparture)

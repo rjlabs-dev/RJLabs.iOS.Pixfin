@@ -205,6 +205,33 @@ struct DiverAppearanceTests {
         #expect(String(line.text(locale: Locale(identifier: "ja")).characters) == "Pipといっしょに12日目！ステージ：Fry。")
     }
 
+    /// After the hello, what keeping up today's walk buys the companion: its next stage, or its
+    /// last one, today, tomorrow or by a weekday the line's language names. Only the name is in
+    /// the accent.
+    @Test("the walk projection names the stage and the day, the name in the accent")
+    func walkProjectionNamesTheStageAndTheDay() throws {
+        let english = Locale(identifier: "en")
+        // Noon, so the weekday is Thursday in every time zone a test machine is in.
+        let thursday = try #require(
+            DateComponents(calendar: Calendar(identifier: .gregorian), year: 2026, month: 11, day: 26, hour: 12).date
+        )
+        func words(_ line: DiverLine, _ locale: Locale = english) -> String {
+            String(line.text(locale: locale).characters)
+        }
+        #expect(words(.walkProjection(name: "Pip", growsUp: false, day: .today))
+            == "Keep it up and Pip reaches the next stage today.")
+        #expect(words(.walkProjection(name: "Pip", growsUp: false, day: .tomorrow))
+            == "Keep it up and Pip reaches the next stage tomorrow.")
+        #expect(words(.walkProjection(name: "Pip", growsUp: false, day: .by(thursday)))
+            == "Keep it up and Pip reaches the next stage by Thursday.")
+        #expect(words(.walkProjection(name: "Pip", growsUp: true, day: .by(thursday)))
+            == "Keep it up and Pip finishes growing by Thursday.")
+        #expect(words(.walkProjection(name: "Pip", growsUp: false, day: .by(thursday)), Locale(identifier: "fr"))
+            == "Continue comme ça et Pip atteindra le stade suivant d’ici jeudi.")
+        #expect(Self.accented(DiverLine.walkProjection(name: "Pip", growsUp: false, day: .tomorrow).text(locale: english))
+            == ["Pip"])
+    }
+
     /// The tour's and the tips' lines pick out their key words in the accent, what the line is
     /// about and where to find it, besides the companion's name.
     @Test("an instructional line's key words are in the accent")

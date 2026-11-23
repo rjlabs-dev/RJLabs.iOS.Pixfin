@@ -1,6 +1,16 @@
 import Foundation
 import SwiftUI
 
+/// When keeping up today's walk brings the companion's next stage (`DiverLine.walkProjection`).
+public enum WalkProjectionDay: Hashable, Sendable {
+    /// Finishing today's walk crosses the line.
+    case today
+    case tomorrow
+    /// Two to six days out, no later than `date`: "by Thursday", its weekday in the line's
+    /// language.
+    case by(Date)
+}
+
 /// Something the diver says, beside it (`DiverLineView`).
 ///
 /// The diver is Pixfin, the app's own name, and always speaks as itself, in the first person:
@@ -98,6 +108,11 @@ public enum DiverLine: Hashable, Sendable {
     /// with {name}! Stage: {stage}.", `name` being the companion's and `stage` the display name of
     /// the growth stage it is drawn at, already localized. The tank shows neither anywhere else.
     case dayAndStage(day: Int, name: String, stage: String)
+    /// Said after the hello's line, to the reader: what keeping up today's walk buys the
+    /// companion. "Keep it up and {name} reaches the next stage {day}.", or "… finishes growing
+    /// {day}." where the next stage is its last, `name` being the companion's. Only ever the
+    /// next stage, and only as far as the arithmetic honestly goes (a week at most).
+    case walkProjection(name: String, growsUp: Bool, day: WalkProjectionDay)
     /// A line from the tank visits' pool, as `DiverLinePicker` picks it.
     case pooled(DiverPooledLine)
 
@@ -163,9 +178,30 @@ public enum DiverLine: Hashable, Sendable {
                 "Day \(day) with \(Self.highlight(name))! Stage: \(Self.highlight(stage)).",
                 locale: locale
             )
+        case let .walkProjection(name, growsUp, day):
+            growsUp
+                ? Self.localized(
+                    "Keep it up and \(Self.highlight(name)) finishes growing \(Self.phrase(day, locale: locale)).",
+                    locale: locale
+                )
+                : Self.localized(
+                    "Keep it up and \(Self.highlight(name)) reaches the next stage \(Self.phrase(day, locale: locale)).",
+                    locale: locale
+                )
         case let .pooled(line):
             line.text(locale: locale)
         }
+    }
+
+    /// "today", "tomorrow" or "by Thursday", in `locale`. Each is a whole phrase in the catalog,
+    /// its preposition included, because languages disagree about which of the three takes one.
+    static func phrase(_ day: WalkProjectionDay, locale: Locale) -> String {
+        let value: String.LocalizationValue = switch day {
+        case .today: "Diver.Projection.Today"
+        case .tomorrow: "Diver.Projection.Tomorrow"
+        case let .by(date): "Diver.Projection.By \(date.formatted(.dateTime.weekday(.wide).locale(locale)))"
+        }
+        return String(localized: LocalizedStringResource(value, locale: locale, bundle: .atURL(Bundle.module.bundleURL)))
     }
 
     /// `value` from the Diver catalog in `locale`, the lookup `Text` makes. The words a line's

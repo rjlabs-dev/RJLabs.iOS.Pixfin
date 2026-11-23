@@ -14401,6 +14401,276 @@
         }
       }
     },
+    "Diver.Projection.By %@" : {
+      "comment" : "Time phrase slotted into the diving buddy's 'Keep it up and ... reaches the next stage ...' lines when the stage arrives two to six days from now. %@ is a weekday name the system formats in the language ('Thursday', 'jeudi'). Means 'no later than that day'.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bis %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "by %@"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "by %@"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "by %@"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "by %@"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "by %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "para el %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "d’ici %@"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "d’ici %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "entro %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@までに"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "até %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@前"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@前"
+          }
+        }
+      }
+    },
+    "Diver.Projection.Today" : {
+      "comment" : "Time phrase slotted into the diving buddy's 'Keep it up and ... reaches the next stage ...' lines when finishing today's walk reaches it. A complete phrase that reads naturally in that slot.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "heute"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "today"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "today"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "today"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "today"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "today"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hoy"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aujourd’hui"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aujourd’hui"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "oggi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日のうちに"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hoje"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天"
+          }
+        }
+      }
+    },
+    "Diver.Projection.Tomorrow" : {
+      "comment" : "Time phrase slotted into the diving buddy's 'Keep it up and ... reaches the next stage ...' lines when the stage arrives tomorrow at the daily goal.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "morgen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tomorrow"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tomorrow"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tomorrow"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tomorrow"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tomorrow"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mañana"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "demain"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "demain"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "domani"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "明日には"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "amanhã"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "明天"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "明天"
+          }
+        }
+      }
+    },
     "Hi! I’m **Pixfin**, your diving buddy." : {
       "comment" : "The diving buddy's first line, on the onboarding page 'Meet Pixfin': a cartoon diver in a helmet says it to the reader (never to their companion creature), the words appearing one at a time beside it. Pixfin is the diving buddy's own name (the app's name too): never translated, written in Latin letters in every language, and nothing may agree with it - no article, pronoun, adjective or participle that would give it a gender, so use a word for 'diving buddy' with a fixed grammatical gender that fits anybody (German 'Tauchbegleitung', Spanish 'pareja de buceo', French 'binôme de plongée', Portuguese 'dupla de mergulho'), or say it another way (Italian 'e mi immergo con te'). Friendly and short: it is a greeting, not an explanation.",
       "extractionState" : "manual",
@@ -14847,6 +15117,186 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "繼續按住！%@ 正在熱身。"
+          }
+        }
+      }
+    },
+    "Keep it up and %@ finishes growing %@." : {
+      "comment" : "The diving buddy, a cartoon diver peeking over the steps panel, says it after its hello, the words appearing one at a time beside it. It speaks to the reader (as 'you'): warm and encouraging, never pushy. %1$@ is the name the reader gave their companion creature (a proper noun), drawn in the accent colour; no adjective, participle or article that agrees with it, and nothing that gives the reader or Pixfin a gender. %2$@ is one of the Diver.Projection.* phrases (today, tomorrow, by a weekday), a complete time phrase with its preposition. Like the next-stage line, when the next stage is the companion's last: reaching it grows the companion up and completes the tank.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weiter so, dann ist %1$@ %2$@ ausgewachsen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep it up and %1$@ finishes growing %2$@."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep it up and %1$@ finishes growing %2$@."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep it up and %1$@ finishes growing %2$@."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep it up and %1$@ finishes growing %2$@."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep it up and %1$@ finishes growing %2$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sigue así y %1$@ terminará de crecer %2$@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue comme ça et %1$@ aura fini de grandir %2$@."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue comme ça et %1$@ aura fini de grandir %2$@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continua così e %1$@ finirà di crescere %2$@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この調子なら、%1$@は%2$@大人になるよ。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue assim e %1$@ termina de crescer %2$@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保持下去，%1$@ %2$@就能完全长大。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保持下去，%1$@ %2$@就能完全長大。"
+          }
+        }
+      }
+    },
+    "Keep it up and %@ reaches the next stage %@." : {
+      "comment" : "The diving buddy, a cartoon diver peeking over the steps panel, says it after its hello, the words appearing one at a time beside it. It speaks to the reader (as 'you'): warm and encouraging, never pushy. %1$@ is the name the reader gave their companion creature (a proper noun), drawn in the accent colour; no adjective, participle or article that agrees with it, and nothing that gives the reader or Pixfin a gender. %2$@ is one of the Diver.Projection.* phrases (today, tomorrow, by a weekday), a complete time phrase with its preposition. What walking the daily goal every day from here buys the companion: its next growth stage. Use the word the 'Day N with ...! Stage: ...' line uses for a growth stage.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weiter so, dann erreicht %1$@ %2$@ die nächste Phase."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep it up and %1$@ reaches the next stage %2$@."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep it up and %1$@ reaches the next stage %2$@."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep it up and %1$@ reaches the next stage %2$@."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep it up and %1$@ reaches the next stage %2$@."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep it up and %1$@ reaches the next stage %2$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sigue así y %1$@ llegará a la siguiente etapa %2$@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue comme ça et %1$@ atteindra le stade suivant %2$@."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue comme ça et %1$@ atteindra le stade suivant %2$@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continua così e %1$@ raggiungerà la fase successiva %2$@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この調子なら、%1$@は%2$@次のステージに進むよ。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue assim e %1$@ chega à próxima fase %2$@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保持下去，%1$@ %2$@就能进入下一阶段。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保持下去，%1$@ %2$@就能進入下一階段。"
           }
         }
       }

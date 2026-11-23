@@ -130,7 +130,7 @@ when there is no tank), **Progress**, **Gallery**, **Settings**.
 - **§3.7.3 Today's walk:** under the steps bar. Goal = 7-day average (recorded days) +
   500, floor 1,000 (`DailyWalkGoal`); starter goal from the onboarding activity answer
   until 3 recorded days. Time left at ~100 steps/min. No projection line on the tank
-  (dropped for the buddy's room); the buddy's stage-up tease still reads it. Met → once-a-day loop-the-loop + `.success`, only when visible
+  (dropped for the buddy's room); Pixfin says it after its hello, and its stage-up tease reads it. Met → once-a-day loop-the-loop + `.success`, only when visible
   (`dailyWalkCheeredDay`). Steps and goal never leave the device in analytics.
 - **§3.7.4 Diving buddy:** named Pixfin like the app, first person, never translated, nothing
   gendered agreeing with it. Always on and always on screen, resting between visits (a tap on it
@@ -138,7 +138,7 @@ when there is no tank), **Progress**, **Gallery**, **Settings**.
   not needed: its hello then points at the connect note), peeking over the steps panel, a bit bigger than on
   the onboarding diver page and close to the right edge, while it talks the creature rises to the top of the water (on a wide landscape tank it stays, its line and buttons beside it, `TankDiverSideLine`) and its line centres between the
   creature and the panel, 16 pt clear of each (stats card when completed, creature unmoved): hello on every launch and
-  return from the background (opens on "Day N with {name}! Stage: {stage}." only when the day, stage or tank changed since it last said it, then its hello line in place; a tap
+  return from the background (opens on "Day N with {name}! Stage: {stage}." only when the day, stage or tank changed since it last said it, then its hello line in place, then "Keep it up and {name} reaches the next stage {today / tomorrow / by Thursday}." while that projection is honest (≤6 days) and no tour step or offer follows; a tap
   skips ahead), a reveal line whenever the tank comes back into view with the app open (tab switch, sheet closed;
   `revealed`), goal met (high five on the loop),
   stage-up (one visit per run), completed (stays), a once-ever tap tip ending the first hello

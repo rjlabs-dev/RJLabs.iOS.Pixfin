@@ -129,6 +129,11 @@ extension TankFeature {
         /// The line said in place once `line` has been read, before the visit goes: the hello
         /// opens on the day and the stage, then says its hello.
         var nextLine: DiverLine? = nil
+        /// Whether the hello's line may still be followed in place by what keeping up today's
+        /// walk buys the companion, once it has been read. Only a hello after the tap tip has
+        /// been said, which follows the first hello instead; whether the line is said is decided
+        /// when it would be.
+        var mayProjectWalk: Bool = false
         var phase: Phase
         /// Where the creature-tap demo is while the visit is demonstrating.
         var tapDemoStep: TapDemoStep = .tap
@@ -588,6 +593,7 @@ extension TankFeature {
             visit.moment = moment
             visit.line = line
             visit.nextLine = nextLine
+            visit.mayProjectWalk = moment == .hello && state.diverTapTipSaid
             visit.isDepartureScheduled = false
             state.diverVisit = visit
             let shown: Effect<Action> = .send(.diverVisitShown(visitID: visit.id))
@@ -611,6 +617,7 @@ extension TankFeature {
             moment: moment,
             line: line,
             nextLine: nextLine,
+            mayProjectWalk: moment == .hello && state.diverTapTipSaid,
             phase: .arriving,
             isDepartureScheduled: false
         )
@@ -763,6 +770,12 @@ extension TankFeature {
                 state.diverVisit?.line = .tapTip
                 return scheduleDiverDeparture(state: &state)
             }
+            // The hello's line read, what keeping up today's walk buys the companion follows it in
+            // place.
+            if let projection = takeDiverWalkProjectionLine(state: &state) {
+                state.diverVisit?.line = projection
+                return scheduleDiverDeparture(state: &state)
+            }
             // A line read on the tour's next talk after the tip - a hello's, a goal's - and the
             // tour's next step follows it in place; the demo follows the sound offer's answer.
             // A tip is the whole of its talk: the other one waits for the next.
@@ -845,7 +858,8 @@ extension TankFeature {
             // The tour's next talk after the tap tip, in place: its next step.
             if let step = state.diverTourStepDue { return beginDiverVisit(step, state: &state) }
             markDiverTapTipMoot(state: &state)
-            let line = pickDiverLine(.tapped, state: &state)
+            // A tap on the hello's line skips ahead to the walk projection behind it.
+            let line = takeDiverWalkProjectionLine(state: &state) ?? pickDiverLine(.tapped, state: &state)
             state.diverVisit?.line = line
             // The wait before it leaves starts over for the new line, where one was running.
             guard visit.isDepartureScheduled else { return .none }
@@ -989,6 +1003,34 @@ extension TankFeature {
         guard !state.diverTapTipSaid else { return }
         state.$diverTapTipSaid.withLock { $0 = true }
         state.diverSoundOfferWaitsForNextTalk = true
+    }
+
+    /// What keeping up today's walk buys the companion - "Keep it up and Pip reaches the next
+    /// stage by Thursday." - following a hello's line in place, or `nil` where none is due;
+    /// asked once per hello, which it then never asks again. Said on a running tank whose steps
+    /// reach it, from today's walk, only where the projection is honest (the next stage at most
+    /// six days out at this goal, `DailyWalkProjection`), and with nothing else to follow the
+    /// hello (a tour step, the widget offer), so a hello is never more than its opening, its
+    /// line and one more.
+    private func takeDiverWalkProjectionLine(state: inout State) -> DiverLine? {
+        guard let visit = state.diverVisit, visit.mayProjectWalk else { return nil }
+        state.diverVisit?.mayProjectWalk = false
+        let now = self.now
+        guard
+            state.phase == .active,
+            !state.showsStepsConnectPrompt,
+            state.dailyWalk?.day == DayKey(now),
+            state.diverTourStepDue == nil,
+            !state.isDiverWidgetSuggestionDue,
+            let tank = state.currentTank,
+            let projection = state.dailyWalkProjection
+        else { return nil }
+        let day: WalkProjectionDay = switch projection.daysFromToday {
+        case ...0: .today
+        case 1: .tomorrow
+        default: .by(Calendar.current.date(byAdding: .day, value: projection.daysFromToday, to: now) ?? now)
+        }
+        return .walkProjection(name: tank.companionName, growsUp: projection.milestone == .growsUp, day: day)
     }
 
     /// The buddy's next line for `moment`, picked against its history, which is written back
