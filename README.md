@@ -1,6 +1,6 @@
 # Pixfin
 
-> Multi-metric 2D-cartoon aquarium iOS app: walking grows a named creature in a tank.
+> 2D-cartoon aquarium iOS app: walking grows a named creature in a tank.
 > TCA, Swift 6 strict concurrency, iOS / watchOS 26, SPM, Xcode 26.
 
 This file is the **condensed** spec, loaded into every conversation. The full spec,
@@ -39,9 +39,8 @@ Instagram, creator seeding, ASO); no paid ads.
 - **Available** worldwide except China mainland; **marketed** US + GB.
 - **Localized** to en-US (+ en-GB, en-AU, en-CA, en-NZ spelling), de, es, fr (+ fr-CA),
   it, pt (Brazilian), ja, zh-Hans, zh-Hant. Others fall back to English.
-- **Metrics:** steps only since water logging was removed (2026-09). Sleep (v1.1) and
-  mindful minutes (v1.2) are planned re-engagement releases, each asking its own
-  permission in-app, never in onboarding.
+- **Metrics:** steps only. Water logging was removed (2026-09); the planned sleep and
+  mindful-minutes releases were dropped (2026-11-23).
 - **Competitor labels** (named apps are never written down): the steps-garden
   precedent, the water-aquarium incumbent, the benchmark rival (steps + water tracker,
   paywalls widget/watch), the cozy-companion leader, the steps-creature gacha app, the

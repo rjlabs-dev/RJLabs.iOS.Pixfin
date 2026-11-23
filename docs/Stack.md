@@ -40,7 +40,7 @@ The entire app is organized as a tree of TCA reducers. No MVVM, no controllers �
 AppFeature (root)
 ├── TankFeature                  // main aquarium scene
 │   ├── CreatureSimulationFeature  // SpriteKit bridge state for the central creature (fish, octopus, jellyfish, seahorse, etc.)
-│   ├── ProgressionFeature         // steps → growth rules (v1.1: + sleep; v1.2: + mindful, if specced so)
+│   ├── ProgressionFeature         // steps → growth rules
 │   └── CreatureDetailFeature      // tap-the-creature sheet: name, species, "did you know?"
 ├── WalkRemindersFeature         // walk reminder schedule
 ├── HealthSyncFeature            // HealthKit read/write coordinator
@@ -92,7 +92,7 @@ App Group identifier: `group.app.rjlabs.pixfin` — shared by the iOS app and it
 Every side effect is a `@DependencyClient` so it can be swapped in tests.
 
 ```
-HealthKitClient        // reads steps - nothing else, and nothing is written. v1.1: + reads sleep. v1.2: + reads mindful minutes.
+HealthKitClient        // reads steps - nothing else, and nothing is written.
 NotificationsClient    // schedules milestone alerts
 StoreKitClient         // subscription transactions, entitlement checks
 CloudSyncService        // CloudKit sync coordinator
@@ -111,7 +111,7 @@ WeatherService         // WeatherKit current/hourly/daily weather and Apple attr
 
 `WatchSyncService` (§2.5) and the by-id snapshot stores `WatchSnapshotStore` / `WidgetSnapshotStore` (§7) round out the App-Group/WCSession surface; the latter two are plain static stores, not `@Dependency` clients. Not every `@Dependency` is a side-effect client: `AppInfo` is a pure value provider — app version + OS + a friendly-mapped device model + locale — feeding the in-app feedback diagnostics footer (Features §3.20).
 
-The `HealthKitClient` protocol surface stays stable across the phasing — v1.0 ships it with `requestAuthorization(for: [Steps, WaterIntake])`, and v1.1 / v1.2 extend the requested types in-place. Sleep + mindful permission requests fire from an in-app prompt when that metric's feature first surfaces (per Features §3.10), not from onboarding (which stays at the v1.0 two-permission shape) and not from `HealthSyncFeature`'s launch coordinator — its `.start` only probes already-decided access and never presents a sheet (Features §3.3).
+The `HealthKitClient` permission request lives in onboarding (Features §3.10), not in `HealthSyncFeature`'s launch coordinator: its `.start` only probes already-decided access and never presents a sheet (Features §3.3).
 
 All live under `AppDependencies/` with `Live`, `Preview`, and `Test` implementations colocated per file — except the audio services (`AmbientAudioService`, `SoundEffectService`), which live in the leaf `AudioServices` target alongside their bundled loops so the watch / widget / complication (which link `AppDependencies` but never play audio) don't carry them.
 
