@@ -51,29 +51,28 @@ struct DiverLinePoolTests {
     func poolSizes() {
         func count(_ pool: DiverLineEntry.Pool) -> Int { DiverLineEntry.all.filter { $0.pool == pool }.count }
         #expect(DiverLineEntry.story.count == 14)
-        #expect(count(.greeting) == 10)
+        #expect(count(.greeting) == 30)
         #expect(count(.goalMet) == 20)
         #expect(count(.stageUp) == 18)
         #expect(count(.completed) == 6)
         #expect(count(.joke) == 60)
-        #expect(count(.tease) == 6)
-        #expect(count(.outOfLines) == 3)
-        #expect(count(.species) == 4)
+        #expect(count(.tease) == 12)
+        #expect(count(.species) == 12)
         for habitat in SpeciesTheme.allCases {
-            #expect(count(.habitat(habitat)) == 2, "\(habitat)")
+            #expect(count(.habitat(habitat)) == 5, "\(habitat)")
         }
         for progress in DiverLineContext.BarProgress.allCases {
-            #expect(count(.progress(progress)) == 3, "\(progress)")
+            #expect(count(.progress(progress)) == 5, "\(progress)")
         }
         #expect(DiverLineEntry.factSpecies.count == 32)
         for species in DiverLineEntry.factSpecies {
             #expect(count(.fact(species)) == 3, "\(species)")
         }
         for weather in DiverLineContext.Weather.allCases {
-            #expect(count(.weather(weather)) > 0, "\(weather)")
+            #expect(count(.weather(weather)) == 4, "\(weather)")
         }
         for timeOfDay in DiverLineContext.TimeOfDay.allCases {
-            #expect(count(.timeOfDay(timeOfDay)) > 0, "\(timeOfDay)")
+            #expect(count(.timeOfDay(timeOfDay)) == 5, "\(timeOfDay)")
         }
     }
 

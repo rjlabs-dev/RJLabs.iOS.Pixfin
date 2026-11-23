@@ -4867,7 +4867,6 @@ extension TankFeatureTests {
             .hello,
             context: DiverLineContext(name: "Goldie"),
             history: history,
-            today: buddyToday,
             seed: 0
         )
     }
@@ -7244,7 +7243,7 @@ extension TankFeatureTests {
         await store.finish()
     }
 
-    /// A tap is a new line from the taps' pools, counted in the persisted history, and the wait
+    /// A tap is a new line from the taps' pools, kept in the persisted history, and the wait
     /// to leave starts over for it: past where the first line's wait would have ended, the buddy
     /// is still there.
     @Test("a tap brings another line, persisted in the history, and starts the wait to leave over")
@@ -7274,13 +7273,12 @@ extension TankFeatureTests {
         await store.send(.diverTapped)
         let projection = try #require(store.state.diverVisit).line
         #expect(Self.isWalkProjection(projection))
-        #expect(history.wrappedValue.linesToday == 0)
+        #expect(history.wrappedValue.shown.isEmpty)
 
         await store.send(.diverTapped)
         let tapped = try #require(store.state.diverVisit).line
         #expect(tapped != projection)
-        #expect(history.wrappedValue.day == Self.buddyToday)
-        #expect(history.wrappedValue.linesToday == 1)
+        #expect(history.wrappedValue.shown.count == 1)
         #expect(history.wrappedValue.storyPartsTold == 1)
 
         await clock.advance(by: .milliseconds(200))
@@ -7343,7 +7341,7 @@ extension TankFeatureTests {
         #expect(store.state.diverVisit?.line == hello)
         #expect(store.state.diverVisit?.nextLine == nil)
         // No tap line drawn: the hello was already picked.
-        #expect(history.wrappedValue.linesToday == 0)
+        #expect(history.wrappedValue.shown.isEmpty)
 
         // The hello's own reading time, from the tap, then the walk projection in place.
         await clock.advance(by: Self.diverReadingWait(hello) - .milliseconds(50))

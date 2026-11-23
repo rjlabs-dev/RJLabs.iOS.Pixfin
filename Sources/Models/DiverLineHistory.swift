@@ -1,9 +1,8 @@
 import Foundation
 
 /// What the diving buddy has already said, so its next line can be a new one: how far its
-/// hello story has got, which lines it has used, and how many lines taps and calls have drawn
-/// today. The picker (`DiverLinePicker` in `Diver`) reads it and hands back the next value; it
-/// is persisted between launches.
+/// hello story has got and which lines it has used. The picker (`DiverLinePicker` in `Diver`)
+/// reads it and hands back the next value; it is persisted between launches.
 ///
 /// Lines are named by their stable keys (`Diver.Line.Joke.07`), which are frozen once shipped,
 /// so a stored history keeps meaning the same lines across updates. Every field decodes to its
@@ -22,13 +21,6 @@ public struct DiverLineHistory: Codable, Equatable, Sendable {
     /// The key of the last line drawn from each pool, by pool, so a pool that starts a new
     /// round never opens it with the line it just closed on.
     public var lastShown: [String: String]
-    /// The day `linesToday` and `shownToday` count, or `nil` before any tap or call.
-    public var day: DayKey?
-    /// How many lines taps and calls have drawn on `day`, the out-of-lines one included.
-    public var linesToday: Int
-    /// The keys taps and calls drew on `day` in order, which they repeat once the day's new
-    /// lines run out.
-    public var shownToday: [String]
     /// The day and stage the hello last opened on, so it opens on them again only once one has
     /// changed (or the tank has); `nil` before the first announcement.
     public var announcedProgress: AnnouncedProgress?
@@ -51,18 +43,12 @@ public struct DiverLineHistory: Codable, Equatable, Sendable {
         hellosAfterStory: Int = 0,
         shown: Set<String> = [],
         lastShown: [String: String] = [:],
-        day: DayKey? = nil,
-        linesToday: Int = 0,
-        shownToday: [String] = [],
         announcedProgress: AnnouncedProgress? = nil
     ) {
         self.storyPartsTold = storyPartsTold
         self.hellosAfterStory = hellosAfterStory
         self.shown = shown
         self.lastShown = lastShown
-        self.day = day
-        self.linesToday = linesToday
-        self.shownToday = shownToday
         self.announcedProgress = announcedProgress
     }
 
@@ -70,7 +56,7 @@ public struct DiverLineHistory: Codable, Equatable, Sendable {
     public static let fresh = DiverLineHistory()
 
     private enum CodingKeys: String, CodingKey {
-        case storyPartsTold, hellosAfterStory, shown, lastShown, day, linesToday, shownToday
+        case storyPartsTold, hellosAfterStory, shown, lastShown
         case announcedProgress
     }
 
@@ -80,9 +66,6 @@ public struct DiverLineHistory: Codable, Equatable, Sendable {
         self.hellosAfterStory = try container.decodeIfPresent(Int.self, forKey: .hellosAfterStory) ?? 0
         self.shown = try container.decodeIfPresent(Set<String>.self, forKey: .shown) ?? []
         self.lastShown = try container.decodeIfPresent([String: String].self, forKey: .lastShown) ?? [:]
-        self.day = try container.decodeIfPresent(DayKey.self, forKey: .day)
-        self.linesToday = try container.decodeIfPresent(Int.self, forKey: .linesToday) ?? 0
-        self.shownToday = try container.decodeIfPresent([String].self, forKey: .shownToday) ?? []
         self.announcedProgress = try container.decodeIfPresent(AnnouncedProgress.self, forKey: .announcedProgress)
     }
 }

@@ -30,24 +30,22 @@ public struct DiverPick: Equatable, Sendable {
 /// - The hello tells the story one part per hello, in order, then draws from the greetings;
 ///   every third hello after the story is a reaction where the context has one: the weather,
 ///   the time of day, the companion's home or how far the bar has come.
-/// - The goal, stage and completion moments draw from their own pools and are never capped.
+/// - The goal, stage and completion moments draw from their own pools.
 /// - Taps and calls draw a mix of jokes, the reactions, lines about the companion's species,
-///   real facts about it, and a tease while the next stage is close. After `dailyCap` of them in a day comes an out-of-lines line, and
-///   further taps and calls repeat the day's earlier lines.
-/// - A pool's lines come back only once all of them have been used, and a new round never
-///   opens with the line the last one closed on.
+///   real facts about it, and a tease while the next stage is close, as many as the reader
+///   asks for.
+/// - A draw from several pools takes only from pools with lines still unused, so no line comes
+///   back until every line those pools have for the moment has been said once: a pool of two
+///   weather lines waits for the sixty jokes instead of taking turns with itself. A new round
+///   never opens a pool with the line it last closed on.
 public enum DiverLinePicker {
 
-    /// How many new lines taps and calls draw in a day.
-    public static let dailyCap = 8
-
-    /// The line for `moment` in `context`, given `history`, on `today`. `seed` is the only
-    /// source of chance, for choosing among the lines still unused.
+    /// The line for `moment` in `context`, given `history`. `seed` is the only source of
+    /// chance, for choosing among the lines still unused.
     public static func pick(
         _ moment: DiverMoment,
         context: DiverLineContext,
         history: DiverLineHistory,
-        today: DayKey,
         seed: UInt64
     ) -> DiverPick {
         var history = history
@@ -63,7 +61,7 @@ public enum DiverLinePicker {
         case .completed:
             line = draw(from: [.completed], context: context, history: &history, random: &random)
         case .tapped, .called:
-            line = tapped(context: context, history: &history, today: today, random: &random)
+            line = draw(from: tapPools(in: context), context: context, history: &history, random: &random)
         }
         return DiverPick(line: .pooled(line), history: history)
     }
@@ -86,39 +84,10 @@ public enum DiverLinePicker {
         if after % 3 == 2 {
             let reactions = reactionPools(in: context)
             if !reactions.isEmpty {
-                return draw(from: [reactions[Int(random.next() % UInt64(reactions.count))]],
-                            context: context, history: &history, random: &random)
+                return draw(from: reactions, context: context, history: &history, random: &random)
             }
         }
         return draw(from: [.greeting], context: context, history: &history, random: &random)
-    }
-
-    private static func tapped(
-        context: DiverLineContext,
-        history: inout DiverLineHistory,
-        today: DayKey,
-        random: inout SeededRandom
-    ) -> DiverPooledLine {
-        if history.day != today {
-            history.day = today
-            history.linesToday = 0
-            history.shownToday = []
-        }
-        let drawn = history.linesToday
-        history.linesToday = drawn + 1
-        if drawn < dailyCap {
-            let line = draw(from: tapPools(in: context), context: context, history: &history, random: &random)
-            history.shownToday.append(line.key)
-            return line
-        }
-        if drawn > dailyCap {
-            // The day's earlier lines in turn, as far as the moment still fits them.
-            let repeats = history.shownToday.compactMap { DiverLineEntry.entry($0)?.line(in: context) }
-            if !repeats.isEmpty {
-                return repeats[(drawn - dailyCap - 1) % repeats.count]
-            }
-        }
-        return draw(from: [.outOfLines], context: context, history: &history, random: &random)
     }
 
     // MARK: Pools
@@ -149,29 +118,43 @@ public enum DiverLinePicker {
         return pools
     }
 
-    /// A line from one of `pools`, chosen by `random`, not yet used in its pool's round.
+    /// A line from one of `pools` (repeated to weigh them), chosen by `random`, from a pool that
+    /// still has lines unused in the current round. Once none has, every one of them starts a
+    /// new round together.
     private static func draw(
         from pools: [DiverLineEntry.Pool],
         context: DiverLineContext,
         history: inout DiverLineHistory,
         random: inout SeededRandom
     ) -> DiverPooledLine {
-        let pool = pools[Int(random.next() % UInt64(pools.count))]
-        let eligible = DiverLineEntry.all.compactMap { entry in
-            entry.pool == pool ? entry.line(in: context) : nil
+        var eligible: [DiverLineEntry.Pool: [DiverPooledLine]] = [:]
+        for pool in Set(pools) {
+            eligible[pool] = DiverLineEntry.all.compactMap { entry in
+                entry.pool == pool ? entry.line(in: context) : nil
+            }
         }
+        let speakable = pools.filter { !(eligible[$0] ?? []).isEmpty }
         // Every pool has lines that name nothing but the companion, so one is always eligible.
-        guard !eligible.isEmpty else {
+        guard !speakable.isEmpty else {
             return DiverPooledLine(key: DiverLineEntry.all[0].key, hero: .text(context.name))
         }
-        var unused = eligible.filter { !history.shown.contains($0.key) }
-        if unused.isEmpty {
-            // A new round: the pool's lines come back, all but the one it closed on.
-            history.shown.subtract(eligible.map(\.key))
-            unused = eligible.filter { $0.key != history.lastShown[pool.id] }
-            if unused.isEmpty { unused = eligible }
+        func unused(_ pool: DiverLineEntry.Pool) -> [DiverPooledLine] {
+            (eligible[pool] ?? []).filter { !history.shown.contains($0.key) }
         }
-        let line = unused[Int(random.next() % UInt64(unused.count))]
+        var open = speakable.filter { !unused($0).isEmpty }
+        if open.isEmpty {
+            // A new round: every line these pools have comes back.
+            for pool in Set(speakable) {
+                history.shown.subtract((eligible[pool] ?? []).map(\.key))
+            }
+            open = speakable
+        }
+        let pool = open[Int(random.next() % UInt64(open.count))]
+        var lines = unused(pool)
+        // Never open a round with the line the pool last closed on.
+        let fresh = lines.filter { $0.key != history.lastShown[pool.id] }
+        if !fresh.isEmpty { lines = fresh }
+        let line = lines[Int(random.next() % UInt64(lines.count))]
         history.shown.insert(line.key)
         history.lastShown[pool.id] = line.key
         return line

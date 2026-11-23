@@ -1282,7 +1282,6 @@ extension TankFeature {
             moment,
             context: diverLineContext(state: state, now: now),
             history: state.diverLineHistory,
-            today: DayKey(now),
             seed: seed
         )
         state.$diverLineHistory.withLock { $0 = pick.history }

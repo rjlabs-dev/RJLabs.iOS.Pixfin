@@ -6,15 +6,10 @@ import Testing
 @testable import Diver
 
 /// Holds the diver's line picker to its rules: the story in order, no repeats within a pool's
-/// round, the daily cap on taps and calls, and lines only for what the context has.
+/// round across every pool a moment draws from, and lines only for what the context has.
 struct DiverLinePickerTests {
 
     private static let pip = DiverLineContext(name: "Pip")
-
-    /// A run of distinct days, `0` the first.
-    private static func day(_ index: Int) -> DayKey {
-        DayKey(year: 2026 + index / 336, month: 1 + (index / 28) % 12, day: 1 + index % 28)
-    }
 
     /// Picks in turn, carrying the history from one to the next.
     private struct Run {
@@ -23,10 +18,9 @@ struct DiverLinePickerTests {
 
         mutating func pick(
             _ moment: DiverMoment,
-            _ context: DiverLineContext = DiverLinePickerTests.pip,
-            on today: DayKey = DiverLinePickerTests.day(0)
+            _ context: DiverLineContext = DiverLinePickerTests.pip
         ) -> String {
-            let pick = DiverLinePicker.pick(moment, context: context, history: history, today: today, seed: seeds.next())
+            let pick = DiverLinePicker.pick(moment, context: context, history: history, seed: seeds.next())
             history = pick.history
             return Self.key(pick.line)
         }
@@ -46,7 +40,7 @@ struct DiverLinePickerTests {
     @Test("the story plays in order, one part per hello, across days apart")
     func storyInOrder() {
         var run = Run()
-        let told = (0..<14).map { run.pick(.hello, on: Self.day($0 * 3)) }
+        let told = (0..<14).map { run.pick(.hello) }
         #expect(told == DiverLineEntry.story.map(\.key))
         #expect(run.history.storyPartsTold == 14)
     }
@@ -58,7 +52,7 @@ struct DiverLinePickerTests {
         _ = run.pick(.tapped)
         _ = run.pick(.goalMet)
         _ = run.pick(.stageUp, DiverLineContext(name: "Pip", stageName: "Fry"))
-        #expect(run.pick(.hello, on: Self.day(5)) == "Diver.Line.Story.02")
+        #expect(run.pick(.hello) == "Diver.Line.Story.02")
     }
 
     @Test("after the story, hellos come from the greetings")
@@ -66,7 +60,7 @@ struct DiverLinePickerTests {
         var run = Run(history: DiverLineHistory(storyPartsTold: 14))
         let greetings = Self.keys(in: .greeting)
         for index in 0..<30 {
-            #expect(greetings.contains(run.pick(.hello, on: Self.day(index))))
+            #expect(greetings.contains(run.pick(.hello)))
         }
     }
 
@@ -76,7 +70,7 @@ struct DiverLinePickerTests {
         let context = DiverLineContext(name: "Pip", weather: .rain, timeOfDay: .evening)
         let reactions = Self.keys(in: .weather(.rain)).union(Self.keys(in: .timeOfDay(.evening)))
         for index in 0..<12 {
-            let key = run.pick(.hello, context, on: Self.day(index))
+            let key = run.pick(.hello, context)
             if index % 3 == 2 {
                 #expect(reactions.contains(key), "hello \(index): \(key)")
             } else {
@@ -113,11 +107,10 @@ struct DiverLinePickerTests {
         let jokes = Self.keys(in: .joke)
         for seed in [UInt64(3), 11] {
             var run = Run(seeds: LCRNG(seed: seed))
-            // Eight a day stays under the cap, and without weather, time or a tease every tap
-            // is a joke.
-            let told = (0..<jokes.count).map { run.pick(.tapped, on: Self.day($0 / DiverLinePicker.dailyCap)) }
+            // Without weather, time or a tease every tap is a joke.
+            let told = (0..<jokes.count).map { run.pick(.tapped) }
             #expect(Set(told) == jokes, "seed \(seed)")
-            let next = run.pick(.tapped, on: Self.day(jokes.count / DiverLinePicker.dailyCap + 1))
+            let next = run.pick(.tapped)
             #expect(next != told.last, "seed \(seed)")
             #expect(jokes.contains(next))
         }
@@ -132,42 +125,39 @@ struct DiverLinePickerTests {
         }
     }
 
-    // MARK: The daily cap
+    // MARK: Taps
 
-    @Test("after eight taps and calls, an out-of-lines line, then the day's lines again in order")
-    func dailyCap() {
-        var run = Run()
-        let fresh = (0..<DiverLinePicker.dailyCap).map { index in
-            run.pick(index.isMultiple(of: 2) ? .tapped : .called)
-        }
-        #expect(Set(fresh).count == fresh.count)
-        #expect(Self.keys(in: .outOfLines).contains(run.pick(.tapped)))
-        let repeats = (0..<10).map { _ in run.pick(.called) }
-        #expect(repeats == (0..<10).map { fresh[$0 % fresh.count] })
+    @Test("taps never run out and never loop: every line the context has is said once before any comes back", arguments: [UInt64(2), 17, 401])
+    func tapsSayEveryLineBeforeRepeating(seed: UInt64) {
+        var run = Run(seeds: LCRNG(seed: seed))
+        let context = DiverLineContext(
+            name: "Pip", weather: .rain, timeOfDay: .evening, stageUpIsClose: true, habitat: .freshwater,
+            speciesName: "Goldfish", speciesID: "goldfish", barProgress: .pastHalfway
+        )
+        let all = Self.keys(in: .joke)
+            .union(Self.keys(in: .weather(.rain)))
+            .union(Self.keys(in: .timeOfDay(.evening)))
+            .union(Self.keys(in: .habitat(.freshwater)))
+            .union(Self.keys(in: .species))
+            .union(Self.keys(in: .fact("goldfish")))
+            .union(Self.keys(in: .progress(.pastHalfway)))
+            .union(Self.keys(in: .tease))
+        let round = (0..<all.count).map { index in run.pick(index.isMultiple(of: 2) ? .tapped : .called, context) }
+        #expect(Set(round) == all, "seed \(seed)")
+        let next = (0..<all.count).map { _ in run.pick(.tapped, context) }
+        #expect(Set(next) == all, "seed \(seed)")
+        #expect(next.first != round.last, "seed \(seed)")
     }
 
-    @Test("a new day brings new lines")
-    func capResetsOnANewDay() {
+    @Test("milestones and hellos draw from their own pools between taps")
+    func milestonesBetweenTaps() {
         var run = Run()
-        let first = (0...DiverLinePicker.dailyCap + 2).map { _ in run.pick(.tapped) }
-        let next = run.pick(.tapped, on: Self.day(1))
-        #expect(Self.keys(in: .joke).contains(next))
-        #expect(!first.contains(next))
-        #expect(run.history.day == Self.day(1))
-        #expect(run.history.linesToday == 1)
-    }
-
-    @Test("milestones are never capped and never count toward the cap")
-    func milestonesIgnoreTheCap() {
-        var run = Run()
-        for _ in 0...DiverLinePicker.dailyCap { _ = run.pick(.tapped) }
-        let linesToday = run.history.linesToday
+        for _ in 0..<20 { _ = run.pick(.tapped) }
         let context = DiverLineContext(name: "Pip", stageName: "Fry", daysTogether: 9)
         #expect(Self.keys(in: .goalMet).contains(run.pick(.goalMet, context)))
         #expect(Self.keys(in: .stageUp).contains(run.pick(.stageUp, context)))
         #expect(Self.keys(in: .completed).contains(run.pick(.completed, context)))
         #expect(Self.keys(in: .greeting).union(Self.keys(in: .story)).contains(run.pick(.hello, context)))
-        #expect(run.history.linesToday == linesToday)
     }
 
     // MARK: What the context has
@@ -177,7 +167,7 @@ struct DiverLinePickerTests {
         var run = Run()
         let jokes = Self.keys(in: .joke)
         for index in 0..<60 {
-            #expect(jokes.contains(run.pick(.tapped, on: Self.day(index / DiverLinePicker.dailyCap))))
+            #expect(jokes.contains(run.pick(.tapped)))
         }
     }
 
@@ -190,7 +180,7 @@ struct DiverLinePickerTests {
             .union(Self.keys(in: .timeOfDay(.earlyMorning)))
         var reacted = false
         for index in 0..<80 {
-            let key = run.pick(.tapped, context, on: Self.day(index / DiverLinePicker.dailyCap))
+            let key = run.pick(.tapped, context)
             #expect(allowed.contains(key), "\(key)")
             reacted = reacted || !Self.keys(in: .joke).contains(key)
         }
@@ -202,11 +192,11 @@ struct DiverLinePickerTests {
         let teases = Self.keys(in: .tease)
         var far = Run()
         for index in 0..<60 {
-            #expect(!teases.contains(far.pick(.tapped, on: Self.day(index / DiverLinePicker.dailyCap))))
+            #expect(!teases.contains(far.pick(.tapped)))
         }
         var close = Run()
         let context = DiverLineContext(name: "Pip", stageUpIsClose: true)
-        let drawn = (0..<60).map { close.pick(.tapped, context, on: Self.day($0 / DiverLinePicker.dailyCap)) }
+        let drawn = (0..<60).map { close.pick(.tapped, context) }
         #expect(drawn.contains(where: teases.contains))
     }
 
@@ -218,7 +208,7 @@ struct DiverLinePickerTests {
         let species = Self.keys(in: .species)
         let progress = Self.keys(in: .progress(.pastHalfway))
         let allowed = Self.keys(in: .joke).union(home).union(species).union(progress)
-        let drawn = (0..<120).map { run.pick(.tapped, context, on: Self.day($0 / DiverLinePicker.dailyCap)) }
+        let drawn = (0..<120).map { run.pick(.tapped, context) }
         for key in drawn {
             #expect(allowed.contains(key), "\(key)")
         }
@@ -233,7 +223,7 @@ struct DiverLinePickerTests {
         let context = DiverLineContext(name: "Pip", habitat: .freshwater, speciesName: "")
         let species = Self.keys(in: .species)
         for index in 0..<80 {
-            #expect(!species.contains(run.pick(.tapped, context, on: Self.day(index / DiverLinePicker.dailyCap))))
+            #expect(!species.contains(run.pick(.tapped, context)))
         }
     }
 
@@ -245,7 +235,7 @@ struct DiverLinePickerTests {
         let otherFacts = DiverLineEntry.all.filter {
             if case let .fact(species) = $0.pool { species != "goldfish" } else { false }
         }.map(\.key)
-        let drawn = (0..<120).map { run.pick(.tapped, context, on: Self.day($0 / DiverLinePicker.dailyCap)) }
+        let drawn = (0..<120).map { run.pick(.tapped, context) }
         #expect(drawn.contains(where: facts.contains))
         #expect(!drawn.contains(where: otherFacts.contains))
         for key in drawn {
@@ -260,7 +250,7 @@ struct DiverLinePickerTests {
             let context = DiverLineContext(name: "Pip", speciesID: speciesID)
             let jokes = Self.keys(in: .joke)
             for index in 0..<80 {
-                let key = run.pick(.tapped, context, on: Self.day(index / DiverLinePicker.dailyCap))
+                let key = run.pick(.tapped, context)
                 #expect(jokes.contains(key), "\(key) for \(String(describing: speciesID))")
             }
         }
@@ -272,7 +262,7 @@ struct DiverLinePickerTests {
         let context = DiverLineContext(name: "Pip", habitat: .satoyama, barProgress: .nearlyDone)
         let reactions = Self.keys(in: .habitat(.satoyama)).union(Self.keys(in: .progress(.nearlyDone)))
         for index in 0..<12 {
-            let key = run.pick(.hello, context, on: Self.day(index))
+            let key = run.pick(.hello, context)
             if index % 3 == 2 {
                 #expect(reactions.contains(key), "hello \(index): \(key)")
             } else {
@@ -300,8 +290,8 @@ struct DiverLinePickerTests {
         let context = DiverLineContext(name: "Pip", weather: .sun, timeOfDay: .lunchtime, stageUpIsClose: true)
         let history = DiverLineHistory(storyPartsTold: 14, hellosAfterStory: 5, shown: ["Diver.Line.Joke.01"])
         for moment in [DiverMoment.hello, .goalMet, .stageUp, .completed, .tapped, .called] {
-            let first = DiverLinePicker.pick(moment, context: context, history: history, today: Self.day(0), seed: 5)
-            let second = DiverLinePicker.pick(moment, context: context, history: history, today: Self.day(0), seed: 5)
+            let first = DiverLinePicker.pick(moment, context: context, history: history, seed: 5)
+            let second = DiverLinePicker.pick(moment, context: context, history: history, seed: 5)
             #expect(first == second, "\(moment)")
         }
     }

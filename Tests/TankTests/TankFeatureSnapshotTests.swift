@@ -383,7 +383,6 @@ extension TankFeatureSnapshotTests {
             lineMoment,
             context: DiverLineContext(name: "Goldie", stageName: "Fry", stepsToday: 5_200, daysTogether: 5),
             history: .fresh,
-            today: DayKey(fixedNow),
             seed: 7
         )
         return TankFeature.DiverVisit(
