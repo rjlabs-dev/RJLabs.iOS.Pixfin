@@ -77,6 +77,8 @@ struct AnalyticsBackgroundDeliveryTests {
             .diverLineTapped,
             .diverWidgetGuideOpened,
             .diverWidgetGuideDeclined,
+            .diverVoiceTurnedOn,
+            .diverVoiceDeclined,
             .diverSoundTurnedOn,
             .diverSoundDeclined,
             .diverWeatherTurnedOn,

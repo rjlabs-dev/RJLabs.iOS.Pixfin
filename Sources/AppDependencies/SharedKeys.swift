@@ -218,6 +218,18 @@ extension SharedReaderKey where Self == CloudKitMirroredFileStorageKey<Set<DayKe
 }
 #endif
 
+// Identical in both configs (no DEBUG/#else split): a device-local preference, never
+// CloudKit-mirrored. A new device starts with the buddy silent, like the sound.
+extension SharedReaderKey where Self == AppStorageKey<Bool>.Default {
+
+    /// Whether the diving buddy reads its lines aloud with the system's speech voice. **Off by
+    /// default**, like the soundscape: nothing talks until the reader asks for it, from the
+    /// buddy's own offer or Settings' Sound section.
+    public static var diverVoiceEnabled: Self {
+        Self[.appStorage("diverVoiceEnabled"), default: false]
+    }
+}
+
 #if DEBUG
 extension SharedReaderKey where Self == AppStorageKey<Bool>.Default {
 
@@ -363,14 +375,21 @@ extension SharedReaderKey where Self == AppStorageKey<Bool>.Default {
         Self[.appStorage("diverTapTipSaid"), default: false]
     }
 
-    /// Whether the reader has answered the diving buddy's sound offer, the onboarding tour's
-    /// step after the tap tip. Persisted so it is asked once.
+    /// Whether the reader has answered the diving buddy's offer to read its lines aloud, the
+    /// onboarding tour's step after the tap tip. Persisted so it is asked once.
+    public static var diverVoiceOfferAnswered: Self {
+        Self[.appStorage("diverVoiceOfferAnswered"), default: false]
+    }
+
+    /// Whether the reader has answered the diving buddy's sound offer, made once after the
+    /// onboarding tour (until 2026-11-23 it was the tour's step after the tap tip, which is why a
+    /// reader who answered it then is never asked again). Persisted so it is asked once.
     public static var diverSoundOfferAnswered: Self {
         Self[.appStorage("diverSoundOfferAnswered"), default: false]
     }
 
     /// Whether the diving buddy has shown that a single tap on the companion opens its details,
-    /// the onboarding tour's step after the sound offer. Persisted so it is shown once.
+    /// the onboarding tour's step after the voice offer. Persisted so it is shown once.
     public static var diverCreatureTapDemoShown: Self {
         Self[.appStorage("diverCreatureTapDemoShown"), default: false]
     }

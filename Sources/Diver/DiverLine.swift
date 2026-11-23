@@ -65,8 +65,17 @@ public enum DiverLine: Hashable, Sendable {
     /// "Psst! Tap me any time and I'll tell you more." A tap on the resting diver is a visit
     /// with another line, and nothing else on the tank says so.
     case tapTip
-    /// The onboarding tour's step after the tap tip, to the reader: "Want to hear the water? I
-    /// can turn the sound on." The tank draws two buttons under it.
+    /// The onboarding tour's step after the tap tip, to the reader: "Want to hear my voice? I can
+    /// read my lines aloud." The tank draws two buttons under it.
+    case voiceOffer
+    /// The reader turned the voice on from the offer: "Voice on! You can switch it off any time
+    /// in Settings." The first line said aloud.
+    case voiceTurnedOn
+    /// The reader said "Not now" to the offer: "No problem! You can turn my voice on any time in
+    /// Settings."
+    case voiceDeclined
+    /// Made once after the onboarding tour, to a reader with the sound off: "Want to hear the
+    /// water? I can turn the sound on." The tank draws two buttons under it.
     case soundOffer
     /// The reader turned sound on from the offer: "Sound on! You can switch it off any time in
     /// Settings."
@@ -74,7 +83,7 @@ public enum DiverLine: Hashable, Sendable {
     /// The reader said "Not now" to the offer: "No problem! You can turn the sound on any time
     /// in Settings."
     case soundDeclined
-    /// The onboarding tour's step after the sound offer, to the reader: "One more trick! Tap
+    /// The onboarding tour's step after the voice offer, to the reader: "One more trick! Tap
     /// {name} once to open the details. Watch!", `name` being the companion's. The diver then
     /// shows it: swims to the companion, taps it, and rides a pretend sheet up and pushes it
     /// away again.
@@ -179,6 +188,12 @@ public enum DiverLine: Hashable, Sendable {
             Self.localized("No problem! The **how-to** is in **Settings** whenever you want it.", locale: locale)
         case .tapTip:
             Self.localized("Psst! **Tap me** any time and I’ll tell you more.", locale: locale)
+        case .voiceOffer:
+            Self.localized("Want to hear my **voice**? I can read my lines aloud.", locale: locale)
+        case .voiceTurnedOn:
+            Self.localized("**Voice** on! You can switch it off any time in **Settings**.", locale: locale)
+        case .voiceDeclined:
+            Self.localized("No problem! You can turn my **voice** on any time in **Settings**.", locale: locale)
         case .soundOffer:
             Self.localized("Want to hear the water? I can turn the **sound** on.", locale: locale)
         case .soundTurnedOn:

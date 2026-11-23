@@ -1565,6 +1565,30 @@ struct SettingsFeatureTests {
         ])
     }
 
+    @Test("voiceToggled flips the shared diverVoiceEnabled flag both directions and tracks the state each tap lands on")
+    func voiceToggleFlips() async {
+        let recorder = RecordingAnalyticsProvider()
+        let voice = Shared(value: false)
+        let store = TestStore(initialState: SettingsFeature.State(diverVoiceEnabled: voice)) {
+            SettingsFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+        store.exhaustivity = .off
+
+        await store.send(.voiceToggled)
+        #expect(voice.wrappedValue == true)
+
+        await store.send(.voiceToggled)
+        #expect(voice.wrappedValue == false)
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(id: .settingsVoiceToggled, properties: [.enabled: .bool(true)])),
+            .track(.init(id: .settingsVoiceToggled, properties: [.enabled: .bool(false)])),
+        ])
+    }
+
     @Test("weatherToggled flips the shared weatherEnabled flag both directions and tracks the state each tap lands on")
     func weatherToggleFlips() async {
         let recorder = RecordingAnalyticsProvider()

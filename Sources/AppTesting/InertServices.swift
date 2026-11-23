@@ -120,6 +120,13 @@ public struct InertHapticsService: HapticsService {
     }
 }
 
+public struct InertDiverVoiceService: DiverVoiceService {
+    public init() {}
+    public func speak(_ text: String, locale: Locale) async {
+        await withCheckedContinuation { (_: CheckedContinuation<Void, Never>) in }
+    }
+}
+
 public struct InertSubscriptionService: SubscriptionService {
     public init() {}
     public func currentEntitlement() async -> Entitlement {

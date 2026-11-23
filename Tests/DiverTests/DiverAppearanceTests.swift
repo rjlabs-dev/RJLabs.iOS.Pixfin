@@ -159,6 +159,12 @@ struct DiverAppearanceTests {
             == "No problem! The how-to is in Settings whenever you want it.")
         #expect(String(DiverLine.tapTip.text(locale: english).characters)
             == "Psst! Tap me any time and I’ll tell you more.")
+        #expect(String(DiverLine.voiceOffer.text(locale: english).characters)
+            == "Want to hear my voice? I can read my lines aloud.")
+        #expect(String(DiverLine.voiceTurnedOn.text(locale: english).characters)
+            == "Voice on! You can switch it off any time in Settings.")
+        #expect(String(DiverLine.voiceDeclined.text(locale: english).characters)
+            == "No problem! You can turn my voice on any time in Settings.")
         #expect(String(DiverLine.soundOffer.text(locale: english).characters)
             == "Want to hear the water? I can turn the sound on.")
         #expect(String(DiverLine.soundTurnedOn.text(locale: english).characters)
@@ -274,7 +280,8 @@ struct DiverAppearanceTests {
     func keyWordsInEveryLanguage(_ language: String) {
         let locale = Locale(identifier: language)
         let lines: [DiverLine] = [
-            .widgetSuggestionDeclined, .tapTip, .soundOffer, .soundTurnedOn, .soundDeclined,
+            .widgetSuggestionDeclined, .tapTip, .voiceOffer, .voiceTurnedOn, .voiceDeclined,
+            .soundOffer, .soundTurnedOn, .soundDeclined,
             .creatureTapDemo(name: "Pip"), .doubleTapDemo(name: "Pip"), .longPressDemo(name: "Pip"),
             .longPressInkDemo(name: "Pip"), .weatherOffer, .weatherTurnedOn, .weatherDeclined,
             .weatherNeedsLocation, .remindersTip,

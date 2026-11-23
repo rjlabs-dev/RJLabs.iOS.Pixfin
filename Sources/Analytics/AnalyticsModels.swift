@@ -441,6 +441,9 @@ public enum AnalyticsEventId: String, Sendable {
     case settingsAppearanceChanged         = "settings_appearance_changed"
     case settingsLanguageTapped            = "settings_language_tapped"
     case settingsSoundToggled              = "settings_sound_toggled"
+    /// Pixfin's voice switch in Settings' Sound section flipped. Carries `enabled`, the state the
+    /// tap results in, as the sound switch does.
+    case settingsVoiceToggled              = "settings_voice_toggled"
     /// The Walk reminders row was tapped - the reminders schedule's only door since the tank's
     /// Reminders pill went. Carries `enabled_count`, the reminders switched on when it was
     /// opened, so the read can tell whether the door reaches people with none set.
@@ -686,9 +689,19 @@ public enum AnalyticsEventId: String, Sendable {
     /// "Not now" under the same offer: the buddy says the how-to stays in Settings and leaves,
     /// and the offer is not made again. The same properties. Foreground only.
     case diverWidgetGuideDeclined          = "diver_widget_guide_declined"
-    /// "Turn on sound" under the diving buddy's sound offer, the onboarding tour's step after
-    /// its tap tip: the tank's sound goes on, and the buddy says Settings keeps the switch.
-    /// Carries `moment` (`sound_offer`) and the creature context. Foreground only, like the visit.
+    /// "Turn on voice" under the diving buddy's offer to read its lines aloud, the onboarding
+    /// tour's step after its tap tip: Pixfin's voice goes on, and the buddy says Settings keeps
+    /// the switch. Carries `moment` (`voice_offer`) and the creature context. Foreground only,
+    /// like the visit.
+    case diverVoiceTurnedOn                = "diver_voice_turned_on"
+    /// "Not now" under the same offer: the buddy says Settings keeps the switch, and the offer
+    /// is not made again. The same properties. Foreground only.
+    case diverVoiceDeclined                = "diver_voice_declined"
+    /// "Turn on sound" under the diving buddy's sound offer, made once after the onboarding
+    /// tour to a reader with the sound off (the tour's step after the tap tip until 2026-11-23,
+    /// when the voice offer took that place): the tank's sound goes on, and the buddy says
+    /// Settings keeps the switch. Carries `moment` (`sound_offer`) and the creature context.
+    /// Foreground only, like the visit.
     case diverSoundTurnedOn                = "diver_sound_turned_on"
     /// "Not now" under the same offer: the buddy says Settings keeps the switch, and the offer
     /// is not made again. The same properties. Foreground only.

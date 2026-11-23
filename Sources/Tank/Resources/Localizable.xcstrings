@@ -638,7 +638,7 @@
       }
     },
     "Tank.Diver.Sound.NotNow" : {
-      "comment" : "A button under the diving buddy's line on the tank, which offers to turn the tank's ambient sound on (Pixfin: 'Want to hear the water? I can turn the sound on.'). This one turns it down; Pixfin then says the switch is in Settings. Short.",
+      "comment" : "A button under the diving buddy's line on the tank, said once after the onboarding tour, which offers to turn the tank's ambient sound on (Pixfin: 'Want to hear the water? I can turn the sound on.'). This one turns it down; Pixfin then says the switch is in Settings. Short.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -728,7 +728,7 @@
       }
     },
     "Tank.Diver.Sound.TurnOn" : {
-      "comment" : "A button under the diving buddy's line on the tank, which offers to turn the tank's ambient sound on (Pixfin: 'Want to hear the water? I can turn the sound on.'). This one turns the sound on. Short.",
+      "comment" : "A button under the diving buddy's line on the tank, said once after the onboarding tour, which offers to turn the tank's ambient sound on (Pixfin: 'Want to hear the water? I can turn the sound on.'). This one turns the sound on. Short.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -813,6 +813,186 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "打開聲音"
+          }
+        }
+      }
+    },
+    "Tank.Diver.Voice.NotNow" : {
+      "comment" : "A button under the diving buddy's line on the tank, which offers to read its lines aloud (Pixfin: 'Want to hear my voice? I can read my lines aloud.'). This one turns it down; Pixfin then says the switch is in Settings. Short.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jetzt nicht"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not now"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not now"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not now"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not now"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora no"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas maintenant"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas maintenant"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non ora"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今はしない"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agora não"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以后再说"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以後再說"
+          }
+        }
+      }
+    },
+    "Tank.Diver.Voice.TurnOn" : {
+      "comment" : "A button under the diving buddy's line on the tank, which offers to read its lines aloud (Pixfin: 'Want to hear my voice? I can read my lines aloud.'). This one turns Pixfin's voice on. Short.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stimme einschalten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on voice"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on voice"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on voice"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on voice"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on voice"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activar voz"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activer la voix"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activer la voix"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attiva la voce"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オンにする"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ligar a voz"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开语音"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開語音"
           }
         }
       }

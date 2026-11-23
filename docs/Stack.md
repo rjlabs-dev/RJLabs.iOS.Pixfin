@@ -99,6 +99,7 @@ CloudSyncService        // CloudKit sync coordinator
 HapticsClient          // milestone celebrations
 AmbientAudioService    // per-journey ambient soundscape (AVAudioEngine, gapless loop) — in the AudioServices target, NOT AppDependencies
 SoundEffectService     // creature reaction / stage-up one-shots — also in AudioServices
+DiverVoiceService      // reads the diving buddy's lines aloud (AVSpeechSynthesizer, `.ambient` session) when `diverVoiceEnabled` is on (Features §3.7.4 Pixfin's voice). In AppDependencies, not AudioServices: it bundles nothing, and `DiverLineView` (Diver target) calls it from the line's reveal task, the one view-driven effect, because every host of a line (tank, tour pages) would otherwise have to send actions for it. iOS speaks; the watch gets a silent value. Inert/Unimplemented in AppTesting.
 AnalyticsClient        // privacy-respecting events
 WidgetInfoService      // reads WidgetCenter.getCurrentConfigurations for widget-adoption analytics (§7)
 MailComposeService     // wraps MFMailComposeViewController for in-app feedback (Features §3.20); falls back to a mailto: link

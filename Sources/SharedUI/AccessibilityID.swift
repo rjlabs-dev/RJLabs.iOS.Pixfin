@@ -457,6 +457,8 @@ public enum AccessibilityID {
         public static let diverWidgetGuideShow = "tank.diver-visit.widget-guide.show"
         public static let diverWidgetGuideNotNow = "tank.diver-visit.widget-guide.not-now"
         /// The diving buddy's sound offer, the tour's step after the tap tip.
+        public static let diverVoiceTurnOn = "tank.diver-visit.voice.turn-on"
+        public static let diverVoiceNotNow = "tank.diver-visit.voice.not-now"
         public static let diverSoundTurnOn = "tank.diver-visit.sound.turn-on"
         public static let diverSoundNotNow = "tank.diver-visit.sound.not-now"
         public static let diverWeatherTurnOn = "tank.diver-visit.weather.turn-on"
@@ -737,6 +739,7 @@ public enum AccessibilityID {
         public static let notificationsRow = "settings.notifications"
         /// The ambient-sound toggle row (whole row is the button; it wraps a read-only switch).
         public static let soundToggle = "settings.sound-toggle"
+        public static let voiceToggle = "settings.voice-toggle"
         /// The Walk reminders row, which opens the reminders schedule. Its label combines the
         /// title with the count switched on, or "Off".
         public static let walkRemindersRow = "settings.walk-reminders"

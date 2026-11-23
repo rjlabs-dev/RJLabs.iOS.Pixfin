@@ -144,6 +144,13 @@ public struct UnimplementedHapticsService: HapticsService {
     }
 }
 
+public struct UnimplementedDiverVoiceService: DiverVoiceService {
+    public init() {}
+    public func speak(_ text: String, locale: Locale) async {
+        Issue.record("DiverVoiceService.speak should not be called in this test")
+    }
+}
+
 public struct UnimplementedSubscriptionService: SubscriptionService {
     public init() {}
     public func currentEntitlement() async -> Entitlement {

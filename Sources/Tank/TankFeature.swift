@@ -127,12 +127,19 @@ public struct TankFeature {
         /// once nobody is looking (`canAnimateScene` off).
         var diverWidgetOfferWaitsForNextLook = false
 
-        /// Whether the reader has answered the diving buddy's sound offer, the onboarding tour's
-        /// step after the tap tip, either way. Persisted so it is asked once.
+        /// Whether the reader has answered the diving buddy's offer to read its lines aloud, the
+        /// onboarding tour's step after the tap tip, either way. Persisted so it is asked once.
+        @Shared var diverVoiceOfferAnswered: Bool
+        /// Whether the diving buddy reads its lines aloud: the switch Settings' Sound section
+        /// keeps, which the voice offer turns on. Every line the buddy says reads it.
+        @Shared var diverVoiceEnabled: Bool
+
+        /// Whether the reader has answered the diving buddy's sound offer, made once after the
+        /// onboarding tour, either way. Persisted so it is asked once.
         @Shared var diverSoundOfferAnswered: Bool
 
         /// Whether the diving buddy has shown that a single tap on the companion opens its
-        /// details, the onboarding tour's step after the sound offer. Persisted so it is shown
+        /// details, the onboarding tour's step after the voice offer. Persisted so it is shown
         /// once.
         @Shared var diverCreatureTapDemoShown: Bool
 
@@ -151,8 +158,8 @@ public struct TankFeature {
         var diverConsecutiveTaps = 0
 
         /// The tap tip has just been said (or made moot by a tap) in the visit still up: the
-        /// sound offer waits for the buddy's next talk, a new visit. Cleared when a visit ends.
-        var diverSoundOfferWaitsForNextTalk = false
+        /// voice offer waits for the buddy's next talk, a new visit. Cleared when a visit ends.
+        var diverVoiceOfferWaitsForNextTalk = false
 
         /// The diving buddy's visit, while it is on screen; `nil` the rest of the time. At most
         /// one at a time, and nothing else on the tank waits on it: the bar's travel, a stage-up,
@@ -676,6 +683,8 @@ public struct TankFeature {
             diverLineHistory: Shared<DiverLineHistory> = Shared(wrappedValue: .fresh, .diverLineHistory),
             diverHelloOwed: Bool = true,
             diverTapTipSaid: Shared<Bool> = Shared(wrappedValue: false, .diverTapTipSaid),
+            diverVoiceOfferAnswered: Shared<Bool> = Shared(wrappedValue: false, .diverVoiceOfferAnswered),
+            diverVoiceEnabled: Shared<Bool> = Shared(wrappedValue: false, .diverVoiceEnabled),
             diverSoundOfferAnswered: Shared<Bool> = Shared(wrappedValue: false, .diverSoundOfferAnswered),
             diverCreatureTapDemoShown: Shared<Bool> = Shared(wrappedValue: false, .diverCreatureTapDemoShown),
             diverWeatherTipSaid: Shared<Bool> = Shared(wrappedValue: false, .diverWeatherTipSaid),
@@ -698,6 +707,8 @@ public struct TankFeature {
             self._diverLineHistory = diverLineHistory
             self.diverHelloOwed = diverHelloOwed
             self._diverTapTipSaid = diverTapTipSaid
+            self._diverVoiceOfferAnswered = diverVoiceOfferAnswered
+            self._diverVoiceEnabled = diverVoiceEnabled
             self._diverSoundOfferAnswered = diverSoundOfferAnswered
             self._diverCreatureTapDemoShown = diverCreatureTapDemoShown
             self._diverWeatherTipSaid = diverWeatherTipSaid
@@ -1121,6 +1132,11 @@ public struct TankFeature {
         /// "Not now" under the diver's offer: it says the how-to stays in Settings, and ducks
         /// away once that is read.
         case diverWidgetGuideDeclined
+        /// "Turn on voice" under the diver's voice offer: Pixfin's voice goes on, and the diver
+        /// says (aloud) that Settings keeps the switch.
+        case diverVoiceTurnedOn
+        /// "Not now" under the voice offer: the diver says Settings keeps the switch.
+        case diverVoiceDeclined
         /// "Turn on sound" under the diver's sound offer: sound goes on, and the diver says
         /// Settings keeps the switch.
         case diverSoundTurnedOn
@@ -1595,11 +1611,12 @@ extension TankFeature {
             state.$lifetimeSteps.withLock { $0 = 0 }
             // The diving buddy starts over with the tank: its line history (the hello story,
             // the lines each pool has used, today's count, the last day and stage announced)
-            // and the tour it gives once - the tap tip, the sound offer, the creature-tap demo,
-            // the widget offer's wait and the Settings tips - so a fresh tank hears them all
-            // again, from a hello on the next look.
+            // and the tour it gives once - the tap tip, the voice offer, the creature-tap demo,
+            // the widget offer's wait and the offers and tips after it - so a fresh tank hears
+            // them all again, from a hello on the next look. The two switches stay as they are.
             state.$diverLineHistory.withLock { $0 = .fresh }
             state.$diverTapTipSaid.withLock { $0 = false }
+            state.$diverVoiceOfferAnswered.withLock { $0 = false }
             state.$diverSoundOfferAnswered.withLock { $0 = false }
             state.$diverCreatureTapDemoShown.withLock { $0 = false }
             state.$diverWeatherTipSaid.withLock { $0 = false }
@@ -1609,7 +1626,7 @@ extension TankFeature {
             state.$diverReviewOfferMade.withLock { $0 = false }
             state.diverConsecutiveTaps = 0
             state.diverWidgetOfferWaitsForNextLook = false
-            state.diverSoundOfferWaitsForNextTalk = false
+            state.diverVoiceOfferWaitsForNextTalk = false
             state.diverHelloOwed = true
             state.morphSheet = nil
             state.resolveMorphs(using: variantRepository)
@@ -2019,6 +2036,7 @@ extension TankFeature {
 
         case .diverVisitShown, .diverArrived, .diverDepartureDue, .diverLeft, .diverTapped,
              .diverWidgetGuideTapped, .diverWidgetGuideDeclined, .diverSoundTurnedOn, .diverSoundDeclined,
+             .diverVoiceTurnedOn, .diverVoiceDeclined,
              .diverWeatherTurnedOn, .diverWeatherLocationAnswered, .diverWeatherDeclined,
              .diverShareTapped, .diverShareDeclined, .diverStartNewTankNudgeShown,
              .diverReviewAccepted, .diverReviewDeclined,
@@ -3233,6 +3251,15 @@ extension TankFeature {
                 return []
             }
             return [.track(.init(id: .diverWidgetGuideDeclined, properties: Self.diverVisitProperties(visit, state: state)))]
+
+        // The reader's answer to the diver's voice offer, guarded like the reducer.
+        case .diverVoiceTurnedOn, .diverVoiceDeclined:
+            guard let visit = state.diverVisit, visit.phase != .leaving, visit.asksAboutVoice else {
+                return []
+            }
+            let id: AnalyticsEventId
+            if case .diverVoiceTurnedOn = action { id = .diverVoiceTurnedOn } else { id = .diverVoiceDeclined }
+            return [.track(.init(id: id, properties: Self.diverVisitProperties(visit, state: state)))]
 
         // The reader's answer to the diver's sound offer, guarded like the reducer.
         case .diverSoundTurnedOn, .diverSoundDeclined:

@@ -147,17 +147,21 @@ when there is no tank), **Progress**, **Gallery**, **Settings**.
   skips ahead), a reveal line whenever the tank comes back into view with the app open (tab switch, sheet closed;
   `revealed`), goal met (high five on the loop),
   stage-up (one visit per run), completed (stays), a once-ever tap tip ending the first hello
-  ("Psst! Tap me any time…", `diverTapTipSaid`; a ghost finger taps the helmet once as it is read), the tour's sound offer in place of its next
-  line after the tip (tap, reveal or after a hello; Turn on sound / Not now, then where Settings
-  keeps the switch; asked once, `diverSoundOfferAnswered`), then in place the creature-tap demo
+  ("Psst! Tap me any time…", `diverTapTipSaid`; a ghost finger taps the helmet once as it is read), the tour's voice offer in place of its next
+  line after the tip (tap, reveal or after a hello; Turn on voice / Not now, then where Settings
+  keeps the switch, said aloud once on; asked once, `diverVoiceOfferAnswered`), then in place the creature-tap demo
   (a line, then the diver swims to the creature, taps it, rides a pretend sheet up by its
   armpits and pushes it down, then from its side says and shows the double tap (a reaction) and the long press (bubbles), unreported; `TankDiverTapDemo`, shown once, `diverCreatureTapDemoShown`), and
   the tour's widget offer after a hello (on the next look after the demo; Show me how / Not now buttons; the how-to never opens on its own),
   then once each, one a talk: the weather offer (switch off; Turn on weather / Not now, prompting for location
-  if never asked, opening iOS Settings if refused before) and the walk reminders tip (none on). Any visit with buttons
+  if never asked, opening iOS Settings if refused before), the sound offer (sound off; Turn on sound / Not now,
+  `diverSoundOfferAnswered`; the tour's step until 2026-11-23) and the walk reminders tip (none on). Any visit with buttons
   fades the steps panel for them; the diver stays put. On an iPad every diver (tank and tour) grows by
   one rule, `DiverSizing` (40% of a page ≥600 pt wide, ≤420 pt; the tank 55%, ≤540 pt), its line keeping its phone width. Never delays anything;
-  `diver_*` events carry `moment`, never the line.
+  `diver_*` events carry `moment`, never the line. **Pixfin's voice** (2026-11-23): with
+  `@Shared(.diverVoiceEnabled)` on (off by default, device-local; the voice offer or Settings' Sound
+  section), every revealed line is read aloud by `DiverVoiceService` (AVSpeechSynthesizer, best installed
+  male voice for the language, `.ambient` session), cut off when the line changes or leaves; silent under VoiceOver.
 - **§3.8 Themes:** order Freshwater · Amazon River · Tropical Reef · Satoyama · Deep Sea
   (`SpeciesTheme.allCases`, drives picker, Encyclopedia and Gallery). Nothing is
   preselected on theme, scene or species steps; Continue stays live and raises a
@@ -195,7 +199,7 @@ when there is no tank), **Progress**, **Gallery**, **Settings**.
 - **§3.15 Tank chrome:** no quick-stat pills, name or day line (all removed 2026-11-21):
   the active tank is the water and the steps panel. Colour morphs change from the colour
   row in the creature detail sheet (the tank's morph button went 2026-11-22). Reminders live in
-  Settings, sound in Settings' Sound switch, sharing on the completed screen.
+  Settings, sound and Pixfin's voice in Settings' Sound section, sharing on the completed screen.
 - **§3.15.1 Weather sky:** on by default with When-In-Use location; WeatherKit forecast,
   30-minute cache, 8 s bound, neutral "Weather unavailable" sky on failure (tap to
   retry). Apple Weather attribution mandatory. Never send location or weather to
@@ -204,7 +208,8 @@ when there is no tank), **Progress**, **Gallery**, **Settings**.
 - **§3.17 Settings:** Widgets (live previews → how-to sheet), Permissions (Health,
   Notifications, Location: never-asked rows present the system prompt), Reminders (Walk
   reminders row → the schedule sheet, its only door; count on, or "Off"), Appearance
-  (System/Light/Dark, weather switch, theme, language deep link), Sound, Help (replay
+  (System/Light/Dark, weather switch, theme, language deep link), Sound (ambient sounds,
+  Pixfin's voice), Help (replay
   tour, feedback), About (What's New, Website, Privacy, Terms at
   `rjlabs.app/pixfin/v2/`, Write a Review, Version), DEBUG section in dev builds.
   **No destructive data actions anywhere.** Legal paths are version-pinned: never

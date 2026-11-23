@@ -1014,7 +1014,7 @@ final class OnboardingUITests: PixfinUITestCase {
     /// straight to the tank of the companion the tour chose, under the name it gave - the first
     /// tank is free - rather than to the new-tank flow asking the question again. It waits for
     /// the launch restore, which has no iCloud to ask in a DEBUG build and so answers at once.
-    /// Pixfin says hello and its tap tip; on the next look at the tank it asks about sound, and on
+    /// Pixfin says hello and its tap tip; on the next look at the tank it offers its voice, and on
     /// the look after that it offers the how-to for the place they picked, and nothing slides up
     /// until they answer "Show me how".
     /// The Reminders pill counts the reminder set during the tour.
@@ -1026,11 +1026,11 @@ final class OnboardingUITests: PixfinUITestCase {
                        "The new-tank flow must not ask for a companion the tour already chose")
         assertLabel(element(AccessibilityID.Tank.creatureScene), contains: "Pip")
 
-        waitForTapTipAndSoundOffer()
+        waitForTapTipAndVoiceOffer()
         let guide = element(AccessibilityID.Settings.widgetGuideSheet)
         let showMeHow = app.buttons[AccessibilityID.Tank.diverWidgetGuideShow]
         XCTAssertTrue(showMeHow.waitForExistence(timeout: 20),
-                      "On the look after its sound offer Pixfin should offer the how-to for the place the tour asked about")
+                      "On the look after its voice offer Pixfin should offer the how-to for the place the tour asked about")
         XCTAssertFalse(guide.exists, "The how-to must wait for the reader's answer")
         showMeHow.tap()
         XCTAssertTrue(guide.waitForExistence(timeout: 5), "Show me how should put the how-to up")
@@ -1056,7 +1056,7 @@ final class OnboardingUITests: PixfinUITestCase {
     /// companion, under the name the tour gave it, and never the new-tank flow asking for it
     /// again. It waits for the launch restore, which has no iCloud to ask in a DEBUG build and so
     /// answers at once. Pixfin offers the how-to the placement page promised on the look after its
-    /// hello, tap tip and sound offer.
+    /// hello, tap tip and voice offer.
     func testPremiumOnboardingStartsTheCompanionsTank() {
         launch(onboardingSeen: false, premium: true)
         completeByProceeding(name: "Pip")
@@ -1070,11 +1070,11 @@ final class OnboardingUITests: PixfinUITestCase {
                        "The new-tank flow must not ask for a companion the tour already chose")
         assertLabel(element(AccessibilityID.Tank.creatureScene), contains: "Pip")
 
-        waitForTapTipAndSoundOffer()
+        waitForTapTipAndVoiceOffer()
         let guide = element(AccessibilityID.Settings.widgetGuideSheet)
         let showMeHow = app.buttons[AccessibilityID.Tank.diverWidgetGuideShow]
         XCTAssertTrue(showMeHow.waitForExistence(timeout: 20),
-                      "On the look after its sound offer Pixfin should offer the how-to for the place the tour asked about")
+                      "On the look after its voice offer Pixfin should offer the how-to for the place the tour asked about")
         showMeHow.tap()
         XCTAssertTrue(guide.waitForExistence(timeout: 5), "Show me how should put the how-to up")
         XCTAssertTrue(element(AccessibilityID.Settings.widgetGuideSection(WidgetGuide.Place.homeScreen.accessibilityName)).exists,
@@ -1938,7 +1938,7 @@ final class OnboardingUITests: PixfinUITestCase {
     /// no paywall in between.
     /// Waits for Pixfin's tap tip, the last line of its first hello, then looks away from the
     /// tank and back: an owed widget offer waits for the look after the tip.
-    private func waitForTapTipAndSoundOffer(file: StaticString = #filePath, line: UInt = #line) {
+    private func waitForTapTipAndVoiceOffer(file: StaticString = #filePath, line: UInt = #line) {
         let tip = app.descendants(matching: .any).matching(NSPredicate(
             format: "identifier == %@ AND value CONTAINS %@",
             AccessibilityID.Tank.diverVisit,
@@ -1950,20 +1950,20 @@ final class OnboardingUITests: PixfinUITestCase {
                        "The widget offer must not follow the tip on the same look", file: file, line: line)
         openTab(AccessibilityID.Tab.progress, label: "Progress", fallbackIndex: 1, file: file, line: line)
         openTab(AccessibilityID.Tab.tank, label: "Tank", fallbackIndex: 0, file: file, line: line)
-        declineSoundOfferThenLookAgain(file: file, line: line)
+        declineVoiceOfferThenLookAgain(file: file, line: line)
     }
 
-    /// The tour's steps after the tip: on the next look Pixfin asks about sound. "Not now" keeps
+    /// The tour's steps after the tip: on the next look Pixfin offers to read its lines aloud. "Not now" keeps
     /// the run quiet; Pixfin then says Settings keeps the switch, shows that a tap on the
     /// companion opens its details, and the widget offer waits for the look after that.
-    private func declineSoundOfferThenLookAgain(file: StaticString = #filePath, line: UInt = #line) {
-        let notNow = app.buttons[AccessibilityID.Tank.diverSoundNotNow]
+    private func declineVoiceOfferThenLookAgain(file: StaticString = #filePath, line: UInt = #line) {
+        let notNow = app.buttons[AccessibilityID.Tank.diverVoiceNotNow]
         XCTAssertTrue(notNow.waitForExistence(timeout: 20),
-                      "On the look after its tap tip Pixfin should ask about sound", file: file, line: line)
-        XCTAssertTrue(app.buttons[AccessibilityID.Tank.diverSoundTurnOn].exists,
-                      "The sound offer should offer to turn sound on", file: file, line: line)
+                      "On the look after its tap tip Pixfin should offer to read its lines aloud", file: file, line: line)
+        XCTAssertTrue(app.buttons[AccessibilityID.Tank.diverVoiceTurnOn].exists,
+                      "The voice offer should offer to turn the voice on", file: file, line: line)
         XCTAssertFalse(app.buttons[AccessibilityID.Tank.diverWidgetGuideShow].exists,
-                       "The widget offer must wait for the sound offer", file: file, line: line)
+                       "The widget offer must wait for the voice offer", file: file, line: line)
         notNow.tap()
         let settingsLine = app.descendants(matching: .any).matching(NSPredicate(
             format: "identifier == %@ AND value CONTAINS %@",
@@ -1971,9 +1971,9 @@ final class OnboardingUITests: PixfinUITestCase {
             "in Settings"
         )).firstMatch
         XCTAssertTrue(settingsLine.waitForExistence(timeout: 5),
-                      "After Not now Pixfin should say Settings keeps the sound switch", file: file, line: line)
+                      "After Not now Pixfin should say Settings keeps the voice switch", file: file, line: line)
         XCTAssertFalse(app.buttons[AccessibilityID.Tank.diverWidgetGuideShow].exists,
-                       "The widget offer must not follow the sound offer on the same look", file: file, line: line)
+                       "The widget offer must not follow the voice offer on the same look", file: file, line: line)
         // Then, in the same visit, the tour's next step: Pixfin says a tap on the companion opens
         // its details and acts it out, then says and shows the double tap and the long press.
         // Looking away before it has played would leave it owed.
@@ -1985,7 +1985,7 @@ final class OnboardingUITests: PixfinUITestCase {
             )).firstMatch
         }
         XCTAssertTrue(pixfinSays("once to open the details").waitForExistence(timeout: 15),
-                      "After the sound answer Pixfin should show that a tap opens the details", file: file, line: line)
+                      "After the voice answer Pixfin should show that a tap opens the details", file: file, line: line)
         XCTAssertTrue(pixfinSays("twice for a trick").waitForExistence(timeout: 25),
                       "After the tap Pixfin should say the double tap is next", file: file, line: line)
         let longPressLine = pixfinSays("for bubbles")

@@ -53,6 +53,9 @@ public struct SettingsFeature {
         /// Whether the ambient soundscape plays: the shared `.soundEnabled` key,
         /// which the tank reads. This switch is the only place it is flipped.
         @Shared var soundEnabled: Bool
+        /// Whether the diving buddy reads its lines aloud: the shared `.diverVoiceEnabled` key,
+        /// which every place the buddy talks reads. Flipped here and by the buddy's own offer.
+        @Shared var diverVoiceEnabled: Bool
         /// Whether the active tank draws the weather sky. Shared with the tank through the
         /// `.weatherEnabled` key, which gates its `showsSky` and stops it reading location.
         @Shared var weatherEnabled: Bool
@@ -135,6 +138,7 @@ public struct SettingsFeature {
 
         public init(
             soundEnabled: Shared<Bool> = Shared(wrappedValue: false, .soundEnabled),
+            diverVoiceEnabled: Shared<Bool> = Shared(wrappedValue: false, .diverVoiceEnabled),
             weatherEnabled: Shared<Bool> = Shared(wrappedValue: true, .weatherEnabled),
             appearanceMode: Shared<AppearanceMode> = Shared(wrappedValue: .system, .appearanceMode),
             reminderSchedule: SharedReader<[WalkReminder]> = SharedReader(
@@ -143,6 +147,7 @@ public struct SettingsFeature {
             )
         ) {
             self._soundEnabled = soundEnabled
+            self._diverVoiceEnabled = diverVoiceEnabled
             self._reminderSchedule = reminderSchedule
             self.walkReminders = nil
             self._weatherEnabled = weatherEnabled
@@ -270,6 +275,8 @@ public struct SettingsFeature {
         case writeReviewRowTapped
 
         case soundToggled
+        /// Pixfin's voice switch, in the Sound section.
+        case voiceToggled
         case weatherToggled
         case weatherEnableAuthorizationResolved(LocationAuthorization)
         /// The system prompt's answer, or `nil` when it could not be shown at all.
@@ -666,6 +673,10 @@ public struct SettingsFeature {
                 state.$soundEnabled.withLock { $0.toggle() }
                 return .none
 
+            case .voiceToggled:
+                state.$diverVoiceEnabled.withLock { $0.toggle() }
+                return .none
+
             case .weatherToggled:
                 if state.isWeatherBlockedByJourney {
                     state.weatherJourneyAlert = Self.weatherJourneyAlertState
@@ -970,6 +981,13 @@ public struct SettingsFeature {
             return [.track(.init(
                 id: .settingsSoundToggled,
                 properties: [.enabled: .bool(!state.soundEnabled)]
+            ))]
+
+        case .voiceToggled:
+            // The state the tap results in, as for the sound switch.
+            return [.track(.init(
+                id: .settingsVoiceToggled,
+                properties: [.enabled: .bool(!state.diverVoiceEnabled)]
             ))]
 
         case .weatherToggled:
@@ -1422,6 +1440,15 @@ struct SettingsScreenContent: View {
                 onToggle: { store.send(.soundToggled) }
             )
             .accessibilityIdentifier(AccessibilityID.Settings.soundToggle)
+
+            // Pixfin reading its lines aloud, beside the water's sound it plays with.
+            SettingsToggleRow(
+                icon: store.diverVoiceEnabled ? "waveform" : "waveform.slash",
+                titleKey: "Settings.Voice.Row.Title",
+                isOn: store.diverVoiceEnabled,
+                onToggle: { store.send(.voiceToggled) }
+            )
+            .accessibilityIdentifier(AccessibilityID.Settings.voiceToggle)
         }
     }
 

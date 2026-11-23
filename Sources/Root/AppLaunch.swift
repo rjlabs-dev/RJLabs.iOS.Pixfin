@@ -708,6 +708,8 @@ public enum AppLaunch {
         Shared(wrappedValue: 0, .dailyWalkCheeredDay).withLock { $0 = 0 }
         Shared(wrappedValue: DiverLineHistory.fresh, .diverLineHistory).withLock { $0 = .fresh }
         Shared(wrappedValue: false, .diverTapTipSaid).withLock { $0 = false }
+        Shared(wrappedValue: false, .diverVoiceOfferAnswered).withLock { $0 = false }
+        Shared(wrappedValue: false, .diverVoiceEnabled).withLock { $0 = false }
         Shared(wrappedValue: false, .diverSoundOfferAnswered).withLock { $0 = false }
         Shared(wrappedValue: false, .diverCreatureTapDemoShown).withLock { $0 = false }
         Shared(wrappedValue: false, .diverWeatherTipSaid).withLock { $0 = false }

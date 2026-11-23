@@ -455,6 +455,9 @@ let package = Package(
             dependencies: [
                 "Models",
                 "SharedUI",
+                // Pixfin's voice: the switch the line reads and the speech service it calls.
+                "AppDependencies",
+                .product(name: "Sharing", package: "swift-sharing"),
             ],
             resources: [.process("Resources")]
         ),
