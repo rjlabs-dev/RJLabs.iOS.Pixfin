@@ -847,6 +847,7 @@ struct AppFeatureTests {
         #expect(store.state.tank.tank.dailyWalk == nil)
 
         await store.send(.healthSync(.delegate(.healthAccessChanged(true))))
+        await store.receive(\.tank.tank.stepsAccessAnswered)
         await store.receive(\.tank.tank.refreshDailyWalk)
         await store.receive(\.tank.tank.dailyWalkLoaded)
         await store.finish()
@@ -893,6 +894,7 @@ struct AppFeatureTests {
         })
 
         await store.send(.healthSync(.delegate(.healthAccessChanged(false))))
+        await store.receive(\.tank.tank.stepsAccessAnswered)
         await store.receive(\.tank.tank.stepsConnectPromptAppeared)
         await store.finish()
 
@@ -959,14 +961,41 @@ struct AppFeatureTests {
         })
 
         await store.send(.healthSync(.delegate(.healthAccessChanged(false))))
-        await store.receive(\.tank.tank.stepsConnectPromptAppeared)
+        // The hello is asked for on the answer itself, before the prompt's impression.
+        await store.receive(\.tank.tank.stepsAccessAnswered)
         let visit = try #require(store.state.tank.tank.diverVisit)
         #expect(visit.moment == .hello)
         #expect(visit.line == .stepsAccessNeeded(name: "Goldie"))
+        await store.receive(\.tank.tank.stepsConnectPromptAppeared)
 
         // Out of view, the visit ends and its rise with it.
         await store.send(.tank(.tank(.sceneVisibilityChanged(false))))
         #expect(store.state.tank.tank.diverVisit == nil)
+        await store.finish()
+    }
+
+    /// The reported bug: a denial that puts no connect prompt in front of anybody sent the tank
+    /// no action at all, so the buddy's owed hello - which waits for the answer - stayed unsaid
+    /// until something else happened to the tank. Here the prompt is already up (an earlier
+    /// answer said no), so this answer reports no impression; on the simulator's development
+    /// build, which never draws the prompt, every denial was this case.
+    @Test("a denied access answer with the connect prompt already up still brings the diving buddy's hello")
+    func deniedAccessAnswerWithThePromptUpBringsTheHello() async throws {
+        let store = Self.makeStore(configure: { state in
+            Self.seedActiveTank(&state)
+            state.tank.tank.isSceneVisible = true
+            // The prompt is already showing, so the answer turns nothing on.
+            state.tank.tank.canReadSteps = false
+        })
+        #expect(store.state.tank.tank.diverVisit == nil)
+
+        await store.send(.healthSync(.delegate(.healthAccessChanged(false))))
+        await store.receive(\.tank.tank.stepsAccessAnswered)
+        let visit = try #require(store.state.tank.tank.diverVisit)
+        #expect(visit.moment == .hello)
+        #expect(visit.line == .stepsAccessNeeded(name: "Goldie"))
+
+        await store.send(.tank(.tank(.sceneVisibilityChanged(false))))
         await store.finish()
     }
 

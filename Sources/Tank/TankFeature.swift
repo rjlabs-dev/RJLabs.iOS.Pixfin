@@ -1034,6 +1034,15 @@ public struct TankFeature {
         /// because the answer arrives as a push from the parent rather than as an action this
         /// feature's analytics could see.
         case stepsConnectPromptAppeared
+        /// HealthSync's steps-access answer reached the tank. Sent first by the effect
+        /// `State.reduce(canReadSteps:)` returns, every time, because the answer is a push from
+        /// the parent rather than an action, and the checks made after every action - the
+        /// diving buddy's above all, whose visits all wait for this answer - would otherwise
+        /// wait for whatever action came next. A denial where the connect prompt is not put
+        /// in front of anybody (already up, nobody looking, or the simulator's development
+        /// build, which never draws it) sends nothing else, and the buddy's owed hello stayed
+        /// unsaid until something happened to the tank.
+        case stepsAccessAnswered
         /// The completed screen's Share button: shares the finished creature's portrait.
         case shareCompletionTapped
 
@@ -1726,6 +1735,10 @@ extension TankFeature {
 
         case .stepsConnectPromptAppeared:
             // Reported, not acted on - see the analytics map.
+            return .none
+
+        case .stepsAccessAnswered:
+            // Nothing to do here: arriving is the point, so the checks after every action run.
             return .none
 
         case .connectAppleHealthTapped:
@@ -3522,7 +3535,10 @@ extension TankFeature.State {
     /// it itself - two probes could disagree, and the one the step observer
     /// actually armed on is the one that matters here.
     ///
-    /// Returns the connect prompt's impression when this answer is what turns the prompt
+    /// Always returns `.stepsAccessAnswered` first, so the checks made after every action
+    /// (the diving buddy's owed hello, which waits for this answer) run on the answer itself.
+    ///
+    /// Also returns the connect prompt's impression when this answer is what turns the prompt
     /// on in front of someone - the case no `tank_viewed` can cover, because that event
     /// fires before the probe lands and so always reads the optimistic default. The parent
     /// has to run the effect; a caller that only sets up state (a test, a snapshot)
@@ -3546,8 +3562,10 @@ extension TankFeature.State {
         let walk: Effect<TankFeature.Action> = canReadSteps && phase == .active
             ? .send(.refreshDailyWalk)
             : .none
-        guard !wasShowing, isStepsConnectPromptInFront else { return walk }
-        return .merge(.send(.stepsConnectPromptAppeared), walk)
+        // First, so the buddy's hello is asked for on the answer itself, whatever follows it.
+        let answered: Effect<TankFeature.Action> = .send(.stepsAccessAnswered)
+        guard !wasShowing, isStepsConnectPromptInFront else { return .concatenate(answered, walk) }
+        return .concatenate(answered, .send(.stepsConnectPromptAppeared), walk)
     }
 
     /// Builds and seats a fresh `Tank` into `@Shared(.currentTank)`.
