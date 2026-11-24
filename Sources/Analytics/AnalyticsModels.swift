@@ -370,22 +370,10 @@ public enum AnalyticsEventId: String, Sendable {
     // `paywall_notifications_open_settings_tapped` (the reminder page and its notification
     // permission) and `trial_reminder_queued` (the reminder a yearly free trial's purchase
     // queued for the day picked there). Rows recorded before keep them.
-    /// A creature was chosen on the new-tank gate's carousel, by tapping its tank
-    /// (or activating it under VoiceOver): the one paywall that opens on it, since
-    /// every other follows the tour, which asked on its own page. `chosen_species_id`
-    /// names it and `position` is its 1-based place in the carousel's loop, which
-    /// is what says whether a pick was the tank on screen at arrival or one
-    /// scrolled to.
-    ///
-    /// Every change of mind fires one; re-tapping the chosen tank fires nothing.
-    /// From the first choice on, every later step of the funnel carries
-    /// `chosen_species_id` too, so the question the choice exists for - do people
-    /// who pick someone convert more than people who do not - is a split of the
-    /// funnel rather than a join.
-    ///
-    /// Rows from builds before the walk page carry `launch_gate` too: the carousel
-    /// opened every gate then, and the paywall a tour opened after choosing nobody.
-    case paywallCreatureChosen             = "paywall_creature_chosen"
+    // `paywall_creature_chosen` is retired (2026-11-24), on the never-to-be-reused rule: the
+    // new-tank gate's carousel it counted picks on went when that gate moved to the new-tank
+    // flow's naming confirm, whose reader has already chosen. Rows recorded before keep it,
+    // with its `chosen_species_id` and `position`.
     // `paywall_benefit_viewed` is retired (3.0.0), on the never-to-be-reused rule: the
     // prices page's benefit rows it counted went when the prices became Brainrot's two plan
     // cards under a wall of every creature. Rows recorded before keep it, with its `benefit`

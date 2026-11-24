@@ -1619,14 +1619,16 @@ struct AppFeatureTests {
 
     // MARK: - Launch reconcile → held hard gate
 
-    @Test("a subscriber's new-tank request records its allowed decision once")
-    func premiumStartNewTankRecordsAllowedDecision() async {
+    /// "Start a new tank" opens the flow for everybody and is no longer a gate: the door is
+    /// the naming step's confirm, so the tap records no gate decision.
+    @Test("a start-new tap opens the flow once and records no gate decision", arguments: [Entitlement.lifetime, .notSubscribed])
+    func startNewTankOpensTheFlowWithoutAGateDecision(entitlement: Entitlement) async {
         let recorder = RecordingAnalyticsProvider()
         let store = Self.makeStore(recorder: recorder, configure: { state in
             var completed = Self.restoredTank()
             completed.completedAt = Self.tankStart.addingTimeInterval(3600)
             state.tank.tank.$currentTank.withLock { $0 = completed }
-            state.tank.tank.$entitlement.withLock { $0 = .lifetime }
+            state.tank.tank.$entitlement.withLock { $0 = entitlement }
             state.tank.$entitlementResolved.withLock { $0 = true }
         })
         await store.send(.tank(.tank(.startNewTankTapped)))
@@ -1635,21 +1637,41 @@ struct AppFeatureTests {
         #expect(store.state.tank.path.count == 1)
         #expect(store.state.tank.tank.paywall == nil)
         #expect(await recorder.commands == [
-            .track(.init(id: .tankStartNewTapped, properties: [.isPremium: .bool(true)])),
-            .track(.init(id: .paywallGateDecision, properties: [
-                .entryPoint: .string("new_tank_gate"), .gateDecision: .string("allowed"),
-                .isPremium: .bool(true), .entitlementResolved: .bool(true),
-                .tankStatus: .string("completed"), .selectedTab: .string("tank"),
-            ])),
+            .track(.init(id: .tankStartNewTapped, properties: [.isPremium: .bool(entitlement.isPremium)])),
         ])
     }
 
-    /// The October 25 session repeatedly tapped the completed tank's CTA, then
-    /// visited other tabs without a recorded paywall. Exercise the CTA itself
-    /// while StoreKit is pending, rather than pre-seating a launch gate.
-    @Test("repeated start-new taps held for StoreKit still present the gate after a tab switch",
+    /// Walks the new-tank flow from "Start a new tank" to the naming step, as a reader taps
+    /// through it, and returns the naming step's id.
+    private static func walkToNaming(_ store: TestStoreOf<AppFeature>, species: Species) async -> StackElementID {
+        let theme = species.theme
+        let journey = BundledJourneyRepository().defaultJourney(for: theme)
+        await store.send(.tank(.tank(.startNewTankTapped)))
+        await store.send(.tank(.path(.element(
+            id: store.state.tank.path.ids[0],
+            action: .themePicker(.delegate(.themeSelected(theme)))
+        ))))
+        await store.send(.tank(.path(.element(
+            id: store.state.tank.path.ids[1],
+            action: .journeyPicker(.delegate(.journeySelected(theme: theme, journey: journey)))
+        ))))
+        await store.send(.tank(.path(.element(
+            id: store.state.tank.path.ids[2],
+            action: .speciesPicker(.delegate(.speciesSelected(theme: theme, journey: journey, species: species)))
+        ))))
+        return store.state.tank.path.ids[3]
+    }
+
+    /// The October 25 session tapped the completed tank's CTA repeatedly while StoreKit was
+    /// still answering, then visited other tabs. The door is the naming confirm now: confirms
+    /// held for StoreKit keep the tank named, and settle into the gate after a tab switch,
+    /// opening on that tank.
+    @Test("repeated naming confirms held for StoreKit still present the gate after a tab switch",
           arguments: [AppFeature.Tab.tank, .progress, .gallery, .settings])
-    func repeatedStartNewTapsSettleIntoTheGate(tab: AppFeature.Tab) async {
+    func repeatedNamingConfirmsSettleIntoTheGate(tab: AppFeature.Tab) async {
+        @Shared(.newTankDraft) var draft: NewTankDraft?
+        $draft.withLock { $0 = nil }
+        defer { $draft.withLock { $0 = nil } }
         let recorder = RecordingAnalyticsProvider()
         let store = Self.makeStore(recorder: recorder, configure: { state in
             var completed = Self.restoredTank()
@@ -1659,15 +1681,25 @@ struct AppFeatureTests {
             state.tank.$entitlementResolved.withLock { $0 = false }
         })
         let completedTank = store.state.tank.tank.currentTank
+        let octopus = BundledSpeciesRepository().species(id: "octopus")!
+        let journey = BundledJourneyRepository().defaultJourney(for: octopus.theme)
+        let naming = await Self.walkToNaming(store, species: octopus)
 
         for _ in 0..<15 {
-            await store.send(.tank(.tank(.startNewTankTapped)))
+            await store.send(.tank(.path(.element(id: naming, action: .creatureNaming(.delegate(.confirmed(
+                theme: octopus.theme,
+                journey: journey,
+                species: octopus,
+                name: "Inky",
+                variantID: nil
+            )))))))
         }
         await store.finish()
         #expect(store.state.tank.pendingHardGate == .newTankGate)
         #expect(store.state.tank.tank.paywall == nil)
-        #expect(store.state.tank.path.isEmpty)
+        #expect(store.state.tank.path.count == 4, "the naming step stays")
         #expect(store.state.tank.tank.currentTank == completedTank)
+        #expect(store.state.tank.tank.newTankDraft?.species == octopus)
 
         // An equivalent evaluation is a no-op for diagnostics too, even when
         // the completion callback arrives before the shared resolution flag.
@@ -1690,7 +1722,8 @@ struct AppFeatureTests {
         #expect(store.state.tank.tank.paywall == PaywallFeature.State(
             entryPoint: .newTankGate, presentation: .guided
         ))
-        #expect(store.state.tank.path.isEmpty)
+        #expect(store.state.tank.tank.paywall?.outcomeForExistingSubscriber(.lifetime)?.chosenSpecies == octopus,
+                "the paywall opens on the tank just named")
         #expect(store.state.tank.tank.currentTank == completedTank)
 
         // A late callback cannot replace or dismiss the cover just seated.

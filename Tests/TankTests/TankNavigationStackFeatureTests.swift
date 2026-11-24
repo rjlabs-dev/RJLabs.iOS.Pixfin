@@ -66,7 +66,8 @@ struct TankNavigationStackFeatureTests {
 
     // MARK: - Opening the flow
 
-    @Test("start-new tap opens the flow or gate once and tracks the tier once", arguments: [false, true])
+    /// Paying or not: the door is the naming step's confirm, not this tap.
+    @Test("start-new tap opens the flow once, paying or not, and tracks the tier once", arguments: [false, true])
     func startNewTankTapIsHandledOnce(isPremium: Bool) async {
         let recorder = RecordingAnalyticsProvider()
         let initial = Self.gateState(
@@ -80,11 +81,11 @@ struct TankNavigationStackFeatureTests {
 
         await store.send(.tank(.startNewTankTapped))
         await store.finish()
-        #expect(store.state.path.count == (isPremium ? 1 : 0))
-        #expect((store.state.tank.paywall != nil) == !isPremium)
+        #expect(store.state.path.count == 1)
+        #expect(store.state.tank.paywall == nil)
         let afterFirstTap = store.state
 
-        // The picker or gate already covers the CTA. A second callback changes nothing.
+        // The picker already covers the CTA. A second callback changes nothing.
         await store.send(.tank(.startNewTankTapped))
         await store.finish()
         #expect(store.state == afterFirstTap)
@@ -93,11 +94,10 @@ struct TankNavigationStackFeatureTests {
         ])
     }
 
-    /// A pending gate leaves both the path and paywall empty. Those two guards
-    /// alone therefore cannot distinguish a fresh request from another callback
-    /// for the same request while StoreKit is still answering.
-    @Test("start-new taps awaiting StoreKit count as one pending flow entry")
-    func repeatedStartNewTapsWhileGateIsHeldTrackOnce() async {
+    /// Before StoreKit has answered, the tap opens the flow as it does after: nothing is held,
+    /// since the door is further on. Later callbacks find the picker and are not new entries.
+    @Test("start-new taps before StoreKit answers open the flow once and count once")
+    func repeatedStartNewTapsBeforeStoreKitAnswersTrackOnce() async {
         let recorder = RecordingAnalyticsProvider()
         let initial = Self.gateState(entitlement: .notSubscribed, resolved: false)
         initial.tank.$currentTank.withLock {
@@ -107,19 +107,19 @@ struct TankNavigationStackFeatureTests {
 
         await store.send(.tank(.startNewTankTapped))
         await store.finish()
-        #expect(store.state.pendingHardGate == .newTankGate)
+        #expect(store.state.pendingHardGate == nil)
         #expect(store.state.tank.paywall == nil)
-        #expect(store.state.path.isEmpty)
+        #expect(store.state.path.count == 1)
 
         for _ in 0..<14 {
             await store.send(.tank(.startNewTankTapped))
         }
         await store.finish()
 
-        #expect(store.state.pendingHardGate == .newTankGate)
+        #expect(store.state.path.count == 1)
         #expect(await recorder.commands == [
             .track(.init(id: .tankStartNewTapped, properties: [.isPremium: .bool(false)])),
-        ], "callbacks while the same gate is pending must not become new funnel entries")
+        ], "callbacks while the flow is up must not become new funnel entries")
     }
 
     /// Over a completed tank - the only tank that admits a new flow, and now the
@@ -163,20 +163,17 @@ struct TankNavigationStackFeatureTests {
         #expect(state.pendingPreferredSpecies == Self.octopus)
     }
 
-    /// The gate the pushed mount gets from `openNewTankFlow`. With no CTA
-    /// between the tab and the flow there is no tap left to gate on, so the
-    /// first step that actually moves the flow forward is where the door has to
-    /// be - otherwise the window before StoreKit answers would let a whole tank be
-    /// started for free by somebody whose free first tank is spent.
-    @Test("root theme step's Continue gates on premium instead of advancing")
-    func rootThemeSelectedGatesWithoutPremium() async {
+    /// No gate on the theme step: the door is the naming step's confirm, for the root mount
+    /// as for the pushed one.
+    @Test("root theme step's Continue pushes the scene step without a subscription")
+    func rootThemeSelectedPushesJourneyStepWithoutPremium() async {
         let store = Self.makeStore(Self.gateState(entitlement: .notSubscribed, resolved: true))
 
-        await store.send(.newTankRoot(.delegate(.themeSelected(.freshwater))))
+        await store.send(.newTankRoot(.delegate(.themeSelected(.freshwater)))) {
+            $0.path.append(.journeyPicker(JourneyPickerFeature.State(theme: .freshwater)))
+        }
 
-        #expect(store.state.path.isEmpty, "the gate went up instead of the scene step")
-        #expect(store.state.tank.paywall?.entryPoint == .newTankGate)
-
+        #expect(store.state.tank.paywall == nil)
         await store.finish()
     }
 
@@ -1120,6 +1117,28 @@ struct TankNavigationStackFeatureTests {
         #expect(spent.tank.paywall == Self.launchPaywall)
     }
 
+    /// **A reinstall does not get a second free tank.** Deleting the app deletes the tank
+    /// count, which comes back from iCloud only with iCloud on and only after the launch
+    /// restore. The Keychain's record of a started tank outlives the app, so a count of
+    /// nought with that record is a spent first tank: the tour's end owes no hand-off, and the
+    /// door shuts.
+    @Test("the Keychain's record of a started tank spends the free first tank on a reinstall")
+    func keychainRecordSpendsTheFirstTank() {
+        var state = Self.gateState(
+            entitlement: .notSubscribed,
+            resolved: true,
+            tanksStarted: 0,
+            firstTankStarted: true
+        )
+        #expect(!state.isFirstTankDue)
+        #expect(!state.canStartNewTank)
+
+        state.evaluateHardGate(.onboardingCompleted)
+
+        #expect(state.tourHandOff == nil)
+        #expect(state.tank.paywall == Self.onboardingPaywall)
+    }
+
     /// **The grace rule.** An unfinished tank is the one thing that opens the door without
     /// paying: the run you are on is the run you finish, and a hard paywall that repossessed a
     /// creature somebody was four days into raising would punish the user for walking. A
@@ -1140,29 +1159,11 @@ struct TankNavigationStackFeatureTests {
         )
     }
 
-    /// Requirement 1.2, and the reason grace is not permission to begin again:
-    /// "Start a new tank" on a finished tank is where the door closes. Both CTAs
-    /// that open the flow funnel through `openNewTankFlow`, so gating it there
-    /// covers the cross-tab hop too.
-    @Test("asking for a new tank without a subscription shuts the gate instead of opening the flow")
-    func startingANewTankShutsTheGate() async {
-        let initial = Self.gateState(entitlement: .notSubscribed, resolved: true)
-        initial.tank.$currentTank.withLock { $0 = Self.activeTank(completedAt: Self.completionDate) }
-        let store = Self.makeStore(initial)
-
-        await store.send(.tank(.delegate(.openNewTankFlow)))
-
-        #expect(store.state.path.isEmpty, "no flow: the gate takes the tap instead")
-        #expect(store.state.tank.paywall == Self.newTankPaywall)
-
-        await store.finish()
-    }
-
-    /// The same tap for a subscriber opens the flow, which is what makes the
-    /// guard above a gate rather than a block.
-    @Test("a subscriber asking for a new tank gets the flow")
-    func subscriberStartingANewTankGetsTheFlow() async {
-        let initial = Self.gateState(entitlement: .lifetime, resolved: true)
+    /// "Start a new tank" opens the flow for everybody: the reader chooses and names the next
+    /// creature before meeting the door, so the paywall opens on a creature already theirs.
+    @Test("asking for a new tank opens the flow, paying or not", arguments: [Entitlement.notSubscribed, .lifetime])
+    func startingANewTankOpensTheFlow(entitlement: Entitlement) async {
+        let initial = Self.gateState(entitlement: entitlement, resolved: true)
         initial.tank.$currentTank.withLock { $0 = Self.activeTank(completedAt: Self.completionDate) }
         let store = Self.makeStore(initial)
 
@@ -1172,6 +1173,126 @@ struct TankNavigationStackFeatureTests {
         #expect(store.state.tank.paywall == nil)
 
         await store.finish()
+    }
+
+    // MARK: - The door: the naming confirm
+
+    /// A naming step over a finished tank, as "Start a new tank" leads to it.
+    private static func namingState(entitlement: Entitlement, resolved: Bool = true) -> TankNavigationStackFeature.State {
+        var state = Self.gateState(entitlement: entitlement, resolved: resolved)
+        state.tank.$currentTank.withLock { $0 = Self.activeTank(completedAt: Self.completionDate) }
+        state.path.append(.creatureNaming(CreatureNamingFeature.State(
+            theme: .tropicalReef,
+            journey: Self.tropicalReefSwim,
+            species: Self.octopus
+        )))
+        return state
+    }
+
+    private static let octopusConfirm = CreatureNamingFeature.Delegate.confirmed(
+        theme: .tropicalReef,
+        journey: BundledJourneyRepository().defaultJourney(for: .tropicalReef),
+        species: BundledSpeciesRepository().species(id: "octopus")!,
+        name: "Inky",
+        variantID: "octopus-blue"
+    )
+
+    private static var octopusDraft: NewTankDraft {
+        NewTankDraft(species: octopus, journeyID: tropicalReefSwim.id, name: "Inky", variantID: "octopus-blue")
+    }
+
+    /// **Where grace ends.** Past the free first tank, a reader who does not pay meets the
+    /// paywall on the naming confirm: the step stays, nothing starts, the tank just named is
+    /// kept, and the paywall opens on it. The screen is the paywall's to announce.
+    @Test("confirming a name without a subscription keeps the tank and puts the paywall up on it")
+    func namingConfirmShutsTheGateOnTheNamedTank() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(Self.namingState(entitlement: .notSubscribed), recorder: recorder)
+        let id = store.state.path.ids[0]
+
+        await store.send(.path(.element(id: id, action: .creatureNaming(.delegate(Self.octopusConfirm)))))
+        await store.finish()
+
+        #expect(store.state.path.count == 1, "the naming step stays under the paywall")
+        #expect(store.state.tank.currentTank?.companionSpecies == Self.goldfish, "no tank started")
+        #expect(store.state.tank.newTankDraft == Self.octopusDraft)
+        #expect(store.state.tank.paywall == Self.newTankPaywall)
+        // What a purchase on it would hand back: the tank just named, whole.
+        let outcome = store.state.tank.paywall?.outcomeForExistingSubscriber(.lifetime)
+        #expect(outcome?.chosenSpecies == Self.octopus)
+        #expect(outcome?.chosenName == "Inky")
+        #expect(outcome?.chosenJourneyID == Self.tropicalReefSwim.id)
+        #expect(outcome?.chosenVariantID == "octopus-blue")
+        let recorded = await recorder.commands
+        #expect(!recorded.contains(.screen(.tank)))
+    }
+
+    /// A subscriber's confirm starts the tank, as it always has.
+    @Test("confirming a name with a subscription starts the tank and keeps nothing")
+    func namingConfirmStartsTheTankForASubscriber() async {
+        let store = Self.makeStore(Self.namingState(entitlement: .lifetime))
+        let id = store.state.path.ids[0]
+
+        await store.send(.path(.element(id: id, action: .creatureNaming(.delegate(Self.octopusConfirm))))) {
+            $0.path = StackState()
+        }
+        await store.finish()
+        await store.skipReceivedActions()
+
+        #expect(store.state.tank.paywall == nil)
+        #expect(store.state.tank.newTankDraft == nil)
+        #expect(store.state.tank.currentTank?.companionSpecies == Self.octopus)
+        #expect(store.state.tank.currentTank?.variantID == "octopus-blue")
+    }
+
+    /// Before StoreKit has answered the gate holds rather than shutting, so the tank is kept
+    /// and the step stays; once the answer is in, the paywall opens on it.
+    @Test("a confirm before StoreKit answers keeps the tank and holds the gate")
+    func namingConfirmHoldsTheGateUntilStoreKitAnswers() async {
+        let store = Self.makeStore(Self.namingState(entitlement: .notSubscribed, resolved: false))
+        let id = store.state.path.ids[0]
+
+        await store.send(.path(.element(id: id, action: .creatureNaming(.delegate(Self.octopusConfirm)))))
+        await store.finish()
+
+        #expect(store.state.path.count == 1)
+        #expect(store.state.pendingHardGate == .newTankGate)
+        #expect(store.state.tank.paywall == nil)
+        #expect(store.state.tank.newTankDraft == Self.octopusDraft)
+
+        var state = store.state
+        state.$entitlementResolved.withLock { $0 = true }
+        state.settleHardGate()
+        #expect(state.tank.paywall?.entryPoint == .newTankGate)
+        #expect(state.tank.paywall?.outcomeForExistingSubscriber(.lifetime)?.chosenSpecies == Self.octopus)
+    }
+
+    /// The tank kept at the door is what a purchase starts - under its name, in its water and
+    /// its colouring - and starting it clears the draft and spends the free first tank in
+    /// the Keychain for good.
+    @Test("a purchase over a kept tank starts it, and clears it")
+    func purchaseStartsTheKeptTank() async throws {
+        let store = Self.makeStore(Self.namingState(entitlement: .notSubscribed))
+        let id = store.state.path.ids[0]
+        await store.send(.path(.element(id: id, action: .creatureNaming(.delegate(Self.octopusConfirm)))))
+        await store.finish()
+        let outcome = try #require(store.state.tank.paywall?.outcomeForExistingSubscriber(.lifetime))
+
+        // The service publishes the fresh entitlement before the paywall reports success.
+        store.state.tank.$entitlement.withLock { $0 = .lifetime }
+        await store.send(.tank(.paywall(.presented(.delegate(.subscribed(outcome))))))
+        await store.finish()
+        await store.skipReceivedActions()
+
+        #expect(store.state.path.isEmpty)
+        let tank = try #require(store.state.tank.currentTank)
+        #expect(tank.companionSpecies == Self.octopus)
+        #expect(tank.companionName == "Inky")
+        #expect(tank.journeyID == Self.tropicalReefSwim.id)
+        #expect(tank.variantID == "octopus-blue")
+        #expect(!tank.isCompleted)
+        #expect(store.state.tank.newTankDraft == nil)
+        #expect(store.state.tank.firstTankStarted)
     }
 
     /// Every launch reports the reconcile, and only one that reached the gate before StoreKit
@@ -1222,16 +1343,23 @@ struct TankNavigationStackFeatureTests {
     /// owes at the tour's end. `tanksStarted` is one by default - a reader who has raised a
     /// creature before, so the free first tank is spent and the door is a paid one; nought is a
     /// fresh install.
+    ///
+    /// `firstTankStarted` is the Keychain's record of a started tank, which outlives the app;
+    /// by default it agrees with `tanksStarted`, as it does on any install that has not been
+    /// deleted and reinstalled. The kept tank (`newTankDraft`) stays on its persisted key,
+    /// because the paywall reads the same key when it opens.
     private static func gateState(
         entitlement: Entitlement,
         resolved: Bool,
         profile: OnboardingProfile = OnboardingProfile(),
-        tanksStarted: Int = 1
+        tanksStarted: Int = 1,
+        firstTankStarted: Bool? = nil
     ) -> TankNavigationStackFeature.State {
         var state = TankNavigationStackFeature.State()
         state.tank = TankFeature.State(
             currentTank: Shared<Tank?>(value: nil),
             lifetimeTanksStarted: Shared(value: tanksStarted),
+            firstTankStarted: Shared(value: firstTankStarted ?? (tanksStarted > 0)),
             entitlement: Shared(value: entitlement),
             onboardingProfile: Shared(value: profile)
         )
@@ -1753,23 +1881,19 @@ struct TankNavigationStackFeatureTests {
     /// every theme is reachable once the flow opens at all. So the tap gets the
     /// gate, and the seed is never taken.
     ///
-    /// `startingANewTankShutsTheGate` covers the same refusal through the reducer,
-    /// from Tank's own CTAs. This one is the entry those two cannot reach - the
-    /// Gallery's "Raise this one next", called straight into `State`, and the one
-    /// most likely to be forgotten because it starts a tank from another tab.
-    @Test("a free user asking to raise a species from the Gallery gets the gate, not a flow")
-    func openNewTankFlowFromTheGalleryShutsTheGate() {
+    /// The Gallery's "Raise this one next", called straight into `State`, opens the flow on
+    /// that species for a reader who does not pay too: the door is the naming confirm.
+    @Test("a free user asking to raise a species from the Gallery gets the flow, seeded")
+    func openNewTankFlowFromTheGalleryOpensTheFlow() {
         var state = Self.gateState(entitlement: .notSubscribed, resolved: true)
 
         state.openNewTankFlow(preferredSpecies: Self.octopus)
 
-        #expect(state.path.isEmpty, "no flow: the gate takes the tap instead")
-        // This one has no tank, so the flow it was refused would have been the
-        // root mount rather than a push - which `path.isEmpty` cannot see.
-        #expect(state.newTankRoot.selectedTheme == nil)
-        #expect(state.tank.paywall == Self.newTankPaywall)
-        #expect(state.pendingPreferredSpecies == nil,
-                "and nothing is left seeded for a flow that never opened")
+        // No tank, so the flow is the root mount rather than a push.
+        #expect(state.path.isEmpty)
+        #expect(state.newTankRoot.selectedTheme == .tropicalReef)
+        #expect(state.tank.paywall == nil)
+        #expect(state.pendingPreferredSpecies == Self.octopus)
     }
 
     @Test("confirming the flow clears the seed along with the path")

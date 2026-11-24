@@ -313,6 +313,10 @@ public struct SettingsFeature {
         case debugWeatherEnabledChanged(Bool)
         case debugWeatherTimeSelected(TankForecast.Daylight)
         case debugWeatherConditionSelected(SkyCondition)
+        /// Clears the Keychain's record that a tank was started (`firstTankStarted`), which
+        /// outlives deleting the app. Tap it before deleting a development build, or the
+        /// reinstall finds the free first tank spent.
+        case debugForgetFirstTankTapped
         #endif
 
         case delegate(Delegate)
@@ -803,6 +807,11 @@ public struct SettingsFeature {
                 return .none
 
             #if DEBUG
+            case .debugForgetFirstTankTapped:
+                @Shared(.firstTankStarted) var firstTankStarted: Bool
+                $firstTankStarted.withLock { $0 = false }
+                return .none
+
             case .debugResetTankTapped:
                 return .send(.delegate(.debugResetTankRequested))
 

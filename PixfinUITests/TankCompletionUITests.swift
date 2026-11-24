@@ -95,15 +95,13 @@ final class TankCompletionUITests: PixfinUITestCase {
         }
     }
 
-    /// Requirement 1.2 as the user meets it: the tank they were running finishes, they
-    /// tap "Start a new tank", and the gate is what they get instead of the theme step.
+    /// Where grace ends, as the user meets it: the tank they were running finishes, they tap
+    /// "Start a new tank", choose and name the next creature, and the gate is what the name's
+    /// confirm gets them, opening on the prices.
     ///
-    /// A free user is only here at all because an unfinished tank granted them grace;
-    /// this is the tap that ends it.
-    ///
-    /// It is also the one paywall with a page to go back to - the carousel, before the prices -
-    /// so the back arrow is checked here.
-    func testStartNewTankOnTheFreeTierOpensTheGate() {
+    /// A free user is only here at all because an unfinished tank granted them grace; the
+    /// naming confirm is what ends it.
+    func testNamingANewTankOnTheFreeTierOpensTheGate() {
         launch(onboardingSeen: true, premium: false,
                seedNearCompleteTank: true, nearCompleteTankOrdinal: 1)
         XCTAssertTrue(element(AccessibilityID.Tank.completedRoot).waitForExistence(timeout: Self.completionTimeout),
@@ -114,36 +112,26 @@ final class TankCompletionUITests: PixfinUITestCase {
         finishFirstTankTalk()
         tapButton(AccessibilityID.Tank.startNewTank)
 
-        XCTAssertTrue(element(AccessibilityID.Paywall.guided).waitForExistence(timeout: 5),
-                      "Asking for another tank without a subscription must open the gate")
-        XCTAssertFalse(app.buttons[AccessibilityID.CreateTank.themeContinue].exists,
-                       "The new-tank flow must not be reachable past the gate")
+        XCTAssertTrue(element(AccessibilityID.CreateTank.themeRoot).waitForExistence(timeout: 5),
+                      "Start a new tank opens the new-tank flow, paying or not")
+        XCTAssertFalse(element(AccessibilityID.Paywall.guided).exists,
+                       "The gate waits for the name's confirm")
 
-        // The one gate that opens on the carousel: this reader has raised a creature, and picks
-        // the next one before the prices.
-        let carouselContinue = app.buttons[AccessibilityID.Paywall.guidedValueNext]
-        XCTAssertTrue(waitUntilHittable(carouselContinue),
-                      "Asking for another tank should open on the carousel, to choose who it will be")
-        carouselContinue.tap()
+        nameANewTank()
+
+        XCTAssertTrue(element(AccessibilityID.Paywall.guided).waitForExistence(timeout: 5),
+                      "Confirming a name without a subscription must open the gate")
         let subscribe = app.buttons[AccessibilityID.Paywall.subscribe]
-        XCTAssertTrue(waitUntilHittable(subscribe), "The prices should follow the carousel")
+        XCTAssertTrue(waitUntilHittable(subscribe), "The gate opens on the prices")
         XCTAssertTrue(app.buttons[AccessibilityID.Paywall.restore].isHittable,
                       "Restore should be in the prices page's small print")
-
-        // The prices after the carousel have a way back to it.
-        let back = app.buttons[AccessibilityID.Paywall.back]
-        XCTAssertTrue(waitUntilHittable(back), "The prices should have a way back to the carousel")
-        back.tap()
-        XCTAssertTrue(waitUntilHittable(carouselContinue), "The back arrow should return to the carousel")
-        XCTAssertTrue(back.waitForNonExistence(timeout: 5), "Back on the first page, the arrow goes")
-
-        carouselContinue.tap()
-        XCTAssertTrue(waitUntilHittable(subscribe), "Continue should lead to the prices again")
+        XCTAssertFalse(element(AccessibilityID.Tank.root).exists,
+                       "No tank starts past the gate without a subscription")
     }
 
-    /// Returning from another tab must leave the completed tank's CTA wired to
-    /// a visible, interactive cover, rather than merely seating paywall state.
-    func testStartNewTankAfterReturningFromSettingsPresentsInteractiveGate() {
+    /// Returning from another tab must leave the completed tank's CTA wired to the flow, and
+    /// the flow's door to a visible, interactive cover.
+    func testNamingANewTankAfterReturningFromSettingsPresentsInteractiveGate() {
         launch(onboardingSeen: true, premium: false, seedNearCompleteTank: true)
         XCTAssertTrue(element(AccessibilityID.Tank.completedRoot).waitForExistence(timeout: Self.completionTimeout),
                       "The tank must finish before leaving its celebration")
@@ -153,15 +141,31 @@ final class TankCompletionUITests: PixfinUITestCase {
         finishFirstTankTalk()
         tapButton(AccessibilityID.Tank.startNewTank)
 
+        XCTAssertTrue(element(AccessibilityID.CreateTank.themeRoot).waitForExistence(timeout: 5),
+                      "Returning to the completed tank must leave its CTA opening the flow")
+        nameANewTank()
+
         XCTAssertTrue(element(AccessibilityID.Paywall.guided).waitForExistence(timeout: 5),
-                      "Returning to the completed tank must not prevent its paywall from appearing")
-        XCTAssertFalse(app.buttons[AccessibilityID.Tank.startNewTank].isHittable,
-                       "The paywall must cover the completed tank's CTA")
-        let chooseCompanion = app.buttons[AccessibilityID.Paywall.guidedValueNext]
-        XCTAssertTrue(waitUntilHittable(chooseCompanion), "The cover must be interactive")
-        chooseCompanion.tap()
+                      "The naming confirm's paywall must appear")
         XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.subscribe]),
-                      "The presented paywall must advance to its prices")
+                      "The cover must be interactive")
+    }
+
+    /// Walks the new-tank flow from its theme step to the naming step, names the creature and
+    /// confirms.
+    private func nameANewTank(file: StaticString = #filePath, line: UInt = #line) {
+        tapButton(AccessibilityID.CreateTank.theme(.freshwater), file: file, line: line)
+        tapButton(AccessibilityID.CreateTank.themeContinue, file: file, line: line)
+        tapButton(AccessibilityID.CreateTank.journey("quiet-pond"), file: file, line: line)
+        tapButton(AccessibilityID.CreateTank.journeyContinue, file: file, line: line)
+        tapButton(AccessibilityID.CreateTank.species("betta"), file: file, line: line)
+        tapButton(AccessibilityID.CreateTank.speciesContinue, file: file, line: line)
+        let field = app.textFields[AccessibilityID.CreateTank.nameField]
+        XCTAssertTrue(field.waitForExistence(timeout: 5), "Name field not shown", file: file, line: line)
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5),
+                      "Naming step did not raise the keyboard", file: file, line: line)
+        clearAndType(field, "Pip")
+        tapButton(AccessibilityID.CreateTank.nameConfirm, file: file, line: line)
     }
 
     // MARK: - The whole walk, arriving at once

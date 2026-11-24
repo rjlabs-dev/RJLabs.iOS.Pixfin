@@ -264,30 +264,24 @@ final class PaywallUITests: PixfinUITestCase {
     }
 
     /// Restore stands at the trailing side, where a returning subscriber finds the way out at
-    /// once. The prices are the launch gate's first page, so there is no back arrow.
-    func testThePricesHaveRestoreAndNoBackArrow() {
+    /// once.
+    func testThePricesHaveRestore() {
         forEachPresentation { presentation in
             reachPaywall(presentation)
             let restore = app.buttons[AccessibilityID.Paywall.restore]
             XCTAssertTrue(restore.isHittable, "Restore should be on screen")
             XCTAssertGreaterThan(restore.frame.midX, app.windows.firstMatch.frame.midX,
                                  "Restore stands at the trailing side")
-            XCTAssertFalse(app.buttons[AccessibilityID.Paywall.back].exists,
-                           "The first page has nothing behind it")
         }
     }
 
-    /// The launch gate opens straight on the prices. No carousel: only the new-tank gate asks
-    /// who comes next. No back arrow either: it is the first page.
+    /// The launch gate opens straight on the prices, the paywall's only page.
     func testTheGateOpensOnThePrices() {
         launch(onboardingSeen: true, freeTierSubscription: true, firstTankSpent: true)
         XCTAssertTrue(element(AccessibilityID.Paywall.guided).waitForExistence(timeout: 10),
                       "The gate did not shut")
         XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.subscribe]),
                       "The gate should open on the prices")
-        XCTAssertFalse(app.buttons[AccessibilityID.Paywall.guidedValueNext].exists,
-                       "The launch gate draws no carousel")
-        XCTAssertFalse(app.buttons[AccessibilityID.Paywall.back].exists, "The first page has nothing behind it")
     }
 
     /// A free reader who has never started a tank meets no gate: the first tank is free, so the

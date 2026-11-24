@@ -41,6 +41,9 @@ public struct RootFeature {
         public var screen: Screen.State
         @Shared(.iapEntitlements) var entitlement: Entitlement
         @Shared(.entitlementResolved) var entitlementResolved: Bool
+        /// Read for the Home Screen gift, which waits for the free first tank to be done.
+        @Shared(.currentTank) var currentTank: Tank?
+        @Shared(.lifetimeTanksStarted) var lifetimeTanksStarted: Int
         @Presents var onboardingGift: PaywallFeature.State?
         /// Kept until StoreKit has answered the subscription check.
         var pendingHomeScreenGift = false
@@ -127,6 +130,30 @@ public struct RootFeature {
             }
     }
 
+    /// Whether the Home Screen gift shortcut is on offer: to somebody StoreKit has answered
+    /// for, who does not pay, and whose free first tank is done (`hasFinishedFirstTank`).
+    ///
+    /// **Not during the free first tank.** The first tank costs nothing and nothing is gated
+    /// until it is done, so a discount on the Home Screen before then offers a price for
+    /// nothing the reader has been asked to pay for yet.
+    static func offersHomeScreenGift(
+        entitlement: Entitlement,
+        entitlementResolved: Bool,
+        currentTank: Tank?,
+        tanksStarted: Int
+    ) -> Bool {
+        !entitlement.isPremium
+            && entitlementResolved
+            && hasFinishedFirstTank(currentTank: currentTank, tanksStarted: tanksStarted)
+    }
+
+    /// Whether this install has seen a first tank done: the tank in hand is finished, or
+    /// a second one has been started since. A reinstall reads no until the launch restore
+    /// brings the tank and its count back.
+    static func hasFinishedFirstTank(currentTank: Tank?, tanksStarted: Int) -> Bool {
+        currentTank?.isCompleted == true || tanksStarted > 1
+    }
+
     private static func subscriptionCheckProperties(
         startedAt: ContinuousClock.Instant? = nil
     ) -> [AnalyticsParameterId: AnalyticsValue] {
@@ -154,11 +181,20 @@ public struct RootFeature {
             case .launch:
                 let shortcuts: Effect<Action> = .publisher { [
                     entitlement = state.$entitlement,
-                    resolved = state.$entitlementResolved
+                    resolved = state.$entitlementResolved,
+                    currentTank = state.$currentTank,
+                    tanksStarted = state.$lifetimeTanksStarted
                 ] in
                     entitlement.publisher
-                        .combineLatest(resolved.publisher)
-                        .map { !$0.isPremium && $1 }
+                        .combineLatest(resolved.publisher, currentTank.publisher, tanksStarted.publisher)
+                        .map { entitlement, resolved, tank, started in
+                            Self.offersHomeScreenGift(
+                                entitlement: entitlement,
+                                entitlementResolved: resolved,
+                                currentTank: tank,
+                                tanksStarted: started
+                            )
+                        }
                         .removeDuplicates()
                         .map(Action.giftShortcutVisibilityChanged)
                 }
@@ -221,6 +257,15 @@ public struct RootFeature {
             case .homeScreenGiftRequested:
                 // A stale shortcut must never open an offer for someone who now pays.
                 guard !state.entitlement.isPremium else {
+                    state.pendingHomeScreenGift = false
+                    return .none
+                }
+                // Nor before the free first tank is done: the shortcut is not on offer
+                // then, and one left on the Home Screen by an earlier install says nothing.
+                guard Self.hasFinishedFirstTank(
+                    currentTank: state.currentTank,
+                    tanksStarted: state.lifetimeTanksStarted
+                ) else {
                     state.pendingHomeScreenGift = false
                     return .none
                 }

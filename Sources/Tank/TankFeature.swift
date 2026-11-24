@@ -51,6 +51,14 @@ public struct TankFeature {
         @Shared public var currentTank: Tank?
         @Shared public var lifetimeSteps: Int
         @Shared public var lifetimeTanksStarted: Int
+        /// Whether this person has ever started a tank, kept in the Keychain so a reinstall
+        /// remembers it (`SharedReaderKey.firstTankStarted`). Set by every tank this feature
+        /// begins; the gate reads it beside `lifetimeTanksStarted`.
+        @Shared public var firstTankStarted: Bool
+        /// The tank chosen and named in the new-tank flow and stopped at the paywall, kept
+        /// until a tank starts (`NewTankDraft`). Written by the navigation stack at the gate
+        /// (`reduce(newTankDraft:)`), cleared by every tank this feature begins.
+        @Shared public var newTankDraft: NewTankDraft?
         @Shared public var galleryRecords: [GalleryRecord]
         @Shared public var daysActive: Set<DayKey>
 
@@ -669,6 +677,8 @@ public struct TankFeature {
             currentTank: Shared<Tank?> = Shared(wrappedValue: nil, .currentTank),
             lifetimeSteps: Shared<Int> = Shared(wrappedValue: 0, .currentLifetimeSteps),
             lifetimeTanksStarted: Shared<Int> = Shared(wrappedValue: 0, .lifetimeTanksStarted),
+            firstTankStarted: Shared<Bool> = Shared(wrappedValue: false, .firstTankStarted),
+            newTankDraft: Shared<NewTankDraft?> = Shared(wrappedValue: nil, .newTankDraft),
             galleryRecords: Shared<[GalleryRecord]> = Shared(wrappedValue: [], .galleryRecords),
             daysActive: Shared<Set<DayKey>> = Shared(wrappedValue: [], .daysActive),
             // Not a named key in `SharedKeys.swift` like its neighbours - the schedule's
@@ -703,6 +713,8 @@ public struct TankFeature {
             self._currentTank = currentTank
             self._lifetimeSteps = lifetimeSteps
             self._lifetimeTanksStarted = lifetimeTanksStarted
+            self._firstTankStarted = firstTankStarted
+            self._newTankDraft = newTankDraft
             self._galleryRecords = galleryRecords
             self._daysActive = daysActive
             self._reminderSchedule = reminderSchedule
@@ -977,6 +989,13 @@ public struct TankFeature {
         /// by the navigation stack when the tour's hand-off brings back those places.
         public mutating func reduce(widgetGuideOwed guide: WidgetGuide) {
             widgetGuideOwed = guide
+        }
+
+        /// Keeps the tank the hard paywall has just stopped at the naming confirm, so the
+        /// paywall opens on it and a purchase starts it. Called by the navigation stack, which
+        /// owns the gate.
+        public mutating func reduce(newTankDraft draft: NewTankDraft) {
+            $newTankDraft.withLock { $0 = draft }
         }
     }
 
@@ -3647,6 +3666,10 @@ extension TankFeature.State {
             variantID: variantID
         )
         $lifetimeTanksStarted.withLock { $0 = nextOrdinal }
+        // The free first tank is spent for good, a reinstall included.
+        $firstTankStarted.withLock { $0 = true }
+        // Whatever tank was waiting behind the paywall, this is the one that started.
+        $newTankDraft.withLock { $0 = nil }
         $currentTank.withLock { $0 = tank }
         // Reset the per-tank step counter so the bar shows 0 immediately, until
         // the re-anchored observer reports steps since this tank's startedAt.

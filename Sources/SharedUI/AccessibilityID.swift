@@ -348,21 +348,6 @@ public enum AccessibilityID {
         /// Root anchor of the paywall - the container its pages are drawn in one at a time, on
         /// the guided flow and on the standard sheet alike.
         public static let guided = "paywall.guided"
-        /// The back arrow in the navigation bar, on the prices when the new-tank gate's
-        /// carousel came before them: back to the carousel.
-        public static let back = "paywall.back"
-        /// Continue on the new-tank gate's carousel page, the one guided flow that opens on it.
-        public static let guidedValueNext = "paywall.guided.value.next"
-        /// The new-tank gate's carousel of creatures. A tap on a tank chooses its
-        /// creature; to VoiceOver it is one adjustable element - swipe up or down to
-        /// move through the creatures, double-tap to choose. A UI test that taps it
-        /// chooses whatever tank is under the middle of the row at that moment, since
-        /// the row drifts.
-        public static let carousel = "paywall.guided.value.carousel"
-        /// "Have a code? Redeem it" under Continue on the new-tank gate's carousel page. Its
-        /// own identifier rather than `redeemCode`'s, because while the flow moves from one
-        /// page to the next both can be in the tree at once.
-        public static let guidedRedeemCode = "paywall.guided.value.redeem-code"
         /// The prices page container. Its buttons keep their own ids.
         public static let plans = "paywall.plans"
         /// The companion's dialogue or the price page's general heading.

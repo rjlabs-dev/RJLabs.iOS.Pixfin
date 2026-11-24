@@ -33,6 +33,7 @@ public enum AppLaunch {
         withdrawObsoleteTrialReminder()
         normalizeCurrentTankStepsSnapshot()
         recordChangelogVersionIfUnrecorded()
+        recordFirstTankStartedIfStarted()
         #if DEBUG
         applyUITestOverrides()
         seedGalleryIfEmpty()
@@ -145,6 +146,21 @@ public enum AppLaunch {
                 subscriptionService: subscriptionService
             )
         }
+    }
+
+    /// Records in the Keychain that a tank was started, for anybody who started one before
+    /// the Keychain flag existed (`firstTankStarted`): a tank on the device, or a count above
+    /// nought. Without it, an existing user who deleted and reinstalled the app would be handed
+    /// the free first tank again whenever iCloud could not bring their count back. Idempotent,
+    /// and a no-op on a fresh install or a reinstall before the launch restore (which records
+    /// it itself when it brings a count back).
+    private static func recordFirstTankStartedIfStarted() {
+        let firstTankStarted = Shared(wrappedValue: false, .firstTankStarted)
+        guard !firstTankStarted.wrappedValue else { return }
+        let started = Shared(wrappedValue: 0, .lifetimeTanksStarted).wrappedValue > 0
+            || Shared<Tank?>(wrappedValue: nil, .currentTank).wrappedValue != nil
+        guard started else { return }
+        firstTankStarted.withLock { $0 = true }
     }
 
     /// One-time normalization now that steps are counted per-tank. Older tanks
@@ -261,6 +277,7 @@ public enum AppLaunch {
         // own ordinal over it.
         if UITestLaunchArgument.firstTankSpent.isEnabled {
             Shared(wrappedValue: 0, .lifetimeTanksStarted).withLock { $0 = 1 }
+            Shared(wrappedValue: false, .firstTankStarted).withLock { $0 = true }
         }
         // Seat a fresh active tank so Tank e2e tests land straight on the active-tank layout.
         if UITestLaunchArgument.seedActiveTank.isEnabled, let tank = seededActiveTank() {
@@ -693,6 +710,11 @@ public enum AppLaunch {
         Shared<Tank?>(wrappedValue: nil, .currentTank).withLock { $0 = nil }
         Shared(wrappedValue: 0, .currentLifetimeSteps).withLock { $0 = 0 }
         Shared(wrappedValue: 0, .lifetimeTanksStarted).withLock { $0 = 0 }
+        // In the Keychain rather than the App Group, so it outlives the app between runs:
+        // cleared here, or every run after the first that started a tank would find the free
+        // first tank spent.
+        Shared(wrappedValue: false, .firstTankStarted).withLock { $0 = false }
+        Shared<NewTankDraft?>(wrappedValue: nil, .newTankDraft).withLock { $0 = nil }
         Shared<Set<DayKey>>(wrappedValue: [], .daysActive).withLock { $0 = [] }
         // Reset to nil, so the app seats the run's own day once the launch restore answers,
         // exactly as it does on a fresh install.

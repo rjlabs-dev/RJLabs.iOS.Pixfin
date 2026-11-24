@@ -383,6 +383,7 @@ struct TankFeatureTests {
             variantID: nil
         )) {
             $0.$lifetimeTanksStarted.withLock { $0 = 1 }
+            $0.$firstTankStarted.withLock { $0 = true }
             $0.$currentTank.withLock { $0 = Tank(
                 id: newTankID,
                 startedAt: creationDate,
@@ -405,6 +406,37 @@ struct TankFeatureTests {
         }
 
         await store.receive(\.progression.tankStarted)
+    }
+
+    /// Starting a tank spends the free first tank in the Keychain for good - a reinstall
+    /// included - and a tank kept at the new-tank flow's door gives way to the one that
+    /// started, whichever it was.
+    @Test("starting a tank records it in the Keychain and drops a kept tank")
+    func newTankRecordsItselfAndDropsTheDraft() async {
+        let store = Self.makeStore(
+            currentTank: nil,
+            lifetimeTanksStarted: 0,
+            newTankDraft: NewTankDraft(
+                species: Self.goldfish,
+                journeyID: BundledJourneyRepository.JourneyID.freshwaterDrift,
+                name: "Goldie",
+                variantID: nil
+            )
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+        #expect(!store.state.firstTankStarted)
+
+        await store.send(.newTankConfirmed(
+            theme: .freshwater,
+            journey: BundledJourneyRepository().defaultJourney(for: .freshwater),
+            species: Self.goldfish,
+            name: "Goldie",
+            variantID: nil
+        ))
+        await store.finish()
+
+        #expect(store.state.firstTankStarted)
+        #expect(store.state.newTankDraft == nil)
     }
 
     /// The cohort split. Under the hard paywall a `tank_viewed` with
@@ -4215,6 +4247,11 @@ extension TankFeatureTests {
         // crossing has to write the new total into the same box the store reads.
         lifetimeStepsShared: Shared<Int>? = nil,
         lifetimeTanksStarted: Int = 0,
+        // Value-backed: the Keychain's record of a started tank, and the tank kept at the
+        // new-tank flow's door. The record agrees with the count by default, as it does on any
+        // install that has not been reinstalled.
+        firstTankStarted: Bool? = nil,
+        newTankDraft: NewTankDraft? = nil,
         galleryRecords: [GalleryRecord] = [],
         daysActive: Set<DayKey> = [],
         // Injected rather than left to the production `.fileStorage(URL.walkReminders)`
@@ -4327,6 +4364,8 @@ extension TankFeatureTests {
             currentTank: Shared(value: currentTank),
             lifetimeSteps: lifetimeStepsShared ?? Shared(value: lifetimeSteps),
             lifetimeTanksStarted: Shared(value: lifetimeTanksStarted),
+            firstTankStarted: Shared(value: firstTankStarted ?? (lifetimeTanksStarted > 0)),
+            newTankDraft: Shared(value: newTankDraft),
             galleryRecords: Shared(value: galleryRecords),
             daysActive: Shared(value: daysActive),
             reminderSchedule: Shared(value: reminderSchedule),

@@ -26,6 +26,27 @@ struct CloudSyncFeatureTests {
         await store.finish()
     }
 
+    /// A count that comes back says a tank was started on an earlier install, so the Keychain
+    /// records it too: the next reinstall then knows without waiting on this restore, or on
+    /// iCloud at all.
+    @Test("a restored tank count records a started tank in the Keychain")
+    func restoredTankCountRecordsTheFirstTank() async {
+        @Shared(.firstTankStarted) var firstTankStarted: Bool
+        $firstTankStarted.withLock { $0 = false }
+        let store = Self.makeStore(
+            records: ["lifetimeTanksStarted": try! JSONEncoder().encode(3)]
+        )
+
+        await store.send(.start)
+        await store.receive(\.restoredLifetimeTanksStarted) {
+            $0.$lifetimeTanksStarted.withLock { $0 = 3 }
+        }
+        await store.receive(\.delegate.launchRestoreFinished)
+        await store.finish()
+
+        #expect(firstTankStarted)
+    }
+
     @Test("start: an empty plan start and a cloud record -> restores the day the plan started")
     func restoresPlanStartedOnWhenEmpty() async {
         let started = DayKey(year: 2026, month: 9, day: 12)

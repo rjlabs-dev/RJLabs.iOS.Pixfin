@@ -231,24 +231,29 @@ when there is no tank), **Progress**, **Gallery**, **Settings**.
 
 - **Hard paywall after the first tank.** The tour hands over to the companion's tank
   (`tourHandOff`, paid or not); a user who has never started a tank
-  (`PremiumGate.isFirstTankDue`: no tank, `lifetimeTanksStarted == 0`) is never gated.
-  Yearly $44.99 with a 14-day trial (default; 7 days until 2026-11-14), Monthly
-  $9.99; special offer yearly $22.99 with 3 days free, sold only after a genuine cancel
-  at Apple's sheet (behind the "gift" page), the Home Screen gift quick action, or the
-  resubscribe banner (shown only for a cancelled free trial, never a cancelled paid
-  period). Lifetime ($79.99) is off sale but still restored.
+  (`PremiumGate.isFirstTankDue`: no tank, `lifetimeTanksStarted == 0`, and no Keychain
+  record `@Shared(.firstTankStarted)`, which survives a reinstall) is never gated. The free
+  first tank is the trial: **no free trial** on the plans (since 2026-11-24). Yearly $44.99,
+  Monthly $9.99; special offer yearly $22.99 (no trial either), sold only after a genuine
+  cancel at Apple's sheet (behind the "gift" page), the Home Screen gift quick action
+  (offered only once the first tank is done), or the resubscribe banner (shown only for a
+  cancelled free trial, never a cancelled paid period). Lifetime ($79.99) is off sale but
+  still restored.
 - **Grace:** an unfinished tank keeps everything until it is done (the free first tank
-  included); the gate closes at the next launch or "Start a new tank".
+  included); the gate closes at the next launch or the next tank's naming confirm.
+- **The door is the naming confirm** (2026-11-24): "Start a new tank" opens the new-tank
+  flow for everybody; past the free first tank, confirming the name without a subscription
+  keeps the tank (`@Shared(.newTankDraft)`) and raises `new_tank_gate` on it. Every paywall
+  that can start a tank opens on the kept one, and a purchase starts it.
 - **Gate entry points:** `launch_gate`, `new_tank_gate` (`onboarding_completed` kept as
   the gate's reason at the tour's end; it no longer presents); offers
   `resubscribe_banner`, `home_screen_gift`. No ✕; only purchase, restore, redeemed code
   or grace dismiss it. Decided on StoreKit's answer, never the entitlement default.
-- **Pages:** P0 creature carousel (new-tank gate only) → P2 prices (chosen companion's
-  farewell above two plan cards, Yearly preselected) → P2b gift → P3 special offer → P4
-  hand-off (purchase starts the chosen companion's tank). P1 showcase and P1b reminder were
-  removed 2026-11-20 (`showcase` / `reminder` step ids retired). How the prices are presented
-  next is undecided; today only the launch and new-tank gates reach them. One paywall, no
-  per-entry variants.
+- **Pages:** P2 prices (chosen creature's farewell above two plan cards, Yearly
+  preselected), the only page → P2b gift → P3 special offer → P4 hand-off (purchase starts
+  the kept or chosen tank). P0 carousel removed 2026-11-24, P1 showcase and P1b reminder
+  2026-11-20 (`value`, `showcase`, `reminder` step ids retired). The paywall's look is to be
+  redesigned. One paywall, no per-entry variants.
 - **Nothing past the gate locks anything.** Colour morphs are free.
 - **Never:** ads of any kind, tracking SDKs, ATT, a weekly tier, rarity tiers / gacha,
   progression boosts, standing between a subscriber and cancelling.
@@ -278,8 +283,8 @@ side-by-side) and Release (TestFlight + App Store). No staging.
 - **`@Shared` slices** (Stack §2.3): `currentTank`, `galleryRecords`, `daysActive`,
   `lifetimeTanksStarted`, `planStartedOn` (CloudKit-mirrored in RELEASE);
   `iapEntitlements` (written only by `SubscriptionService` impls); `onboardingProfile`,
-  `dailyWalk` (device-local); `subscriptionEnding` (in-memory). App Group
-  `group.app.rjlabs.pixfin`.
+  `dailyWalk`, `newTankDraft` (device-local); `firstTankStarted` (Keychain, outlives the
+  app); `subscriptionEnding` (in-memory). App Group `group.app.rjlabs.pixfin`.
 - **`PremiumGate`** (`Models`) holds gate policy; `evaluateHardGate` applies it in one
   place. Invariant: anyone who can see the app has everything.
 - **Dependencies** (Stack §2.4) are `@DependencyClient`s in `AppDependencies` (Live /

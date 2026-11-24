@@ -64,11 +64,7 @@
           "familyShareable": false,
           "groupNumber": 1,
           "internalID": "5A6FE4D5-8B24-41AA-99A9-6331C8A94028",
-          "introductoryOffer": {
-            "internalID": "B6BFC568-F77C-4114-96D4-DB659F550D6D",
-            "paymentMode": "free",
-            "subscriptionPeriod": "P2W"
-          },
+          "introductoryOffer": null,
           "localizations": [
             {
               "description": "Full premium access, billed yearly.",
@@ -110,11 +106,7 @@
           "familyShareable": false,
           "groupNumber": 3,
           "internalID": "EECFFED2-8D33-483E-85F4-B8EE8537A009",
-          "introductoryOffer": {
-            "internalID": "75ED9FF8-5F4F-489F-AC40-40ECB702990F",
-            "paymentMode": "free",
-            "subscriptionPeriod": "P2W"
-          },
+          "introductoryOffer": null,
           "localizations": [
             {
               "description": "Full premium access, billed yearly at the special offer's price.",

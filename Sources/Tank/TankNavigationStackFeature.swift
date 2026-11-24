@@ -75,9 +75,9 @@ public struct TankNavigationStackFeature {
 
         /// A species the user asked to raise from outside the flow: the "raise
         /// this one next" CTA on a Gallery species detail. (A creature chosen
-        /// before paying - on the tour, or on the new-tank gate's carousel - does
-        /// not come through here: its tank is started outright, with no flow to
-        /// seed - see `startChosenTank`.)
+        /// before paying - on the tour, or named in the new-tank flow and stopped at
+        /// the door - does not come through here: its tank is started outright, with
+        /// no flow to seed - see `startChosenTank`.)
         ///
         /// Held here - on the feature that owns the flow - rather than threaded
         /// through the theme and journey steps' delegate payloads: neither step
@@ -153,12 +153,12 @@ public struct TankNavigationStackFeature {
         /// - **the tour ending** on a fresh install (`RootFeature`),
         /// - **a CloudKit restore** seating a tank the launch evaluation could
         ///   not see yet, and
-        /// - **"Start a new tank"**, which is where grace ends.
+        /// - **the new-tank flow's naming confirm**, which is where grace ends.
         ///
         /// It is not called when a tank *completes*. That is the one omission
         /// that carries the product rule: a creature that matures while the user
         /// is watching keeps its celebration, and the door closes at their next
-        /// launch or the moment they ask for another tank.
+        /// launch or when they confirm the name of another tank.
         ///
         /// **At the tour's end it owes the tour's hand-off** (`tourHandOff`): the tank
         /// of the companion the tour chose, to every reader who could start a tank -
@@ -310,19 +310,11 @@ public struct TankNavigationStackFeature {
             // live tank would end by silently destroying it.
             guard Tank.allowsNewTank(currentTank: tank.currentTank) else { return }
 
-            // **And this is where grace ends.** Starting a tank is a premium act
-            // (`PremiumGate.allowsNewTank`), so the gate goes up instead of the
-            // flow for anybody who is not paying - requirement 1.2 is exactly
-            // this tap. Guarded here rather than at the three call sites for the
-            // reason the rule above is: the cross-tab hop is the one that would
-            // be forgotten, and it is the one that starts a tank from another
-            // tab entirely.
-            guard canStartNewTank else {
-                evaluateHardGate(.newTankGate)
-                return
-            }
-
-            recordGateDecision(.allowed, entryPoint: .newTankGate)
+            // **Open for everybody, paying or not.** Starting a tank is a premium
+            // act (`PremiumGate.allowsNewTank`), but the door is the naming step's
+            // confirm, not this tap: the reader chooses a biome, a scene and a
+            // creature and names it, and the paywall then opens on a creature that
+            // is already theirs (`gateNamedTank`).
 
             let preferred = preferredSpecies
             pendingPreferredSpecies = preferred
@@ -342,12 +334,29 @@ public struct TankNavigationStackFeature {
                 return
             }
 
-            // Every theme is reachable past the guard above, so a preselection
-            // needs no filtering of its own - the flow only opens for a
-            // subscriber, and a subscriber has the lot.
+            // Every theme is open to everybody, so a preselection needs no
+            // filtering of its own.
             path.append(.themePicker(ThemePickerFeature.State(
                 selectedTheme: preferred?.theme
             )))
+        }
+
+        /// Stops a tank named in the new-tank flow at the door: keeps it
+        /// (`TankFeature.State.newTankDraft`) and puts the paywall up over the naming
+        /// step, which opens on it.
+        ///
+        /// **Kept, because declining must not throw away a creature the reader has
+        /// just named.** The next launch's paywall opens on it too, and a purchase, a
+        /// restore or a redeemed code starts it (`handOff`), so nobody is asked the
+        /// four questions again.
+        ///
+        /// A gate held for StoreKit's first answer puts nothing up, and the step
+        /// stays where it is: once StoreKit has answered, either the paywall is up or
+        /// the reader pays and the next tap on the confirm starts the tank.
+        mutating func gateNamedTank(_ draft: NewTankDraft) {
+            guard Tank.allowsNewTank(currentTank: tank.currentTank) else { return }
+            tank.reduce(newTankDraft: draft)
+            evaluateHardGate(.newTankGate)
         }
 
         /// Whether the tab is showing the new-tank flow's theme step in place of
@@ -392,10 +401,10 @@ public struct TankNavigationStackFeature {
         /// Whether a new tank may be started right now, rather than declined (a
         /// tank is still running) or gated (nobody is paying).
         ///
-        /// The question `openNewTankFlow` answers before it opens anything, asked
-        /// on its own by the one caller that must never reach the gate branch: a
-        /// purchase on the paywall, which starts the tank of the creature chosen
-        /// in it. An entitlement slice that had not yet caught up with that
+        /// The question the naming step's confirm answers before it starts a tank,
+        /// asked on its own by the one caller that must never reach the gate branch:
+        /// a purchase on the paywall, which starts the tank of the creature chosen
+        /// before it. An entitlement slice that had not yet caught up with that
         /// purchase would otherwise put the paywall straight back up over somebody
         /// who has just paid; with this, they land on the tank and start from its
         /// own CTA. The analytics map reads it too, to know whether the purchase
@@ -404,36 +413,41 @@ public struct TankNavigationStackFeature {
             PremiumGate.allowsNewTank(
                 currentTank: tank.currentTank,
                 entitlement: tank.entitlement,
-                tanksStarted: tank.lifetimeTanksStarted
+                tanksStarted: tank.lifetimeTanksStarted,
+                firstTankStarted: tank.firstTankStarted
             )
         }
 
         /// Whether the next tank started here is the free first one (`PremiumGate.isFirstTankDue`).
         var isFirstTankDue: Bool {
-            PremiumGate.isFirstTankDue(currentTank: tank.currentTank, tanksStarted: tank.lifetimeTanksStarted)
+            PremiumGate.isFirstTankDue(
+                currentTank: tank.currentTank,
+                tanksStarted: tank.lifetimeTanksStarted,
+                firstTankStarted: tank.firstTankStarted
+            )
         }
 
         /// Starts the tank of the creature chosen before paying - on the tour's
-        /// companion page, or on the new-tank gate's carousel - in the water its
-        /// tank swam in there, so the cover comes down on it already swimming.
+        /// companion page, or in the new-tank flow stopped at the naming confirm
+        /// (`NewTankDraft`) - in the water it was chosen in, so the cover comes down
+        /// on it already swimming.
         ///
         /// **It skips the new-tank flow on purpose.** The person picked a tank
         /// before paying - a creature in a scene - so walking them back through
         /// theme, scene, creature and name would ask four questions they have
-        /// already answered or never needed to: they land on the creature they
-        /// chose rather than on a picker offering it again. It carries the name the
-        /// tour gave it on its naming page, or the pet name its species suggests
+        /// already answered: they land on the creature they chose rather than on a
+        /// picker offering it again. It carries the name given on the tour's or the
+        /// flow's naming page, or the pet name its species suggests
         /// (`Species.defaultCompanionName`, the placeholder the naming step shows) when
-        /// nobody named it - a creature chosen on the paywall's own carousel - and
-        /// the canonical colouring. Both stay open for the tank's whole life: the
-        /// creature's detail sheet renames and recolours it.
+        /// nobody named it, and the colouring picked there. Both stay open for the
+        /// tank's whole life: the creature's detail sheet renames and recolours it.
         ///
         /// Committed through `confirmNewTank`, the path the naming step's confirm
         /// takes, so the tank is built, anchored, counted and reported exactly as
         /// one started from the flow is - `tank_created` and `tank_viewed` both
         /// come from Tank's `tankStarted` delegate once it exists.
         ///
-        /// Guarded like `openNewTankFlow`, and on the same predicate, because the
+        /// Guarded on the predicate the naming confirm gates on, because the
         /// commit writes `@Shared(.currentTank)` unconditionally: a running tank is
         /// never replaced and a free user is never handed one. Declining is silent,
         /// and the cover still comes down, on whatever the tank tab already shows.
@@ -441,6 +455,7 @@ public struct TankNavigationStackFeature {
             species: Species,
             journeyID: Journey.ID?,
             name: String? = nil,
+            variantID: String? = nil,
             using repository: any JourneyRepository
         ) -> Effect<TankFeature.Action> {
             guard canStartNewTank else { return .none }
@@ -458,7 +473,8 @@ public struct TankNavigationStackFeature {
                 theme: species.theme,
                 journey: journey,
                 species: species,
-                name: name ?? species.defaultCompanionName
+                name: name ?? species.defaultCompanionName,
+                variantID: variantID
             )
         }
 
@@ -481,6 +497,7 @@ public struct TankNavigationStackFeature {
                 species: species,
                 journeyID: outcome.chosenJourneyID,
                 name: outcome.chosenName,
+                variantID: outcome.chosenVariantID,
                 using: repository
             )
         }
@@ -671,8 +688,8 @@ public struct TankNavigationStackFeature {
                 return .none
 
             // A purchase made with a creature chosen before paying - on the tour, or
-            // on the new-tank gate's carousel - starts that creature's tank, in the
-            // water its tank swam in there. The person picked someone before paying,
+            // named in the new-tank flow and stopped at the door - starts that
+            // creature's tank, in the water it was chosen in. The person picked someone before paying,
             // so the cover comes down on that creature already swimming - not on an
             // empty tank and a second CTA, and not on a picker asking the question
             // again. `startChosenTank` has the reasons.
@@ -716,36 +733,12 @@ public struct TankNavigationStackFeature {
                 state.pushJourneyStep(theme: theme)
                 return .none
 
-            // The root mount - the tab with no tank. It carries the gate the
-            // pushed mount gets from `openNewTankFlow`: with no CTA between the
-            // tab and the flow there is no tap left to gate on, so the first
-            // step that actually moves the flow forward is where the door has to
-            // be. A user whose first tank is still due passes it, since that
-            // tank is free; anybody else without a subscription and with no
-            // tank is stopped at launch, and the window this covers is the
-            // seconds before StoreKit has answered. The step draws nothing
-            // locked in that window either - every theme is tappable - so this
-            // guard is what keeps it from starting a tank.
+            // The root mount - the tab with no tank. No gate here: the door is the
+            // naming step's confirm, for this mount as for the pushed one. Anybody
+            // without a subscription and with no tank is stopped at launch, unless
+            // their first tank is still due, so the readers who reach this are the
+            // free first tank's and the seconds before StoreKit has answered.
             case let .newTankRoot(.delegate(.themeSelected(theme))):
-                // **A held gate swallows this tap, and that is accepted rather
-                // than unnoticed.** `evaluateHardGate` presents nothing while
-                // the launch reconcile has not answered - it holds, because
-                // `.notSubscribed` is also what a reinstalling subscriber reads
-                // - so for those seconds Continue does nothing visible. It is
-                // the same hole the empty state's CTA had, since that tap ran
-                // the identical guard through `openNewTankFlow`; what changed is
-                // that it now sits on the tab's root rather than behind a button.
-                // It self-heals: `settleHardGate` either opens the flow or puts
-                // the paywall up, and a second tap works. It is also rare, since
-                // the entitlement slice is persisted - a returning subscriber
-                // reads premium immediately and never reaches this branch. Worth
-                // a pending affordance if it is ever seen in the wild; not worth
-                // the state to carry one before that.
-                guard state.canStartNewTank else {
-                    state.evaluateHardGate(.newTankGate)
-                    return .none
-                }
-                state.recordGateDecision(.allowed, entryPoint: .newTankGate)
                 state.pushJourneyStep(theme: theme)
                 return .none
 
@@ -834,6 +827,19 @@ public struct TankNavigationStackFeature {
                 )))
 
             case let .path(.element(_, action: .creatureNaming(.delegate(.confirmed(theme, journey, species, name, variantID))))):
+                // **The door.** Past the free first tank a new tank is a premium act, so
+                // for anybody not paying the paywall goes up over the step instead, on the
+                // tank just named, and the tank is kept until a purchase starts it.
+                guard state.canStartNewTank else {
+                    state.gateNamedTank(NewTankDraft(
+                        species: species,
+                        journeyID: journey.id,
+                        name: name,
+                        variantID: variantID
+                    ))
+                    return .none
+                }
+                state.recordGateDecision(.allowed, entryPoint: .newTankGate)
                 state.path = StackState()
                 // The seed dies with the flow it seeded - otherwise a later
                 // "Start a new tank" from the completed scene would silently
@@ -920,7 +926,11 @@ public struct TankNavigationStackFeature {
             // none at all. A screen event carries no payload, so it is safe this early.
             // `TankFeature` emits the matching view event from its `tankStarted` delegate,
             // which re-enters the chain once the tank is real.
+            // Unless the gate stops it: the step stays and the paywall covers it, and the
+            // paywall announces itself. Same predicate as the reducer's, read pre-base,
+            // since nothing it reads moves on this action.
             case .path(.element(_, action: .creatureNaming(.delegate(.confirmed)))):
+                guard state.canStartNewTank else { return [] }
                 return [.screen(.tank)]
 
             // The morph sheet is seated on Tank while the naming step is pushed
@@ -1019,9 +1029,9 @@ public struct TankNavigationStackFeature {
 
 extension TankNavigationStackFeature {
 
-    /// The journey a tank started from the paywall's choice swims in: the one its
-    /// tank swam in on the carousel, when that resolves to a scene of the
-    /// creature's own biome, and the theme's default otherwise.
+    /// The journey a tank started from a choice made before paying swims in: the
+    /// one it was chosen in, when that resolves to a scene of the creature's own
+    /// biome, and the theme's default otherwise.
     ///
     /// The biome check is the product rule every tank keeps - a poison frog in
     /// deep-sea water is not a tank anyone could raise - applied here because the

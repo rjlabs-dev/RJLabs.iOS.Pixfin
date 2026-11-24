@@ -3012,7 +3012,7 @@
       }
     },
     "Onboarding.Companion.Subtitle" : {
-      "comment" : "Onboarding, the companion page - the line under its title 'Who will you walk with?', above a carousel of every creature in its own tank. Tapping a tank chooses that creature: the tank gets a ring and a check, and the Continue button shows it. This line is the only thing telling people the tanks can be tapped, so it must say 'tap' plainly. Keep it this short - an instruction people will read, not an explanation. 'It' is the creature, whatever animal it is. The paywall's carousel carries the same line without its full stop (Paywall.Choose.Hint): keep the wording identical.",
+      "comment" : "Onboarding, the companion page - the line under its title 'Who will you walk with?', above a carousel of every creature in its own tank. Tapping a tank chooses that creature: the tank gets a ring and a check, and the Continue button shows it. This line is the only thing telling people the tanks can be tapped, so it must say 'tap' plainly. Keep it this short - an instruction people will read, not an explanation. 'It' is the creature, whatever animal it is.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {

@@ -431,6 +431,21 @@ extension SharedReaderKey where Self == FileStorageKey<OnboardingProfile>.Defaul
     }
 }
 
+// Identical in both configs (no DEBUG/#else split): a draft is one device's unfinished
+// choice, never progress, so it is not CloudKit-mirrored.
+extension SharedReaderKey where Self == FileStorageKey<NewTankDraft?>.Default {
+
+    /// The tank the reader chose and named in the new-tank flow and that the hard paywall
+    /// stopped at the naming confirm (`NewTankDraft`). `nil` until then, and again once any
+    /// tank starts. Every paywall opens on it while it is here, and a purchase starts it.
+    public static var newTankDraft: Self {
+        Self[
+            .fileStorage(AppGroup.containerURL.appending(path: "newTankDraft.json")),
+            default: nil
+        ]
+    }
+}
+
 // `iapEntitlements` is a *cache of StoreKit's truth*, not primary progress: the
 // launch reconcile re-derives it from `Transaction.currentEntitlements` every
 // launch, so it never needs CloudKit (StoreKit restores purchases across

@@ -121,9 +121,9 @@ struct PaywallFeatureSnapshotTests {
                 state.productInfos = [:]
                 state.priceLoadState = .failed
             case .creatureChosen:
-                // A creature chosen on the new-tank gate's carousel greets the reader.
-                // Seated on this standard-shaped state because only the guided flow can
-                // make the choice, which is why the reducer is not asked to.
+                // A creature chosen before the paywall - the tank kept at the new-tank
+                // flow's door - greets the reader. Seated on this standard-shaped state
+                // because only the guided flow is handed a choice.
                 state.chosenSpecies = BundledSpeciesRepository().species(id: "jellyfish")
             }
             return state
@@ -373,13 +373,9 @@ struct PaywallFeatureSnapshotTests {
     ///
     /// Every tour case is seeded through the init the tour's answers reach, rather than by
     /// writing them, so no case of this suite can seed another's.
+    ///
+    /// `value` and `valueChosen`, the new-tank gate's carousel, went with it on 2026-11-24.
     enum GuidedVariant: String, CaseIterable, Sendable {
-        /// The new-tank gate's first page, the one paywall that opens on the carousel.
-        case value
-        /// The first tank in the loop chosen: its ring and its check, and the creature on
-        /// the Continue button. The row is at rest under the suite's Reduce Motion, so the
-        /// jellyfish's tank is the one in view.
-        case valueChosen
         /// The tour's companion greeting and prices for an account that has used its trial.
         case tourPlans
         /// The first-stage jellyfish and its greeting above the plans, with the trial available.
@@ -389,12 +385,6 @@ struct PaywallFeatureSnapshotTests {
             let jellyfish = BundledSpeciesRepository().species(id: "jellyfish")
             var state: PaywallFeature.State
             switch self {
-            case .value, .valueChosen:
-                state = PaywallFeature.State(entryPoint: .newTankGate, presentation: .guided)
-                state.step = .value
-                if self == .valueChosen {
-                    state.chosenSpecies = jellyfish
-                }
             case .tourPlans, .plans:
                 state = Self.tourState(jellyfish, name: "Pip")
                 state.step = .plans

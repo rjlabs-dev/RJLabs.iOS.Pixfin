@@ -30,6 +30,14 @@ struct SettingsDebugSection: View {
 
     var body: some View {
         SettingsSection(header: Text(verbatim: "Debug")) {
+            // The Keychain outlives the app, so a development build deleted and reinstalled
+            // finds the free first tank spent unless this was tapped first.
+            SettingsRow(
+                icon: "key",
+                title: Text(verbatim: "Forget the free tank was used"),
+                onTap: { store.send(.debugForgetFirstTankTapped) }
+            )
+
             SettingsRow(
                 icon: "arrow.counterclockwise",
                 title: Text(verbatim: "Reset the tank"),
