@@ -131,17 +131,13 @@ final class CreateTankUITests: PixfinUITestCase {
     }
 
 
-    /// The flow is premium-only past the free first tank, and this is where the hard
-    /// paywall says so: a free user with no tank, who has started one before, gets
-    /// the gate rather than the theme step the tab would otherwise be rooted on. Requirement 1.2 is the same for a free user
-    /// who taps "Start a new tank" on a finished one.
-    ///
-    /// The two cases this replaces were a locked *theme* opening the paywall and
-    /// buying from it. Neither is reachable: a free user never sees the theme
-    /// step, and a subscriber has every biome.
+    /// A free user with no tank, who has started one before and already named a new one and
+    /// stopped at the paywall, meets the gate at launch rather than the theme step the tab
+    /// would otherwise be rooted on.
     func testStartingATankOnTheFreeTierOpensTheGate() {
-        // A tank started before: a reader's first tank is free, and meets no gate.
-        launch(onboardingSeen: true, premium: false, firstTankSpent: true)
+        // A tank started before, and one kept at the naming confirm: a launch shuts the gate
+        // only on that.
+        launch(onboardingSeen: true, premium: false, firstTankSpent: true, newTankKept: true)
         // The gate is already up at launch - the tab's theme step is behind the
         // cover rather than in front of it - so this waits on the paywall
         // rather than walking anything.
@@ -159,6 +155,17 @@ final class CreateTankUITests: PixfinUITestCase {
         // ever changes.
         XCTAssertFalse(app.buttons[AccessibilityID.CreateTank.themeContinue].isHittable,
                        "The new-tank flow must not be reachable past the gate")
+    }
+
+    /// A free user past their first tank who never named the next one opens the app as they
+    /// left it: no gate at launch, the theme step in front, and the door waits for the naming
+    /// confirm.
+    func testALaunchWithNothingNamedOpensTheFlowNotTheGate() {
+        launch(onboardingSeen: true, premium: false, firstTankSpent: true)
+        XCTAssertTrue(element(AccessibilityID.CreateTank.themeRoot).waitForExistence(timeout: 10),
+                      "With nothing named, a launch should open on the new-tank flow")
+        XCTAssertFalse(element(AccessibilityID.Paywall.guided).exists,
+                       "A launch shuts the gate only on a tank kept at the naming confirm")
     }
 
     /// Naming starts the tank, and nothing is presented over it.

@@ -43,8 +43,9 @@ class PixfinUITestCase: XCTestCase {
     /// `unseenChangelog` records an old changelog
     /// version so the What's New row badges; `emptyGallery` skips the dev gallery seed
     /// so the roster opens empty (it's otherwise seeded with 14 creatures on every DEBUG launch);
-    /// `firstTankSpent` counts one tank as started, so a free launch with no tank meets the launch
-    /// gate rather than the free first tank's theme step;
+    /// `firstTankSpent` counts one tank as started, so the free first tank is spent;
+    /// `newTankKept` keeps a tank named and stopped at the paywall, which is what a launch shuts
+    /// the gate on - with both, a free launch meets the launch gate;
     /// `denyPermissions` makes the HealthKit + Notifications mocks report unauthorized, surfacing the
     /// denied-permission UI (the Progress tab's "Connect Apple Health" prompt, Settings' "Not connected" rows,
     /// the reminders card's "Open Settings" route); `notificationsNotDetermined` makes the
@@ -74,6 +75,7 @@ class PixfinUITestCase: XCTestCase {
                 seedActiveTank: Bool = false, creatureTouchAnywhere: Bool = false,
                 emptyGallery: Bool = false,
                 firstTankSpent: Bool = false,
+                newTankKept: Bool = false,
                 unseenChangelog: Bool = false,
                 seedNearCompleteTank: Bool = false, nearCompleteTankOrdinal: Int = 1,
                 seedWholeWalkOnOpen: Bool = false,
@@ -141,6 +143,9 @@ class PixfinUITestCase: XCTestCase {
         }
         if firstTankSpent {
             arguments += UITestLaunchArgument.firstTankSpent.launchArguments
+        }
+        if newTankKept {
+            arguments += UITestLaunchArgument.newTankKept.launchArguments
         }
         if seedNearCompleteTank {
             arguments += UITestLaunchArgument.seedNearCompleteTank.launchArguments

@@ -46,19 +46,20 @@ import Foundation
 ///
 /// The gate is not asked again when that tank completes, which is what gives
 /// the completion its moment: a tank that matures while the user is watching
-/// does not blink into a paywall over its own celebration. The block arrives at
-/// the next launch, or when they confirm the name of another tank - whichever
-/// comes first. "Start a new tank" opens the new-tank flow for everybody: the
-/// reader chooses a biome, a scene and a creature and names it, and the door is
-/// that name's confirm, so it opens on a creature that is already theirs.
+/// does not blink into a paywall over its own celebration. "Start a new tank"
+/// opens the new-tank flow for everybody: the reader chooses a biome, a scene and
+/// a creature and names it, and the door is that name's confirm, so it opens on a
+/// creature that is already theirs. A launch shuts it only on a tank kept there
+/// (`NewTankDraft`): somebody who never got as far as naming one opens the app as
+/// they left it.
 ///
 /// ## The first tank is free
 ///
 /// Since 2026-11-20 the tour no longer ends on the paywall: its reader goes
 /// straight to the tank of the companion it chose, paying or not. So a user who
 /// has never started a tank (`isFirstTankDue`) is let through the door and may
-/// start one, and the gate first closes when that tank is done - at the next
-/// launch, or the next tank's naming confirm - exactly where grace already ended.
+/// start one, and the gate first closes at the next tank's naming confirm, once
+/// that tank is done - exactly where grace already ended.
 ///
 /// ## Why a user can award themselves grace only once
 ///

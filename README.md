@@ -240,11 +240,13 @@ when there is no tank), **Progress**, **Gallery**, **Settings**.
   cancelled free trial, never a cancelled paid period). Lifetime ($79.99) is off sale but
   still restored.
 - **Grace:** an unfinished tank keeps everything until it is done (the free first tank
-  included); the gate closes at the next launch or the next tank's naming confirm.
+  included); the gate closes at the next tank's naming confirm.
 - **The door is the naming confirm** (2026-11-24): "Start a new tank" opens the new-tank
   flow for everybody; past the free first tank, confirming the name without a subscription
   keeps the tank (`@Shared(.newTankDraft)`) and raises `new_tank_gate` on it. Every paywall
-  that can start a tank opens on the kept one, and a purchase starts it.
+  that can start a tank opens on the kept one, and a purchase starts it. **A launch or the
+  tour's end shuts the gate only while a tank is kept**; with nothing named, the app opens as
+  it was left. DEBUG builds keep the Keychain flag in an App Group file (`MockKeychain`).
 - **Gate entry points:** `launch_gate`, `new_tank_gate` (`onboarding_completed` kept as
   the gate's reason at the tour's end; it no longer presents); offers
   `resubscribe_banner`, `home_screen_gift`. No ✕; only purchase, restore, redeemed code

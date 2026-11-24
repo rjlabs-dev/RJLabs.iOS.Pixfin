@@ -157,8 +157,10 @@ public struct TankNavigationStackFeature {
         ///
         /// It is not called when a tank *completes*. That is the one omission
         /// that carries the product rule: a creature that matures while the user
-        /// is watching keeps its celebration, and the door closes at their next
-        /// launch or when they confirm the name of another tank.
+        /// is watching keeps its celebration, and the door closes when they confirm
+        /// the name of another tank - or at a later launch, once they have done that
+        /// and left the paywall without buying. A launch or the tour's end with no tank
+        /// kept at the door shuts nothing.
         ///
         /// **At the tour's end it owes the tour's hand-off** (`tourHandOff`): the tank
         /// of the companion the tour chose, to every reader who could start a tank -
@@ -190,6 +192,15 @@ public struct TankNavigationStackFeature {
                 return
             }
 
+            // **A launch shuts the door only on a tank kept at it**, so with none kept it
+            // has nothing to wait on StoreKit for either (`asksOnlyForAKeptTank`). Read on
+            // the reason the gate was first asked for, so a launch never lets a held naming
+            // confirm go.
+            if (pendingHardGate ?? reason) == .launchGate, tank.newTankDraft == nil {
+                pendingHardGate = nil
+                return
+            }
+
             // Hold rather than decide. `.notSubscribed` is also what a reinstall
             // reads before StoreKit has synced the account's purchases, and a
             // hard paywall is a much worse thing to get wrong than the offer this
@@ -205,6 +216,21 @@ public struct TankNavigationStackFeature {
             guard entitlementResolved else {
                 outcome = .waiting
                 pendingHardGate = pendingHardGate ?? reason
+                return
+            }
+
+            // **A launch, or the tour's end, shuts the door only on a tank kept at it.**
+            // The hard paywall is for somebody who named a new tank in the new-tank flow
+            // and asked for it to start (`gateNamedTank`), so these bring it back only
+            // while that tank is kept (`newTankDraft`). Somebody who finished their tank
+            // and closed the app without getting that far opens it as they left it, and a
+            // reader who reinstalled with their free tank spent finishes the tour onto the
+            // new-tank flow; both meet the door at the next naming confirm. The tour's end
+            // still waits for StoreKit above, since a subscriber's answer owes them the
+            // tour's hand-off. Read on the reason the gate was first asked for, so neither
+            // lets a held naming confirm go.
+            if Self.asksOnlyForAKeptTank(pendingHardGate ?? reason), tank.newTankDraft == nil {
+                pendingHardGate = nil
                 return
             }
 
@@ -224,6 +250,12 @@ public struct TankNavigationStackFeature {
             outcome = .paywallRequested
             guard tank.paywall == nil else { return }
             tank.presentPaywall(entryPoint: reason, presentation: .guided)
+        }
+
+        /// The moments that shut the gate only on a tank kept at the naming confirm: a launch,
+        /// and the tour's end. Nobody asked for a tank at either.
+        static func asksOnlyForAKeptTank(_ reason: PaywallEntryPoint) -> Bool {
+            reason == .launchGate || reason == .onboardingCompleted
         }
 
         public mutating func presentHomeScreenGift() -> Bool {

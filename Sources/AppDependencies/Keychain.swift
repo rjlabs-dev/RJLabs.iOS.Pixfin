@@ -91,6 +91,43 @@ public final class InMemoryKeychain: Keychain, @unchecked Sendable {
     }
 }
 
+#if DEBUG
+/// A stand-in Keychain for development builds: a file in the App Group container, so it goes
+/// when the app is deleted, as nothing in the real Keychain would.
+///
+/// A real Keychain item outlives deleting the app, which is the point in a release build and a
+/// trap in a development one: a dev build deleted and reinstalled would find the free first tank
+/// spent and finish the tour onto the paywall. A UI-test run gets its own container
+/// (`AppGroup.containerURL`), so it never reads what a manual run wrote.
+public final class MockKeychain: Keychain, @unchecked Sendable {
+
+    private let url: URL
+    private let lock = NSLock()
+
+    public init(url: URL = AppGroup.containerURL.appending(path: "keychain.json")) {
+        self.url = url
+    }
+
+    public func flag(_ account: String) -> Bool {
+        lock.withLock { read()[account] ?? false }
+    }
+
+    public func setFlag(_ account: String, _ value: Bool) {
+        lock.withLock {
+            var flags = read()
+            flags[account] = value ? true : nil
+            guard let data = try? JSONEncoder().encode(flags) else { return }
+            try? data.write(to: url, options: .atomic)
+        }
+    }
+
+    private func read() -> [String: Bool] {
+        guard let data = try? Data(contentsOf: url) else { return [:] }
+        return (try? JSONDecoder().decode([String: Bool].self, from: data)) ?? [:]
+    }
+}
+#endif
+
 extension DependencyValues {
 
     public var keychain: any Keychain {
@@ -99,7 +136,12 @@ extension DependencyValues {
     }
 
     public enum KeychainKey: DependencyKey {
+        // Development builds never touch the real Keychain (`MockKeychain`).
+        #if DEBUG
+        public static let liveValue: any Keychain = MockKeychain()
+        #else
         public static let liveValue: any Keychain = KeychainImpl()
+        #endif
         // Computed rather than stored, so every test's dependency cache gets a Keychain of
         // its own and a flag one test sets never reaches the next.
         public static var testValue: any Keychain { InMemoryKeychain() }
@@ -167,8 +209,9 @@ extension SharedReaderKey where Self == KeychainFlagKey.Default {
     /// only a count that is still 0, so a 1 written from here would stop the real one coming
     /// back. Only an erased device with iCloud Keychain off forgets it.
     ///
-    /// The same key in both build configurations. A development build's Keychain is its own
-    /// (the `.dev` bundle), so it never reads a TestFlight or App Store install's flag.
+    /// The same key in both build configurations. A development build keeps it in a file in its
+    /// App Group container instead of the Keychain (`MockKeychain`), so deleting a dev build
+    /// forgets it.
     public static var firstTankStarted: Self {
         Self[.keychainFlag("firstTankStarted"), default: false]
     }

@@ -97,6 +97,11 @@ public enum UITestLaunchArgument: String {
     /// install, whose first tank is free, and the gate lets them through.
     case firstTankSpent = "uitest-first-tank-spent"
 
+    /// Keep a tank named in the new-tank flow and stopped at the paywall (a betta called Pip in
+    /// Quiet Pond): the one thing a launch shuts the hard gate on for a free user past their
+    /// first tank. Without it a launch opens the app as it was left.
+    case newTankKept = "uitest-new-tank-kept"
+
     /// Record a changelog version below the whole catalog, so the app behaves as it does on
     /// the first launch after a feature update: the What's New sheet auto-presents with every
     /// release marked.

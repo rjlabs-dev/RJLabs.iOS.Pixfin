@@ -279,6 +279,13 @@ public enum AppLaunch {
             Shared(wrappedValue: 0, .lifetimeTanksStarted).withLock { $0 = 1 }
             Shared(wrappedValue: false, .firstTankStarted).withLock { $0 = true }
         }
+        // A tank named and stopped at the paywall, which is what a launch shuts the gate on.
+        if UITestLaunchArgument.newTankKept.isEnabled,
+           let betta = BundledSpeciesRepository().species(id: "betta") {
+            Shared<NewTankDraft?>(wrappedValue: nil, .newTankDraft).withLock {
+                $0 = NewTankDraft(species: betta, journeyID: "quiet-pond", name: "Pip", variantID: nil)
+            }
+        }
         // Seat a fresh active tank so Tank e2e tests land straight on the active-tank layout.
         if UITestLaunchArgument.seedActiveTank.isEnabled, let tank = seededActiveTank() {
             Shared<Tank?>(wrappedValue: nil, .currentTank).withLock { $0 = tank }
@@ -710,9 +717,8 @@ public enum AppLaunch {
         Shared<Tank?>(wrappedValue: nil, .currentTank).withLock { $0 = nil }
         Shared(wrappedValue: 0, .currentLifetimeSteps).withLock { $0 = 0 }
         Shared(wrappedValue: 0, .lifetimeTanksStarted).withLock { $0 = 0 }
-        // In the Keychain rather than the App Group, so it outlives the app between runs:
-        // cleared here, or every run after the first that started a tank would find the free
-        // first tank spent.
+        // A development build keeps the Keychain's flag in the App Group container
+        // (`MockKeychain`); cleared with the rest all the same.
         Shared(wrappedValue: false, .firstTankStarted).withLock { $0 = false }
         Shared<NewTankDraft?>(wrappedValue: nil, .newTankDraft).withLock { $0 = nil }
         Shared<Set<DayKey>>(wrappedValue: [], .daysActive).withLock { $0 = [] }

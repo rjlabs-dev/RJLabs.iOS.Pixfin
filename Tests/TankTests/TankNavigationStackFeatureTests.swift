@@ -771,8 +771,8 @@ struct TankNavigationStackFeatureTests {
     /// Owed only at the tour's end, for a companion the tour chose, where a tank could start at
     /// all. A launch long after the tour has no hand-off to make; a tour that chose nobody hands
     /// nothing over; a tank still running is never replaced; and a reader who does not pay and
-    /// has started a tank before - their free first tank spent - meets the paywall, which makes
-    /// the hand-off itself.
+    /// has started a tank before - their free first tank spent - goes on to the new-tank flow,
+    /// meeting no paywall until its naming confirm.
     @Test("the hand-off is owed only at the tour's end, for a companion, where a tank could start")
     func tourHandOffIsOwedOnlyWhereItCanBePaid() {
         var launch = Self.gateState(entitlement: .lifetime, resolved: true, profile: Self.tourProfile())
@@ -792,7 +792,7 @@ struct TankNavigationStackFeatureTests {
         var spent = Self.gateState(entitlement: .notSubscribed, resolved: true, profile: Self.tourProfile())
         spent.evaluateHardGate(.onboardingCompleted)
         #expect(spent.tourHandOff == nil, "a free reader who has started a tank before")
-        #expect(spent.tank.paywall == Self.onboardingPaywall, "meets the paywall instead")
+        #expect(spent.tank.paywall == nil, "goes on to the new-tank flow, whose naming confirm is the door")
     }
 
     /// The tour can end before StoreKit has answered, which holds the gate for a reader whose
@@ -1046,16 +1046,16 @@ struct TankNavigationStackFeatureTests {
     func hardGateFollowsTheAnswer(entitlement: Entitlement, resolved: Bool) {
         var state = Self.gateState(entitlement: entitlement, resolved: resolved)
 
-        state.evaluateHardGate(.onboardingCompleted)
+        state.evaluateHardGate(.newTankGate)
 
         let shut = !entitlement.isPremium && resolved
         let held = !entitlement.isPremium && !resolved
         #expect(
-            state.tank.paywall == (shut ? Self.onboardingPaywall : nil),
+            state.tank.paywall == (shut ? Self.newTankPaywall : nil),
             "shut only on a confirmed free answer (\(entitlement.status), resolved: \(resolved))"
         )
         #expect(
-            state.pendingHardGate == (held ? .onboardingCompleted : nil),
+            state.pendingHardGate == (held ? .newTankGate : nil),
             "held only while a non-premium answer is unconfirmed (\(entitlement.status), resolved: \(resolved))"
         )
     }
@@ -1066,35 +1066,44 @@ struct TankNavigationStackFeatureTests {
     @Test("a held gate shuts once StoreKit answers free, carrying the reason it was reached for")
     func heldGateShutsOnAFreeAnswer() {
         var state = Self.gateState(entitlement: .notSubscribed, resolved: false)
-        state.evaluateHardGate(.onboardingCompleted)
+        state.evaluateHardGate(.newTankGate)
 
         // The reconcile publishes what StoreKit said and marks it resolved before it reports.
         state.$entitlementResolved.withLock { $0 = true }
         state.settleHardGate()
 
-        #expect(state.tank.paywall == Self.onboardingPaywall)
+        #expect(state.tank.paywall == Self.newTankPaywall)
         #expect(state.pendingHardGate == nil)
     }
 
     /// The first reason to reach the gate is the one it keeps.
     ///
-    /// A fresh install whose StoreKit answer is slow reaches it twice - once as the tour
-    /// hands over, once from the launch cascade a moment later - and without this the
-    /// second relabels the first. `onboarding_completed` is the entry point with real
-    /// history behind it, so it is the one that has to survive.
+    /// A naming confirm made before StoreKit has answered can be followed by a launch cascade
+    /// or a restore asking again, and without this the second relabels the first - or, since
+    /// a launch shuts nothing on its own, lets it go. The tour's end held and asked again is
+    /// kept the same way, and settles on a free answer into nothing, with no tank kept.
     @Test("a second evaluation while the gate is held keeps the first reason")
     func heldGateKeepsTheFirstReason() {
         var state = Self.gateState(entitlement: .notSubscribed, resolved: false)
 
-        state.evaluateHardGate(.onboardingCompleted)
+        state.evaluateHardGate(.newTankGate)
         state.evaluateHardGate(.launchGate)
-        #expect(state.pendingHardGate == .onboardingCompleted)
+        #expect(state.pendingHardGate == .newTankGate)
 
         state.$entitlementResolved.withLock { $0 = true }
         state.settleHardGate()
 
-        #expect(state.tank.paywall == Self.onboardingPaywall,
-                "the tour's handover is what shut the door, whatever asked again while it was held")
+        #expect(state.tank.paywall == Self.newTankPaywall,
+                "the naming confirm is what shut the door, whatever asked again while it was held")
+
+        var tour = Self.gateState(entitlement: .notSubscribed, resolved: false)
+        tour.evaluateHardGate(.onboardingCompleted)
+        tour.evaluateHardGate(.launchGate)
+        #expect(tour.pendingHardGate == .onboardingCompleted)
+        tour.$entitlementResolved.withLock { $0 = true }
+        tour.settleHardGate()
+        #expect(tour.tank.paywall == nil, "the tour's end shuts nothing without a kept tank")
+        #expect(tour.pendingHardGate == nil)
     }
 
     /// **The free first tank.** A reader who has never started a tank is let through at every
@@ -1111,7 +1120,7 @@ struct TankNavigationStackFeatureTests {
             #expect(state.canStartNewTank, "\(reason)")
         }
 
-        var spent = Self.gateState(entitlement: .notSubscribed, resolved: true, tanksStarted: 1)
+        var spent = Self.gateState(entitlement: .notSubscribed, resolved: true, tanksStarted: 1, keptTank: true)
         #expect(!spent.canStartNewTank)
         spent.evaluateHardGate(.launchGate)
         #expect(spent.tank.paywall == Self.launchPaywall)
@@ -1121,7 +1130,7 @@ struct TankNavigationStackFeatureTests {
     /// count, which comes back from iCloud only with iCloud on and only after the launch
     /// restore. The Keychain's record of a started tank outlives the app, so a count of
     /// nought with that record is a spent first tank: the tour's end owes no hand-off, and the
-    /// door shuts.
+    /// reader goes on to the new-tank flow, whose naming confirm is the door.
     @Test("the Keychain's record of a started tank spends the free first tank on a reinstall")
     func keychainRecordSpendsTheFirstTank() {
         var state = Self.gateState(
@@ -1135,8 +1144,8 @@ struct TankNavigationStackFeatureTests {
 
         state.evaluateHardGate(.onboardingCompleted)
 
-        #expect(state.tourHandOff == nil)
-        #expect(state.tank.paywall == Self.onboardingPaywall)
+        #expect(state.tourHandOff == nil, "the companion's tank would not be free")
+        #expect(state.tank.paywall == nil, "the door waits for the new-tank flow's naming confirm")
     }
 
     /// **The grace rule.** An unfinished tank is the one thing that opens the door without
@@ -1146,7 +1155,7 @@ struct TankNavigationStackFeatureTests {
     @Test("an unfinished tank opens the door; a finished one does not",
           arguments: [true, false])
     func runningTankGrantsGrace(completed: Bool) {
-        var state = Self.gateState(entitlement: .notSubscribed, resolved: true)
+        var state = Self.gateState(entitlement: .notSubscribed, resolved: true, keptTank: true)
         state.tank.$currentTank.withLock {
             $0 = Self.activeTank(completedAt: completed ? Self.completionDate : nil)
         }
@@ -1157,6 +1166,44 @@ struct TankNavigationStackFeatureTests {
             state.tank.paywall == (completed ? Self.launchPaywall : nil),
             "the paywall follows the finished tank (completed: \(completed))"
         )
+    }
+
+    /// **A launch shuts the door only on a tank kept at it.** Somebody who finished their tank
+    /// and closed the app without naming the next opens it as they left it - the completed
+    /// tank, or the theme step with none - and meets the door at the next naming confirm.
+    /// Once a tank has been named and stopped there, every launch brings the paywall back.
+    @Test("a launch shuts the gate only on a tank kept at the naming confirm", arguments: [false, true])
+    func launchGateNeedsAKeptTank(hasTank: Bool) {
+        var state = Self.gateState(entitlement: .notSubscribed, resolved: true)
+        // The cases of a parameterized test share the persisted key, and the other case
+        // keeps a tank below.
+        state.tank.$newTankDraft.withLock { $0 = nil }
+        if hasTank { state.tank.$currentTank.withLock { $0 = Self.activeTank(completedAt: Self.completionDate) } }
+        state.evaluateHardGate(.launchGate)
+        #expect(state.tank.paywall == nil, "nothing named yet, so nothing shut")
+        #expect(state.pendingHardGate == nil)
+
+        var kept = Self.gateState(entitlement: .notSubscribed, resolved: true, keptTank: true)
+        if hasTank { kept.tank.$currentTank.withLock { $0 = Self.activeTank(completedAt: Self.completionDate) } }
+        kept.evaluateHardGate(.launchGate)
+        #expect(kept.tank.paywall == Self.launchPaywall)
+        #expect(kept.tank.paywall?.outcomeForExistingSubscriber(.lifetime)?.chosenSpecies == Self.octopus,
+                "and it opens on the kept tank")
+    }
+
+    /// Before StoreKit has answered, a launch with nothing kept holds nothing either; a held
+    /// naming confirm is not let go by a launch evaluation arriving after it.
+    @Test("a launch holds no gate without a kept tank, and never lets a held naming confirm go")
+    func launchDoesNotHoldWithoutAKeptTank() {
+        var state = Self.gateState(entitlement: .notSubscribed, resolved: false)
+        state.evaluateHardGate(.launchGate)
+        #expect(state.pendingHardGate == nil)
+
+        var held = Self.gateState(entitlement: .notSubscribed, resolved: false)
+        held.tank.$currentTank.withLock { $0 = Self.activeTank(completedAt: Self.completionDate) }
+        held.gateNamedTank(Self.octopusDraft)
+        held.evaluateHardGate(.launchGate)
+        #expect(held.pendingHardGate == .newTankGate)
     }
 
     /// "Start a new tank" opens the flow for everybody: the reader chooses and names the next
@@ -1311,7 +1358,7 @@ struct TankNavigationStackFeatureTests {
     /// says the reader pays it owes them the way out; while they do not, it owes nothing.
     @Test("a paywall already up owes an outcome only to a reader who pays")
     func paywallUpOwesAnOutcomeToASubscriber() {
-        var state = Self.gateState(entitlement: .notSubscribed, resolved: true)
+        var state = Self.gateState(entitlement: .notSubscribed, resolved: true, keptTank: true)
         state.evaluateHardGate(.launchGate)
         #expect(state.tank.paywall != nil, "the precondition: the saved answer shut the gate")
         #expect(state.paywallOutcomeOwed == nil)
@@ -1325,10 +1372,6 @@ struct TankNavigationStackFeatureTests {
 
     /// Computed rather than stored: the paywall state carries `@Shared` references, and a static
     /// would bind them to whichever test first touched it.
-    private static var onboardingPaywall: PaywallFeature.State {
-        PaywallFeature.State(entryPoint: .onboardingCompleted, presentation: .guided)
-    }
-
     private static var launchPaywall: PaywallFeature.State {
         PaywallFeature.State(entryPoint: .launchGate, presentation: .guided)
     }
@@ -1353,7 +1396,8 @@ struct TankNavigationStackFeatureTests {
         resolved: Bool,
         profile: OnboardingProfile = OnboardingProfile(),
         tanksStarted: Int = 1,
-        firstTankStarted: Bool? = nil
+        firstTankStarted: Bool? = nil,
+        keptTank: Bool = false
     ) -> TankNavigationStackFeature.State {
         var state = TankNavigationStackFeature.State()
         state.tank = TankFeature.State(
@@ -1364,6 +1408,9 @@ struct TankNavigationStackFeatureTests {
             onboardingProfile: Shared(value: profile)
         )
         state.$entitlementResolved = Shared(value: resolved)
+        // A tank named and stopped at the door, which is what a launch shuts the gate on.
+        // Written to the persisted key, which the paywall reads too.
+        if keptTank { state.tank.reduce(newTankDraft: Self.octopusDraft) }
         return state
     }
 
@@ -1445,6 +1492,8 @@ struct TankNavigationStackFeatureTests {
         initial.tank.$currentTank.withLock { $0 = nil }
         initial.tank.$lifetimeTanksStarted = Shared(value: 1)
         initial.$entitlementResolved.withLock { $0 = true }
+        // A tank kept at a naming confirm, the only thing the tour's end shuts the gate on.
+        initial.tank.reduce(newTankDraft: Self.octopusDraft)
         initial.evaluateHardGate(.onboardingCompleted)
         let store = Self.makeStore(initial, recorder: recorder)
 
@@ -1480,6 +1529,8 @@ struct TankNavigationStackFeatureTests {
         // A tank started before, so the paywall is up: the free first tank is spent.
         initial.tank.$lifetimeTanksStarted = Shared(value: 1)
         initial.$entitlementResolved.withLock { $0 = true }
+        // A tank kept at a naming confirm, the only thing the tour's end shuts the gate on.
+        initial.tank.reduce(newTankDraft: Self.octopusDraft)
         initial.evaluateHardGate(.onboardingCompleted)
         let currentTank = initial.tank.$currentTank
         let store = Self.makeStore(initial, recorder: recorder)
@@ -1513,7 +1564,9 @@ struct TankNavigationStackFeatureTests {
         initial.tank.$entitlement.withLock { $0 = .notSubscribed }
         initial.tank.$currentTank.withLock { $0 = Self.activeTank(completedAt: Self.completionDate) }
         initial.$entitlementResolved.withLock { $0 = true }
-        // A finished tank grants no grace, so the launch gate shuts.
+        // A finished tank grants no grace, and a tank was named and kept at the door, so the
+        // launch gate shuts.
+        initial.tank.reduce(newTankDraft: Self.octopusDraft)
         initial.evaluateHardGate(.launchGate)
         let store = Self.makeStore(initial, recorder: recorder)
 

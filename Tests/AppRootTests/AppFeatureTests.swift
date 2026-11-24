@@ -97,6 +97,15 @@ struct AppFeatureTests {
     }
 
     private static let tankStart = Date(timeIntervalSinceReferenceDate: 0)
+
+    /// A tank named in the new-tank flow and stopped at the paywall, which is what a launch
+    /// shuts the gate on. Value-backed where it is seated, so no case leaves one on disk.
+    private static let keptDraft = NewTankDraft(
+        species: BundledSpeciesRepository().species(id: "octopus")!,
+        journeyID: BundledJourneyRepository.JourneyID.moonlitReef,
+        name: "Inky",
+        variantID: nil
+    )
     private static let seededTankID = UUID(uuidString: "CCCC0000-0000-0000-0000-000000000001")!
 
     /// The `*_viewed` id each tab re-reports when it becomes visible again. Payload content
@@ -1766,6 +1775,8 @@ struct AppFeatureTests {
             // A tank started before, so the free first tank is spent and the door is a paid one.
             state.tank.tank.$lifetimeTanksStarted = Shared(value: 1)
             state.tank.$entitlementResolved.withLock { $0 = true }
+            // A tank named and kept at the door: a launch shuts the gate only on one.
+            state.tank.tank.$newTankDraft = Shared(value: Self.keptDraft)
             state.evaluateHardGate(.launchGate)
         }
         #expect(store.state.tank.tank.paywall != nil, "the precondition: the saved answer shut the gate")
@@ -1793,6 +1804,8 @@ struct AppFeatureTests {
             // A tank started before, so the free first tank is spent either way.
             state.tank.tank.$lifetimeTanksStarted = Shared(value: 1)
             state.tank.$entitlementResolved.withLock { $0 = false }
+            // A tank named and kept at the door: a launch shuts the gate only on one.
+            state.tank.tank.$newTankDraft = Shared(value: Self.keptDraft)
             state.evaluateHardGate(.launchGate)
             state.selectedTab = tab
         }
@@ -1894,6 +1907,8 @@ struct AppFeatureTests {
             // A tank started before, so the free first tank is spent and the door is a paid one.
             state.tank.tank.$lifetimeTanksStarted = Shared(value: 1)
             state.tank.$entitlementResolved.withLock { $0 = false }
+            // A tank named and kept at the door: a launch shuts the gate only on one.
+            state.tank.tank.$newTankDraft = Shared(value: Self.keptDraft)
             state.evaluateHardGate(.launchGate)
             state.selectedTab = sheet.tab
             // The Health row puts its guide up only while steps are known to be unreadable.
@@ -1962,6 +1977,8 @@ struct AppFeatureTests {
             state.tank.tank.$entitlement.withLock { $0 = .notSubscribed }
             state.tank.tank.$currentTank.withLock { $0 = Self.restoredTank() }
             state.tank.$entitlementResolved.withLock { $0 = false }
+            // A tank named and kept at the door: a launch shuts the gate only on one.
+            state.tank.tank.$newTankDraft = Shared(value: Self.keptDraft)
             state.evaluateHardGate(.launchGate)
         })
         store.exhaustivity = .off(showSkippedAssertions: false)
@@ -1991,6 +2008,8 @@ struct AppFeatureTests {
             // A tank started before, so the free first tank is spent and the door is a paid one.
             state.tank.tank.$lifetimeTanksStarted = Shared(value: 1)
             state.tank.$entitlementResolved.withLock { $0 = true }
+            // A tank named and kept at the door: a launch shuts the gate only on one.
+            state.tank.tank.$newTankDraft = Shared(value: Self.keptDraft)
             state.evaluateHardGate(.launchGate)
         })
         store.exhaustivity = .off(showSkippedAssertions: false)
@@ -2546,6 +2565,8 @@ struct AppFeatureTests {
             // A tank started before, so the free first tank is spent and the door is a paid one.
             state.tank.tank.$lifetimeTanksStarted = Shared(value: 1)
             state.tank.$entitlementResolved.withLock { $0 = true }
+            // A tank named and kept at the door: a launch shuts the gate only on one.
+            state.tank.tank.$newTankDraft = Shared(value: Self.keptDraft)
             state.evaluateHardGate(.launchGate)
             state.hasBeenActive = true
         }, dependencies: {
@@ -2609,6 +2630,8 @@ struct AppFeatureTests {
             // A tank started before, so the free first tank is spent and the door is a paid one.
             state.tank.tank.$lifetimeTanksStarted = Shared(value: 1)
             state.tank.$entitlementResolved.withLock { $0 = false }
+            // A tank named and kept at the door: a launch shuts the gate only on one.
+            state.tank.tank.$newTankDraft = Shared(value: Self.keptDraft)
             state.evaluateHardGate(.launchGate)
             state.hasBeenActive = true
         }, dependencies: {

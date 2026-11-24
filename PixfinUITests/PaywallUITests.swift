@@ -277,7 +277,7 @@ final class PaywallUITests: PixfinUITestCase {
 
     /// The launch gate opens straight on the prices, the paywall's only page.
     func testTheGateOpensOnThePrices() {
-        launch(onboardingSeen: true, freeTierSubscription: true, firstTankSpent: true)
+        launch(onboardingSeen: true, freeTierSubscription: true, firstTankSpent: true, newTankKept: true)
         XCTAssertTrue(element(AccessibilityID.Paywall.guided).waitForExistence(timeout: 10),
                       "The gate did not shut")
         XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.subscribe]),
@@ -483,7 +483,8 @@ final class PaywallUITests: PixfinUITestCase {
         return presentPaywall(presentation, file: file, line: line)
     }
 
-    /// No tap: a free launch with no tank, its first tank spent, *is* the entry point now.
+    /// No tap: a free launch with no tank, its first tank spent and a tank kept at the naming
+    /// confirm, *is* the entry point now.
     private func launchIntoGate(_ scenario: SubscriptionScenario) {
         launch(onboardingSeen: true,
                freeTierSubscription: scenario == .free,
@@ -492,7 +493,8 @@ final class PaywallUITests: PixfinUITestCase {
                cancelledPurchase: scenario == .cancelledPurchase,
                specialOfferPurchase: scenario == .specialOfferPurchase,
                failingProductLoad: scenario == .failingProductLoad,
-               firstTankSpent: true)
+               firstTankSpent: true,
+               newTankKept: true)
     }
 
     /// Use the real entry point, which opens on the prices.

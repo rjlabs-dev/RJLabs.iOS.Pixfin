@@ -809,9 +809,12 @@ struct RootFeatureTests {
             resolveEntitlements.yield()
             await store.receive(\.entitlementReconciled)
             await store.receive(\.screen.app.entitlementReconciled)
-            #expect(store.state.screen.app?.tank.tank.paywall?.entryPoint == .onboardingCompleted)
+            // Settled on the free answer: the tour's end shuts the gate only on a tank kept at a
+            // naming confirm, and there is none, so the reader goes on to the new-tank flow.
+            #expect(store.state.screen.app?.tank.pendingHardGate == nil)
+            #expect(store.state.screen.app?.tank.tank.paywall == nil)
             #expect(!service.endingFinished.value,
-                    "presentation must not wait for the optional renewal-status request")
+                    "settling must not wait for the optional renewal-status request")
 
             finishEnding.yield()
             // The shortcut observer lives for the process; end it with this launch.
