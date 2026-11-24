@@ -1790,6 +1790,29 @@ struct AppFeatureTests {
         await store.finish()
     }
 
+    /// The gate seats its paywall outside the tank's reducer, so the tank cannot see its cover
+    /// change on its own; the app asks it to re-decide its sound, which goes quiet under it.
+    @Test("the hard gate going up asks the tank to re-decide its sound")
+    func gateGoingUpReevaluatesTheTanksSound() async {
+        let store = Self.makeStore { state in
+            state.tank.tank.$entitlement.withLock { $0 = .notSubscribed }
+            var tank = Self.restoredTank()
+            tank.completedAt = Self.tankStart.addingTimeInterval(3600)
+            state.tank.tank.$currentTank.withLock { $0 = tank }
+            state.tank.tank.$lifetimeTanksStarted = Shared(value: 1)
+            state.tank.$entitlementResolved.withLock { $0 = false }
+            state.tank.tank.$newTankDraft = Shared(value: Self.keptDraft)
+            state.evaluateHardGate(.launchGate)
+        }
+        #expect(store.state.tank.tank.paywall == nil, "the precondition: the gate is held")
+
+        store.state.tank.$entitlementResolved.withLock { $0 = true }
+        await store.send(.entitlementReconciled)
+        #expect(store.state.tank.tank.isUnderFullScreenCover)
+        await store.receive(\.tank.tank.ambientAudioReevaluate)
+        await store.finish()
+    }
+
     @Test("the reconcile's answer settles a held gate, whichever tab is showing",
           arguments: [AppFeature.Tab.tank, .progress, .gallery, .settings], [false, true])
     func entitlementReconciledSettlesTheHeldGate(tab: AppFeature.Tab, completedTank: Bool) async {

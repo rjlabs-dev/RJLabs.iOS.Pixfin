@@ -488,7 +488,14 @@ public struct AppFeature {
     #endif
 
     public var body: some ReducerOf<Self> {
-        core.analyticsTransitions { before, after, _ in
+        core
+        // The hard gate seats and takes down its paywall from the navigation stack and from
+        // here, outside the tank's own reducer, so the tank cannot see its cover change: this
+        // asks it to re-decide its sound, which goes quiet under a full-screen paywall.
+        .onChange(of: \.tank.tank.isUnderFullScreenCover) { _, _ in
+            Reduce { _, _ in .send(.tank(.tank(.ambientAudioReevaluate))) }
+        }
+        .analyticsTransitions { before, after, _ in
             let changed = before.tank.lastGateDecision != after.tank.lastGateDecision
             let requestedCover = before.tank.tank.paywall == nil && after.tank.tank.paywall != nil
             guard changed || requestedCover,

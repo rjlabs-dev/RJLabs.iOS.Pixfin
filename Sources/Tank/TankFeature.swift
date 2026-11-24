@@ -488,6 +488,13 @@ public struct TankFeature {
         /// transformation until there is someone to watch it.
         public var canAnimateScene: Bool { isSceneVisible && isForeground }
 
+        /// Whether a full-screen paywall covers the tank: the hard gate's, or the resubscribe
+        /// banner's offer. SwiftUI keeps the view under a full-screen cover on screen, so
+        /// `isSceneVisible` stays true under one, and the tank's soundscape - the celebration's
+        /// music on a finished tank - played on under the paywall. Everything the tank plays on
+        /// its own reads this and goes quiet; it comes back when the cover goes.
+        public var isUnderFullScreenCover: Bool { paywall != nil || resubscribeOffer != nil }
+
         /// Whether there is a day boundary worth watching for: an active tank, in front
         /// of someone.
         ///
@@ -530,7 +537,7 @@ public struct TankFeature {
         /// lightning reads the same `StormFlashView` schedule, so one scheduler
         /// serves both.
         public var isThunderAudible: Bool {
-            guard soundEnabled, isSceneVisible, isForeground, !reduceMotion,
+            guard soundEnabled, isSceneVisible, isForeground, !isUnderFullScreenCover, !reduceMotion,
                   currentTank?.isCompleted == false
             else { return false }
             return isStormJourney || showsWeatherLightning
@@ -592,7 +599,8 @@ public struct TankFeature {
             #if DEBUG
             if UITestLaunchArgument.uiTestRun.isEnabled { return nil }
             #endif
-            guard soundEnabled, isSceneVisible, isForeground, let forecast = loadedForecast else { return nil }
+            guard soundEnabled, isSceneVisible, isForeground, !isUnderFullScreenCover,
+                  let forecast = loadedForecast else { return nil }
             switch forecast.condition {
             case .thunderstorm: return AmbientAudioID.thunderstorm
             case .rain: return AmbientAudioID.weatherRain
@@ -1329,7 +1337,11 @@ public struct TankFeature {
                 Reduce { state, _ in
                     guard
                         let reaction,
-                        state.isSceneVisible, state.isForeground
+                        state.isSceneVisible, state.isForeground,
+                        // Not under a full-screen paywall either: the scene stays "visible"
+                        // under a cover, and a finished tank's celebration beat played a
+                        // reaction's sound every few seconds under the hard gate.
+                        !state.isUnderFullScreenCover
                     else { return .none }
                     return .run { [soundEffectService] _ in
                         await soundEffectService.play(reaction.soundEffectName)
@@ -1344,7 +1356,8 @@ public struct TankFeature {
                 Reduce { state, _ in
                     guard
                         transition != nil,
-                        state.isSceneVisible, state.isForeground
+                        state.isSceneVisible, state.isForeground,
+                        !state.isUnderFullScreenCover
                     else { return .none }
                     return .run { [soundEffectService] _ in
                         await soundEffectService.play(SoundEffectID.stageUp)
@@ -1383,6 +1396,15 @@ public struct TankFeature {
         .ifLet(\.$paywall,        action: \.paywall)        { PaywallFeature() }
         .ifLet(\.$resubscribeOffer, action: \.resubscribeOffer) { PaywallFeature() }
         .ifLet(\.$morphSheet,     action: \.morphSheet)     { MorphFeature() }
+        // The soundscape goes quiet under a full-screen paywall and comes back when it goes
+        // (`isUnderFullScreenCover`). Out here, after the `ifLet`s, so a cover this feature
+        // seats or takes down - the resubscribe offer, a paywall closing - is seen; one seated
+        // from outside it is asked for by `AppFeature`.
+        .onChange(of: \.isUnderFullScreenCover) { _, _ in
+            Reduce { state, _ in
+                self.updateAmbientAudio(state: &state)
+            }
+        }
         // Thunder for the storm journey's lightning, scheduled against the
         // strike times the backdrop is drawing from (`WeatherClock` +
         // `StormFlashView.nextStrike`) rather than baked into the ambient loop.
@@ -1753,7 +1775,11 @@ extension TankFeature {
             return .merge(dayTick(state: state), readDailyWalk(state: state))
 
         case .ambientAudioReevaluate:
-            return updateAmbientAudio(state: &state)
+            // Also sent when a paywall goes up from outside this feature (`AppFeature`), which
+            // the thunder's `onChange` below cannot see: it compares the state an action
+            // found with the state it leaves, and the cover changed before this action came.
+            let thunder: Effect<Action> = state.isThunderAudible ? .none : .cancel(id: CancelID.thunder)
+            return .merge(updateAmbientAudio(state: &state), thunder)
 
         // MARK: Simulation child (the simulation reducer handles its own actions
         // through the Scope composition above; the two cases below are the steps
@@ -2514,7 +2540,8 @@ extension TankFeature {
         // unaffected — this only trips on a real XCUIApplication launch.
         if UITestLaunchArgument.uiTestRun.isEnabled { return .none }
         #endif
-        let desired: String? = (state.soundEnabled && state.isSceneVisible && state.isForeground)
+        let desired: String? = (state.soundEnabled && state.isSceneVisible && state.isForeground
+                                && !state.isUnderFullScreenCover)
             ? state.currentTank.map { $0.isCompleted ? AmbientAudioID.tankComplete : $0.journeyID }
             : nil
         guard desired != state.audioJourneyID else { return .none }

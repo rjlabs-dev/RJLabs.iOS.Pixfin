@@ -170,7 +170,8 @@ when there is no tank), **Progress**, **Gallery**, **Settings**.
   (retire = remove from picker, keep data). River Storm excludes the weather sky.
 - **§3.8.2 Ambient audio:** one gapless loop per journey (`<journeyID>.m4a`), opt-in and
   off by default (the switch governs the soundscape only; creature reactions, bubbles and
-  stage-up always sound), `.ambient` + mixWithOthers, −29.3 LUFS over 28 s. Thunder is a
+  stage-up always sound), `.ambient` + mixWithOthers, −29.3 LUFS over 28 s. The soundscape and the
+  creature's sounds are silent under a full-screen paywall (`isUnderFullScreenCover`). Thunder is a
   flash-synced one-shot, not part of a loop.
 - **§3.9 Gallery:** grid is the bundled catalog (32 species, 5 biome sections), one cell
   per species (collected / dimmed undiscovered). Collected cell → species roster;

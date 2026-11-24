@@ -2630,6 +2630,90 @@ struct TankFeatureTests {
         ])
     }
 
+    /// SwiftUI keeps the tank on screen under a full-screen cover, so the celebration's music
+    /// played on under the hard paywall. Under the paywall the music never starts, and it starts
+    /// when the paywall goes.
+    @Test("a full-screen paywall silences the celebration's music, which comes back when it goes")
+    func paywallSilencesTheSoundscape() async {
+        let audio = RecordingAmbientAudioService()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(completedAt: Self.fixedNow),
+            lifetimeTanksStarted: 2,
+            soundEnabled: true,
+            ambientAudioService: audio,
+            configureState: { $0.presentPaywall(entryPoint: .newTankGate, presentation: .guided) }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.sceneVisibilityChanged(true))
+        await store.send(.foregroundChanged(true))
+        await store.send(.ambientAudioReevaluate)
+        #expect(store.state.audioJourneyID == nil, "nothing plays under the paywall")
+
+        await store.send(.paywall(.dismiss))
+        #expect(store.state.audioJourneyID == AmbientAudioID.tankComplete, "the music starts once it goes")
+
+        await store.finish()
+        #expect(await audio.calls == [.play(journeyID: AmbientAudioID.tankComplete)])
+    }
+
+    /// A paywall seated from outside this feature (the hard gate lives on the navigation stack)
+    /// over music already playing: `ambientAudioReevaluate`, which `AppFeature` sends when the
+    /// cover changes, stops it.
+    @Test("re-deciding under a paywall stops music already playing")
+    func reevaluatingUnderAPaywallStopsTheMusic() async {
+        let audio = RecordingAmbientAudioService()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(completedAt: Self.fixedNow),
+            lifetimeTanksStarted: 2,
+            soundEnabled: true,
+            ambientAudioService: audio,
+            configureState: {
+                $0.isSceneVisible = true
+                $0.isForeground = true
+                $0.audioJourneyID = AmbientAudioID.tankComplete
+                $0.presentPaywall(entryPoint: .newTankGate, presentation: .guided)
+            }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.ambientAudioReevaluate)
+        #expect(store.state.audioJourneyID == nil)
+
+        await store.finish()
+        #expect(await audio.calls == [.stop])
+    }
+
+    /// The resubscribe banner's offer is a full-screen cover this feature seats itself, so its
+    /// own `onChange` silences the soundscape the moment the offer goes up.
+    @Test("the resubscribe offer silences the soundscape the moment it goes up")
+    func resubscribeOfferSilencesTheSoundscape() async {
+        let audio = RecordingAmbientAudioService()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(journeyID: BundledJourneyRepository.JourneyID.freshwaterDrift),
+            soundEnabled: true,
+            entitlement: Entitlement(status: .trialActive(until: Self.trialEnding.endsAt)),
+            subscriptionEnding: Self.trialEnding,
+            ambientAudioService: audio
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.sceneVisibilityChanged(true))
+        await store.send(.foregroundChanged(true))
+        await store.send(.resubscribeBannerTapped)
+        #expect(store.state.isUnderFullScreenCover)
+        #expect(store.state.audioJourneyID == nil)
+        await store.send(.resubscribeOffer(.dismiss))
+        #expect(store.state.audioJourneyID == BundledJourneyRepository.JourneyID.freshwaterDrift)
+
+        await store.finish()
+        #expect(await audio.calls == [
+            .play(journeyID: BundledJourneyRepository.JourneyID.freshwaterDrift),
+            .stop,
+            .play(journeyID: BundledJourneyRepository.JourneyID.freshwaterDrift),
+        ])
+    }
+
     /// The reported bug: open the app onto a tank whose bars are BOTH already full, watch it
     /// complete on its own, and the celebration screen arrives over the journey loop - fixed only
     /// by relaunching. This drives that exact path: the scene becomes visible on an unarchived
@@ -2873,6 +2957,34 @@ struct TankFeatureTests {
         await store.finish()
 
         #expect(await sfx.calls == [])
+    }
+
+    /// The reported bug: a finished tank's celebration beat plays a reaction every few seconds,
+    /// and its sound went on under the hard paywall, since the scene stays "visible" under a
+    /// full-screen cover. Under one, a reaction is silent; once it goes, the next one sounds.
+    @Test("a creature reaction is silent under a full-screen paywall")
+    func reactionSilentUnderAPaywall() async throws {
+        let sfx = RecordingSoundEffectService()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(completedAt: Self.fixedNow),
+            lifetimeTanksStarted: 2,
+            soundEffectService: sfx,
+            configureState: { $0.presentPaywall(entryPoint: .newTankGate, presentation: .guided) }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.sceneVisibilityChanged(true))
+        await store.send(.simulation(.creatureDoubleTapped))
+        #expect(store.state.simulation.activeReaction != nil, "the reaction still plays, in silence")
+        await store.finish()
+        #expect(await sfx.calls == [])
+
+        await store.send(.paywall(.dismiss))
+        await store.send(.simulation(.reactionFinished))
+        await store.send(.simulation(.creatureDoubleTapped))
+        let reaction = try #require(store.state.simulation.activeReaction)
+        await store.finish()
+        #expect(await sfx.calls == [.play(name: reaction.soundEffectName)])
     }
 
     // MARK: - Stage-transition sound effect
