@@ -130,5 +130,118 @@ struct CreatureDetailSnapshotTests {
             }
         }
     }
+
+    /// The Memories section under the stats: three cards in stage order (a photo with a line,
+    /// a line kept without a photo, and a photo whose thumbnail could not be read), or, on a
+    /// running tank that has none, the line saying how one is made.
+    @Test(arguments: SnapshotLanguage.allCases, [true, false])
+    func snapshotMemories(language: SnapshotLanguage, hasMemories: Bool) {
+        let memories = hasMemories ? Self.memories : []
+        for theme in language.themes {
+            for device in language.devices(for: theme) {
+                let view = CreatureDetailContent(
+                    tank: Self.tank,
+                    variantID: nil,
+                    stageIndex: 2,
+                    draftName: .constant("Goldie"),
+                    showsMemories: true,
+                    memories: memories,
+                    thumbnails: [Self.photoID: Self.thumbnail],
+                    stepsSoFar: 26_400,
+                    daysOnTank: 3
+                )
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 24)
+                    .frame(width: device.width)
+                    .background(.background)
+                    .snapshotLanguage(language)
+                    .preferredColorScheme(theme.colorScheme)
+                    .environment(\.colorScheme, theme.colorScheme)
+
+                assertSnapshot(
+                    of: view,
+                    as: .image(
+                        layout: .sizeThatFits,
+                        traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
+                    ),
+                    named: "goldfish-memories-\(hasMemories ? "cards" : "empty")-\(theme.label)-\(device.label)",
+                    language: language
+                )
+            }
+        }
+    }
+
+    /// A memory full screen: a photo with its line, a line kept without a photo, and a photo
+    /// still being read with no thumbnail to stand in.
+    @Test(arguments: SnapshotLanguage.allCases, ViewerVariant.allCases)
+    func snapshotMemoryViewerPage(language: SnapshotLanguage, variant: ViewerVariant) {
+        for device in language.devices(for: .light) {
+            let host = UIHostingController(
+                rootView: MemoryViewerPage(
+                    species: Self.tank.companionSpecies,
+                    memory: variant.memory,
+                    photo: variant == .photo ? Self.thumbnail : nil,
+                    thumbnail: nil
+                )
+                .background(Color.black)
+                .environment(\.colorScheme, .dark)
+                .snapshotLanguage(language)
+            )
+            assertSnapshot(
+                of: host,
+                as: .image(on: device.config),
+                named: "memory-viewer-\(variant.rawValue)-\(device.label)",
+                language: language
+            )
+        }
+    }
+
+    enum ViewerVariant: String, CaseIterable, Sendable {
+        case photo, lineOnly, loading
+
+        var memory: TankMemory {
+            switch self {
+            case .photo: CreatureDetailSnapshotTests.memories[0]
+            case .lineOnly: CreatureDetailSnapshotTests.memories[1]
+            case .loading: CreatureDetailSnapshotTests.memories[2]
+            }
+        }
+    }
+
+    private static let photoID = UUID(uuidString: "44444444-4444-4444-4444-444444444444")!
+
+    private static let memories: [TankMemory] = [
+        TankMemory(
+            id: UUID(uuidString: "55555555-5555-5555-5555-555555555551")!,
+            tankID: tank.id, stageIndex: 0,
+            createdAt: Date(timeIntervalSince1970: 1_790_000_000),
+            caption: "Walked to the park after work", photoID: photoID
+        ),
+        TankMemory(
+            id: UUID(uuidString: "55555555-5555-5555-5555-555555555552")!,
+            tankID: tank.id, stageIndex: 1,
+            createdAt: Date(timeIntervalSince1970: 1_790_172_800),
+            caption: "Rainy morning, still went out"
+        ),
+        TankMemory(
+            id: UUID(uuidString: "55555555-5555-5555-5555-555555555553")!,
+            tankID: tank.id, stageIndex: 2,
+            createdAt: Date(timeIntervalSince1970: 1_790_345_600),
+            photoID: UUID(uuidString: "66666666-6666-6666-6666-666666666666")!
+        ),
+    ]
+
+    /// A drawn stand-in for a thumbnail, so the baselines never depend on a real photo.
+    private static let thumbnail: Data = {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let image = UIGraphicsImageRenderer(size: CGSize(width: 300, height: 225), format: format).image { context in
+            UIColor.systemTeal.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 300, height: 225))
+            UIColor.systemGreen.setFill()
+            context.fill(CGRect(x: 0, y: 150, width: 300, height: 75))
+        }
+        return image.pngData()!
+    }()
 }
 #endif

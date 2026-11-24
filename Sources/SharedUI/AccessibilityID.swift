@@ -683,6 +683,11 @@ public enum AccessibilityID {
         /// The colour row, which opens the colour-morph sheet over the detail sheet. Only on a
         /// running tank whose species offers a morph.
         public static let morphRow = "creature-detail.morph-row"
+        /// A memory's card in the Memories section; opens the memory full screen.
+        public static let memoryCard = "creature-detail.memory-card"
+        /// The full-screen memory viewer and its close button.
+        public static let memoryViewer = "creature-detail.memory-viewer"
+        public static let memoryViewerClose = "creature-detail.memory-viewer.close"
     }
 
     /// The changelog screen pushed from Settings. Read-only, so the root anchor

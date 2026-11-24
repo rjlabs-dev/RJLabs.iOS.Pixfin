@@ -176,8 +176,14 @@ public struct TankMemoryFeature {
                 return requestCamera()
 
             // Keep it, or the alert dismissed any other way: the old memory stays.
+            //
+            // A turn later rather than at once. This action is sent from inside the alert
+            // binding's setter, which reads the alert back when the send returns to check it
+            // went. Sent at once, the delegate took the whole flow down (the tank nils
+            // `memory`) within that send, the setter read a stale scoped state with the alert
+            // still up, and TCA reported a binding "set to nil" whose destination wasn't.
             case .alert(.dismiss):
-                return .send(.delegate(.cancelled))
+                return .run { send in await send(.delegate(.cancelled)) }
 
             case .cameraAccessResolved(.granted):
                 state.showsCamera = true
@@ -419,13 +425,17 @@ struct TankMemoryCaptionContent: View {
                     Button {
                         store.send(.saveTapped)
                     } label: {
-                        if store.isSaving {
-                            ProgressView()
-                        } else {
-                            Text("TankMemory.Save", bundle: .module)
-                        }
+                        // The word stays, hidden, under the spinner, so the button keeps its
+                        // width while saving rather than shrinking to the spinner's.
+                        Text("TankMemory.Save", bundle: .module)
+                            .opacity(store.isSaving ? 0 : 1)
+                            .overlay {
+                                if store.isSaving {
+                                    ProgressView()
+                                }
+                            }
                     }
-                    // The label turns into a spinner while saving: keep its name for VoiceOver.
+                    // The word is hidden under the spinner while saving: keep it as the name.
                     .accessibilityLabel(Text("TankMemory.Save", bundle: .module))
                     .disabled(store.isSaving)
                     .accessibilityIdentifier(AccessibilityID.TankMemory.save)

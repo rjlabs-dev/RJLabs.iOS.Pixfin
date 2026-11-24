@@ -13,8 +13,9 @@ import SwiftUI
 /// Renders the active tank's creature at its current growth stage, lets the
 /// user rename it in place (renames write through to `currentTank` and are
 /// allowed any time before tank archival; gallery records are name-frozen),
-/// shows the per-tank effort grid (days, steps), and the full
-/// species reference reused from the Encyclopedia.
+/// shows the per-tank effort grid (days, steps), the tank's memories
+/// (`CreatureMemoriesSection`, read only), and the full species reference
+/// reused from the Encyclopedia.
 ///
 /// **The colour row opens the colour-morph sheet, nested over this one.** It
 /// took over from the 56pt morph circle that stood on the tank above the steps
@@ -90,12 +91,34 @@ public struct CreatureDetailFeature {
         /// never a gate: every morph is free.
         @Shared var entitlement: Entitlement
 
+        /// Every memory kept from every tank; the sheet shows this tank's (`memories`). Read
+        /// only: memories are made from the tank's camera button and never edited here.
+        @Shared var tankMemories: [TankMemory]
+
+        /// The memories' thumbnails as HEIC data, by photo id, as they load. A photo whose
+        /// thumbnail has not loaded, or failed to, draws a placeholder.
+        var thumbnails: [UUID: Data] = [:]
+
+        /// The full-screen viewer, opened by tapping a memory's card; nil while it is down.
+        var memoryViewer: MemoryViewer?
+
+        /// The memory the viewer is showing, which a swipe between pages moves.
+        var viewedMemoryID: TankMemory.ID?
+
+        /// Full-size photos as HEIC data, by photo id, read when the viewer first shows each
+        /// one. Until one arrives the viewer draws its thumbnail.
+        var photos: [UUID: Data] = [:]
+
+        /// Photos whose full-size file could not be read, so the viewer stops waiting for them.
+        var unreadablePhotos: Set<UUID> = []
+
         public init(
             tank: Tank,
             stageIndex: Int = 0,
             sharedTank: Shared<Tank?> = Shared(wrappedValue: nil, .currentTank),
             lifetimeSteps: Shared<Int> = Shared(wrappedValue: 0, .currentLifetimeSteps),
-            entitlement: Shared<Entitlement> = Shared(wrappedValue: .notSubscribed, .iapEntitlements)
+            entitlement: Shared<Entitlement> = Shared(wrappedValue: .notSubscribed, .iapEntitlements),
+            tankMemories: Shared<[TankMemory]> = Shared(wrappedValue: [], .tankMemories)
         ) {
             self.tank = tank
             self.stageIndex = stageIndex
@@ -104,6 +127,21 @@ public struct CreatureDetailFeature {
             self._sharedTank = sharedTank
             self._lifetimeSteps = lifetimeSteps
             self._entitlement = entitlement
+            self._tankMemories = tankMemories
+        }
+
+        /// This tank's memories, one per stage, in the order the creature grew.
+        var memories: [TankMemory] {
+            tankMemories
+                .filter { $0.tankID == tank.id }
+                .sorted { $0.stageIndex < $1.stageIndex }
+        }
+
+        /// Whether the sheet has a Memories section: a running tank always does, where an
+        /// empty one says how a memory is made; a completed tank only when it kept some, since
+        /// its memories are frozen and a hint there would point at a button it no longer has.
+        var showsMemories: Bool {
+            !memories.isEmpty || !tank.isCompleted
         }
 
         /// Whether the colour row is on the sheet: a running tank whose species
@@ -150,6 +188,16 @@ public struct CreatureDetailFeature {
         /// is the whole fix: see the note there.
         case enforceNameLimit
 
+        /// A memory's thumbnail came back from the photo repository, or failed to.
+        case thumbnailLoaded(photoID: UUID, Result<Data, Error>)
+
+        /// A memory's card was tapped: the viewer opens on it, full screen.
+        case memoryTapped(TankMemory.ID)
+        /// The viewer's close button.
+        case memoryViewerCloseTapped
+        /// A memory's full-size photo came back from the photo repository, or failed to.
+        case photoLoaded(photoID: UUID, Result<Data, Error>)
+
         case delegate(Delegate)
     }
 
@@ -158,7 +206,30 @@ public struct CreatureDetailFeature {
         case dismissed
     }
 
+    /// The full-screen memory viewer's presentation, keyed by the memory it opened on.
+    public struct MemoryViewer: Equatable, Identifiable, Sendable {
+        public let id: TankMemory.ID
+    }
+
     @Dependency(\.variantRepository) var variantRepository
+    @Dependency(\.memoryPhotoRepository) var memoryPhotoRepository
+
+    /// Reads the full-size photo of `memoryID`, unless it has none or it is read already.
+    private func loadPhoto(for memoryID: TankMemory.ID, state: State) -> Effect<Action> {
+        guard
+            let photoID = state.memories.first(where: { $0.id == memoryID })?.photoID,
+            state.photos[photoID] == nil,
+            !state.unreadablePhotos.contains(photoID)
+        else { return .none }
+        return .run { [memoryPhotoRepository] send in
+            do {
+                let data = try await memoryPhotoRepository.loadPhoto(id: photoID)
+                await send(.photoLoaded(photoID: photoID, .success(data)))
+            } catch {
+                await send(.photoLoaded(photoID: photoID, .failure(error)))
+            }
+        }
+    }
 
     public var body: some ReducerOf<Self> {
         BindingReducer()
@@ -174,6 +245,53 @@ public struct CreatureDetailFeature {
                 state.availableMorphs = variantRepository
                     .variants(forSpeciesID: species.id)
                     .filter { species.resolvesEveryStage(variant: $0.id) }
+                // Each memory's thumbnail, read off the main actor one by one as the sheet
+                // opens; the cards draw as they arrive.
+                let photoIDs = state.memories.compactMap(\.photoID)
+                guard !photoIDs.isEmpty else { return .none }
+                return .run { [memoryPhotoRepository] send in
+                    for photoID in photoIDs {
+                        do {
+                            let data = try await memoryPhotoRepository.loadThumbnail(id: photoID)
+                            await send(.thumbnailLoaded(photoID: photoID, .success(data)))
+                        } catch {
+                            await send(.thumbnailLoaded(photoID: photoID, .failure(error)))
+                        }
+                    }
+                }
+
+            case let .thumbnailLoaded(photoID, .success(data)):
+                state.thumbnails[photoID] = data
+                return .none
+
+            // A missing or unreadable file keeps the card's placeholder: the memory and its
+            // line are still there.
+            case .thumbnailLoaded(_, .failure):
+                return .none
+
+            case let .memoryTapped(memoryID):
+                guard state.memories.contains(where: { $0.id == memoryID }) else { return .none }
+                state.memoryViewer = MemoryViewer(id: memoryID)
+                state.viewedMemoryID = memoryID
+                return loadPhoto(for: memoryID, state: state)
+
+            // A swipe to another memory reads its photo, the first time it is shown.
+            case .binding(\.viewedMemoryID):
+                guard let memoryID = state.viewedMemoryID else { return .none }
+                return loadPhoto(for: memoryID, state: state)
+
+            case .memoryViewerCloseTapped:
+                state.memoryViewer = nil
+                state.viewedMemoryID = nil
+                return .none
+
+            case let .photoLoaded(photoID, .success(data)):
+                state.photos[photoID] = data
+                return .none
+
+            // The viewer keeps drawing the thumbnail, or the placeholder.
+            case let .photoLoaded(photoID, .failure):
+                state.unreadablePhotos.insert(photoID)
                 return .none
 
             case .morphRowTapped:
@@ -334,6 +452,10 @@ public struct CreatureDetailView: View {
                     draftName: $store.draftName,
                     morphChoiceCount: store.showsMorphRow ? store.availableMorphs.count : 0,
                     onMorphRowTapped: { store.send(.morphRowTapped) },
+                    showsMemories: store.showsMemories,
+                    memories: store.memories,
+                    thumbnails: store.thumbnails,
+                    onMemoryTapped: { store.send(.memoryTapped($0)) },
                     stepsSoFar: store.stepsSoFar,
                     // `store.daysOnTank(now:)` would route through the
                     // `@ObservableState` macro's dynamic-member-lookup,
@@ -367,6 +489,10 @@ public struct CreatureDetailView: View {
         .sheet(item: $store.scope(state: \.morphSheet, action: \.morphSheet)) { childStore in
             MorphView(store: childStore)
         }
+        // A memory full size, over the sheet, from its card.
+        .fullScreenCover(item: $store.memoryViewer) { _ in
+            MemoryViewerView(store: store)
+        }
         .onLoad { store.send(.onLoad) }
         // iPad: full-page card instead of the small default sheet (iPhone unaffected).
         .presentationSizing(.page)
@@ -393,6 +519,13 @@ struct CreatureDetailContent: View {
     /// offer, or a completed tank).
     var morphChoiceCount: Int = 0
     var onMorphRowTapped: () -> Void = {}
+    /// Whether the Memories section is drawn (`State.showsMemories`). Off by default, so a
+    /// caller that says nothing about memories draws the sheet as it was.
+    var showsMemories: Bool = false
+    /// This tank's memories in stage order, and their thumbnails by photo id.
+    var memories: [TankMemory] = []
+    var thumbnails: [UUID: Data] = [:]
+    var onMemoryTapped: (TankMemory.ID) -> Void = { _ in }
     let stepsSoFar: Int
     /// Precomputed calendar-day count from `State.daysOnTank(now:)`. Passed
     /// in (rather than recomputed via `Date()` inside the View) so snapshot
@@ -411,6 +544,14 @@ struct CreatureDetailContent: View {
                 morphRow
             }
             statsGrid
+            if showsMemories {
+                CreatureMemoriesSection(
+                    species: tank.companionSpecies,
+                    memories: memories,
+                    thumbnails: thumbnails,
+                    onMemoryTapped: onMemoryTapped
+                )
+            }
             SpeciesInfoSections(species: tank.companionSpecies, variantID: variantID)
         }
         .frame(maxWidth: .infinity)

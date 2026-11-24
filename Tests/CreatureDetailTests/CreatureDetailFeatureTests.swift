@@ -7,6 +7,9 @@ import Models
 import Morph
 import Sharing
 import Testing
+#if canImport(UIKit)
+import UIKit
+#endif
 
 @testable import CreatureDetail
 
@@ -587,4 +590,242 @@ struct CreatureDetailFeatureTests {
         #expect(shared.wrappedValue?.variantID == nil)
         #expect(await recorder.commands == [])
     }
+}
+
+// MARK: - Memories
+
+extension CreatureDetailFeatureTests {
+
+    private static let memoryTankID = UUID(uuidString: "33333333-3333-3333-3333-333333333333")!
+
+    private static func memoryTank(completedAt: Date? = nil) -> Tank {
+        Tank(
+            id: memoryTankID,
+            startedAt: Date(timeIntervalSince1970: 0),
+            tankStartStepsSnapshot: 0,
+            tankOrdinal: 1,
+            companionSpecies: species,
+            companionName: "Goldie",
+            completedAt: completedAt
+        )
+    }
+
+    private static func memory(
+        _ id: Int, tank: UUID = memoryTankID, stage: Int, caption: String? = nil, photo: Int? = nil
+    ) -> TankMemory {
+        TankMemory(
+            id: UUID(id), tankID: tank, stageIndex: stage,
+            createdAt: Date(timeIntervalSince1970: 86_400),
+            caption: caption, photoID: photo.map { UUID($0) }
+        )
+    }
+
+    private static func memoryStore(
+        tank: Tank,
+        memories: [TankMemory],
+        repository: any MemoryPhotoRepository = UnimplementedMemoryPhotoRepository(),
+        recorder: RecordingAnalyticsProvider
+    ) -> TestStoreOf<CreatureDetailFeature> {
+        TestStore(initialState: CreatureDetailFeature.State(
+            tank: tank,
+            sharedTank: isolatedSharedTank(tank),
+            entitlement: Shared(value: .notSubscribed),
+            // Value-backed: a persisted file every test would otherwise share.
+            tankMemories: Shared(value: memories)
+        )) {
+            CreatureDetailFeature()
+        } withDependencies: {
+            $0.variantRepository = BundledVariantRepository()
+            $0.memoryPhotoRepository = repository
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+    }
+
+    @Test("the sheet shows this tank's memories only, in the order the creature grew")
+    func memoriesAreThisTanksInStageOrder() {
+        let state = CreatureDetailFeature.State(
+            tank: Self.memoryTank(),
+            sharedTank: Self.isolatedSharedTank(),
+            tankMemories: Shared(value: [
+                Self.memory(1, stage: 1, caption: "Later"),
+                Self.memory(2, tank: UUID(999), stage: 0, caption: "Another tank"),
+                Self.memory(3, stage: 0, caption: "First"),
+            ])
+        )
+        #expect(state.memories.map(\.caption) == ["First", "Later"])
+        #expect(state.showsMemories)
+    }
+
+    @Test("a running tank with no memories keeps the section, to say how one is made")
+    func runningTankWithoutMemoriesShowsSection() {
+        let state = CreatureDetailFeature.State(
+            tank: Self.memoryTank(), sharedTank: Self.isolatedSharedTank(), tankMemories: Shared(value: [])
+        )
+        #expect(state.memories.isEmpty)
+        #expect(state.showsMemories)
+    }
+
+    @Test("a completed tank shows its frozen memories, and no section when it kept none")
+    func completedTankShowsOnlyKeptMemories() {
+        let completed = Self.memoryTank(completedAt: Date(timeIntervalSince1970: 172_800))
+        let none = CreatureDetailFeature.State(
+            tank: completed, sharedTank: Self.isolatedSharedTank(), tankMemories: Shared(value: [])
+        )
+        #expect(none.showsMemories == false)
+
+        let some = CreatureDetailFeature.State(
+            tank: completed, sharedTank: Self.isolatedSharedTank(),
+            tankMemories: Shared(value: [Self.memory(1, stage: 1, caption: "Grown")])
+        )
+        #expect(some.showsMemories)
+    }
+
+    #if canImport(UIKit)
+    @Test("onLoad reads each photo's thumbnail, in stage order, and reports nothing")
+    func onLoadLoadsThumbnails() async throws {
+        let recorder = RecordingAnalyticsProvider()
+        let repository = InMemoryMemoryPhotoRepository()
+        let photo = CapturedPhoto(image: UIImage())
+        try await repository.save(photo, id: UUID(10))
+        try await repository.save(photo, id: UUID(11))
+        let thumbnail = try await repository.loadThumbnail(id: UUID(10))
+        let store = Self.memoryStore(
+            tank: Self.memoryTank(),
+            memories: [
+                Self.memory(1, stage: 1, photo: 11),
+                // A line only: nothing to load.
+                Self.memory(2, stage: 2, caption: "No camera"),
+                Self.memory(3, stage: 0, photo: 10),
+            ],
+            repository: repository,
+            recorder: recorder
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.onLoad)
+        await store.receive(\.thumbnailLoaded) {
+            $0.thumbnails[UUID(10)] = thumbnail
+        }
+        await store.receive(\.thumbnailLoaded) {
+            $0.thumbnails[UUID(11)] = thumbnail
+        }
+
+        await store.finish()
+        #expect(await recorder.commands == [])
+    }
+
+    @Test("a thumbnail that cannot be read leaves the card's placeholder and the other thumbnails")
+    func missingThumbnailKeepsPlaceholder() async throws {
+        let recorder = RecordingAnalyticsProvider()
+        let repository = InMemoryMemoryPhotoRepository()
+        try await repository.save(CapturedPhoto(image: UIImage()), id: UUID(11))
+        let thumbnail = try await repository.loadThumbnail(id: UUID(11))
+        let store = Self.memoryStore(
+            tank: Self.memoryTank(),
+            memories: [
+                // Its file is gone: nothing saved under 10.
+                Self.memory(1, stage: 0, photo: 10),
+                Self.memory(2, stage: 1, photo: 11),
+            ],
+            repository: repository,
+            recorder: recorder
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.onLoad)
+        // In stage order: the missing one first, which changes nothing.
+        await store.receive(\.thumbnailLoaded)
+        await store.receive(\.thumbnailLoaded) {
+            $0.thumbnails[UUID(11)] = thumbnail
+        }
+
+        await store.finish()
+        #expect(Array(store.state.thumbnails.keys) == [UUID(11)])
+        #expect(await recorder.commands == [])
+    }
+
+    // MARK: Viewer
+
+    @Test("a card opens its memory full screen and reads its photo; closing puts it away")
+    func cardOpensViewerAndReadsPhoto() async throws {
+        let recorder = RecordingAnalyticsProvider()
+        let repository = InMemoryMemoryPhotoRepository()
+        try await repository.save(CapturedPhoto(image: UIImage()), id: UUID(10))
+        let photo = try await repository.loadPhoto(id: UUID(10))
+        let memory = Self.memory(1, stage: 0, caption: "Park", photo: 10)
+        let store = Self.memoryStore(tank: Self.memoryTank(), memories: [memory], repository: repository,
+                                     recorder: recorder)
+
+        await store.send(.memoryTapped(memory.id)) {
+            $0.memoryViewer = .init(id: memory.id)
+            $0.viewedMemoryID = memory.id
+        }
+        await store.receive(\.photoLoaded) {
+            $0.photos[UUID(10)] = photo
+        }
+        // Shown again: read once only.
+        await store.send(.binding(.set(\.viewedMemoryID, memory.id)))
+
+        await store.send(.memoryViewerCloseTapped) {
+            $0.memoryViewer = nil
+            $0.viewedMemoryID = nil
+        }
+        await store.finish()
+        #expect(await recorder.commands == [])
+    }
+
+    @Test("a swipe to another memory reads that one's photo; a line-only memory reads nothing")
+    func swipeReadsNextPhoto() async throws {
+        let recorder = RecordingAnalyticsProvider()
+        let repository = InMemoryMemoryPhotoRepository()
+        try await repository.save(CapturedPhoto(image: UIImage()), id: UUID(11))
+        let photo = try await repository.loadPhoto(id: UUID(11))
+        let lineOnly = Self.memory(1, stage: 0, caption: "No camera")
+        let withPhoto = Self.memory(2, stage: 1, photo: 11)
+        let store = Self.memoryStore(tank: Self.memoryTank(), memories: [lineOnly, withPhoto],
+                                     repository: repository, recorder: recorder)
+
+        await store.send(.memoryTapped(lineOnly.id)) {
+            $0.memoryViewer = .init(id: lineOnly.id)
+            $0.viewedMemoryID = lineOnly.id
+        }
+        await store.send(.binding(.set(\.viewedMemoryID, withPhoto.id))) {
+            $0.viewedMemoryID = withPhoto.id
+        }
+        await store.receive(\.photoLoaded) {
+            $0.photos[UUID(11)] = photo
+        }
+        await store.finish()
+        #expect(await recorder.commands == [])
+    }
+
+    @Test("a photo that cannot be read stops the viewer waiting for it, and is not asked for again")
+    func unreadablePhotoIsMarked() async {
+        let recorder = RecordingAnalyticsProvider()
+        // Nothing saved: every read fails.
+        let memory = Self.memory(1, stage: 0, photo: 10)
+        let store = Self.memoryStore(tank: Self.memoryTank(), memories: [memory],
+                                     repository: InMemoryMemoryPhotoRepository(), recorder: recorder)
+
+        await store.send(.memoryTapped(memory.id)) {
+            $0.memoryViewer = .init(id: memory.id)
+            $0.viewedMemoryID = memory.id
+        }
+        await store.receive(\.photoLoaded) {
+            $0.unreadablePhotos = [UUID(10)]
+        }
+        await store.send(.binding(.set(\.viewedMemoryID, memory.id)))
+        await store.finish()
+        #expect(await recorder.commands == [])
+    }
+
+    @Test("a tap naming no memory of this tank opens nothing")
+    func unknownMemoryOpensNothing() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.memoryStore(tank: Self.memoryTank(), memories: [], recorder: recorder)
+        await store.send(.memoryTapped(UUID(42)))
+        await store.finish()
+        #expect(await recorder.commands == [])
+    }
+    #endif
 }
