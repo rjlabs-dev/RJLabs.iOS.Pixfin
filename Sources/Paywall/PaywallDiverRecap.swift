@@ -1,0 +1,268 @@
+import CreatureSimulation
+import Diver
+import Models
+import SharedUI
+import SwiftUI
+
+/// A sound the scene above the plans plays, through the paywall's own sound service
+/// (`PaywallFeature.Action.soundCued`).
+public enum PaywallSound: Hashable, Sendable {
+    /// A reaction's own sound, as the reaction starts: the new creature's flip as it arrives.
+    case reaction(Reaction)
+    /// The bubbles the finished creature leaves behind as it swims off. None under Reduce
+    /// Motion, where it fades out instead.
+    case bubbleCurtain
+}
+
+/// Pixfin above the plans: the buddy the reader knows from the tank recaps what they achieved,
+/// then introduces the creature they chose for the next tank and encourages them to keep going.
+///
+/// **With a finished tank** (`PaywallFeature.Recap`), the creature finished last swims above the
+/// buddy at its last stage while Pixfin says it grew all the way up, the days and steps its tank
+/// took, and how many of the catalog's species the Gallery holds. Then it swims off with its
+/// bubbles, the chosen creature arrives at its first stage with a flip, and Pixfin's last line,
+/// "Next up: {name}! Let's keep walking together.", stays beside the plans. **Before any tank is
+/// finished** the chosen creature is there from the start and Pixfin says only "Let's grow
+/// {name} together."
+///
+/// Each line holds for the tank's own reading time; a tap on the scene skips to the next. It
+/// plays only while the prices are in front and the app is active, and never holds anything up:
+/// the plans and the button work from the first frame. Under Reduce Motion nothing swims: the
+/// creatures cross-fade. VoiceOver reads every line at once, as one heading.
+struct PaywallDiverRecap: View {
+    /// The creature chosen for the next tank, its colouring and the name it goes by.
+    let companion: Species
+    let companionVariantID: String?
+    let companionName: String
+    let recap: PaywallFeature.Recap?
+    let reduceMotion: Bool
+    let pageWidth: CGFloat
+    let isVisible: Bool
+    var focusedStep: AccessibilityFocusState<PaywallFeature.GuidedStep?>.Binding
+    let playSound: @MainActor (PaywallSound) -> Void
+
+    @Environment(\.locale) private var locale
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.paywallPageScale) private var scale
+
+    /// Which of `lines` Pixfin is saying.
+    @State private var beat = 0
+    /// Where the finished creature is in its exit.
+    @State private var departure = Departure.staying
+    /// The flip the chosen creature arrives with.
+    @State private var arrival: CreatureShowcaseView.Cue?
+
+    private enum Departure {
+        case staying, swimming, fading, gone
+    }
+
+    private struct Playback: Equatable {
+        let beat: Int
+        let isActive: Bool
+    }
+
+    enum Metrics {
+        /// The diver's canvas on a phone: a little under half the column, no wider than this.
+        static let maxDiverWidth: CGFloat = 150
+        static let diverShare: CGFloat = 0.4
+        /// The least room the creatures swim in above the diver.
+        static let minCreatureHeight: CGFloat = 96
+        /// The largest the creature is drawn.
+        static let maxCreatureSide: CGFloat = 240
+    }
+
+    /// What Pixfin says, in order: the recap's four lines, or the one introduction.
+    static func lines(companionName: String, recap: PaywallFeature.Recap?) -> [DiverLine] {
+        guard let recap else { return [.growTogether(name: companionName)] }
+        return [
+            .paywallGrewUp(name: recap.name),
+            .completionStats(days: recap.days, steps: recap.steps),
+            .paywallGallery(found: recap.speciesFound, total: recap.speciesTotal),
+            .paywallNextUp(name: companionName),
+        ]
+    }
+
+    private var lines: [DiverLine] {
+        Self.lines(companionName: companionName, recap: recap)
+    }
+
+    /// Whether the line being said is the last, which introduces the chosen creature.
+    private var isOnLastLine: Bool {
+        beat >= lines.count - 1
+    }
+
+    var body: some View {
+        let margin = PaywallPlansPage.Metrics.horizontalMargin * scale
+        let contentWidth = min(max(0, pageWidth - 2 * margin), PaywallPlansPage.Metrics.maxContentWidth * scale)
+        let diverWidth = min(contentWidth * Metrics.diverShare, Metrics.maxDiverWidth * scale)
+        let line = lines[min(beat, lines.count - 1)]
+        VStack(spacing: 8 * scale) {
+            Color.clear
+                .frame(width: contentWidth)
+                .frame(minHeight: Metrics.minCreatureHeight * scale, maxHeight: .infinity)
+                .background { creatures }
+            DiverWithLine(
+                line: line,
+                pose: pose,
+                expression: expression,
+                // Whole under Reduce Motion, which the snapshot suites pass too.
+                reveals: !reduceMotion,
+                diverWidth: diverWidth,
+                reservesRoomFor: lines
+            )
+            .frame(width: contentWidth)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .contentShape(Rectangle())
+        .onTapGesture { skip() }
+        .task(id: Playback(beat: beat, isActive: isVisible && scenePhase == .active)) {
+            await play(Playback(beat: beat, isActive: isVisible && scenePhase == .active))
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("Paywall.Diver.Says \(spokenLines)", bundle: .module))
+        .accessibilityAddTraits(.isHeader)
+        .accessibilityFocused(focusedStep, equals: .plans)
+        .accessibilityIdentifier(AccessibilityID.Paywall.plansHeadline)
+    }
+
+    /// Every line, joined, for VoiceOver, which reads the scene once rather than as it plays.
+    private var spokenLines: String {
+        lines.map { String($0.text(locale: locale).characters) }.joined(separator: " ")
+    }
+
+    private var pose: DiverPose {
+        guard recap != nil else { return .wave }
+        switch beat {
+        case 0: return .wave
+        case 1: return .rest
+        case 2: return .raised
+        default: return .highFive
+        }
+    }
+
+    private var expression: DiverExpression {
+        guard recap != nil else { return .happy }
+        switch beat {
+        case 0: return .cheering
+        case 2: return .amazed
+        default: return .happy
+        }
+    }
+
+    // MARK: The creatures
+
+    /// The finished creature at its last stage until it has left, then the chosen one at its
+    /// first.
+    @ViewBuilder
+    private var creatures: some View {
+        if let recap, departure != .gone {
+            showcase(
+                species: recap.species,
+                stage: recap.species.growthStage(at: recap.species.stageCount - 1),
+                variantID: recap.variantID,
+                cue: nil
+            )
+            .opacity(departure == .fading ? 0 : 1)
+            .id("raised")
+        } else {
+            showcase(
+                species: companion,
+                stage: companion.growthStage(at: 0),
+                variantID: companionVariantID,
+                cue: reduceMotion ? nil : arrival
+            )
+            .id("chosen")
+            .transition(.opacity)
+        }
+    }
+
+    private func showcase(species: Species, stage: GrowthStage, variantID: String?, cue: CreatureShowcaseView.Cue?) -> some View {
+        GeometryReader { proxy in
+            let size = proxy.size
+            if size.width > 0, size.height > 0 {
+                // Room above and at the sides for a flip.
+                let side = max(0, min(size.width * 0.6, size.height - 36 * scale, Metrics.maxCreatureSide * scale))
+                let width = side / size.width
+                let height = side / size.height
+                CreatureShowcaseView(
+                    creatures: [.init(
+                        species: species,
+                        stage: stage,
+                        frame: CGRect(x: (1 - width) / 2, y: (1 - height) / 2, width: width, height: height),
+                        variantID: variantID
+                    )],
+                    reduceMotion: reduceMotion,
+                    cue: cue,
+                    swimsOffscreen: departure == .swimming,
+                    onSwamOffscreen: { leave() }
+                )
+            }
+        }
+        .clipped()
+        .accessibilityHidden(true)
+        .allowsHitTesting(false)
+    }
+
+    // MARK: Playing
+
+    private func play(_ playback: Playback) async {
+        guard playback.isActive, departure != .swimming, departure != .fading else { return }
+        guard !isOnLastLine else { return }
+        guard await pause(.seconds(Self.holdTime(for: lines[playback.beat], locale: locale, reduceMotion: reduceMotion)))
+        else { return }
+        advance()
+    }
+
+    /// How long `line` stays up: the shared word reveal's time to bring it in and read it, and
+    /// the tank's hold after it.
+    static func holdTime(for line: DiverLine, locale: Locale, reduceMotion: Bool) -> Double {
+        let words = RevealedWords(line.text(locale: locale)).count
+        return WordRevealRenderer.readingTime(words: words, reveals: !reduceMotion, reduceMotion: reduceMotion)
+            + hold
+    }
+
+    /// The pause after a line has been read, as the tank's buddy holds one.
+    static let hold = 2.0
+
+    /// A tap moves on to the next line at once, except while a creature is on its way out.
+    private func skip() {
+        guard isVisible, !isOnLastLine, departure == .staying || departure == .gone else { return }
+        advance()
+    }
+
+    /// The next line. The last one waits for the finished creature to leave first.
+    private func advance() {
+        let next = beat + 1
+        guard next < lines.count else { return }
+        if next == lines.count - 1, recap != nil, departure == .staying {
+            if reduceMotion {
+                withAnimation(.easeInOut(duration: 0.3)) { departure = .fading } completion: { leave() }
+            } else {
+                departure = .swimming
+                playSound(.bubbleCurtain)
+            }
+            return
+        }
+        beat = next
+    }
+
+    /// The finished creature has gone: the chosen one arrives with a flip, and Pixfin introduces it.
+    private func leave() {
+        guard departure != .gone else { return }
+        withAnimation(.easeInOut(duration: 0.3)) {
+            departure = .gone
+            beat = lines.count - 1
+        }
+        guard !reduceMotion else { return }
+        Task { @MainActor in
+            guard await pause(.milliseconds(500)) else { return }
+            arrival = .init(id: 1, reaction: .flip)
+            playSound(.reaction(.flip))
+        }
+    }
+
+    private func pause(_ duration: Duration) async -> Bool {
+        try? await Task.sleep(for: duration)
+        return !Task.isCancelled
+    }
+}

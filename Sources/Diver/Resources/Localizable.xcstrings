@@ -34381,6 +34381,186 @@
         }
       }
     },
+    "Look how far we came! %@ grew all the way up." : {
+      "comment" : "The diving buddy's first line at the top of the subscription screen, met when the reader asks for a new tank: a cartoon diver says it, the words appearing one at a time beside it, while the creature the reader raised last swims beside it fully grown. %@ is the name the reader gave that creature (a proper noun), drawn in the accent colour; no adjective, participle or article that agrees with it. Proud and warm, never pushy. Said to the reader. Pixfin is the diving buddy's own name: never translated, and nothing may agree with it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schau, wie weit wir gekommen sind! %@ ist ganz ausgewachsen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Look how far we came! %@ grew all the way up."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Look how far we came! %@ grew all the way up."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Look how far we came! %@ grew all the way up."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Look how far we came! %@ grew all the way up."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Look how far we came! %@ grew all the way up."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Mira hasta dónde llegamos! %@ terminó de crecer."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regarde tout le chemin parcouru ! %@ a fini de grandir."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regarde tout le chemin parcouru! %@ a fini de grandir."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guarda quanta strada abbiamo fatto! %@ ha finito di crescere."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ここまで来たね！%@はすっかり大きくなったよ。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Olha só até onde chegamos! %@ terminou de crescer."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "看看我们走了多远！%@已经完全长大了。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "看看我們走了多遠！%@已經完全長大了。"
+          }
+        }
+      }
+    },
+    "Next up: %@! Let’s keep walking together." : {
+      "comment" : "The diving buddy's last line at the top of the subscription screen, as the creature the reader just chose and named for their next tank swims in, newly born; it stays up beside the plans. %@ is the name the reader gave the new creature (a proper noun), drawn in the accent colour; no adjective, participle or article that agrees with it. Encouraging, never pushy, never mentions paying. Said to the reader. Pixfin is the diving buddy's own name: never translated, and nothing may agree with it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als Nächstes: %@! Lass uns weiter zusammen gehen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next up: %@! Let’s keep walking together."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next up: %@! Let’s keep walking together."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next up: %@! Let’s keep walking together."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next up: %@! Let’s keep walking together."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next up: %@! Let’s keep walking together."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Ahora le toca a %@! Sigamos caminando en equipo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prochaine étape : %@ ! Continuons à marcher ensemble."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prochaine étape : %@! Continuons à marcher ensemble."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ora tocca a %@! Continuiamo a camminare insieme."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次は%@の番だよ！いっしょに歩き続けよう。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agora é a vez de %@! Vamos continuar caminhando em equipe."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "接下来轮到%@了！我们继续一起走吧。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "接下來輪到%@了！我們繼續一起走吧。"
+          }
+        }
+      }
+    },
     "No problem! %@ is in your **Gallery**, ready to **share** any time." : {
       "comment" : "The diving buddy, Pixfin, after the reader tapped 'Not now' under its offer to share the second tank's completion: the grown creature has its entry in the app's Gallery tab, where it can be shared any time. Use the Gallery tab's name. Friendly, never a reproach. %@ is the name the reader gave their creature (a proper noun), drawn in the accent colour; no adjective or article that agrees with it. The words between ** are drawn in the accent colour, the line's key words: mark the words that say the same thing in the translation, the same number of them, and never inside a word. Said to the reader. Pixfin is the diving buddy's own name: never translated, and nothing may agree with it.",
       "extractionState" : "manual",
@@ -36177,6 +36357,96 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你說過想在 App 外也能看到%@。要我教你怎麼做嗎？"
+          }
+        }
+      }
+    },
+    "Your **Gallery** keeps growing! Species found: %@ of %@." : {
+      "comment" : "The diving buddy's line at the top of the subscription screen, after the numbers of the tank the reader just finished: how many of the app's species the reader has raised so far, out of all of them. Use the Gallery tab's name. %1$@ is how many species the reader has raised, %2$@ how many the app has; both already formatted for the language and drawn in the accent colour. A label rather than a sentence, so no word has to agree with either number. The words between ** are drawn in the accent colour, the line's key words: mark the words that say the same thing in the translation, the same number of them, and never inside a word. Said to the reader. Pixfin is the diving buddy's own name: never translated, and nothing may agree with it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine **Galerie** wächst! Entdeckte Arten: %1$@ von %2$@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your **Gallery** keeps growing! Species found: %1$@ of %2$@."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your **Gallery** keeps growing! Species found: %1$@ of %2$@."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your **Gallery** keeps growing! Species found: %1$@ of %2$@."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your **Gallery** keeps growing! Species found: %1$@ of %2$@."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your **Gallery** keeps growing! Species found: %1$@ of %2$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Tu **Galería** sigue creciendo! Especies descubiertas: %1$@ de %2$@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta **Galerie** s’agrandit ! Espèces découvertes : %1$@ sur %2$@."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta **Galerie** s’agrandit! Espèces découvertes : %1$@ sur %2$@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua **Galleria** continua a crescere! Specie scoperte: %1$@ su %2$@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**ギャラリー**がにぎやかになってきたね！見つけた種類：%1$@／%2$@。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sua **Galeria** não para de crescer! Espécies descobertas: %1$@ de %2$@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的**图鉴**越来越丰富了！已发现物种：%1$@/%2$@。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的**圖鑑**越來越豐富了！已發現物種：%1$@/%2$@。"
           }
         }
       }

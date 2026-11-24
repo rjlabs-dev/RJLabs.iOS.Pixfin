@@ -147,6 +147,19 @@ public enum DiverLine: Hashable, Sendable {
     case reviewThanks
     /// "Not now": "No problem! You can rate Pixfin any time in Settings."
     case reviewDeclined
+    /// The paywall's prices, first, to a reader who has finished a tank: the creature they raised
+    /// last, swimming beside the buddy at its last stage. "Look how far we came! {name} grew all
+    /// the way up.", `name` being that creature's. The buddy says it rather than the creature: the
+    /// reader knows the buddy from the tank, and the creature is the one they grew.
+    case paywallGrewUp(name: String)
+    /// The paywall's prices, after the finished tank's numbers (`completionStats`): how much of
+    /// the catalog the reader's Gallery holds. "Your **Gallery** keeps growing! Species found:
+    /// {found} of {total}." Labels rather than a sentence, so no word agrees with either count.
+    case paywallGallery(found: Int, total: Int)
+    /// The paywall's prices, last, as the creature chosen and named for the next tank swims in at
+    /// its first stage: "Next up: {name}! Let’s keep walking together.", `name` being the new
+    /// creature's. It stays up beside the plans.
+    case paywallNextUp(name: String)
     /// Said after the hello's line, to the reader: what keeping up today's walk buys the
     /// companion. "Keep it up and {name} reaches the next stage {day}.", or "… finishes growing
     /// {day}." where the next stage is its last, `name` being the companion's. Only ever the
@@ -246,6 +259,15 @@ public enum DiverLine: Hashable, Sendable {
             Self.localized("Thank you so much! That means a lot to me.", locale: locale)
         case .reviewDeclined:
             Self.localized("No problem! You can rate **Pixfin** any time in **Settings**.", locale: locale)
+        case let .paywallGrewUp(name):
+            Self.localized("Look how far we came! \(Self.highlight(name)) grew all the way up.", locale: locale)
+        case let .paywallGallery(found, total):
+            Self.localized(
+                "Your **Gallery** keeps growing! Species found: \(Self.highlight(found.formatted(.number.locale(locale)))) of \(Self.highlight(total.formatted(.number.locale(locale)))).",
+                locale: locale
+            )
+        case let .paywallNextUp(name):
+            Self.localized("Next up: \(Self.highlight(name))! Let’s keep walking together.", locale: locale)
         case .startNewTankNudge:
             Self.localized("Ready for the next one? Tap **Start a new tank** to meet a new companion!", locale: locale)
         case let .walkProjection(name, growsUp, day):

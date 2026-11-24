@@ -544,7 +544,7 @@ Pixfin/
 │   ├── AudioServices/               // AmbientAudioService + SoundEffectService + bundled loops — leaf, consumed only by Tank (keeps audio off watch/widget)
 │   ├── AppTesting/                  // shared test helpers (Theme, DeviceConfig, Inert*/Unimplemented* stubs, SnapshotAlertOverlay) — only test targets depend on it
 │   │
-│   ├── Paywall/                     // leaf - depends on Models, SharedUI, AppDependencies, TankBackground (Open Water paywall backdrop), CreatureCarousel (the new-tank gate's carousel), AudioServices and CreatureSimulation (the companion's farewell above the prices); the showcase's Progression, Onboarding, Widgets, WidgetGuideUI and GlanceShowcase edges went with it (2026-11-20)
+│   ├── Paywall/                     // leaf - depends on Models, SharedUI, AppDependencies, TankBackground (Open Water paywall backdrop), CreatureCarousel (the new-tank gate's carousel), AudioServices and CreatureSimulation (the creatures above the prices), Diver (Pixfin's recap above the prices, 2026-11-24); the showcase's Progression, Onboarding, Widgets, WidgetGuideUI and GlanceShowcase edges went with it (2026-11-20)
 │   ├── CreatureCarousel/            // the creature carousel and animated button label; drawn by onboarding and paywall; → Models, SharedUI, AppDependencies, TankBackground, CreatureSimulation
 │   ├── Diver/                       // leaf - the diving buddy; drawn by the tank, onboarding and paywall; → Models, SharedUI only. Holds its sprites (`DiverArt`);
 │   │                                //   `DiverView`, the whole diver from body + arm (mirrored for the left, behind the body, turned about its plug on its socket),

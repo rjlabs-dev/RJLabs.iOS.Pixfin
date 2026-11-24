@@ -251,8 +251,9 @@ when there is no tank), **Progress**, **Gallery**, **Settings**.
   the gate's reason at the tour's end; it no longer presents); offers
   `resubscribe_banner`, `home_screen_gift`. No ✕; only purchase, restore, redeemed code
   or grace dismiss it. Decided on StoreKit's answer, never the entitlement default.
-- **Pages:** P2 prices (chosen creature's farewell above two plan cards, Yearly
-  preselected), the only page → P2b gift → P3 special offer → P4 hand-off (purchase starts
+- **Pages:** P2 prices (Pixfin above two plan cards, Yearly preselected: it recaps the last
+  finished tank (grown creature, days and steps, species found) then introduces the chosen
+  creature, `PaywallDiverRecap`; numbers never reported), the only page → P2b gift → P3 special offer → P4 hand-off (purchase starts
   the kept or chosen tank). P0 carousel removed 2026-11-24, P1 showcase and P1b reminder
   2026-11-20 (`value`, `showcase`, `reminder` step ids retired). The paywall's look is to be
   redesigned. One paywall, no per-entry variants.

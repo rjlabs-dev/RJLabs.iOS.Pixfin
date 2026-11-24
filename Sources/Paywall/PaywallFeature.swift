@@ -337,7 +337,7 @@ public struct PaywallFeature {
         /// `nil` when nobody named it: its tank starts under the pet name its species
         /// suggests (`Species.defaultCompanionName`).
         ///
-        /// The farewell above the prices says it. Never reported - it is the reader's own text.
+        /// Pixfin says it above the prices. Never reported - it is the reader's own text.
         var chosenName: String?
         /// The colour morph picked on the new-tank flow's naming step, handed back in
         /// `Outcome` so the tank a purchase starts wears it. `nil` for the species' own
@@ -351,6 +351,12 @@ public struct PaywallFeature {
         ///
         /// These are the reader’s choices from the tour.
         var tourPlacements: Set<OnboardingProfile.Placement>?
+        /// What Pixfin recaps above the prices before it introduces `chosenSpecies`: the tank
+        /// the reader finished last and how much of the catalog their Gallery holds
+        /// (`PaywallFeature.recap()`). `nil` before any tank is finished, where Pixfin only
+        /// introduces the chosen creature, and with nobody chosen. Never reported: its numbers
+        /// are health numbers and its name the reader's own text.
+        var recap: Recap?
         var selectedPlan: SubscriptionPlan
         /// Whether `.onLoad` has already run for this presentation.
         ///
@@ -477,10 +483,12 @@ public struct PaywallFeature {
             entryPoint: PaywallEntryPoint,
             presentation: Presentation = .standard
         ) {
+            let companion = PaywallFeature.tourCompanion(entryPoint: entryPoint, presentation: presentation)
             self.init(
                 entryPoint: entryPoint,
                 presentation: presentation,
-                companion: PaywallFeature.tourCompanion(entryPoint: entryPoint, presentation: presentation)
+                companion: companion,
+                recap: companion == nil ? nil : PaywallFeature.recap()
             )
         }
 
@@ -490,7 +498,8 @@ public struct PaywallFeature {
         init(
             entryPoint: PaywallEntryPoint,
             presentation: Presentation,
-            companion: TourCompanion?
+            companion: TourCompanion?,
+            recap: Recap? = nil
         ) {
             self.entryPoint = entryPoint
             self.presentation = presentation
@@ -499,6 +508,8 @@ public struct PaywallFeature {
             self.chosenName = companion?.name
             self.chosenVariantID = companion?.variantID
             self.tourPlacements = companion?.placements
+            // Only beside somebody chosen: Pixfin's recap ends by introducing them.
+            self.recap = companion == nil ? nil : recap
             self.selectedPlan = .yearly
             self.isLoading = false
             self.isRestoring = false
@@ -652,6 +663,43 @@ public struct PaywallFeature {
         return tourCompanion(from: profile)
     }
 
+    /// What Pixfin recaps above the prices (`State.recap`): the creature the reader finished
+    /// last, the days and steps its tank took, and how many of the catalog's species their
+    /// Gallery holds.
+    struct Recap: Hashable, Sendable {
+        let name: String
+        let species: Species
+        let variantID: String?
+        let days: Int
+        let steps: Int
+        let speciesFound: Int
+        let speciesTotal: Int
+    }
+
+    /// The recap the reader's Gallery gives (`Recap`), or `nil` while it holds nothing. The last
+    /// creature is the one matured most recently, whichever tank ordinal it had. The catalog is
+    /// the bundled one, read directly rather than through `@Dependency`, since the paywall's state
+    /// is built where no dependency override reaches (`BundledSpeciesRepository.catalogCount`).
+    static func recap() -> Recap? {
+        @Shared(.galleryRecords) var records: [GalleryRecord]
+        return recap(records: records, catalog: BundledSpeciesRepository().allSpecies())
+    }
+
+    /// The recap `records` give against `catalog`, or `nil` for no records.
+    static func recap(records: [GalleryRecord], catalog: [Species]) -> Recap? {
+        guard let last = records.max(by: { $0.completedAt < $1.completedAt }) else { return nil }
+        let collection = SpeciesCollection.make(catalog: catalog, records: records)
+        return Recap(
+            name: last.creatureName,
+            species: last.species,
+            variantID: last.variantID,
+            days: last.daysToComplete,
+            steps: last.totalSteps,
+            speciesFound: collection.speciesCollected,
+            speciesTotal: collection.speciesTotal
+        )
+    }
+
     /// The tank kept at the new-tank flow's door, as the paywall's choice.
     static func companion(from draft: NewTankDraft) -> TourCompanion {
         TourCompanion(
@@ -796,7 +844,7 @@ public struct PaywallFeature {
         /// arrow. Sent from the view's `onChange(of: step)` so both routes report,
         /// the way onboarding's step arrival does. Analytics only.
         case stepAppeared(GuidedStep)
-        /// Plays a sound for the companion's farewell above the prices.
+        /// Plays a sound for the creatures above the prices (`PaywallDiverRecap`).
         case soundCued(PaywallSound)
         case purchaseComplete(Result<Entitlement, Error>)
         case restoreComplete(Result<Entitlement, Error>)

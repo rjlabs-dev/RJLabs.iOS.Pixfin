@@ -3,9 +3,10 @@ import Models
 import SharedUI
 import SwiftUI
 
-/// The final guided page. The chosen companion speaks above the plans while the purchase
-/// button and its terms sit at the bottom. A general Pixfin headline introduces the plans
-/// for readers who have yet to choose a companion.
+/// The final guided page. Pixfin recaps the reader's last tank and introduces the chosen
+/// creature above the plans (`PaywallDiverRecap`) while the purchase button and its terms sit at
+/// the bottom. A general Pixfin headline introduces the plans for readers who have yet to choose
+/// a companion.
 struct PaywallPlansPage: View {
 
     @Bindable var store: StoreOf<PaywallFeature>
@@ -63,13 +64,14 @@ struct PaywallPlansPage: View {
                     showsCompanion: companion != nil
                 ) {
                     if let companion {
-                        PaywallCompanionFarewell(
-                            species: companion,
-                            name: store.chosenName,
+                        PaywallDiverRecap(
+                            companion: companion,
+                            companionVariantID: store.chosenVariantID,
+                            companionName: store.chosenName ?? companion.defaultCompanionName,
+                            recap: store.recap,
                             reduceMotion: reduceMotion,
                             pageWidth: proxy.size.width,
-                            compact: proxy.size.height < 740 || proxy.size.width < 360,
-                            isVisible: isFarewellVisible,
+                            isVisible: isSceneVisible,
                             focusedStep: focusedStep,
                             playSound: { store.send(.soundCued($0)) }
                         )
@@ -114,7 +116,7 @@ struct PaywallPlansPage: View {
         )
     }
 
-    private var isFarewellVisible: Bool {
+    private var isSceneVisible: Bool {
         store.step == .plans && !store.isLoading && !store.isRestoring
             && !store.showsGift && !store.showsSpecialOffer
             && store.legalDocument == nil && !store.isPresentingRedeemCode

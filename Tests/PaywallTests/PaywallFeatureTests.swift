@@ -1718,6 +1718,92 @@ extension PaywallFeatureTests {
         #expect(PaywallFeature.State(entryPoint: .newTankGate, presentation: .standard).chosenSpecies == nil)
     }
 
+    // MARK: Pixfin's recap
+
+    private static func record(
+        _ name: String,
+        species: Species,
+        completedAt: Date,
+        days: Int = 12,
+        steps: Int = 41_203,
+        variantID: String? = nil
+    ) -> GalleryRecord {
+        GalleryRecord(
+            tankID: UUID(),
+            tankOrdinal: 1,
+            creatureName: name,
+            species: species,
+            theme: species.theme,
+            startedAt: completedAt.addingTimeInterval(-Double(days) * 86_400),
+            completedAt: completedAt,
+            daysToComplete: days,
+            totalSteps: steps,
+            seed: 1,
+            variantID: variantID
+        )
+    }
+
+    @Test("the recap is the creature matured last, its tank's days and steps, and the species the Gallery holds")
+    func recapIsTheLastFinishedTank() {
+        let records = [
+            Self.record("Bubbles", species: Self.octopus, completedAt: Self.fixedNow, days: 9, steps: 52_000, variantID: "octopus-blue"),
+            Self.record("Inky", species: Self.octopus, completedAt: Self.fixedNow.addingTimeInterval(-86_400 * 30)),
+            Self.record("Ruby", species: Self.betta, completedAt: Self.fixedNow.addingTimeInterval(-86_400 * 60)),
+        ]
+        let catalog = [Self.octopus, Self.betta, Self.jellyfish]
+
+        let recap = PaywallFeature.recap(records: records, catalog: catalog)
+
+        #expect(recap == PaywallFeature.Recap(
+            name: "Bubbles",
+            species: Self.octopus,
+            variantID: "octopus-blue",
+            days: 9,
+            steps: 52_000,
+            speciesFound: 2,
+            speciesTotal: 3
+        ))
+        #expect(PaywallFeature.recap(records: [], catalog: catalog) == nil)
+    }
+
+    @Test("the gate reads the recap from the Gallery beside the kept tank, and drops it with nobody chosen")
+    func gateReadsTheRecap() {
+        @Shared(.galleryRecords) var galleryRecords: [GalleryRecord]
+        $galleryRecords.withLock { $0 = [Self.record("Bubbles", species: Self.octopus, completedAt: Self.fixedNow)] }
+        Self.writeDraft(Self.bettaDraft)
+
+        let gate = PaywallFeature.State(entryPoint: .newTankGate, presentation: .guided)
+        #expect(gate.recap?.name == "Bubbles")
+        #expect(gate.recap?.days == 12)
+        #expect(gate.recap?.steps == 41_203)
+        #expect(gate.recap?.speciesFound == 1)
+        #expect(gate.recap?.speciesTotal == BundledSpeciesRepository.catalogCount)
+
+        // The standard sheet chooses nobody, so Pixfin has nobody to introduce.
+        #expect(PaywallFeature.State(entryPoint: .newTankGate, presentation: .standard).recap == nil)
+    }
+
+    @Test("before any tank is finished there is no recap")
+    func noRecapBeforeAFinishedTank() {
+        Self.writeDraft(Self.bettaDraft)
+        #expect(PaywallFeature.State(entryPoint: .newTankGate, presentation: .guided).recap == nil)
+    }
+
+    @Test("Pixfin recaps the finished tank in four lines and ends on the chosen creature")
+    func recapLines() {
+        let recap = PaywallFeature.Recap(
+            name: "Bubbles", species: Self.octopus, variantID: nil,
+            days: 12, steps: 41_203, speciesFound: 3, speciesTotal: 32
+        )
+        #expect(PaywallDiverRecap.lines(companionName: "Ruby", recap: recap) == [
+            .paywallGrewUp(name: "Bubbles"),
+            .completionStats(days: 12, steps: 41_203),
+            .paywallGallery(found: 3, total: 32),
+            .paywallNextUp(name: "Ruby"),
+        ])
+        #expect(PaywallDiverRecap.lines(companionName: "Ruby", recap: nil) == [.growTogether(name: "Ruby")])
+    }
+
     @Test("the kept tank wins over the tour's companion on the launch gate")
     func draftWinsOverTheTour() {
         @Shared(.onboardingProfile) var profile: OnboardingProfile
@@ -2043,10 +2129,10 @@ extension PaywallFeatureTests {
         }
     }
 
-    /// The companion's farewell above the prices plays the tank's own reaction and bubble
-    /// sounds, and reports nothing: a sound is not a step of the funnel.
-    @Test("the farewell's sounds play the tank's reaction and bubble files, and report nothing")
-    func farewellSoundsPlayTheTanksFiles() async {
+    /// The creatures above the prices play the tank's own reaction and bubble sounds, and report
+    /// nothing: a sound is not a step of the funnel.
+    @Test("the scene's sounds play the tank's reaction and bubble files, and report nothing")
+    func sceneSoundsPlayTheTanksFiles() async {
         let recorder = RecordingAnalyticsProvider()
         let sounds = RecordingSoundEffectService()
         let store = TestStore(initialState: PaywallFeature.State(entryPoint: .onboardingCompleted, presentation: .guided)) {

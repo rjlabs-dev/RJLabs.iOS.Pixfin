@@ -207,12 +207,14 @@ let package = Package(
                 // The first page's carousel, and the chosen creature's disc on the
                 // flow's buttons. A leaf presenting nothing.
                 "CreatureCarousel",
-                // The companion's farewell above the prices swims in `CreatureShowcaseView`
-                // and plays the tank's own sounds - the barrel roll's and the bubbles' -
-                // through the app's sound-effect service, the file named by the reaction
-                // itself. Both leaves; Onboarding links them already.
+                // The creatures above the prices swim in `CreatureShowcaseView` and play the
+                // tank's own sounds - the flip's and the bubbles' - through the app's
+                // sound-effect service, the file named by the reaction itself. Both leaves;
+                // Onboarding links them already.
                 "AudioServices",
                 "CreatureSimulation",
+                // Pixfin, who recaps the reader's last tank above the prices. A leaf.
+                "Diver",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 .product(name: "Sharing",                package: "swift-sharing"),
             ],
@@ -769,10 +771,12 @@ let package = Package(
                 "SharedUI",
                 "AppDependencies",
                 "AppTesting",
-                // The farewell's sounds, recorded through the sound-effect service, and
+                // The scene's sounds, recorded through the sound-effect service, and
                 // the reactions that name them.
                 "AudioServices",
                 "CreatureSimulation",
+                // The lines Pixfin says above the prices.
+                "Diver",
                 .product(name: "Sharing",         package: "swift-sharing"),
                 .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),
             ]

@@ -319,7 +319,7 @@ struct PaywallFeatureSnapshotTests {
     ///
     /// The prices page's companion swims in a `CreatureShowcaseView`, whose `SpriteView` renders
     /// nothing offscreen, so the creature is drawn at rest (`snapshotCreatureScenesDisabled`).
-    /// The inactive scene phase keeps its farewell on its first line.
+    /// The inactive scene phase keeps Pixfin on its first line.
     @Test(arguments: GuidedVariant.allCases, SnapshotLanguage.allCases)
     func snapshotGuided(variant: GuidedVariant, language: SnapshotLanguage) {
         for theme in language.themes {
@@ -380,6 +380,9 @@ struct PaywallFeatureSnapshotTests {
         case tourPlans
         /// The first-stage jellyfish and its greeting above the plans, with the trial available.
         case plans
+        /// The new-tank gate after a finished tank: Pixfin and the grown creature above the
+        /// plans, on the recap's first line.
+        case recap
 
         var state: PaywallFeature.State {
             let jellyfish = BundledSpeciesRepository().species(id: "jellyfish")
@@ -387,6 +390,22 @@ struct PaywallFeatureSnapshotTests {
             switch self {
             case .tourPlans, .plans:
                 state = Self.tourState(jellyfish, name: "Pip")
+                state.step = .plans
+            case .recap:
+                let goldfish = BundledSpeciesRepository().species(id: "goldfish")
+                state = PaywallFeature.State(
+                    entryPoint: .newTankGate,
+                    presentation: .guided,
+                    companion: jellyfish.map {
+                        .init(species: $0, journeyID: CreatureCarouselRoster.journeyID(of: $0.id), name: "Pip")
+                    },
+                    recap: goldfish.map {
+                        PaywallFeature.Recap(
+                            name: "Bubbles", species: $0, variantID: nil,
+                            days: 12, steps: 41_203, speciesFound: 3, speciesTotal: 32
+                        )
+                    }
+                )
                 state.step = .plans
             }
             state.productInfos = SubscriptionProductInfo.mocksByPlan

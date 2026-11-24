@@ -101,6 +101,8 @@ struct DiverAppearanceTests {
         DiverLine.commitLetGo(name: "Pip"),
         DiverLine.commitDone(name: "Pip"),
         DiverLine.widgetSuggestion(name: "Pip"),
+        DiverLine.paywallGrewUp(name: "Pip"),
+        DiverLine.paywallNextUp(name: "Pip"),
     ])
     func linesPickOutTheName(line: DiverLine) throws {
         let text = line.text(locale: Locale(identifier: "en"))
@@ -191,6 +193,27 @@ struct DiverAppearanceTests {
             == "Want a nudge to go for a walk? You can set walk reminders in Settings.")
         #expect(String(DiverLine.dayAndStage(day: 3, name: "Pip", stage: "Fry").text(locale: english).characters)
             == "Day 3 with Pip! Stage: Fry.")
+        #expect(String(DiverLine.paywallGrewUp(name: "Pip").text(locale: english).characters)
+            == "Look how far we came! Pip grew all the way up.")
+        #expect(String(DiverLine.paywallNextUp(name: "Pip").text(locale: english).characters)
+            == "Next up: Pip! Let’s keep walking together.")
+    }
+
+    /// The paywall's Gallery line: the Gallery and both counts are its key words, the counts
+    /// formatted in the line's language and kept in their places where a language reorders them.
+    @Test("the paywall's Gallery line picks out the Gallery and both counts")
+    func paywallGalleryPicksOutTheCounts() {
+        let line = DiverLine.paywallGallery(found: 3, total: 32)
+        let text = line.text(locale: Locale(identifier: "en_US"))
+        #expect(String(text.characters) == "Your Gallery keeps growing! Species found: 3 of 32.")
+        var accented: [String] = []
+        for (color, range) in text.runs[AttributeScopes.SwiftUIAttributes.ForegroundColorAttribute.self]
+        where color == Color.accentColor {
+            accented.append(String(text[range].characters))
+        }
+        #expect(accented == ["Gallery", "3", "32"])
+        #expect(String(line.text(locale: Locale(identifier: "de_DE")).characters)
+            == "Deine Galerie wächst! Entdeckte Arten: 3 von 32.")
     }
 
     /// The day's announcement makes the companion's name and its stage the heroes, in the
