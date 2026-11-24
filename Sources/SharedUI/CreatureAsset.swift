@@ -195,8 +195,9 @@ extension Species {
     /// Whether `name` is this species' suggestion, typed out: the same letters, whatever
     /// the case, accents or character width. `false` for a species with none.
     ///
-    /// For analytics alone - whether the suggestions are names people keep - so it reads
-    /// the process language, which in the app is the one the field showed.
+    /// For data rather than drawing - whether the suggestions are names people keep, and
+    /// whether the onboarding tour's name field still holds the suggestion it was prefilled
+    /// with - so it reads the process language, as `defaultCompanionName` does.
     public func isSuggestedName(_ name: String) -> Bool {
         guard let suggestion = suggestedName else { return false }
         let typed = name.trimmingCharacters(in: .whitespaces)
@@ -206,12 +207,11 @@ extension Species {
     /// The name a creature carries when nobody has typed one: its suggested pet
     /// name, made into something a creature name is allowed to be.
     ///
-    /// Only one surface hands it out: a tank started straight from a creature
-    /// chosen on the paywall's own carousel, which nobody has named, is given it
-    /// outright, to be renamed from the tank's name button like any other. The
-    /// naming fields no longer prefill it - they open empty with the suggestion as
-    /// their placeholder, and the reader types a name - so a creature nobody named
-    /// starts under the name the field would have suggested for it. A walk reminder
+    /// Two surfaces hand it out: a tank started straight from a creature chosen on
+    /// the paywall's own carousel, which nobody has named, is given it outright, to
+    /// be renamed from the tank's name button like any other; and the onboarding
+    /// tour's naming page opens with it in its field, ready to keep or type over.
+    /// The new-tank flow's field opens empty with the suggestion as its placeholder. A walk reminder
     /// for a tank whose name is somehow blank falls back to it too.
     ///
     /// Eager, like `suggestedName`, because a name is data the tank persists rather

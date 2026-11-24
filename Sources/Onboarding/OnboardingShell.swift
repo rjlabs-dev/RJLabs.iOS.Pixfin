@@ -307,6 +307,12 @@ struct OnboardingScreenContent: View {
                 screenHeight: fullScreenHeight,
                 isNameFocused: $isNameFieldFocused,
                 onCreatureGesture: creatureGestureHandler,
+                // The pinned Continue's press, refused while the name is blank. Without its
+                // haptic, which the bar owns: the keyboard's own key click stands in for it.
+                onReturn: {
+                    guard store.committedCompanionName != nil else { return }
+                    store.send(.continueTapped)
+                },
                 focusedStep: $focusedStep
             )
         case .meet:

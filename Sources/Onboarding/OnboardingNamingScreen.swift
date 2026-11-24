@@ -8,11 +8,12 @@ import SwiftUI
 /// swimming in its own water, and the field its name goes in. A creature the reader has named
 /// is theirs, and from here on every page can say its name.
 ///
-/// **The field is the new-tank flow's** (`CompanionNameField`): empty, with the creature's
-/// suggested name greyed out in it ("Pip" for a guppy), capped at 32 characters with the
-/// counter under it, wrapping rather than scrolling, and Return reading Done and taking
-/// the keyboard down. Continue waits for a name to be typed, as the question pages wait
-/// for an answer. The reducer does the rest (`OnboardingFeature.enforceNameLimit`,
+/// **The field is the new-tank flow's** (`CompanionNameField`), opening with the creature's
+/// suggested name in it ("Pip" for a guppy), ready to keep or type over, capped at 32
+/// characters with the counter under it, and wrapping rather than scrolling. The keyboard
+/// stays up while the page is on screen: Return reads Continue and is the page's Continue,
+/// and a drag does not take it down. Continue waits while the field is blank, as the
+/// question pages wait for an answer. The reducer does the rest (`OnboardingFeature.enforceNameLimit`,
 /// `committedCompanionName`).
 ///
 /// **The creature is out of its tank.** It is the adult the carousel drew, at the size the
@@ -53,6 +54,9 @@ struct OnboardingNamingScreen: View {
     let screenHeight: CGFloat
     let isNameFocused: FocusState<Bool>.Binding
     let onCreatureGesture: @MainActor (CreatureShowcaseView.Creature, CreatureShowcaseView.Gesture) -> Void
+    /// The keyboard's Return: the page's Continue, so the key moves the reader on and the
+    /// keyboard is never taken down while the page is on screen.
+    let onReturn: @MainActor () -> Void
     var focusedStep: AccessibilityFocusState<OnboardingFeature.Step?>.Binding
 
     /// What the carousel's tank side is rounded to (`CreatureCarouselGeometry.side`), so the
@@ -72,6 +76,7 @@ struct OnboardingNamingScreen: View {
         screenHeight: CGFloat,
         isNameFocused: FocusState<Bool>.Binding,
         onCreatureGesture: @escaping @MainActor (CreatureShowcaseView.Creature, CreatureShowcaseView.Gesture) -> Void,
+        onReturn: @escaping @MainActor () -> Void,
         focusedStep: AccessibilityFocusState<OnboardingFeature.Step?>.Binding
     ) {
         self._name = name
@@ -80,6 +85,7 @@ struct OnboardingNamingScreen: View {
         self.screenHeight = screenHeight
         self.isNameFocused = isNameFocused
         self.onCreatureGesture = onCreatureGesture
+        self.onReturn = onReturn
         self.focusedStep = focusedStep
     }
 
@@ -106,7 +112,8 @@ struct OnboardingNamingScreen: View {
                             ?? Text("Onboarding.Naming.Placeholder", bundle: .module),
                         focus: isNameFocused,
                         fieldAccessibilityID: AccessibilityID.Onboarding.namingField,
-                        counterAccessibilityID: AccessibilityID.Onboarding.namingCounter
+                        counterAccessibilityID: AccessibilityID.Onboarding.namingCounter,
+                        onReturn: onReturn
                     )
                     .zIndex(1)
                 }
@@ -114,7 +121,9 @@ struct OnboardingNamingScreen: View {
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
             }
             .scrollBounceBehavior(.basedOnSize)
-            .scrollDismissesKeyboard(.interactively)
+            // The keyboard stays up for as long as the page is on screen: a drag on a page
+            // that scrolls does not take it down, and Return is Continue.
+            .scrollDismissesKeyboard(.never)
             // Where the page is taller than its viewport - a large text size, or a small
             // phone with the keyboard up - the keyboard rising keeps the page's bottom in
             // view, which is where the field is, rather than its top.

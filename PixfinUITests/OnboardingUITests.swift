@@ -78,14 +78,11 @@ final class OnboardingUITests: PixfinUITestCase {
                       "Continue should move on to naming the companion chosen")
     }
 
-    /// The creature is named before any price. The field opens empty, with a suggested name
-    /// greyed out in it, so Continue waits for the reader to type one, as the question pages wait
-    /// for an answer; a blank name cannot be kept, and a name of the reader's own can. The
-    /// keyboard is up on arrival, and Continue rides above it.
-    ///
-    /// The field's emptiness is read through Continue rather than its value: XCUITest reports an
-    /// empty field's placeholder as its value, which here is the suggestion.
-    func testNamingPageWaitsForANameOfTheReadersOwn() {
+    /// The creature is named before any price. The field opens holding the creature's suggested
+    /// name, so Continue is on from the start, with the keyboard up for the reader to keep or type
+    /// over it. A blank name cannot be kept, and a name of the reader's own can. The keyboard stays
+    /// up the whole time the page is on screen, and Return is Continue.
+    func testNamingPageOpensOnTheSuggestionWithTheKeyboardUp() {
         launch(onboardingSeen: false)
         XCTAssertTrue(conceptNext.waitForExistence(timeout: 5), "Onboarding did not appear")
         conceptNext.tap()
@@ -95,24 +92,25 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertTrue(namingField.waitForExistence(timeout: 5), "The naming page did not appear")
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5),
                       "The naming page should raise the keyboard on arrival")
-        XCTAssertTrue(waitUntilEnabled(continueButton, false, timeout: 5),
-                      "The field opens empty, so Continue waits for a name")
+        XCTAssertTrue(waitUntilEnabled(continueButton, timeout: 5),
+                      "The field opens holding the suggested name, so Continue can keep it")
         XCTAssertTrue(element(AccessibilityID.Onboarding.namingCounter).exists,
                       "The counter under the field should say how much of the name is used")
 
-        namingField.typeText("Pip")
-        XCTAssertTrue(waitUntilEnabled(continueButton, timeout: 5), "A name of the reader's own can be kept")
-
-        namingField.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 3))
+        let suggestion = (namingField.value as? String) ?? ""
+        XCTAssertFalse(suggestion.isEmpty, "The field should open holding the suggested name")
+        namingField.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: suggestion.count))
         XCTAssertTrue(waitUntilEnabled(continueButton, false, timeout: 5), "A blank name cannot be kept")
+        XCTAssertTrue(app.keyboards.firstMatch.exists, "The keyboard should stay up")
 
         namingField.typeText("Pip")
         XCTAssertTrue(waitUntilEnabled(continueButton, timeout: 5), "A name of the reader's own can be kept")
         XCTAssertTrue(continueButton.isHittable, "Continue should ride above the keyboard")
-        continueButton.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.exists, "The keyboard should stay up")
+        namingField.typeText("\n")
 
         XCTAssertTrue(meetPage.waitForExistence(timeout: 5),
-                      "Continue should keep the name and move on to meeting the companion")
+                      "Return should keep the name and move on to meeting the companion")
     }
 
     /// The companion is greeted by the name the reader has just given it, before the tour asks
@@ -1789,8 +1787,8 @@ final class OnboardingUITests: PixfinUITestCase {
         continueButton.tap()
     }
 
-    /// Passes the naming page: types `name` into its field and keeps it. The field opens empty,
-    /// with the creature's suggested name only as its placeholder, so nothing is kept without one.
+    /// Passes the naming page: types `name` into its field over the suggested name it opens
+    /// holding, and keeps it.
     private func nameCompanion(_ name: String = "Pip", file: StaticString = #filePath, line: UInt = #line) {
         // Both pages use the same Continue identifier during the transition.
         XCTAssertTrue(companionCarousel.waitForNonExistence(timeout: 5), "The companion page did not leave",

@@ -187,7 +187,8 @@ when there is no tank), **Progress**, **Gallery**, **Settings**.
   (Pixfin asks on the tank, Features §3.7.1); only honest numbers.
 - **§3.11 Accessibility:** Dynamic Type, VoiceOver, high contrast (see Conventions §6.8-6.9).
 - **§3.12 Naming:** empty field with a per-species suggested name as placeholder
-  (`Species.<id>.SuggestedName`); 32-character cap (characters, clamped one turn later,
+  (`Species.<id>.SuggestedName`) in the new-tank flow; the tour's naming page opens holding
+  it, keyboard up the whole page, Return = Continue; 32-character cap (characters, clamped one turn later,
   never at persistence); "12/32" counter; vertical fields, newlines stripped, Done
   dismisses. A single tap on the creature opens the detail sheet (stats: stage, day,
   steps; so does the completed header's name; VoiceOver activates the scene); double tap plays a random reaction (plume

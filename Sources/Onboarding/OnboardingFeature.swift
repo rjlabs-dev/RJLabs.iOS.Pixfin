@@ -307,12 +307,12 @@ public struct OnboardingFeature {
         var companion: Species?
         /// What is in the naming page's field, which is what enables its Continue.
         ///
-        /// **Empty until the reader types**, with the chosen creature's suggested name greyed
-        /// out as the field's placeholder (`Species.suggestedNameText`): nothing is named for
-        /// the reader, as nothing is chosen for them on the question pages. It used to be
-        /// seeded with the species' name, which made "Guppy" a name kept with one tap and
-        /// took re-seeding whenever the creature changed. A name the reader typed is theirs,
-        /// and stays whichever creature it goes to.
+        /// **Prefilled with the chosen creature's suggested name** ("Pip" for a guppy,
+        /// `Species.defaultCompanionName`) when the companion page's Continue keeps a creature,
+        /// so the naming page opens with a name in the field, ready to keep or type over, and
+        /// the keyboard up. Re-seeded when the creature changes only while the field still holds
+        /// the previous creature's suggestion: a name the reader typed is theirs, and stays
+        /// whichever creature it goes to. It is never the species' word for itself ("Guppy").
         ///
         /// **Held here until Continue, which writes it to the profile**, as every answer is.
         /// Bound to the field, so it can briefly hold what the field wrote before the reducer
@@ -1083,9 +1083,16 @@ public struct OnboardingFeature {
                     guard let species = state.companion else { return .none }
                     // The companion and the water its carousel tank is drawn in, which
                     // is what the rest of the tour swims in and the tank the purchase
-                    // starts. The name field is left as it is: empty, with this creature's
-                    // suggestion in it, or holding a name the reader typed for whichever
-                    // creature they chose before.
+                    // starts. The name field opens holding this creature's suggested name,
+                    // ready to keep or type over - unless it holds a name the reader typed
+                    // for whichever creature they chose before, which is theirs and stays.
+                    // A name still the previous creature's suggestion was never typed, so a
+                    // reader who comes back and changes creature gets the new one's.
+                    let previous = state.profile.companionSpeciesID.flatMap { CreatureCarouselRoster.species(id: $0) }
+                    let typed = state.companionName.trimmingCharacters(in: .whitespacesAndNewlines)
+                    if typed.isEmpty || previous?.isSuggestedName(typed) == true {
+                        state.companionName = species.defaultCompanionName
+                    }
                     state.$profile.withLock {
                         $0.companionSpeciesID = species.id
                         $0.companionJourneyID = CreatureCarouselRoster.journeyID(of: species.id)

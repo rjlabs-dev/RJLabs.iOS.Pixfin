@@ -11,10 +11,10 @@ import SwiftUI
 /// One field in both, so a creature is named under the same rules whichever way its tank
 /// starts.
 ///
-/// **It opens empty, with a suggested pet name greyed out as its prompt** - "Pip" for a
-/// guppy (`Species.suggestedNameText`) - and the reader types the name themselves. It
-/// used to open filled in with the species' name, which made "Guppy" the name of every
-/// creature nobody renamed. So the prompt and the label are two things here: the prompt
+/// **Empty, it shows a suggested pet name greyed out as its prompt** - "Pip" for a guppy
+/// (`Species.suggestedNameText`). The new-tank flow opens it empty; the onboarding tour
+/// opens it holding that suggestion, ready to keep or type over. Neither ever fills in the
+/// species' own name, which once made "Guppy" the name of every creature nobody renamed. So the prompt and the label are two things here: the prompt
 /// is the suggestion, and the label says what the field is for, which is what VoiceOver
 /// reads as its name. A label of "Pip" would announce the field as if it held a name.
 ///
@@ -39,6 +39,11 @@ public struct CompanionNameField: View {
     let focus: FocusState<Bool>.Binding
     let fieldAccessibilityID: String
     let counterAccessibilityID: String
+    /// What Return does instead of taking the keyboard down, or `nil` for the usual Done.
+    /// The onboarding tour's naming page passes its Continue, so the keyboard stays up for as
+    /// long as the page is on screen and the key moves the reader on; the key reads Continue
+    /// there. Return arrives as a newline, as it does for Done, which the reducer strips.
+    let onReturn: (@MainActor () -> Void)?
 
     public init(
         name: Binding<String>,
@@ -46,7 +51,8 @@ public struct CompanionNameField: View {
         prompt: Text,
         focus: FocusState<Bool>.Binding,
         fieldAccessibilityID: String,
-        counterAccessibilityID: String = AccessibilityID.Common.characterCount
+        counterAccessibilityID: String = AccessibilityID.Common.characterCount,
+        onReturn: (@MainActor () -> Void)? = nil
     ) {
         self._name = name
         self.label = label
@@ -54,6 +60,7 @@ public struct CompanionNameField: View {
         self.focus = focus
         self.fieldAccessibilityID = fieldAccessibilityID
         self.counterAccessibilityID = counterAccessibilityID
+        self.onReturn = onReturn
     }
 
     public var body: some View {
@@ -92,9 +99,9 @@ public struct CompanionNameField: View {
         // The key reads "Done" rather than the bare return arrow a wrapping field gets by
         // default. It does not submit - see `dismissesOnReturn` below for what actually
         // happens when it is pressed.
-        .submitLabel(.done)
+        .submitLabel(onReturn == nil ? .done : .continue)
         .focused(focus)
-        .dismissesOnReturn(text: name, focus: focus)
+        .modifier(ReturnKeyAction(text: name, focus: focus, onReturn: onReturn))
         .accessibilityIdentifier(fieldAccessibilityID)
     }
 
@@ -115,6 +122,25 @@ public struct CompanionNameField: View {
         // is unreadable on the bright journeys.
         .sceneOverlayForegroundStyle(secondary: true)
         .frame(maxWidth: .infinity, alignment: .trailing)
+    }
+}
+
+/// Return on the wrapping name field: Done (`dismissesOnReturn`) with no action, or the
+/// caller's action with the keyboard left up. Either way the newline the key typed is the
+/// signal, since a vertical-axis field never submits.
+private struct ReturnKeyAction: ViewModifier {
+    let text: String
+    let focus: FocusState<Bool>.Binding
+    let onReturn: (@MainActor () -> Void)?
+
+    func body(content: Content) -> some View {
+        if let onReturn {
+            content.onChange(of: text) { _, new in
+                if new.contains(where: \.isNewline) { onReturn() }
+            }
+        } else {
+            content.dismissesOnReturn(text: text, focus: focus)
+        }
     }
 }
 
