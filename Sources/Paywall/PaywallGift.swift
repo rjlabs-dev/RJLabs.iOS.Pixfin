@@ -1,5 +1,6 @@
 import ComposableArchitecture
 import CreatureCarousel
+import Diver
 import SharedUI
 import SwiftUI
 
@@ -9,8 +10,10 @@ import SwiftUI
 /// payment sheet lands (`PaywallFeature.opensSpecialOffer`), with the special offer behind it.
 /// Brainrot's step before its exit offer, made Pixfin's.
 ///
-/// - **A title, a gift box and one button.** Nothing on it names a price or a saving: what the
-///   gift is, is the offer's to say, and it says it the moment the gift is opened.
+/// - **A title, a gift box, Pixfin and one button.** Under the box Pixfin, the buddy the reader
+///   knows from the tank and the prices, waves and says it has a special offer just for them.
+///   Nothing on it names a price or a saving: what the gift is, is the offer's to say, and it
+///   says it the moment the gift is opened.
 /// - **"Open my gift"**, the accent-tinted capsule every control that moves the paywall forward
 ///   takes, the companion's disc on it as on the offer's own button. It swaps the gift for the
 ///   offer (`giftOpenTapped`), which rises over it.
@@ -79,6 +82,10 @@ struct PaywallGiftContent: View {
     @Environment(\.paywallPageScale) private var pageScale
     @AccessibilityFocusState private var isTitleFocused: Bool
 
+    /// Pixfin's canvas at the phone size: a little smaller than above the prices, where it
+    /// shares the page with the box.
+    static let diverWidth: CGFloat = 120
+
     var body: some View {
         VStack(spacing: 0) {
             Text("Paywall.Gift.Title", bundle: .module)
@@ -96,9 +103,21 @@ struct PaywallGiftContent: View {
                 .frame(width: 200 * pageScale, height: 210 * pageScale)
                 .accessibilityHidden(true)
 
-            // A little more room under the box than over it, so it sits a touch above the
-            // middle, where the eye already is after the title.
-            Spacer(minLength: 32 * pageScale)
+            Spacer(minLength: 24 * pageScale)
+
+            // Pixfin says what the box holds, without a price. Its line comes in a word at a
+            // time, whole under Reduce Motion (which the snapshot suite passes too).
+            DiverWithLine(
+                line: .giftOffer,
+                pose: .wave,
+                expression: .happy,
+                reveals: !reduceMotion,
+                diverWidth: Self.diverWidth * pageScale
+            )
+
+            // A little more room under Pixfin than over the box, so the group sits a touch above
+            // the middle, where the eye already is after the title.
+            Spacer(minLength: 24 * pageScale)
             Spacer(minLength: 0)
 
             Button {

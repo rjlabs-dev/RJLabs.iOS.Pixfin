@@ -160,6 +160,16 @@ public enum DiverLine: Hashable, Sendable {
     /// its first stage: "Next up: {name}! Let’s keep walking together.", `name` being the new
     /// creature's. It stays up beside the plans.
     case paywallNextUp(name: String)
+    /// The paywall's gift, put up after a cancel at Apple's payment sheet: "Wait! I have a
+    /// **special offer** just for you. Open your **gift**!" It names no price or saving, which is
+    /// the offer's to say once the gift is opened.
+    case giftOffer
+    /// The paywall's special offer, opened from the gift: how good the deal is and who it is for.
+    /// "My best deal ever: {80%} off! Let’s keep the journey going with {name}.", `discount` the
+    /// offer's own saving (formatted as a percentage in the line's language) and `name` the
+    /// creature chosen for the next tank, or "… going together." with nobody chosen (the
+    /// resubscribe banner's offer).
+    case specialOfferDeal(discount: Decimal, name: String?)
     /// Said after the hello's line, to the reader: what keeping up today's walk buys the
     /// companion. "Keep it up and {name} reaches the next stage {day}.", or "… finishes growing
     /// {day}." where the next stage is its last, `name` being the companion's. Only ever the
@@ -268,6 +278,20 @@ public enum DiverLine: Hashable, Sendable {
             )
         case let .paywallNextUp(name):
             Self.localized("Next up: \(Self.highlight(name))! Let’s keep walking together.", locale: locale)
+        case .giftOffer:
+            Self.localized("Wait! I have a **special offer** just for you. Open your **gift**!", locale: locale)
+        case let .specialOfferDeal(discount, name):
+            if let name {
+                Self.localized(
+                    "My best deal ever: \(Self.highlight(Self.percent(discount, locale: locale))) off! Let’s keep the journey going with \(Self.highlight(name)).",
+                    locale: locale
+                )
+            } else {
+                Self.localized(
+                    "My best deal ever: \(Self.highlight(Self.percent(discount, locale: locale))) off! Let’s keep the journey going together.",
+                    locale: locale
+                )
+            }
         case .startNewTankNudge:
             Self.localized("Ready for the next one? Tap **Start a new tank** to meet a new companion!", locale: locale)
         case let .walkProjection(name, growsUp, day):
@@ -283,6 +307,11 @@ public enum DiverLine: Hashable, Sendable {
         case let .pooled(line):
             line.text(locale: locale)
         }
+    }
+
+    /// `value` as a whole percentage in `locale`: 0.8 as "80%", "80 %" in German and French.
+    static func percent(_ value: Decimal, locale: Locale) -> String {
+        value.formatted(.percent.precision(.fractionLength(0)).locale(locale))
     }
 
     /// "today", "tomorrow" or "by Thursday", in `locale`. Each is a whole phrase in the catalog,

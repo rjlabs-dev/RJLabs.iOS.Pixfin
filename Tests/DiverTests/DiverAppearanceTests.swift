@@ -197,6 +197,31 @@ struct DiverAppearanceTests {
             == "Look how far we came! Pip grew all the way up.")
         #expect(String(DiverLine.paywallNextUp(name: "Pip").text(locale: english).characters)
             == "Next up: Pip! Let’s keep walking together.")
+        #expect(String(DiverLine.giftOffer.text(locale: english).characters)
+            == "Wait! I have a special offer just for you. Open your gift!")
+        #expect(String(DiverLine.specialOfferDeal(discount: 0.8, name: "Pip").text(locale: english).characters)
+            == "My best deal ever: 80% off! Let’s keep the journey going with Pip.")
+        #expect(String(DiverLine.specialOfferDeal(discount: 0.8, name: nil).text(locale: english).characters)
+            == "My best deal ever: 80% off! Let’s keep the journey going together.")
+    }
+
+    /// The special offer's line: the saving and the name are its heroes, the saving formatted
+    /// as the line's language writes a percentage.
+    @Test("the special offer's line picks out the saving and the name")
+    func specialOfferDealPicksOutTheSavingAndTheName() {
+        let text = DiverLine.specialOfferDeal(discount: 0.8, name: "Pip").text(locale: Locale(identifier: "en_US"))
+        var accented: [String] = []
+        for (color, range) in text.runs[AttributeScopes.SwiftUIAttributes.ForegroundColorAttribute.self]
+        where color == Color.accentColor {
+            accented.append(String(text[range].characters))
+        }
+        #expect(accented == ["80%", "Pip"])
+        // German writes the percentage with a non-breaking space, which Foundation chooses.
+        let german = Locale(identifier: "de_DE")
+        let percent = Decimal(0.8).formatted(.percent.precision(.fractionLength(0)).locale(german))
+        #expect(percent.hasPrefix("80"))
+        #expect(String(DiverLine.specialOfferDeal(discount: 0.8, name: "Pip").text(locale: german).characters)
+            == "Mein bestes Angebot aller Zeiten: \(percent) Rabatt! Lass uns die Reise mit Pip fortsetzen.")
     }
 
     /// The paywall's Gallery line: the Gallery and both counts are its key words, the counts

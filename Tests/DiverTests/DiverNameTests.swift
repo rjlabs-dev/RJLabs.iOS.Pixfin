@@ -129,7 +129,7 @@ struct DiverNameTests {
         "zh-Hant": ["這個潛水員", "這位潛水員"],
     ]
 
-    /// Every line the diver says: the pool's and the fourteen it says outside it.
+    /// Every line the diver says: the pool's and the seventeen it says outside it.
     private static func diverLineKeys(in strings: [String: Any]) -> [String] {
         strings.keys.filter { $0.hasPrefix("Diver.Line.") } + [
             "Hi! I’m **Pixfin**, your diving buddy.",
@@ -146,6 +146,9 @@ struct DiverNameTests {
             "Look how far we came! %@ grew all the way up.",
             "Your **Gallery** keeps growing! Species found: %@ of %@.",
             "Next up: %@! Let’s keep walking together.",
+            "Wait! I have a **special offer** just for you. Open your **gift**!",
+            "My best deal ever: %@ off! Let’s keep the journey going with %@.",
+            "My best deal ever: %@ off! Let’s keep the journey going together.",
         ]
     }
 

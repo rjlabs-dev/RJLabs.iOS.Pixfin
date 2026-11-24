@@ -34471,6 +34471,186 @@
         }
       }
     },
+    "My best deal ever: %@ off! Let’s keep the journey going together." : {
+      "comment" : "The diving buddy, Pixfin, on the special-offer screen (a discounted yearly subscription shown after the reader opened a gift), above the purchase button: a cartoon diver says it, the words appearing one at a time beside it. It says how good the deal is, then encourages the reader to carry on raising their creature. Excited and warm, never pushy, never a reproach. Used when no creature has been chosen. %@ is the saving, already formatted as a percentage for the language ('80%'), drawn in the accent colour; it matches the big card on the same screen. Said to the reader. Pixfin is the diving buddy's own name: never translated, and nothing may agree with it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mein bestes Angebot aller Zeiten: %@ Rabatt! Lass uns die Reise gemeinsam fortsetzen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My best deal ever: %@ off! Let’s keep the journey going together."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My best deal ever: %@ off! Let’s keep the journey going together."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My best deal ever: %@ off! Let’s keep the journey going together."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My best deal ever: %@ off! Let’s keep the journey going together."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My best deal ever: %@ off! Let’s keep the journey going together."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Mi mejor oferta de todas: %@ de descuento! Sigamos el viaje en equipo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ma meilleure offre de tous les temps : %@ de réduction ! Continuons l’aventure ensemble."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ma meilleure offre de tous les temps : %@ de réduction! Continuons l’aventure ensemble."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La mia offerta migliore di sempre: %@ di sconto! Continuiamo il viaggio insieme."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "過去最高のお得さだよ：%@オフ！いっしょに旅を続けよう。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minha melhor oferta de todas: %@ de desconto! Vamos seguir a jornada em equipe."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "史上最划算：直降%@！我们一起继续这段旅程吧。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "史上最划算：直降%@！我們一起繼續這段旅程吧。"
+          }
+        }
+      }
+    },
+    "My best deal ever: %@ off! Let’s keep the journey going with %@." : {
+      "comment" : "The diving buddy, Pixfin, on the special-offer screen (a discounted yearly subscription shown after the reader opened a gift), above the purchase button: a cartoon diver says it, the words appearing one at a time beside it. It says how good the deal is, then encourages the reader to carry on raising their creature. Excited and warm, never pushy, never a reproach. %1$@ is the saving, already formatted as a percentage for the language ('80%'), drawn in the accent colour; it matches the big card on the same screen. %2$@ is the name the reader gave the creature for their next tank (a proper noun), drawn in the accent colour; no adjective or article that agrees with it. Said to the reader. Pixfin is the diving buddy's own name: never translated, and nothing may agree with it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mein bestes Angebot aller Zeiten: %1$@ Rabatt! Lass uns die Reise mit %2$@ fortsetzen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My best deal ever: %1$@ off! Let’s keep the journey going with %2$@."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My best deal ever: %1$@ off! Let’s keep the journey going with %2$@."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My best deal ever: %1$@ off! Let’s keep the journey going with %2$@."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My best deal ever: %1$@ off! Let’s keep the journey going with %2$@."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My best deal ever: %1$@ off! Let’s keep the journey going with %2$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Mi mejor oferta de todas: %1$@ de descuento! Sigamos el viaje con %2$@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ma meilleure offre de tous les temps : %1$@ de réduction ! Continuons l’aventure avec %2$@."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ma meilleure offre de tous les temps : %1$@ de réduction! Continuons l’aventure avec %2$@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La mia offerta migliore di sempre: %1$@ di sconto! Continuiamo il viaggio con %2$@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "過去最高のお得さだよ：%1$@オフ！%2$@との旅を続けよう。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minha melhor oferta de todas: %1$@ de desconto! Vamos seguir a jornada com %2$@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "史上最划算：直降%1$@！和%2$@继续这段旅程吧。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "史上最划算：直降%1$@！和%2$@繼續這段旅程吧。"
+          }
+        }
+      }
+    },
     "Next up: %@! Let’s keep walking together." : {
       "comment" : "The diving buddy's last line at the top of the subscription screen, as the creature the reader just chose and named for their next tank swims in, newly born; it stays up beside the plans. %@ is the name the reader gave the new creature (a proper noun), drawn in the accent colour; no adjective, participle or article that agrees with it. Encouraging, never pushy, never mentions paying. Said to the reader. Pixfin is the diving buddy's own name: never translated, and nothing may agree with it.",
       "extractionState" : "manual",
@@ -35007,6 +35187,96 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "沒問題！隨時可以在**設定**裡打開**聲音**。"
+          }
+        }
+      }
+    },
+    "Wait! I have a **special offer** just for you. Open your **gift**!" : {
+      "comment" : "The diving buddy, Pixfin, on the screen that appears after the reader cancels at Apple's payment sheet, beside a gift box and above an 'Open my gift' button: a cartoon diver says it, the words appearing one at a time beside it. Opening the gift shows a discounted price; this line names no price or saving. Excited, friendly, never pushy or a reproach. The words between ** are drawn in the accent colour, the line's key words: mark the words that say the same thing in the translation, the same number of them, and never inside a word. Said to the reader. Pixfin is the diving buddy's own name: never translated, and nothing may agree with it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warte! Ich habe ein **Sonderangebot** nur für dich. Öffne dein **Geschenk**!"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wait! I have a **special offer** just for you. Open your **gift**!"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wait! I have a **special offer** just for you. Open your **gift**!"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wait! I have a **special offer** just for you. Open your **gift**!"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wait! I have a **special offer** just for you. Open your **gift**!"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wait! I have a **special offer** just for you. Open your **gift**!"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Espera! Tengo una **oferta especial** solo para ti. ¡Abre tu **regalo**!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attends ! J’ai une **offre spéciale** rien que pour toi. Ouvre ton **cadeau** !"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attends! J’ai une **offre spéciale** rien que pour toi. Ouvre ton **cadeau**!"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspetta! Ho un’**offerta speciale** solo per te. Apri il tuo **regalo**!"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "待って！きみだけの**特別オファー**があるんだ。**プレゼント**を開けてみて！"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espera! Tenho uma **oferta especial** só para você. Abra seu **presente**!"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "等一下！我有一份专属于你的**特别优惠**。快打开你的**礼物**吧！"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "等一下！我有一份專屬於你的**特別優惠**。快打開你的**禮物**吧！"
           }
         }
       }

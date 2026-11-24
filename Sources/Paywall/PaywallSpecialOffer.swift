@@ -1,6 +1,7 @@
 import AppDependencies
 import ComposableArchitecture
 import CreatureCarousel
+import Diver
 import Foundation
 import Models
 import SharedUI
@@ -61,6 +62,9 @@ struct PaywallSpecialOffer: Equatable {
 /// - **Twelve months of the monthly plan struck beside the offer's price a year**
 ///   ("~~€119,88~~ €22,99/year"), and under it "80% less than monthly rate!" - the same
 ///   comparison the card's percentage makes, said in words.
+/// - **Pixfin under the price**, cheering: "My best deal ever: 80% off! Let's keep the journey
+///   going with {name}.", the same saving the card claims, and the creature chosen for the next
+///   tank ("… going together." with nobody chosen, from the resubscribe banner).
 /// - **"🐠 Cancel anytime" over one button, "Claim my 80% off"**, the paywall's deep-blue capsule
 ///   (`PaywallPrimaryButtonStyle`), the companion's disc on it as on the prices page's; an error
 ///   or a restore's answer takes the line's place. Brainrot's second button, "I'd rather pay full
@@ -227,6 +231,9 @@ struct PaywallSpecialOfferContent: View {
                 price(offer)
                     .padding(.top, 28 * pageScale)
 
+                diver
+                    .padding(.top, 20 * pageScale)
+
                 // The room left goes between the price and the button, which stands on the
                 // page's floor. In the scrolling fallback it takes only its least.
                 Spacer(minLength: 28 * pageScale)
@@ -289,6 +296,26 @@ struct PaywallSpecialOfferContent: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier(AccessibilityID.Paywall.specialOfferSaving)
         }
+    }
+
+    // MARK: Pixfin
+
+    /// Pixfin's canvas at the phone size, as on the gift in front of the offer.
+    static let diverWidth: CGFloat = 120
+
+    /// Pixfin cheering the deal on and naming who it is for. Its line comes in a word at a time,
+    /// whole under Reduce Motion (which the snapshot suite passes too).
+    private var diver: some View {
+        DiverWithLine(
+            line: .specialOfferDeal(
+                discount: PaywallSpecialOffer.discount,
+                name: store.chosenName ?? store.chosenSpecies?.defaultCompanionName
+            ),
+            pose: .highFive,
+            expression: .cheering,
+            reveals: !reduceMotion,
+            diverWidth: Self.diverWidth * pageScale
+        )
     }
 
     // MARK: The button
