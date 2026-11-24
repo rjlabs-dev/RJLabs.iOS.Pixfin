@@ -453,7 +453,10 @@ struct PaywallPlanCard: View {
 
                 VStack(alignment: .leading, spacing: 3 * pageScale) {
                     title
-                    subtitle
+                    // The monthly plan has no line under its name: its price says it all.
+                    if plan != .monthly {
+                        subtitle
+                    }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -552,13 +555,11 @@ struct PaywallPlanCard: View {
             .minimumScaleFactor(0.8)
     }
 
-    /// "14 days free, then $3.75/mo" on the yearly card, "No free trial" on the monthly one,
-    /// wrapping onto a second line where it does not fit beside the price.
+    /// "14 days free, then $3.75/mo" on the yearly card, wrapping onto a second line where it
+    /// does not fit beside the price. The monthly card has none.
     private var subtitle: some View {
         Group {
-            if plan == .monthly {
-                Text("Paywall.Plan.Monthly.Subtitle", bundle: .module)
-            } else if let perMonth {
+            if let perMonth {
                 if isTrialAvailable {
                     Text("Paywall.Plan.Yearly.Subtitle.Trial \(perMonth)", bundle: .module)
                         .accessibilityLabel(Text("Paywall.Plan.Yearly.Subtitle.Trial.Accessibility \(perMonth)", bundle: .module))
