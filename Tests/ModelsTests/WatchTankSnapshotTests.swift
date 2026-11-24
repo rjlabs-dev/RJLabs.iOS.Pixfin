@@ -251,6 +251,64 @@ struct WatchTankSnapshotTests {
         #expect(decoded.dailyWalk == Self.walk)
     }
 
+    // MARK: - A completed tank's steps
+
+    private static func completedSnapshot(completedTankSteps: Int?, lifetimeSteps: Int) -> WatchTankSnapshot {
+        WatchTankSnapshot.make(
+            tank: Self.tank(startDay: 0, completedAt: Self.now),
+            currentLifetimeSteps: lifetimeSteps,
+            dailyWalk: nil,
+            completedTankSteps: completedTankSteps,
+            creaturesRaised: 1,
+            daysActive: 3,
+            now: Self.now,
+            calendar: Self.utc
+        )
+    }
+
+    @Test("a completed tank's steps stop at its archived total, however far the lifetime count runs on")
+    func completedTankStepsStopAtTheArchive() {
+        let snapshot = Self.completedSnapshot(completedTankSteps: 200_000, lifetimeSteps: 215_000)
+        #expect(snapshot.tankStepsWalked == 200_000)
+        // The live delta keeps counting; the label reads the archive.
+        #expect(snapshot.tankStepDelta == 215_000)
+    }
+
+    @Test("a completed tank with no archived total, and a running tank, read the live delta")
+    func stepsWalkedFallsBackToTheDelta() {
+        #expect(Self.completedSnapshot(completedTankSteps: nil, lifetimeSteps: 41_000).tankStepsWalked == 41_000)
+        // A running tank never carries an archived total, whatever is handed in.
+        let running = WatchTankSnapshot.make(
+            tank: Self.tank(startDay: 0),
+            currentLifetimeSteps: 52_000,
+            dailyWalk: nil,
+            completedTankSteps: 40_000,
+            creaturesRaised: 0,
+            daysActive: 3,
+            now: Self.now,
+            calendar: Self.utc
+        )
+        #expect(running.completedTankSteps == nil)
+        #expect(running.tankStepsWalked == 52_000)
+    }
+
+    @Test("the archived total survives the wire, and a snapshot without its key decodes with none")
+    func completedTankStepsOnTheWire() throws {
+        let original = Self.completedSnapshot(completedTankSteps: 200_000, lifetimeSteps: 215_000)
+        let decoded = try JSONDecoder().decode(WatchTankSnapshot.self, from: JSONEncoder().encode(original))
+        #expect(decoded == original)
+
+        var json = try Self.jsonObject(original)
+        json.removeValue(forKey: "completedTankSteps")
+        let older = try JSONDecoder().decode(
+            WatchTankSnapshot.self,
+            from: JSONSerialization.data(withJSONObject: json)
+        )
+        #expect(older.completedTankSteps == nil)
+        // A running tank writes no key at all.
+        #expect(try Self.jsonObject(Self.snapshot())["completedTankSteps"] == nil)
+    }
+
     // MARK: - Retired keys
 
     /// Two counts an older build wrote have been removed. Removing a key is safe where

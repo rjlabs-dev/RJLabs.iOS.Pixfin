@@ -1,17 +1,23 @@
 import Foundation
 
 /// A moment the reader kept from a running tank: a photo they took, a line they wrote, or both,
-/// filed under the creature's growth stage at the time.
+/// from one day of the tank, with the creature's growth stage at the time.
 ///
-/// **One per stage per tank.** A tank holds at most one memory for each stage; a second one for
-/// the same stage replaces the first, and only after the reader says so. Memories can be
+/// **One per day per tank.** A tank holds at most one memory for each calendar day it runs; a
+/// second one on the same day replaces the first, and only after the reader says so. The day is
+/// the calendar day of `createdAt` (as the tank counts its own days, `TankDayCounter`), so it is
+/// worked out rather than stored. It used to be one per growth stage, and the day replaced it
+/// (2026-11-24): a stage is the app's bookkeeping, a day is the reader's own, walking happens
+/// daily, and stages pass at uneven speeds, so one per stage kept three memories of one tank and
+/// seven of another for the same walking. `stageIndex` stays: the stage the creature was at,
+/// which analytics report and a later stage-based telling can read. Memories can be
 /// added or replaced only while their tank is running, and are frozen once it is archived.
 /// Nothing ever deletes one: there is no delete control anywhere.
 ///
 /// Metadata only, about a hundred bytes: the photo itself is two files on the device, the
 /// full-size picture and its thumbnail, named by `photoID` (`MemoryPhotoRepository`), so this
 /// value never carries pixels.
-public struct TankMemory: Codable, Equatable, Identifiable, Sendable {
+public struct TankMemory: Codable, Hashable, Identifiable, Sendable {
 
     /// The longest a caption may be, in Characters (grapheme clusters), so an emoji or an
     /// accented letter costs the reader one, which is what they see on screen. One line on a
@@ -21,7 +27,7 @@ public struct TankMemory: Codable, Equatable, Identifiable, Sendable {
     public let id: UUID
     public let tankID: Tank.ID
     /// The creature's growth stage when the memory was made, as an index into its species'
-    /// ladder.
+    /// ladder. Recorded, not a key: memories are kept one per day.
     public let stageIndex: Int
     public let createdAt: Date
     /// The reader's line, or `nil` for none. Never empty: an empty or blank line is stored as
@@ -63,19 +69,42 @@ public struct TankMemory: Codable, Equatable, Identifiable, Sendable {
     }
 }
 
+extension TankMemory {
+
+    /// The order a tank's memories are shown in: the order they were kept, the earlier stage
+    /// first on a tie (two memories with one timestamp, as only fixtures have), then by id, so
+    /// the order never depends on the sort.
+    public static func chronological(_ lhs: TankMemory, _ rhs: TankMemory) -> Bool {
+        if lhs.createdAt != rhs.createdAt { return lhs.createdAt < rhs.createdAt }
+        if lhs.stageIndex != rhs.stageIndex { return lhs.stageIndex < rhs.stageIndex }
+        return lhs.id.uuidString < rhs.id.uuidString
+    }
+}
+
 extension Array where Element == TankMemory {
 
-    /// The memory kept for `stageIndex` of the tank `tankID`, if there is one.
-    public func memory(tankID: Tank.ID, stageIndex: Int) -> TankMemory? {
-        first { $0.tankID == tankID && $0.stageIndex == stageIndex }
+    /// The memory the tank `tankID` kept on the calendar day of `date`, if there is one.
+    public func memory(
+        tankID: Tank.ID,
+        keptOnSameDayAs date: Date,
+        calendar: Calendar = .current
+    ) -> TankMemory? {
+        first { $0.tankID == tankID && calendar.isDate($0.createdAt, inSameDayAs: date) }
     }
 
-    /// Files `memory`, replacing the one already kept for its tank and stage in place, so the
-    /// collection keeps one per stage whatever order things happen in. Returns whether one was
+    /// The tank `tankID`'s memories, in the order they were kept.
+    public func memories(ofTank tankID: Tank.ID) -> [TankMemory] {
+        filter { $0.tankID == tankID }.sorted(by: TankMemory.chronological)
+    }
+
+    /// Files `memory`, replacing the one its tank already kept that day in place, so the
+    /// collection keeps one per day whatever order things happen in. Returns whether one was
     /// replaced.
     @discardableResult
-    public mutating func upsert(_ memory: TankMemory) -> Bool {
-        if let index = firstIndex(where: { $0.tankID == memory.tankID && $0.stageIndex == memory.stageIndex }) {
+    public mutating func upsert(_ memory: TankMemory, calendar: Calendar = .current) -> Bool {
+        if let index = firstIndex(where: {
+            $0.tankID == memory.tankID && calendar.isDate($0.createdAt, inSameDayAs: memory.createdAt)
+        }) {
             self[index] = memory
             return true
         }

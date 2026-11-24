@@ -842,8 +842,7 @@ struct TankWidgetView: View {
 
     private var metrics: Metrics? {
         guard let tank = entry.snapshot.tank else { return nil }
-        // Credited: bounded to the tank's steps budget so the trailing label
-        // can't read past its own denominator, exactly as the phone's bar does.
+        // Credited: bounded to the tank's steps budget, for the fill.
         let stepDelta = ProgressionBudgets.creditedStepDelta(
             stepDelta: entry.snapshot.tankStepDelta,
             tankOrdinal: tank.tankOrdinal
@@ -866,7 +865,10 @@ struct TankWidgetView: View {
                 stepDelta: stepDelta,
                 tankOrdinal: tank.tankOrdinal
             ),
-            stepsTrailing: "\(stepDelta.formatted(.number.notation(.compactName)))/\(stepsBudget.formatted(.number.notation(.compactName)))",
+            // The tank's own rule for its label: the fill's count until the bar is full, then
+            // every step actually walked, past the budget too ("200K/40K"), a completed tank's
+            // stopping where it finished (`tankStepsWalked`).
+            stepsTrailing: "\(StepsBarView.shownSteps(stepDelta: stepDelta, stepBudget: stepsBudget, actualSteps: entry.snapshot.tankStepsWalked).formatted(.number.notation(.compactName)))/\(stepsBudget.formatted(.number.notation(.compactName)))",
             isCompleted: tank.isCompleted,
             variantID: tank.variantID,
             walk: entry.snapshot.dailyWalk

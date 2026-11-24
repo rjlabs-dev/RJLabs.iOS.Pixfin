@@ -3,7 +3,7 @@ import SharedUI
 import SwiftUI
 
 /// The camera button on the running tank's water, top right: a round accent-tinted glass
-/// button that starts a memory for the creature's current stage.
+/// button that starts a memory for the tank's day.
 ///
 /// Drawn as the completed screen's Share circle is: the shared glass capsule at a width that
 /// matches its height, so it reads as a circle. The width follows Dynamic Type with the

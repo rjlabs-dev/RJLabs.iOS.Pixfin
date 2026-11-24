@@ -4347,11 +4347,14 @@ struct ActiveTankScreenContent<Scene: View>: View {
                 // The travelling count, not the live one. They are the same number
                 // except for the second or two after a delivery, which is exactly the
                 // window this screen exists to make visible - and the credited value is
-                // what it travels toward: a long walk on the last day, or an imported
-                // Health history, overruns the budget, and without the clamp the readout
-                // would print "48,000 / 40,000" over a bar that is already full.
+                // what it travels toward, so the fill and its stage-ups stop at the budget.
                 steps: store.displayedStepDelta,
                 stepBudget: ProgressionBudgets.stepsBudget(forTankOrdinal: tank.tankOrdinal),
+                // Once the bar is full the label prints every step actually walked, past
+                // the budget too: a long last-day walk or a return after weeks away reads
+                // "200,000 / 40,000" (2026-11-25; it used to stop at the budget). Shown
+                // only, like every step number.
+                actualSteps: store.progression.stepDelta,
                 // The creature's growth segments - one per stage transition - so
                 // every segment walked is a stage the creature visibly reaches.
                 // The journey's own count still paces the scene behind it.

@@ -37,6 +37,7 @@ public enum AppLaunch {
         #if DEBUG
         applyUITestOverrides()
         seedGalleryIfEmpty()
+        seedGalleryMemories()
         fillCurrentTankIfRequested()
         #endif
     }
@@ -719,6 +720,7 @@ public enum AppLaunch {
         Shared(wrappedValue: true, .weatherEnabled).withLock { $0 = true }
         Shared(wrappedValue: .system, .appearanceMode).withLock { $0 = .system }
         Shared(wrappedValue: "", .lastSeenChangelogVersion).withLock { $0 = "" }
+        Shared(wrappedValue: .collection, .gallerySegment).withLock { $0 = .collection }
         Shared(wrappedValue: .notSubscribed, .iapEntitlements).withLock { $0 = .notSubscribed }
         Shared(wrappedValue: false, .entitlementResolved).withLock { $0 = false }
         Shared<DailyWalk?>(wrappedValue: nil, .dailyWalk).withLock { $0 = nil }
@@ -734,7 +736,6 @@ public enum AppLaunch {
         Shared(wrappedValue: false, .diverRemindersTipSaid).withLock { $0 = false }
         Shared(wrappedValue: false, .diverReviewOfferMade).withLock { $0 = false }
         Shared<[TankMemory]>(wrappedValue: [], .tankMemories).withLock { $0 = [] }
-        Shared(wrappedValue: false, .tankMemoryCameraNoteShown).withLock { $0 = false }
         // The memories' photo files sit beside the slice in the run's own container.
         try? FileManager.default.removeItem(at: MemoryPhotoFiles.directory)
         // Reminders aren't in `SharedKeys.swift` — the key is defined inline in
@@ -757,7 +758,56 @@ public enum AppLaunch {
         if UITestLaunchArgument.emptyGallery.isEnabled { return }
         let gallery = Shared(wrappedValue: [], .galleryRecords)
         guard gallery.wrappedValue.isEmpty else { return }
-        gallery.withLock { $0 = MockGalleryRepository.seed }
+        // Laid out as one reader's history behind the running tank (or today, with none): every
+        // tank after the one before it, the newest finishing as the running one began, with the
+        // app's own step budgets. The fixed-date seed stays for tests and snapshots.
+        let currentTank = Shared<Tank?>(wrappedValue: nil, .currentTank).wrappedValue
+        let history = MockGalleryRepository.chronologicalSeed(
+            endingBefore: currentTank?.startedAt ?? Date(),
+            stepsBudget: ProgressionBudgets.stepsBudget(forTankOrdinal:)
+        )
+        gallery.withLock { $0 = history }
+    }
+
+    /// Dev only: the seeded tanks' memories (`MockGalleryRepository.memorySeed`), so the
+    /// Gallery's Memories segment and the entries have a varied set to show. The roster is laid
+    /// out afresh on every launch, relative to today, while `tankMemories` persists in DEBUG, so
+    /// the seeded memories are replaced each launch (by their fixed ids) to keep their dates
+    /// inside their tanks' runs. A memory the developer kept is never touched. Each seeded photo gets a drawn stand-in picture, written through the live
+    /// repository (so it is a real HEIC pair, as a camera photo would be) the first time it is
+    /// missing, off the main actor.
+    ///
+    /// Not in UI test runs: they start from an empty slice (`resetPersistedSharedState`) and
+    /// seed what they need themselves.
+    private static func seedGalleryMemories() {
+        guard !UITestLaunchArgument.uiTestRun.isEnabled,
+              !UITestLaunchArgument.emptyGallery.isEnabled
+        else { return }
+        let records = Shared(wrappedValue: [], .galleryRecords).wrappedValue
+        let seeded = MockGalleryRepository.memorySeed(for: records)
+        let seededIDs = MockGalleryRepository.memorySeedIDs
+        let memories = Shared(wrappedValue: [], .tankMemories)
+        memories.withLock { kept in
+            kept.removeAll { seededIDs.contains($0.id) }
+            for memory in seeded where kept.memory(tankID: memory.tankID, keptOnSameDayAs: memory.createdAt) == nil {
+                kept.append(memory)
+            }
+        }
+        #if os(iOS)
+        let photoIDs = MockGalleryRepository.memorySeedPhotoIDs.filter { id in
+            !FileManager.default.fileExists(
+                atPath: MemoryPhotoFiles.thumbnailURL(id: id).path(percentEncoded: false)
+            )
+        }
+        guard !photoIDs.isEmpty else { return }
+        Task.detached(priority: .utility) {
+            let repository = MemoryPhotoRepositoryImpl()
+            for (index, id) in photoIDs.enumerated() {
+                let picture = MemoryStandInPicture.draw(variant: index)
+                try? await repository.save(CapturedPhoto(image: picture), id: id)
+            }
+        }
+        #endif
     }
 
     /// A fresh, active (un-completed) tank for the `seedActiveTank` UI-test hook —

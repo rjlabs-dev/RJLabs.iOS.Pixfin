@@ -45,8 +45,8 @@ struct TankMemoryPresentationTests {
     func keepItClosesCleanly() async throws {
         var memory = TankMemoryFeature.State(
             tankID: UUID(0), stageIndex: 1,
-            tankMemories: Shared(value: [TankMemory(id: UUID(1), tankID: UUID(0), stageIndex: 1, createdAt: .now)]),
-            cameraNoteShown: Shared(value: true)
+            tankMemories: Shared(value: [TankMemory(id: UUID(1), tankID: UUID(0), stageIndex: 1, createdAt: .now,
+                                                    photoID: UUID(2))])
         )
         memory.alert = TankMemoryFeature.replaceAlert
         let store = Store(initialState: Host.State(memory: memory)) {

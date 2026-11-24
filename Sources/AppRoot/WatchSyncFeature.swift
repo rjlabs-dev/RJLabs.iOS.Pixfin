@@ -313,6 +313,10 @@ extension WatchSyncFeature.State {
             tank: currentTank,
             currentLifetimeSteps: currentLifetimeSteps,
             dailyWalk: dailyWalk,
+            // A completed tank's archived total, so its count stops where it finished.
+            completedTankSteps: currentTank.flatMap { tank in
+                galleryRecords.first { $0.tankID == tank.id }?.totalSteps
+            },
             creaturesRaised: galleryRecords.count,
             daysActive: daysActive.count,
             now: now

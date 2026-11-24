@@ -35,6 +35,12 @@ public struct WatchTankSnapshot: Equatable, Codable, Sendable {
     /// the watch cannot read Health themselves.
     public var dailyWalk: DailyWalk?
 
+    /// The steps a completed tank archived with (`GalleryRecord.totalSteps`): every step from
+    /// its start to its completion, uncapped. `nil` while the tank runs, or with none to tell.
+    /// Without it a completed tank's count would be `tankStepDelta`, which keeps rising with
+    /// every step walked after the tank finished. Optional on the wire, like `dailyWalk`.
+    public var completedTankSteps: Int?
+
     /// 1-based day counter for the active tank (`0` when there's no tank),
     /// computed phone-side so the watch glance needn't read the clock.
     public var dayNumber: Int
@@ -53,6 +59,7 @@ public struct WatchTankSnapshot: Equatable, Codable, Sendable {
         tank: Tank?,
         currentLifetimeSteps: Int,
         dailyWalk: DailyWalk? = nil,
+        completedTankSteps: Int? = nil,
         dayNumber: Int,
         creaturesRaised: Int,
         daysActive: Int,
@@ -61,6 +68,7 @@ public struct WatchTankSnapshot: Equatable, Codable, Sendable {
         self.tank = tank
         self.currentLifetimeSteps = currentLifetimeSteps
         self.dailyWalk = dailyWalk
+        self.completedTankSteps = completedTankSteps
         self.dayNumber = dayNumber
         self.creaturesRaised = creaturesRaised
         self.daysActive = daysActive
@@ -89,6 +97,7 @@ public struct WatchTankSnapshot: Equatable, Codable, Sendable {
         tank: Tank?,
         currentLifetimeSteps: Int,
         dailyWalk: DailyWalk?,
+        completedTankSteps: Int? = nil,
         creaturesRaised: Int,
         daysActive: Int,
         now: Date,
@@ -110,6 +119,8 @@ public struct WatchTankSnapshot: Equatable, Codable, Sendable {
             tank: tank,
             currentLifetimeSteps: currentLifetimeSteps,
             dailyWalk: walk,
+            // Only for a completed tank: a running one's count is its live delta.
+            completedTankSteps: tank?.isCompleted == true ? completedTankSteps : nil,
             dayNumber: dayNumber,
             creaturesRaised: creaturesRaised,
             daysActive: daysActive,
@@ -139,12 +150,21 @@ public struct WatchTankSnapshot: Equatable, Codable, Sendable {
         return max(0, currentLifetimeSteps - tank.tankStartStepsSnapshot)
     }
 
+    /// The steps actually walked in the tank, uncapped, for a label: a completed tank's
+    /// archived total (`completedTankSteps`) when there is one, so it stops where the tank
+    /// finished, else `tankStepDelta`.
+    public var tankStepsWalked: Int {
+        if tank?.isCompleted == true, let completedTankSteps { return completedTankSteps }
+        return tankStepDelta
+    }
+
     // MARK: Codable
 
     private enum CodingKeys: String, CodingKey {
         case tank
         case currentLifetimeSteps
         case dailyWalk
+        case completedTankSteps
         case dayNumber
         case creaturesRaised
         case daysActive
@@ -161,6 +181,7 @@ public struct WatchTankSnapshot: Equatable, Codable, Sendable {
         self.tank = try c.decodeIfPresent(Tank.self, forKey: .tank)
         self.currentLifetimeSteps = try c.decode(Int.self, forKey: .currentLifetimeSteps)
         self.dailyWalk = try c.decodeIfPresent(DailyWalk.self, forKey: .dailyWalk)
+        self.completedTankSteps = try c.decodeIfPresent(Int.self, forKey: .completedTankSteps)
         self.dayNumber = try c.decode(Int.self, forKey: .dayNumber)
         self.creaturesRaised = try c.decode(Int.self, forKey: .creaturesRaised)
         self.daysActive = try c.decode(Int.self, forKey: .daysActive)
@@ -172,6 +193,7 @@ public struct WatchTankSnapshot: Equatable, Codable, Sendable {
         try c.encodeIfPresent(tank, forKey: .tank)
         try c.encode(currentLifetimeSteps, forKey: .currentLifetimeSteps)
         try c.encodeIfPresent(dailyWalk, forKey: .dailyWalk)
+        try c.encodeIfPresent(completedTankSteps, forKey: .completedTankSteps)
         try c.encode(dayNumber, forKey: .dayNumber)
         try c.encode(creaturesRaised, forKey: .creaturesRaised)
         try c.encode(daysActive, forKey: .daysActive)

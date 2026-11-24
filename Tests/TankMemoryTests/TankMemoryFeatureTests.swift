@@ -34,7 +34,7 @@ struct TankMemoryFeatureTests {
         }
         // The sheet waits for the camera to be gone.
         await store.send(.cameraDismissed) {
-            $0.captionSheet = .init(id: UUID(0), showsCameraNote: false)
+            $0.captionSheet = .init(id: UUID(0))
         }
         await store.send(.binding(.set(\.caption, "First walk together"))) {
             $0.caption = "First walk together"
@@ -58,48 +58,29 @@ struct TankMemoryFeatureTests {
         #expect(await recorder.commands == [Self.memoryAdded(hasPhoto: true, hasCaption: true, replaced: false)])
     }
 
-    // MARK: - Caption only
+    // MARK: - Caption
 
-    @Test("no camera: the sheet opens with no photo and no note, and saves the line alone")
-    func savesCaptionOnlyWithoutCamera() async {
-        let recorder = RecordingAnalyticsProvider()
-        let store = Self.makeStore(cameraAccess: .unavailable, recorder: recorder)
+    @Test("a pasted newline is stripped one turn later, as the creature name's is")
+    func captionLosesNewlines() async {
+        let store = Self.makeStore(cameraAccess: .granted)
+        await Self.openSheet(store)
 
-        await store.send(.onLoad)
-        await store.receive(\.cameraAccessResolved) {
-            $0.captionSheet = .init(id: UUID(0), showsCameraNote: false)
-        }
-        // A pasted newline is stripped one turn later, as the creature name's is.
         await store.send(.binding(.set(\.caption, "Rainy\nday"))) {
             $0.caption = "Rainy\nday"
         }
         await store.receive(\.enforceCaptionLimit) {
             $0.caption = "Rainyday"
         }
-        let memory = TankMemory(
-            id: UUID(1), tankID: Self.tankID, stageIndex: 2, createdAt: Self.now,
-            caption: "Rainyday", photoID: nil
-        )
-        await store.send(.saveTapped) {
-            $0.captionSheet = nil
-            $0.$tankMemories.withLock { $0 = [memory] }
-        }
-        await store.receive(\.delegate.saved)
-
         await store.finish()
-        #expect(await recorder.commands == [Self.memoryAdded(hasPhoto: false, hasCaption: true, replaced: false)])
     }
 
     @Test("a caption past the cap is cut to it, counted in characters")
     func captionIsCappedInCharacters() async {
-        let store = Self.makeStore(cameraAccess: .unavailable)
+        let store = Self.makeStore(cameraAccess: .granted)
         // Flags are one Character each but several bytes and UTF-16 units.
         let long = String(repeating: "🇱🇹", count: TankMemory.captionMaxLength + 5)
+        await Self.openSheet(store)
 
-        await store.send(.onLoad)
-        await store.receive(\.cameraAccessResolved) {
-            $0.captionSheet = .init(id: UUID(0), showsCameraNote: false)
-        }
         await store.send(.binding(.set(\.caption, long))) {
             $0.caption = long
         }
@@ -109,41 +90,72 @@ struct TankMemoryFeatureTests {
         await store.finish()
     }
 
-    @Test("an empty or blank line saves as no caption")
+    @Test("an empty or blank line saves the photo with no caption")
     func emptyCaptionSavesAsNone() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = Self.makeStore(cameraAccess: .unavailable, recorder: recorder)
+        let store = Self.makeStore(cameraAccess: .granted, repository: InMemoryMemoryPhotoRepository(),
+                                   recorder: recorder)
+        await Self.openSheet(store)
 
-        await store.send(.onLoad)
-        await store.receive(\.cameraAccessResolved) {
-            $0.captionSheet = .init(id: UUID(0), showsCameraNote: false)
-        }
         await store.send(.binding(.set(\.caption, "   "))) {
             $0.caption = "   "
         }
-        let memory = TankMemory(id: UUID(1), tankID: Self.tankID, stageIndex: 2, createdAt: Self.now)
         await store.send(.saveTapped) {
+            $0.isSaving = true
+        }
+        let memory = TankMemory(id: UUID(2), tankID: Self.tankID, stageIndex: 2, createdAt: Self.now,
+                                photoID: UUID(1))
+        await store.receive(\.photoSaved.success) {
+            $0.isSaving = false
             $0.captionSheet = nil
             $0.$tankMemories.withLock { $0 = [memory] }
         }
         await store.receive(\.delegate.saved)
 
         await store.finish()
-        #expect(await recorder.commands == [Self.memoryAdded(hasPhoto: false, hasCaption: false, replaced: false)])
+        #expect(await recorder.commands == [Self.memoryAdded(hasPhoto: true, hasCaption: false, replaced: false)])
+    }
+
+    /// A memory always has a photo: the sheet opens only on one, and Save with none, however it
+    /// came about, keeps nothing (it used to file a line, or even nothing at all, as a memory).
+    @Test("Save with no photo files nothing")
+    func saveWithoutPhotoKeepsNothing() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(cameraAccess: .granted, repository: UnimplementedMemoryPhotoRepository(),
+                                   recorder: recorder)
+
+        await store.send(.binding(.set(\.captionSheet, .init(id: UUID(7))))) {
+            $0.captionSheet = .init(id: UUID(7))
+        }
+        await store.send(.binding(.set(\.caption, "Just a line"))) {
+            $0.caption = "Just a line"
+        }
+        await store.send(.saveTapped)
+
+        await store.finish()
+        #expect(store.state.tankMemories == [])
+        #expect(await recorder.commands == [])
     }
 
     // MARK: - Replace
 
-    @Test("a stage that has a memory asks first; Replace goes on and files the new one in its place")
+    @Test("a day that has a memory asks first; Replace goes on and files the new one in its place")
     func replaceConfirmed() async {
         let recorder = RecordingAnalyticsProvider()
-        let earlierStage = TankMemory(id: UUID(100), tankID: Self.tankID, stageIndex: 1, createdAt: Self.now, caption: "Hatched")
-        let sameStage = TankMemory(id: UUID(101), tankID: Self.tankID, stageIndex: 2, createdAt: Self.now, caption: "Old")
+        // Two days earlier: another day's memory, left alone.
+        let earlierDay = TankMemory(id: UUID(100), tankID: Self.tankID, stageIndex: 1,
+                                    createdAt: Self.now.addingTimeInterval(-2 * 86_400), caption: "Hatched",
+                                    photoID: UUID(200))
+        // Earlier today, at the same stage or not: today's memory.
+        let sameDay = TankMemory(id: UUID(101), tankID: Self.tankID, stageIndex: 1,
+                                 createdAt: Self.now.addingTimeInterval(-60), caption: "Old", photoID: UUID(201))
         let store = Self.makeStore(
-            memories: [earlierStage, sameStage],
-            cameraAccess: .unavailable,
+            memories: [earlierDay, sameDay],
+            cameraAccess: .granted,
+            repository: InMemoryMemoryPhotoRepository(),
             recorder: recorder
         )
+        let photo = CapturedPhoto(image: UIImage())
 
         await store.send(.onLoad) {
             $0.alert = TankMemoryFeature.replaceAlert
@@ -152,29 +164,42 @@ struct TankMemoryFeatureTests {
             $0.alert = nil
         }
         await store.receive(\.cameraAccessResolved) {
-            $0.captionSheet = .init(id: UUID(0), showsCameraNote: false)
+            $0.showsCamera = true
+        }
+        await store.send(.photoCaptured(photo)) {
+            $0.capturedPhoto = photo
+            $0.showsCamera = false
+        }
+        await store.send(.cameraDismissed) {
+            $0.captionSheet = .init(id: UUID(0))
         }
         await store.send(.binding(.set(\.caption, "New"))) {
             $0.caption = "New"
         }
-        let memory = TankMemory(id: UUID(1), tankID: Self.tankID, stageIndex: 2, createdAt: Self.now, caption: "New")
         await store.send(.saveTapped) {
+            $0.isSaving = true
+        }
+        let memory = TankMemory(id: UUID(2), tankID: Self.tankID, stageIndex: 2, createdAt: Self.now,
+                                caption: "New", photoID: UUID(1))
+        await store.receive(\.photoSaved.success) {
+            $0.isSaving = false
             $0.captionSheet = nil
-            // In the old one's place; the other stage's memory is untouched.
-            $0.$tankMemories.withLock { $0 = [earlierStage, memory] }
+            // In the old one's place; the other day's memory is untouched.
+            $0.$tankMemories.withLock { $0 = [earlierDay, memory] }
         }
         await store.receive(\.delegate.saved)
 
         await store.finish()
-        #expect(await recorder.commands == [Self.memoryAdded(hasPhoto: false, hasCaption: true, replaced: true)])
+        #expect(await recorder.commands == [Self.memoryAdded(hasPhoto: true, hasCaption: true, replaced: true)])
     }
 
-    @Test("Keep it ends the flow with the stage's memory as it was, and reports nothing")
+    @Test("Keep it ends the flow with today's memory as it was, and reports nothing")
     func replaceDeclined() async {
         let recorder = RecordingAnalyticsProvider()
-        let sameStage = TankMemory(id: UUID(101), tankID: Self.tankID, stageIndex: 2, createdAt: Self.now, caption: "Old")
+        let sameDay = TankMemory(id: UUID(101), tankID: Self.tankID, stageIndex: 2,
+                                 createdAt: Self.now.addingTimeInterval(-60), caption: "Old", photoID: UUID(201))
         // Unimplemented: keeping the memory must never reach the camera.
-        let store = Self.makeStore(memories: [sameStage], cameraAccessService: UnimplementedCameraAccessService(),
+        let store = Self.makeStore(memories: [sameDay], cameraAccessService: UnimplementedCameraAccessService(),
                                    recorder: recorder)
 
         await store.send(.onLoad) {
@@ -186,73 +211,88 @@ struct TankMemoryFeatureTests {
         await store.receive(\.delegate.cancelled)
 
         await store.finish()
-        #expect(store.state.tankMemories == [sameStage])
+        #expect(store.state.tankMemories == [sameDay])
         #expect(await recorder.commands == [])
     }
 
-    @Test("another tank's memory for the same stage index asks nothing")
+    @Test("this tank's memory from an earlier day, even at the same stage, asks nothing")
+    func earlierDayDoesNotAsk() async {
+        let yesterday = TankMemory(id: UUID(101), tankID: Self.tankID, stageIndex: 2,
+                                   createdAt: Self.now.addingTimeInterval(-86_400), photoID: UUID(201))
+        let store = Self.makeStore(memories: [yesterday], cameraAccess: .granted)
+
+        // Straight to the camera: no question.
+        await store.send(.onLoad)
+        await store.receive(\.cameraAccessResolved) {
+            $0.showsCamera = true
+        }
+        await store.finish()
+    }
+
+    @Test("another tank's memory from today asks nothing")
     func otherTanksMemoryDoesNotAsk() async {
-        let other = TankMemory(id: UUID(101), tankID: UUID(999), stageIndex: 2, createdAt: Self.now)
-        let store = Self.makeStore(memories: [other], cameraAccess: .unavailable)
+        let other = TankMemory(id: UUID(101), tankID: UUID(999), stageIndex: 2, createdAt: Self.now,
+                               photoID: UUID(201))
+        let store = Self.makeStore(memories: [other], cameraAccess: .granted)
 
         await store.send(.onLoad)
         await store.receive(\.cameraAccessResolved) {
-            $0.captionSheet = .init(id: UUID(0), showsCameraNote: false)
+            $0.showsCamera = true
         }
-        await store.send(.cancelTapped) {
-            $0.captionSheet = nil
-        }
-        await store.receive(\.delegate.cancelled)
         await store.finish()
     }
 
     // MARK: - Camera
 
-    @Test("camera refused: the sheet opens with no photo and says where to turn it on, once")
-    func cameraDeniedShowsNoteOnce() async {
+    @Test("camera refused: an alert says it is off, every time; Not now ends the flow with nothing kept")
+    func cameraDeniedExplains() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = Self.makeStore(cameraAccess: .denied, cameraNoteShown: false, recorder: recorder)
+        let store = Self.makeStore(cameraAccess: .denied, repository: UnimplementedMemoryPhotoRepository(),
+                                   recorder: recorder)
 
         await store.send(.onLoad)
         await store.receive(\.cameraAccessResolved) {
-            $0.$cameraNoteShown.withLock { $0 = true }
-            $0.captionSheet = .init(id: UUID(0), showsCameraNote: true)
+            $0.alert = TankMemoryFeature.cameraOffAlert
         }
-        await store.send(.cancelTapped) {
-            $0.captionSheet = nil
+        await store.send(.alert(.dismiss)) {
+            $0.alert = nil
         }
         await store.receive(\.delegate.cancelled)
 
         await store.finish()
+        #expect(store.state.tankMemories == [])
         #expect(await recorder.commands == [.track(.init(id: .memoryCameraDenied, properties: Self.context))])
     }
 
-    @Test("camera refused again: no note the second time, still reported")
-    func cameraDeniedAgainSaysNothing() async {
-        let recorder = RecordingAnalyticsProvider()
-        let store = Self.makeStore(cameraAccess: .denied, cameraNoteShown: true, recorder: recorder)
-
-        await store.send(.onLoad)
-        await store.receive(\.cameraAccessResolved) {
-            $0.captionSheet = .init(id: UUID(0), showsCameraNote: false)
-        }
-        await store.finish()
-        #expect(await recorder.commands == [.track(.init(id: .memoryCameraDenied, properties: Self.context))])
-    }
-
-    @Test("the note's Open Settings opens Pixfin's page in iOS Settings")
+    @Test("the camera-off alert's Open Settings opens Pixfin's page in iOS Settings and ends the flow")
     func openSettingsOpensSettings() async {
         let opened = LockIsolated<[URL]>([])
-        let store = Self.makeStore(cameraAccess: .denied, cameraNoteShown: false, openedURLs: opened)
+        let store = Self.makeStore(cameraAccess: .denied, openedURLs: opened)
 
         await store.send(.onLoad)
         await store.receive(\.cameraAccessResolved) {
-            $0.$cameraNoteShown.withLock { $0 = true }
-            $0.captionSheet = .init(id: UUID(0), showsCameraNote: true)
+            $0.alert = TankMemoryFeature.cameraOffAlert
         }
-        await store.send(.openSettingsTapped)
+        await store.send(.alert(.presented(.openSettings))) {
+            $0.alert = nil
+        }
+        await store.receive(\.delegate.cancelled)
         await store.finish()
         #expect(opened.value == [URL(string: UIApplication.openSettingsURLString)!])
+    }
+
+    @Test("no camera on the device: the flow ends with nothing kept and nothing reported")
+    func noCameraEndsFlow() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(cameraAccess: .unavailable, recorder: recorder)
+
+        await store.send(.onLoad)
+        await store.receive(\.cameraAccessResolved)
+        await store.receive(\.delegate.cancelled)
+
+        await store.finish()
+        #expect(store.state.captionSheet == nil)
+        #expect(await recorder.commands == [])
     }
 
     @Test("Cancel in the camera ends the flow with nothing saved")
@@ -278,12 +318,9 @@ struct TankMemoryFeatureTests {
 
     @Test("the caption sheet swiped down is a Cancel")
     func sheetSwipedDownCancels() async {
-        let store = Self.makeStore(cameraAccess: .unavailable)
+        let store = Self.makeStore(cameraAccess: .granted)
+        await Self.openSheet(store)
 
-        await store.send(.onLoad)
-        await store.receive(\.cameraAccessResolved) {
-            $0.captionSheet = .init(id: UUID(0), showsCameraNote: false)
-        }
         await store.send(.binding(.set(\.captionSheet, nil))) {
             $0.captionSheet = nil
         }
@@ -310,7 +347,7 @@ struct TankMemoryFeatureTests {
             $0.showsCamera = false
         }
         await store.send(.cameraDismissed) {
-            $0.captionSheet = .init(id: UUID(0), showsCameraNote: false)
+            $0.captionSheet = .init(id: UUID(0))
         }
         await store.send(.saveTapped) {
             $0.isSaving = true
@@ -350,13 +387,28 @@ struct TankMemoryFeatureTests {
         return .track(.init(id: .memoryAdded, properties: properties))
     }
 
+    /// Through the camera to the caption sheet holding a photo: the flow begun, the camera
+    /// granted and up, Use Photo, the camera gone.
+    static func openSheet(_ store: TestStoreOf<TankMemoryFeature>) async {
+        let photo = CapturedPhoto(image: UIImage())
+        await store.send(.onLoad)
+        await store.receive(\.cameraAccessResolved) {
+            $0.showsCamera = true
+        }
+        await store.send(.photoCaptured(photo)) {
+            $0.capturedPhoto = photo
+            $0.showsCamera = false
+        }
+        await store.send(.cameraDismissed) {
+            $0.captionSheet = .init(id: UUID(0))
+        }
+    }
+
     static func makeStore(
         memories: [TankMemory] = [],
         cameraAccess: CameraAccess = .unavailable,
         cameraAccessService: (any CameraAccessService)? = nil,
         repository: any MemoryPhotoRepository = UnimplementedMemoryPhotoRepository(),
-        // Value-backed: a persisted app-storage key, which a run of another test would leave set.
-        cameraNoteShown: Bool = true,
         openedURLs: LockIsolated<[URL]> = LockIsolated([]),
         recorder: RecordingAnalyticsProvider? = nil
     ) -> TestStoreOf<TankMemoryFeature> {
@@ -365,8 +417,7 @@ struct TankMemoryFeatureTests {
             stageIndex: 2,
             creatureContext: context,
             // Value-backed: the slice is a persisted file every test would otherwise share.
-            tankMemories: Shared(value: memories),
-            cameraNoteShown: Shared(value: cameraNoteShown)
+            tankMemories: Shared(value: memories)
         )) {
             TankMemoryFeature()
         } withDependencies: {

@@ -1,3 +1,4 @@
+import Foundation
 import Models
 
 /// Stable accessibility identifiers consumed by the XCUITest e2e suite in `PixfinUITests/`.
@@ -592,6 +593,14 @@ public enum AccessibilityID {
         /// grid itself is never empty — it always draws every species — so this is a banner
         /// rather than a replacement for it.
         public static let emptyState = "gallery.empty-state"
+        /// The segmented control in the navigation bar, Creatures | Memories.
+        public static let segmentPicker = "gallery.segment-picker"
+        /// The Memories segment's list (on its `ScrollView`), and its line when no tank has kept
+        /// a memory.
+        public static let memoriesRoot = "gallery.memories"
+        public static let memoriesEmpty = "gallery.memories.empty"
+        /// One tank's group in the Memories segment, keyed by tank id.
+        public static func memoriesTank(_ tankID: UUID) -> String { "gallery.memories.tank.\(tankID.uuidString)" }
     }
 
     /// `SpeciesRosterFeature` — every creature the user has raised of one species, pushed when a
@@ -683,11 +692,17 @@ public enum AccessibilityID {
         /// The colour row, which opens the colour-morph sheet over the detail sheet. Only on a
         /// running tank whose species offers a morph.
         public static let morphRow = "creature-detail.morph-row"
-        /// A memory's card in the Memories section; opens the memory full screen.
-        public static let memoryCard = "creature-detail.memory-card"
+    }
+
+    /// The tank memories' shared views (`MemoryUI`), drawn by the creature detail sheet, the
+    /// Gallery's Memories segment and an archived creature's Gallery entry. The same ids on
+    /// every surface: a suite tells them apart by the screen it is on.
+    public enum Memories {
+        /// A memory's card; opens the memory full screen.
+        public static let card = "memories.card"
         /// The full-screen memory viewer and its close button.
-        public static let memoryViewer = "creature-detail.memory-viewer"
-        public static let memoryViewerClose = "creature-detail.memory-viewer.close"
+        public static let viewer = "memories.viewer"
+        public static let viewerClose = "memories.viewer.close"
     }
 
     /// The changelog screen pushed from Settings. Read-only, so the root anchor
@@ -802,14 +817,12 @@ public enum AccessibilityID {
         public static let sendButton = "feedback.send"
     }
 
-    /// A memory's caption sheet (`TankMemory`), after the camera or in its place.
+    /// A memory's caption sheet (`TankMemory`), after the camera.
     public enum TankMemory {
         public static let captionSheet = "tank-memory.caption"
         public static let captionField = "tank-memory.caption.field"
         public static let save = "tank-memory.save"
         public static let cancel = "tank-memory.cancel"
-        /// The note that camera access is off, with its way into iOS Settings.
-        public static let openSettings = "tank-memory.open-settings"
     }
 
     /// `LegalDocumentView` (`SharedUI`) — the pushed Privacy / Terms screen, shared by Settings

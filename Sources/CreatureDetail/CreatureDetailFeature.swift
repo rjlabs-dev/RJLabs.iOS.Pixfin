@@ -2,6 +2,7 @@ import Analytics
 import AppDependencies
 import ComposableArchitecture
 import Encyclopedia
+import MemoryUI
 import Models
 import Morph
 import SharedUI
@@ -14,7 +15,7 @@ import SwiftUI
 /// user rename it in place (renames write through to `currentTank` and are
 /// allowed any time before tank archival; gallery records are name-frozen),
 /// shows the per-tank effort grid (days, steps), the tank's memories
-/// (`CreatureMemoriesSection`, read only), and the full species reference
+/// (MemoryUI's `MemoriesSection`, read only), and the full species reference
 /// reused from the Encyclopedia.
 ///
 /// **The colour row opens the colour-morph sheet, nested over this one.** It
@@ -130,11 +131,9 @@ public struct CreatureDetailFeature {
             self._tankMemories = tankMemories
         }
 
-        /// This tank's memories, one per stage, in the order the creature grew.
+        /// This tank's memories, one per day, in the order they were kept.
         var memories: [TankMemory] {
-            tankMemories
-                .filter { $0.tankID == tank.id }
-                .sorted { $0.stageIndex < $1.stageIndex }
+            tankMemories.memories(ofTank: tank.id)
         }
 
         /// Whether the sheet has a Memories section: a running tank always does, where an
@@ -397,6 +396,17 @@ public struct CreatureDetailFeature {
         .ifLet(\.$morphSheet, action: \.morphSheet) { MorphFeature() }
         .analytics { state, action in
             switch action {
+            // Mirrors the reducer's guard: a tap on a memory this tank does not hold opens
+            // nothing, so it reports nothing.
+            case let .memoryTapped(memoryID):
+                guard let memory = state.memories.first(where: { $0.id == memoryID }) else { return [] }
+                return [.track(.memoryViewed(
+                    memory,
+                    species: state.tank.companionSpecies,
+                    journeyID: state.tank.journeyID,
+                    source: .creatureDetail
+                ))]
+
             // Pre-base, so the tank still wears the morph it had: the outgoing one
             // is what a revert names. Mirrors the reducer's guards, so an apply that
             // writes nothing reports nothing.
@@ -491,7 +501,15 @@ public struct CreatureDetailView: View {
         }
         // A memory full size, over the sheet, from its card.
         .fullScreenCover(item: $store.memoryViewer) { _ in
-            MemoryViewerView(store: store)
+            MemoryViewerView(
+                tankStartedAt: store.tank.startedAt,
+                memories: store.memories,
+                selection: $store.viewedMemoryID,
+                photos: store.photos,
+                thumbnails: store.thumbnails,
+                unreadablePhotos: store.unreadablePhotos,
+                onClose: { store.send(.memoryViewerCloseTapped) }
+            )
         }
         .onLoad { store.send(.onLoad) }
         // iPad: full-page card instead of the small default sheet (iPhone unaffected).
@@ -522,7 +540,7 @@ struct CreatureDetailContent: View {
     /// Whether the Memories section is drawn (`State.showsMemories`). Off by default, so a
     /// caller that says nothing about memories draws the sheet as it was.
     var showsMemories: Bool = false
-    /// This tank's memories in stage order, and their thumbnails by photo id.
+    /// This tank's memories in the order they were kept, and their thumbnails by photo id.
     var memories: [TankMemory] = []
     var thumbnails: [UUID: Data] = [:]
     var onMemoryTapped: (TankMemory.ID) -> Void = { _ in }
@@ -545,8 +563,8 @@ struct CreatureDetailContent: View {
             }
             statsGrid
             if showsMemories {
-                CreatureMemoriesSection(
-                    species: tank.companionSpecies,
+                MemoriesSection(
+                    tankStartedAt: tank.startedAt,
                     memories: memories,
                     thumbnails: thumbnails,
                     onMemoryTapped: onMemoryTapped

@@ -25,6 +25,7 @@ let package = Package(
         .library(name: "Settings",            targets: ["Settings"]),
         .library(name: "Feedback",            targets: ["Feedback"]),
         .library(name: "TankMemory",          targets: ["TankMemory"]),
+        .library(name: "MemoryUI",            targets: ["MemoryUI"]),
         .library(name: "WhatsNew",            targets: ["WhatsNew"]),
         .library(name: "WalkReminders",       targets: ["WalkReminders"]),
         .library(name: "Progress",            targets: ["Progress"]),
@@ -310,6 +311,8 @@ let package = Package(
                 "AppDependencies",
                 "Analytics",
                 "Encyclopedia",
+                // The memories' cards and viewer, shared with the creature detail sheet.
+                "MemoryUI",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 .product(name: "Sharing",                package: "swift-sharing"),
             ],
@@ -377,6 +380,21 @@ let package = Package(
                 "Analytics",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 .product(name: "Sharing",                package: "swift-sharing"),
+            ],
+            resources: [.process("Resources")]
+        ),
+
+        // The tank memories' views, store-less: the stage cards, the Memories section and the
+        // full-screen viewer's page. The creature detail sheet and the Gallery both draw them,
+        // and those two are mid-tier features that may not depend on each other, so the views
+        // live in a leaf both import. Not in `SharedUI`: its catalog and these views would be
+        // copied into the widget and watch products, which never show a memory. Each feature
+        // reads the photos itself through `MemoryPhotoRepository`; this target reads nothing.
+        .target(
+            name: "MemoryUI",
+            dependencies: [
+                "Models",
+                "SharedUI",
             ],
             resources: [.process("Resources")]
         ),
@@ -494,6 +512,8 @@ let package = Package(
                 // over it, so the apply is written from here.
                 "Morph",
                 "Analytics",
+                // The tank's memories: the section under the stats and the full-screen viewer.
+                "MemoryUI",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 .product(name: "Sharing",                package: "swift-sharing"),
             ],
@@ -863,6 +883,7 @@ let package = Package(
                 "SharedUI",
                 "AppDependencies",
                 "AppTesting",
+                "MemoryUI",
                 "Analytics",
                 .product(name: "Sharing",         package: "swift-sharing"),
                 .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),
@@ -1018,6 +1039,7 @@ let package = Package(
                 "SharedUI",
                 "AppDependencies",
                 "AppTesting",
+                "MemoryUI",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 .product(name: "Sharing",                package: "swift-sharing"),
                 .product(name: "SnapshotTesting",        package: "swift-snapshot-testing"),

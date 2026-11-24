@@ -110,7 +110,11 @@ public struct GalleryListNavigationStackFeature {
             // tears the element down with no reducer round trip.
 
             case let .path(.element(_, action: .speciesRoster(.delegate(.openEntry(record))))):
-                state.path.append(.entryDetails(GalleryEntryFeature.State(record: record)))
+                // The entry shows this tank's memories, frozen like the rest of the record.
+                state.path.append(.entryDetails(GalleryEntryFeature.State(
+                    record: record,
+                    memories: state.gallery.memories(forTankID: record.tankID)
+                )))
                 return .none
 
             case let .path(.element(_, action: .encyclopedia(.delegate(.speciesSelected(species))))):
@@ -164,7 +168,7 @@ public struct GalleryListNavigationStackFeature {
             // announces no screen of its own: `AppFeature` has already done that
             // for the tab.
             case .tabReappeared:
-                guard Self.revealedScreen(surviving: state.path.ids, in: state.path) != .gallery else {
+                guard !state.path.isEmpty else {
                     return .send(.gallery(.tabReappeared))
                 }
                 return Self.reappearedEffect(surviving: Array(state.path.ids), in: state.path)
@@ -185,8 +189,9 @@ public struct GalleryListNavigationStackFeature {
                 // the screen already showing just double counts it - which is what browsing
                 // the encyclopedia did, once per species opened.
                 let surviving = Self.idsSurviving(popFrom: id, in: state.path)
-                let before = Self.revealedScreen(surviving: state.path.ids, in: state.path)
-                let after = Self.revealedScreen(surviving: surviving, in: state.path)
+                let root = state.gallery.rootScreen
+                let before = Self.revealedScreen(surviving: state.path.ids, in: state.path, root: root)
+                let after = Self.revealedScreen(surviving: surviving, in: state.path, root: root)
                 return before == after ? [] : Self.revealCommands(after, gallery: state.gallery)
 
             default:
@@ -209,16 +214,21 @@ extension GalleryListNavigationStackFeature {
     /// none, which was wrong in both directions - it announced nothing when a paywall
     /// dismissed over a screenless destination (leaving `$screen_name` reading `paywall`),
     /// and it made every caller handle an optional that could not usefully be handled.
+    ///
+    /// The root's screen is the segment it shows (`GalleryListFeature.State.rootScreen`): the
+    /// grid's `gallery` or the memories' `gallery_memories`.
     static func revealedScreen(surviving ids: some Sequence<StackElementID>,
-                               in path: StackState<Path.State>) -> AnalyticsScreen {
+                               in path: StackState<Path.State>,
+                               root: AnalyticsScreen) -> AnalyticsScreen {
         for id in Array(ids).reversed() {
             if let screen = path[id: id]?.analyticsScreen { return screen }
         }
-        return .gallery
+        return root
     }
 
     /// The commands for revealing `screen`: the screen always, plus the tab root's own
-    /// view event when the screen revealed IS the root.
+    /// view event when the screen revealed IS the root and the root is showing the grid
+    /// (`GalleryListFeature.rootRevealCommands`).
     ///
     /// `gallery_viewed` has to mean the same thing however the grid came back - a tab
     /// switch, a sheet closing, a pop - or its count can't be read against `$screen`,
@@ -227,14 +237,8 @@ extension GalleryListNavigationStackFeature {
     /// doesn't own it.
     static func revealCommands(_ screen: AnalyticsScreen,
                                gallery: GalleryListFeature.State) -> [AnalyticsCommand] {
-        guard screen == .gallery else { return [.screen(screen)] }
-        return [
-            .screen(screen),
-            .track(.init(
-                id: .galleryViewed,
-                properties: GalleryListFeature.viewedProperties(state: gallery)
-            )),
-        ]
+        guard screen == gallery.rootScreen else { return [.screen(screen)] }
+        return GalleryListFeature.rootRevealCommands(segment: gallery.segment, state: gallery)
     }
 
     /// Tell the destination a pop or a dismissal just revealed to re-report its view event.
@@ -311,7 +315,7 @@ extension GalleryListNavigationStackFeature.State {
     /// guessing the root is wrong in precisely the case the user was in the middle of
     /// something.
     public var currentScreen: AnalyticsScreen {
-        GalleryListNavigationStackFeature.revealedScreen(surviving: path.ids, in: path)
+        GalleryListNavigationStackFeature.revealedScreen(surviving: path.ids, in: path, root: gallery.rootScreen)
     }
 }
 

@@ -286,8 +286,10 @@ extension ProgressionFeature.State {
     /// The per-tank step delta *credited toward progression* - `stepDelta`
     /// bounded to the tank's steps budget.
     ///
-    /// This is what every display surface reads, so the bar can never print a
-    /// numerator past its own denominator. The segment math is indifferent -
+    /// This is what the bar fills to, and what its travel and stage-ups pace
+    /// along, so the fill never runs past full. The tank's label prints the
+    /// raw `stepDelta` instead once the bar is full (2026-11-25): steps walked
+    /// past the budget are real and are shown. The segment math is indifferent -
     /// it clamps its own output either way.
     public var creditedStepDelta: Int {
         guard let tank else { return 0 }

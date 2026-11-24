@@ -6,19 +6,21 @@ import Models
 import SharedUI
 import SwiftUI
 
-/// One memory for the running tank's current stage: a photo from the system camera and an
-/// optional line, or the line alone where there is no camera or access to it was refused.
+/// One memory for the running tank's day: a photo from the system camera and an optional line.
+/// **A memory always has a photo** (2026-11-24): the line is the photo's caption, never a memory
+/// of its own.
 ///
 /// The flow, once the tank presents it:
-/// 1. **Replace?** When the stage already has a memory, a plain alert asks first (Replace /
+/// 1. **Replace?** When the tank already kept a memory today, a plain alert asks first (Replace /
 ///    Keep it). Keeping it ends the flow with nothing changed.
 /// 2. **Camera.** Access is asked for (the system prompt only while it has never been
 ///    answered). Granted, the system camera comes up full screen, with its own shutter, Retake
-///    and Use Photo; cancelling it ends the flow. Refused, the caption sheet opens with no
-///    photo, saying once per install where camera access is turned back on. No camera at all,
-///    it opens with no photo and nothing to say about it.
-/// 3. **Caption.** A small sheet with the photo and one optional line: Save files the memory
-///    (`tankMemories`), replacing the stage's earlier one if the reader agreed to; Cancel
+///    and Use Photo; cancelling it ends the flow. Refused, a plain alert says camera access is
+///    off and offers Open Settings or Not now; either ends the flow with nothing kept, every
+///    time, since without the camera there is nothing else to do. No camera at all (only the
+///    simulator; a DEBUG build there gets a stand-in camera instead), the flow ends.
+/// 3. **Caption.** A sheet with the photo and one optional line: Save files the memory
+///    (`tankMemories`), replacing today's earlier one if the reader agreed to; Cancel
 ///    leaves everything as it was.
 ///
 /// The flow is started only on a running tank (the tank shows its button nowhere else), and
@@ -35,13 +37,13 @@ public struct TankMemoryFeature {
     @ObservableState
     public struct State: Equatable {
         let tankID: Tank.ID
-        /// The stage the memory is for: the creature's when the flow began.
+        /// The creature's stage when the flow began, recorded on the memory (which is keyed by
+        /// its day, not its stage).
         let stageIndex: Int
         /// The tank's shared creature context, for this flow's events.
         let creatureContext: [AnalyticsParameterId: AnalyticsValue]
         @Shared var tankMemories: [TankMemory]
-        @Shared var cameraNoteShown: Bool
-        /// The replace question, while it is asked.
+        /// The replace question, or that camera access is off, while it is up.
         @Presents var alert: AlertState<Action.Alert>?
         /// Whether the system camera is up.
         var showsCamera: Bool
@@ -58,14 +60,12 @@ public struct TankMemoryFeature {
             tankID: Tank.ID,
             stageIndex: Int,
             creatureContext: [AnalyticsParameterId: AnalyticsValue] = [:],
-            tankMemories: Shared<[TankMemory]> = Shared(wrappedValue: [], .tankMemories),
-            cameraNoteShown: Shared<Bool> = Shared(wrappedValue: false, .tankMemoryCameraNoteShown)
+            tankMemories: Shared<[TankMemory]> = Shared(wrappedValue: [], .tankMemories)
         ) {
             self.tankID = tankID
             self.stageIndex = stageIndex
             self.creatureContext = creatureContext
             self._tankMemories = tankMemories
-            self._cameraNoteShown = cameraNoteShown
             self.alert = nil
             self.showsCamera = false
             self.capturedPhoto = nil
@@ -79,17 +79,15 @@ public struct TankMemoryFeature {
         /// quiet under it as it does under the paywall.
         public var isCameraUp: Bool { showsCamera }
 
-        /// The memory already kept for this stage, which saving replaces.
-        var existingMemory: TankMemory? {
-            tankMemories.memory(tankID: tankID, stageIndex: stageIndex)
+        /// The memory the tank already kept on `date`'s day, which saving replaces.
+        func existingMemory(on date: Date) -> TankMemory? {
+            tankMemories.memory(tankID: tankID, keptOnSameDayAs: date)
         }
     }
 
     /// The caption sheet's presentation: a value the sheet's binding clears on the way down.
     public struct CaptionSheet: Equatable, Identifiable, Sendable {
         public let id: UUID
-        /// Whether the sheet says camera access is off and where to turn it on.
-        let showsCameraNote: Bool
     }
 
     public enum Action: BindableAction, Sendable {
@@ -110,8 +108,6 @@ public struct TankMemoryFeature {
         case enforceCaptionLimit
         case saveTapped
         case cancelTapped
-        /// The camera note's way into Pixfin's page in iOS Settings.
-        case openSettingsTapped
         /// The photo's files were written under the id, or failed to be.
         case photoSaved(Result<UUID, Error>)
         case delegate(Delegate)
@@ -120,12 +116,15 @@ public struct TankMemoryFeature {
         public enum Alert: Equatable, Sendable {
             /// Replace in the replace question.
             case replace
+            /// Open Settings when camera access is off: Pixfin's page in iOS Settings.
+            case openSettings
         }
     }
 
     @CasePathable
     public enum Delegate: Equatable, Sendable {
-        /// The memory was filed; `replaced` says it took the place of the stage's earlier one.
+        /// The memory was filed; `replaced` says it took the place of the one kept earlier that
+        /// day.
         case saved(TankMemory, replaced: Bool)
         /// The flow ended with nothing saved: the replace question kept the old memory, the
         /// camera was cancelled, or the caption sheet was.
@@ -166,7 +165,10 @@ public struct TankMemoryFeature {
                 return .none
 
             case .onLoad:
-                guard state.existingMemory == nil else {
+                // Today's, by the device's calendar, as the tank counts its days. A flow begun just
+                // before midnight and saved after it files on the new day, where nothing can be
+                // kept yet, so it never replaces anything it did not ask about.
+                guard state.existingMemory(on: now) == nil else {
                     state.alert = Self.replaceAlert
                     return .none
                 }
@@ -175,7 +177,18 @@ public struct TankMemoryFeature {
             case .alert(.presented(.replace)):
                 return requestCamera()
 
-            // Keep it, or the alert dismissed any other way: the old memory stays.
+            // The way to turn the camera back on; the flow ends, nothing kept, a turn later for
+            // the reason below.
+            case .alert(.presented(.openSettings)):
+                guard let url = URL(string: Self.systemSettingsURLString) else {
+                    return .run { send in await send(.delegate(.cancelled)) }
+                }
+                return .run { [openURL] send in
+                    _ = await openURL(url)
+                    await send(.delegate(.cancelled))
+                }
+
+            // Keep it or Not now, or the alert dismissed any other way: nothing changes.
             //
             // A turn later rather than at once. This action is sent from inside the alert
             // binding's setter, which reads the alert back when the send returns to check it
@@ -189,17 +202,16 @@ public struct TankMemoryFeature {
                 state.showsCamera = true
                 return .none
 
+            // A memory needs its photo, so the reader is told why nothing happens and where the
+            // camera is turned back on. Every time: otherwise the button would do nothing.
             case .cameraAccessResolved(.denied):
-                // Said once per install: a reader who refused the camera is not told again on
-                // every memory.
-                let showsNote = !state.cameraNoteShown
-                state.$cameraNoteShown.withLock { $0 = true }
-                state.captionSheet = CaptionSheet(id: uuid(), showsCameraNote: showsNote)
+                state.alert = Self.cameraOffAlert
                 return .none
 
+            // No camera on this device: only the simulator, whose DEBUG build is granted a
+            // stand-in. Nothing to take a memory with, so the flow ends.
             case .cameraAccessResolved(.unavailable):
-                state.captionSheet = CaptionSheet(id: uuid(), showsCameraNote: false)
-                return .none
+                return .send(.delegate(.cancelled))
 
             case let .photoCaptured(photo):
                 state.capturedPhoto = photo
@@ -215,13 +227,13 @@ public struct TankMemoryFeature {
             case .cameraDismissed:
                 guard state.captionSheet == nil else { return .none }
                 guard state.capturedPhoto != nil else { return .send(.delegate(.cancelled)) }
-                state.captionSheet = CaptionSheet(id: uuid(), showsCameraNote: false)
+                state.captionSheet = CaptionSheet(id: uuid())
                 return .none
 
+            // The sheet opens only on a photo; without one there is nothing to keep.
             case .saveTapped:
-                guard state.captionSheet != nil, !state.isSaving else { return .none }
-                guard let photo = state.capturedPhoto else {
-                    return fileMemory(photoID: nil, state: &state)
+                guard state.captionSheet != nil, !state.isSaving, let photo = state.capturedPhoto else {
+                    return .none
                 }
                 state.isSaving = true
                 let photoID = uuid()
@@ -247,10 +259,6 @@ public struct TankMemoryFeature {
                 guard !state.isSaving else { return .none }
                 state.captionSheet = nil
                 return .send(.delegate(.cancelled))
-
-            case .openSettingsTapped:
-                guard let url = URL(string: Self.systemSettingsURLString) else { return .none }
-                return .run { [openURL] _ in _ = await openURL(url) }
 
             case .alert, .errorAlert, .delegate:
                 return .none
@@ -283,9 +291,9 @@ public struct TankMemoryFeature {
         }
     }
 
-    /// Files the memory for the flow's stage, in place of the one already kept for it, and
+    /// Files the memory for today, in place of the one already kept today, and
     /// takes the sheet down.
-    private func fileMemory(photoID: UUID?, state: inout State) -> Effect<Action> {
+    private func fileMemory(photoID: UUID, state: inout State) -> Effect<Action> {
         let memory = TankMemory(
             id: uuid(),
             tankID: state.tankID,
@@ -316,6 +324,22 @@ extension TankMemoryFeature {
             }
         } message: {
             TextState("TankMemory.Replace.Message", bundle: .module)
+        }
+    }
+
+    /// Camera access is off: plain, never red, with the one way to change it.
+    static var cameraOffAlert: AlertState<Action.Alert> {
+        AlertState {
+            TextState("TankMemory.CameraOff.Title", bundle: .module)
+        } actions: {
+            ButtonState(action: .openSettings) {
+                TextState("TankMemory.CameraOff.OpenSettings", bundle: .module)
+            }
+            ButtonState(role: .cancel) {
+                TextState("TankMemory.CameraOff.NotNow", bundle: .module)
+            }
+        } message: {
+            TextState("TankMemory.CameraOff.Message", bundle: .module)
         }
     }
 
@@ -356,14 +380,10 @@ public struct TankMemoryView: View {
                 isPresented: $store.showsCamera,
                 onDismiss: { store.send(.cameraDismissed) }
             ) {
-                CameraPicker(
-                    onCapture: { store.send(.photoCaptured($0)) },
-                    onCancel: { store.send(.cameraCancelled) }
-                )
-                .ignoresSafeArea()
+                camera
             }
-            .sheet(item: $store.captionSheet) { sheet in
-                TankMemoryCaptionContent(store: store, showsCameraNote: sheet.showsCameraNote)
+            .sheet(item: $store.captionSheet) { _ in
+                TankMemoryCaptionContent(store: store)
                     // Full height only. A half-height detent ended the sheet just under the
                     // field, its counter cut off by the sheet's edge, since the photo alone takes
                     // most of half a phone.
@@ -374,14 +394,68 @@ public struct TankMemoryView: View {
             }
             .onLoad { store.send(.onLoad) }
     }
+
+    /// The system camera, or, in a DEBUG build on the simulator (which has none, and whose
+    /// camera service answers granted), a stand-in that hands back a drawn picture.
+    @ViewBuilder
+    private var camera: some View {
+        #if DEBUG && targetEnvironment(simulator)
+        SimulatorStandInCamera(
+            onCapture: { store.send(.photoCaptured($0)) },
+            onCancel: { store.send(.cameraCancelled) }
+        )
+        #else
+        CameraPicker(
+            onCapture: { store.send(.photoCaptured($0)) },
+            onCancel: { store.send(.cameraCancelled) }
+        )
+        .ignoresSafeArea()
+        #endif
+    }
 }
+
+#if DEBUG && targetEnvironment(simulator)
+/// Dev only: the camera in a simulator, which has none. A drawn landscape, a different one each
+/// time, with the system camera's two answers, so the memory flow runs end to end without a
+/// device. English only, like the rest of the DEBUG tooling.
+private struct SimulatorStandInCamera: View {
+
+    let onCapture: @MainActor (CapturedPhoto) -> Void
+    let onCancel: @MainActor () -> Void
+
+    @State private var picture = MemoryStandInPicture.draw(variant: Int.random(in: 0..<6))
+
+    var body: some View {
+        VStack(spacing: 24) {
+            Image(uiImage: picture)
+                .resizable()
+                .scaledToFit()
+                .frame(maxHeight: .infinity)
+            HStack {
+                Button { onCancel() } label: { Text(verbatim: "Cancel") }
+                Spacer()
+                Text(verbatim: "Simulator camera")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                Spacer()
+                Button { onCapture(CapturedPhoto(image: picture)) } label: {
+                    Text(verbatim: "Use Photo").bold()
+                }
+            }
+            .padding(.horizontal, 24)
+            .padding(.bottom, 16)
+        }
+        .foregroundStyle(.white)
+        .background(Color.black.ignoresSafeArea())
+    }
+}
+#endif
 
 /// The caption sheet: the photo, one optional line, Save and Cancel. `internal` and without
 /// `.onLoad`, so the snapshot suite renders it against any state.
 struct TankMemoryCaptionContent: View {
 
     @Bindable var store: StoreOf<TankMemoryFeature>
-    let showsCameraNote: Bool
     @FocusState private var isCaptionFocused: Bool
 
     var body: some View {
@@ -395,9 +469,6 @@ struct TankMemoryCaptionContent: View {
                             .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                             .frame(maxHeight: 320)
                             .accessibilityLabel(Text("TankMemory.Photo.Label", bundle: .module))
-                    }
-                    if showsCameraNote {
-                        cameraNote
                     }
                     captionField
                 }
@@ -445,30 +516,6 @@ struct TankMemoryCaptionContent: View {
         }
     }
 
-    /// Camera access is off: said plainly, in the sheet's secondary ink (never red), with the
-    /// way to turn it back on.
-    private var cameraNote: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("TankMemory.CameraOff.Message", bundle: .module)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-            Button {
-                store.send(.openSettingsTapped)
-            } label: {
-                Text("TankMemory.CameraOff.OpenSettings", bundle: .module)
-                    .font(.subheadline.weight(.semibold))
-            }
-            .accessibilityIdentifier(AccessibilityID.TankMemory.openSettings)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(14)
-        .background {
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(.regularMaterial)
-        }
-    }
-
     /// The line's field, under a visible label that says it is optional ("Add a line
     /// (optional)"), with an example of such a line greyed out in it, so the reader sees both
     /// what to write and that they need not write anything. The label is also the field's name
@@ -500,12 +547,12 @@ struct TankMemoryCaptionContent: View {
     }
 }
 
-#Preview("Caption, no camera") {
+#Preview("Caption") {
     var state = TankMemoryFeature.State(tankID: UUID(), stageIndex: 1, tankMemories: Shared(value: []))
-    state.captionSheet = .init(id: UUID(), showsCameraNote: true)
+    state.capturedPhoto = CapturedPhoto(image: UIImage(systemName: "photo")!)
+    state.captionSheet = .init(id: UUID())
     return TankMemoryCaptionContent(
-        store: Store(initialState: state) { TankMemoryFeature() },
-        showsCameraNote: true
+        store: Store(initialState: state) { TankMemoryFeature() }
     )
 }
 

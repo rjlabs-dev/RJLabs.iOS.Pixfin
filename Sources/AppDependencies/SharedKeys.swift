@@ -264,6 +264,18 @@ extension SharedReaderKey where Self == AppStorageKey<Bool>.Default {
     }
 }
 
+// Identical in both configs (no DEBUG/#else split): which half of the Gallery a
+// reader last looked at is a device-local UI marker, like `appearanceMode`, never
+// progress, so it is plain AppStorage and never CloudKit-mirrored.
+extension SharedReaderKey where Self == AppStorageKey<GallerySegment>.Default {
+
+    /// The Gallery tab's segment, Collection or Memories, as the reader last left it. Restored
+    /// when the tab loads; stored as the enum's `String` raw value.
+    public static var gallerySegment: Self {
+        Self[.appStorage("gallerySegment"), default: .collection]
+    }
+}
+
 // Identical in both configs (no DEBUG/#else split): appearance is a
 // device-local UI preference, not user progress, so it's plain AppStorage and
 // never CloudKit-mirrored (it shouldn't cross the device boundary, and it
@@ -459,17 +471,6 @@ extension SharedReaderKey where Self == FileStorageKey<[TankMemory]>.Default {
             .fileStorage(AppGroup.containerURL.appending(path: "tankMemories.json")),
             default: []
         ]
-    }
-}
-
-// Identical in both configs (no DEBUG/#else split): device-local, like the buddy's bookkeeping.
-extension SharedReaderKey where Self == AppStorageKey<Bool>.Default {
-
-    /// Whether a memory's caption sheet has told the reader that camera access is off and where
-    /// to turn it on. Said once per install, so a reader who refused the camera is not asked
-    /// again on every memory.
-    public static var tankMemoryCameraNoteShown: Self {
-        Self[.appStorage("tankMemoryCameraNoteShown"), default: false]
     }
 }
 

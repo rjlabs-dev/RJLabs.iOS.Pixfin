@@ -2,13 +2,23 @@ import Analytics
 import AppDependencies
 import ComposableArchitecture
 import Foundation
+import MemoryUI
 import Models
 import SharedUI
 import SwiftUI
 import TankBackground
 
 /// Root of the Gallery tab - the species collection grid, its progress header,
-/// and the "Browse all species" link.
+/// and the "Browse all species" link - and, on its second segment, every tank's
+/// memories.
+///
+/// **Two segments, one root.** A segmented control in the navigation bar switches
+/// between Collection (the grid, the default) and Memories (`MemoryAlbum`: every
+/// tank that kept a memory, newest first, the running tank first). The choice is
+/// remembered per device (`@Shared(.gallerySegment)`), so the tab reopens on the
+/// half the reader last looked at. The Memories half is read only: it reads
+/// `@Shared(.tankMemories)` live, and the photos through `memoryPhotoRepository`,
+/// each tank's thumbnails as its group comes on screen.
 ///
 /// **A cell is a species, not a creature.** The grid is the bundled catalog
 /// grouped by biome (32 species across five themes), joined against the user's
@@ -66,6 +76,46 @@ public struct GalleryListFeature {
         @Shared(.iapEntitlements) var entitlement: Entitlement
         var isLoading: Bool
 
+        /// Collection or Memories, as the reader last left it on this device. Written only by
+        /// `segmentSelected`, so restoring it on load reports nothing.
+        @Shared(.gallerySegment) var rememberedSegment: GallerySegment
+
+        /// The segment on show. Read only, so the picker's binding can only send
+        /// `segmentSelected` (`$store.segment.sending`), never write the shared value itself.
+        var segment: GallerySegment { rememberedSegment }
+
+        /// Every memory kept from every tank, read live: the Memories segment and each
+        /// archived creature's entry show them. Read only, never written here.
+        @Shared(.tankMemories) var tankMemories: [TankMemory]
+
+        /// The running tank, for its memories' group: its live name and colour, and the place
+        /// at the top of the list.
+        @Shared(.currentTank) var currentTank: Tank?
+
+        /// Lifetime HealthKit steps, for the running tank's steps so far (less its start
+        /// snapshot), which its header averages over its days. Shown only, never reported.
+        @Shared(.currentLifetimeSteps) var currentLifetimeSteps: Int
+
+        /// Thumbnails as HEIC data, by photo id, as they arrive. A card whose thumbnail has not
+        /// arrived, or could not be read, keeps its placeholder.
+        var thumbnails: [UUID: Data] = [:]
+
+        /// Photo ids whose thumbnail has been asked for, so a group coming back on screen
+        /// reads only what it has not read yet (a failed read included: the placeholder stays).
+        var requestedThumbnails: Set<UUID> = []
+
+        /// The full-screen viewer, opened by a card in the Memories segment.
+        var memoryViewer: GalleryMemoryViewer?
+
+        /// The memory the viewer is showing, which a swipe moves within its tank.
+        var viewedMemoryID: TankMemory.ID?
+
+        /// Full-size photos by photo id, read the first time the viewer shows each one.
+        var photos: [UUID: Data] = [:]
+
+        /// Photos whose full-size file could not be read, so the viewer stops waiting for them.
+        var unreadablePhotos: Set<UUID> = []
+
         public init() {
             self.records = []
             self.catalog = []
@@ -77,6 +127,34 @@ public struct GalleryListFeature {
         /// that filled it.
         var collection: SpeciesCollection {
             SpeciesCollection.make(catalog: catalog, records: records)
+        }
+
+        /// The screen the tab's root is showing: the grid or the memories.
+        var rootScreen: AnalyticsScreen {
+            segment == .memories ? .galleryMemories : .gallery
+        }
+
+        /// The Memories segment: every tank that kept a memory, the running one first, then the
+        /// archived ones newest first, each in the order its memories were kept.
+        var memoryAlbum: [MemoryTankGroup] {
+            MemoryAlbum.make(
+                memories: tankMemories,
+                currentTank: currentTank,
+                currentTankSteps: max(0, currentLifetimeSteps - (currentTank?.tankStartStepsSnapshot ?? 0)),
+                records: records
+            )
+        }
+
+        /// One tank's memories in the order they were kept: an archived creature's entry shows
+        /// these.
+        func memories(forTankID tankID: Tank.ID) -> [TankMemory] {
+            tankMemories.memories(ofTank: tankID)
+        }
+
+        /// The group the viewer is in: its tank's memories are the pages a swipe moves through.
+        var viewedGroup: MemoryTankGroup? {
+            guard let viewer = memoryViewer else { return nil }
+            return memoryAlbum.first { $0.id == viewer.tankID }
         }
 
         /// Newest-matured first, matching every other record ordering in the app.
@@ -161,7 +239,29 @@ public struct GalleryListFeature {
         /// a species cell can stand for several creatures, so it has no single
         /// portrait to offer.
         case shareRosterTapped
+
+        /// The segmented control moved to a segment. The remembered choice the tab restores on
+        /// load never comes through here, so it reports nothing.
+        case segmentSelected(GallerySegment)
+        /// A tank's group in the Memories segment came on screen: its thumbnails are read now,
+        /// not before, since a reader may have dozens of tanks.
+        case memoryTankAppeared(Tank.ID)
+        /// A thumbnail came back from the photo repository, or failed to.
+        case thumbnailLoaded(photoID: UUID, Result<Data, Error>)
+        /// A memory's card in the Memories segment: the viewer opens on it, full screen.
+        case memoryTapped(TankMemory.ID)
+        /// The viewer's close button.
+        case memoryViewerCloseTapped
+        /// A full-size photo came back from the photo repository, or failed to.
+        case photoLoaded(photoID: UUID, Result<Data, Error>)
         case delegate(Delegate)
+    }
+
+    /// The full-screen memory viewer's presentation, keyed by the memory it opened on, with
+    /// the tank whose memories a swipe moves through.
+    public struct GalleryMemoryViewer: Equatable, Identifiable, Sendable {
+        public let id: TankMemory.ID
+        let tankID: Tank.ID
     }
 
     @CasePathable
@@ -178,6 +278,61 @@ public struct GalleryListFeature {
     @Dependency(\.galleryStatsRepository) var galleryStatsRepository
     @Dependency(\.speciesRepository)      var speciesRepository
     @Dependency(\.sharingService)         var sharingService
+    @Dependency(\.memoryPhotoRepository)  var memoryPhotoRepository
+
+    /// Reads the thumbnails of `photoIDs` one after another, off the main actor; the cards
+    /// draw as they arrive.
+    private func loadThumbnails(_ photoIDs: [UUID]) -> Effect<Action> {
+        guard !photoIDs.isEmpty else { return .none }
+        return .run { [memoryPhotoRepository] send in
+            for photoID in photoIDs {
+                do {
+                    let data = try await memoryPhotoRepository.loadThumbnail(id: photoID)
+                    await send(.thumbnailLoaded(photoID: photoID, .success(data)))
+                } catch {
+                    await send(.thumbnailLoaded(photoID: photoID, .failure(error)))
+                }
+            }
+        }
+    }
+
+    /// Reads the full-size photo of `memoryID`, unless it has none or it is read already.
+    private func loadPhoto(for memoryID: TankMemory.ID, state: State) -> Effect<Action> {
+        guard
+            let photoID = state.tankMemories.first(where: { $0.id == memoryID })?.photoID,
+            state.photos[photoID] == nil,
+            !state.unreadablePhotos.contains(photoID)
+        else { return .none }
+        return .run { [memoryPhotoRepository] send in
+            do {
+                let data = try await memoryPhotoRepository.loadPhoto(id: photoID)
+                await send(.photoLoaded(photoID: photoID, .success(data)))
+            } catch {
+                await send(.photoLoaded(photoID: photoID, .failure(error)))
+            }
+        }
+    }
+
+    /// What revealing the tab's root on `segment` reports: its screen always, plus
+    /// `gallery_viewed` when that is the grid. The Memories segment has a screen and no view event of its
+    /// own. Shared by a segment switch, a pop, a sheet closing and a tab return, so none of them
+    /// can describe the same reveal differently.
+    ///
+    /// The segment is passed in rather than read off `state` so a segment switch, whose
+    /// analytics run before the base reducer writes it, can describe the one it lands on
+    /// without copying the state and swapping its `@Shared` (whose projected value is set
+    /// through the reference, which would reach the store's own state).
+    static func rootRevealCommands(segment: GallerySegment, state: State) -> [AnalyticsCommand] {
+        switch segment {
+        case .collection:
+            return [
+                .screen(.gallery),
+                .track(.init(id: .galleryViewed, properties: viewedProperties(state: state))),
+            ]
+        case .memories:
+            return [.screen(.galleryMemories)]
+        }
+    }
 
     /// Pull the roster and the lifetime stats. Shared by the first load and every
     /// refresh so the two can never read different sources.
@@ -206,7 +361,55 @@ public struct GalleryListFeature {
         Reduce { state, action in
             switch action {
 
+            // A swipe in the viewer reads the new page's photo, the first time it is shown.
+            case .binding(\.viewedMemoryID):
+                guard let memoryID = state.viewedMemoryID else { return .none }
+                return loadPhoto(for: memoryID, state: state)
+
             case .binding:
+                return .none
+
+            case let .segmentSelected(segment):
+                guard segment != state.segment else { return .none }
+                state.$rememberedSegment.withLock { $0 = segment }
+                return .none
+
+            case let .memoryTankAppeared(tankID):
+                let photoIDs = state.memories(forTankID: tankID)
+                    .compactMap(\.photoID)
+                    .filter { !state.requestedThumbnails.contains($0) }
+                state.requestedThumbnails.formUnion(photoIDs)
+                return loadThumbnails(photoIDs)
+
+            case let .thumbnailLoaded(photoID, .success(data)):
+                state.thumbnails[photoID] = data
+                return .none
+
+            // A missing or unreadable file keeps the card's placeholder: the memory and its line
+            // are still there.
+            case .thumbnailLoaded(_, .failure):
+                return .none
+
+            case let .memoryTapped(memoryID):
+                guard let memory = state.tankMemories.first(where: { $0.id == memoryID }),
+                      state.memoryAlbum.contains(where: { $0.id == memory.tankID })
+                else { return .none }
+                state.memoryViewer = GalleryMemoryViewer(id: memoryID, tankID: memory.tankID)
+                state.viewedMemoryID = memoryID
+                return loadPhoto(for: memoryID, state: state)
+
+            case .memoryViewerCloseTapped:
+                state.memoryViewer = nil
+                state.viewedMemoryID = nil
+                return .none
+
+            case let .photoLoaded(photoID, .success(data)):
+                state.photos[photoID] = data
+                return .none
+
+            // The viewer keeps drawing the thumbnail, or a photo glyph.
+            case let .photoLoaded(photoID, .failure):
+                state.unreadablePhotos.insert(photoID)
                 return .none
 
             // Both reload, and neither flips `isLoading`: the grid already has a
@@ -263,16 +466,18 @@ public struct GalleryListFeature {
         }
         .analytics { state, action in
             switch action {
-            // The screen only. The view event follows from `loadResolved`, once there is
-            // a roster to describe - see the note on that action.
+            // The screen only, the remembered segment's. The view event follows from
+            // `loadResolved`, once there is a roster to describe - see the note on that action.
             case .onLoad:
-                return [.screen(.gallery)]
+                return [.screen(state.rootScreen)]
 
             // The settled report, built from the payload rather than from `state`: this
             // closure runs before the base reducer, so the records it is about to seat are
             // in the action and nowhere else yet.
+            // Only while the grid is what the root shows: the Memories segment has no view
+            // event, and its screen was announced with the arrival.
             case let .loadResolved(records, _, reportsView):
-                guard reportsView else { return [] }
+                guard reportsView, state.segment == .collection else { return [] }
                 var settled = state
                 settled.records = records
                 return [.track(.init(id: .galleryViewed, properties: Self.viewedProperties(state: settled)))]
@@ -291,6 +496,27 @@ public struct GalleryListFeature {
 
             case .browseSpeciesTapped:
                 return [.track(.init(id: .galleryBrowseSpeciesTapped))]
+
+            // Pre-base: reports the segment it lands on, and reveals it the way a pop or a tab
+            // return would. Mirrors the reducer's guard, so a tap on the segment already showing
+            // reports nothing.
+            case let .segmentSelected(segment):
+                guard segment != state.segment else { return [] }
+                return [.track(.init(
+                    id: .gallerySegmentSelected,
+                    properties: [.segment: .string(segment.rawValue)]
+                ))] + Self.rootRevealCommands(segment: segment, state: state)
+
+            case let .memoryTapped(memoryID):
+                guard let memory = state.tankMemories.first(where: { $0.id == memoryID }),
+                      let group = state.memoryAlbum.first(where: { $0.id == memory.tankID })
+                else { return [] }
+                return [.track(.memoryViewed(
+                    memory,
+                    species: group.species,
+                    journeyID: group.journeyID,
+                    source: .gallery
+                ))]
 
             case .shareRosterTapped:
                 let roster = state.shareableRoster
@@ -321,24 +547,64 @@ public struct GalleryListView: View {
     }
 
     public var body: some View {
-        ScrollView {
-            GalleryListContent(store: store)
-                .padding(.horizontal, 20)
-                .padding(.vertical, 24)
+        Group {
+            switch store.segment {
+            case .collection:
+                ScrollView {
+                    GalleryListContent(store: store)
+                        .padding(.horizontal, 20)
+                        .padding(.vertical, 24)
+                }
+                .accessibilityIdentifier(AccessibilityID.Gallery.root)
+            case .memories:
+                ScrollView {
+                    GalleryMemoriesContent(
+                        album: store.memoryAlbum,
+                        thumbnails: store.thumbnails,
+                        onTankAppeared: { store.send(.memoryTankAppeared($0)) },
+                        onMemoryTapped: { store.send(.memoryTapped($0)) }
+                    )
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 24)
+                }
+                .accessibilityIdentifier(AccessibilityID.Gallery.memoriesRoot)
+            }
         }
-        // Ambient "Open Water" backdrop behind the whole grid. Mounted on the
-        // ScrollView (not the content) so it fills the viewport and stays put
-        // while the grid scrolls over it. `sceneOverlayBackdrop(brightInLightMode:)`
-        // is applied outermost so both the scrolling content AND the navigation
-        // title read the same brightness signal - dark chrome in Light mode over
-        // the bright scene, white in Dark mode over the deep scene.
+        // Ambient "Open Water" backdrop behind both segments. Mounted outside the
+        // ScrollViews (not on the content) so it fills the viewport and stays put
+        // while the grid or the memories scroll over it, and does not restart when
+        // the segment changes. `sceneOverlayBackdrop(brightInLightMode:)` is applied
+        // outermost so both the scrolling content AND the navigation bar read the
+        // same brightness signal - dark chrome in Light mode over the bright scene,
+        // white in Dark mode over the deep scene.
         .background {
             GalleryBackground()
                 .ignoresSafeArea()
         }
-        .accessibilityIdentifier(AccessibilityID.Gallery.root)
+        // The title stays for what it names elsewhere (the back button of a pushed
+        // roster, the tab's accessibility), but the bar shows the segmented control in
+        // its place, inline: a large "Gallery" above the control would stack two rows of
+        // chrome over the water before any content, and the segment names already say
+        // what the screen is showing.
         .navigationTitle(Text("Gallery.Title", bundle: .module))
+        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            ToolbarItem(placement: .principal) {
+                Picker(
+                    selection: $store.segment.sending(\.segmentSelected)
+                ) {
+                    Text("Gallery.Segment.Collection", bundle: .module)
+                        .tag(GallerySegment.collection)
+                    Text("Gallery.Segment.Memories", bundle: .module)
+                        .tag(GallerySegment.memories)
+                } label: {
+                    Text("Gallery.Segment.Label", bundle: .module)
+                }
+                .pickerStyle(.segmented)
+                .fixedSize()
+                .accessibilityIdentifier(AccessibilityID.Gallery.segmentPicker)
+            }
+
             // The encyclopedia. It used to be a row beneath the grid, which put
             // it under 32 cells and five section headers - a destination the
             // user had to scroll past everything to find, on a screen whose
@@ -379,6 +645,21 @@ public struct GalleryListView: View {
         }
         .sceneOverlayNavigationBarStyle()
         .sceneOverlayBackdrop(brightInLightMode: true)
+        // A memory full size, from its card in the Memories segment; a swipe stays within its
+        // tank.
+        .fullScreenCover(item: $store.memoryViewer) { _ in
+            if let group = store.viewedGroup {
+                MemoryViewerView(
+                    tankStartedAt: group.startedAt,
+                    memories: group.memories,
+                    selection: $store.viewedMemoryID,
+                    photos: store.photos,
+                    thumbnails: store.thumbnails,
+                    unreadablePhotos: store.unreadablePhotos,
+                    onClose: { store.send(.memoryViewerCloseTapped) }
+                )
+            }
+        }
         .onLoad { store.send(.onLoad) }
     }
 }

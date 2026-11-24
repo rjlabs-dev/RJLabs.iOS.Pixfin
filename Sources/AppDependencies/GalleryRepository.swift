@@ -1030,3 +1030,260 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
         }
     }
 }
+
+// MARK: - A believable history (DEBUG launches)
+
+extension MockGalleryRepository {
+
+    /// The dev roster laid out as one person's history, ending just before `end` (the running
+    /// tank's start, or now with none): every tank after the one before it, none overlapping,
+    /// the newest finishing on the day the running tank began or a day or two earlier. The
+    /// fixed-date `seed` is for tests and snapshots, which must not move with the clock; this is
+    /// what a DEBUG launch writes, so the Gallery reads like a real reader's year.
+    ///
+    /// What makes it believable:
+    /// - **Order.** The tanks keep `seed`'s order (by its completion dates) and are renumbered
+    ///   1, 2, 3... from the oldest, as `tankOrdinal` counts in the app.
+    /// - **Gaps.** Most tanks start on the evening the last one finished, a few minutes after
+    ///   (the reader tapped "Start a new tank" on the spot); some a day or a few later.
+    /// - **Days.** Each keeps its seeded `daysToComplete`, counted as the app counts them
+    ///   (`TankDayCounter`): started one morning (or that evening), finished on the last day's
+    ///   evening.
+    /// - **Steps, never capped.** A tank archives when the app sees its bar full, and its total
+    ///   is every step walked from its start to then (`totalSteps`), past the budget too. Most
+    ///   readers open the app most days, so most tanks land a little over their ordinal's budget
+    ///   (`stepsBudget`, the app's `ProgressionBudgets`): the last day's walk past the line.
+    /// - **Time away.** About one tank in seven was left a while (9 to 30 more days) after its
+    ///   bar filled, before the reader came back and it archived: its days run on, and its total
+    ///   carries every step of that time at the reader's own pace (5,000 to 11,000 a day), so it
+    ///   reads like 200,000 steps over five weeks, as the archive records a real return.
+    public static func chronologicalSeed(
+        endingBefore end: Date,
+        stepsBudget: (Int) -> Int,
+        calendar: Calendar = .current
+    ) -> [GalleryRecord] {
+        let ordered = seed.sorted {
+            $0.completedAt != $1.completedAt ? $0.completedAt < $1.completedAt : $0.tankOrdinal < $1.tankOrdinal
+        }
+        guard !ordered.isEmpty else { return [] }
+
+        // Days between one tank's completion and the next one's start: mostly the same day.
+        func gapDays(after record: GalleryRecord) -> Int {
+            [0, 0, 0, 0, 1, 0, 2, 0, 1, 5][Int(record.seed % 10)]
+        }
+        func minutes(_ record: GalleryRecord, _ salt: UInt64, upTo limit: Int) -> Int {
+            Int((record.seed &* 0x9E37_79B9 &+ salt) % UInt64(limit))
+        }
+        func day(_ date: Date, plus days: Int) -> Date {
+            calendar.date(byAdding: .day, value: days, to: calendar.startOfDay(for: date))!
+        }
+        func at(_ dayStart: Date, minutesIn: Int) -> Date {
+            dayStart.addingTimeInterval(TimeInterval(minutesIn * 60))
+        }
+
+        // Days a tank sat full before the reader came back: mostly none.
+        // Hashed, since the seeds are small consecutive numbers: spread through the history.
+        func awayDays(_ record: GalleryRecord) -> Int {
+            let hash = (record.seed &* 0x9E37_79B9_7F4A_7C15) >> 40
+            return hash % 7 == 3 ? 9 + Int(hash % 22) : 0
+        }
+        // The reader's own pace, steps a day.
+        func pace(_ record: GalleryRecord) -> Int {
+            5_000 + Int((record.seed &* 0x2545_F491) % 6_000)
+        }
+        func runDays(_ record: GalleryRecord) -> Int {
+            max(1, record.daysToComplete) + awayDays(record)
+        }
+
+        // How far back the oldest tank starts: every tank's span plus the gap after it.
+        let span = ordered.reduce(0) { $0 + runDays($1) - 1 + gapDays(after: $1) }
+        var startDay = day(end, plus: -span)
+        var previousCompletedAt: Date?
+        var previousGap = 1
+
+        var records: [GalleryRecord] = []
+        for (index, record) in ordered.enumerated() {
+            let days = runDays(record)
+            // Straight after the last one finished, or one morning (07:30-09:30) after a gap.
+            let startedAt: Date
+            if let previous = previousCompletedAt, previousGap == 0 {
+                startedAt = previous.addingTimeInterval(TimeInterval((3 + minutes(record, 1, upTo: 20)) * 60))
+            } else {
+                startedAt = at(startDay, minutesIn: 7 * 60 + 30 + minutes(record, 2, upTo: 120))
+            }
+            let lastDay = day(startedAt, plus: days - 1)
+            // The last day's evening walk (18:00-21:00) fills the bar.
+            var completedAt = at(lastDay, minutesIn: 18 * 60 + minutes(record, 3, upTo: 180))
+            let isNewest = index == ordered.count - 1
+            if isNewest {
+                // Never after the running tank began.
+                completedAt = min(completedAt, end.addingTimeInterval(-15 * 60))
+            }
+            completedAt = max(completedAt, startedAt.addingTimeInterval(60 * 60))
+
+            let ordinal = index + 1
+            // The bar filled partway through a day, and the rest of that day's walk counts too;
+            // then every day away at the reader's pace.
+            let totalSteps = stepsBudget(ordinal) + 300 + minutes(record, 4, upTo: 1_700)
+                + awayDays(record) * pace(record)
+            records.append(GalleryRecord(
+                id: record.id,
+                tankID: record.tankID,
+                tankOrdinal: ordinal,
+                creatureName: record.creatureName,
+                species: record.species,
+                theme: record.theme,
+                journeyID: record.journeyID,
+                growthSegmentsPerBar: record.growthSegmentsPerBar,
+                stepsSegmentsPerBar: record.stepsSegmentsPerBar,
+                startedAt: startedAt,
+                completedAt: completedAt,
+                daysToComplete: TankDayCounter.dayNumber(startedAt: startedAt, now: completedAt, calendar: calendar),
+                totalSteps: totalSteps,
+                decorPlacements: record.decorPlacements,
+                seed: record.seed,
+                dailyEffort: dailyEffort(days: days, totalSteps: totalSteps, seed: record.seed),
+                variantID: record.variantID
+            ))
+
+            previousCompletedAt = completedAt
+            previousGap = gapDays(after: record)
+            startDay = day(completedAt, plus: previousGap)
+        }
+        return records
+    }
+}
+
+// MARK: - Memories
+
+extension MockGalleryRepository {
+
+    /// Which seeded tanks kept memories, on which of their days, and what: ten of them, the
+    /// rest none, so the Gallery's Memories segment lists a mix and most entries show no
+    /// Memories section at all. Varied on purpose, so every way a memory is drawn shows up: a
+    /// photo with a line or without one (a memory always has a photo); one-word lines and lines
+    /// at the 60-Character cap (`TankMemory.captionMaxLength`); one memory on a tank and one most days
+    /// (the reef shark, Domino); canonical creatures and a colour morph (Cinder).
+    ///
+    /// Days are the tank's own (Day 1 the day it began), clamped to how long it ran, one memory
+    /// per day as the app keeps them.
+    private static let memorySpec: [(tankID: String, memories: [(day: Int, caption: String?)])] = [
+        // Spud, the sea pig: two photos with short lines.
+        ("0b000000-0000-0000-0000-000000000032", [
+            (2, "First walk"),
+            (4, "Rain again"),
+        ]),
+        // Domino, the reef shark: most days, all kinds.
+        ("0b000000-0000-0000-0000-000000000030", [
+            (1, "Walked the long way home through the park and saw two herons"),
+            (2, nil),
+            (3, "Beach day!"),
+            (5, "Sunday stroll"),
+            (6, nil),
+            (8, "Beach day again!"),
+            (9, "Made it!"),
+        ]),
+        // Encantado, the river dolphin: a single photo, no line.
+        ("0b000000-0000-0000-0000-000000000028", [
+            (6, nil),
+        ]),
+        // Kohaku, the koi: three, the middle one with a line at the cap.
+        ("0b000000-0000-0000-0000-000000000021", [
+            (1, "Late night loop"),
+            (5, "Took the stairs all week and finally beat my old step record"),
+            (11, nil),
+        ]),
+        // Hotaru, the firefly: one photo with a long line.
+        ("0b000000-0000-0000-0000-000000000020", [
+            (7, "Night walk under the full moon, the whole street was silent"),
+        ]),
+        // Goldie, a goldfish: several, from a two-letter line to one at the cap.
+        ("76666666-6666-6666-6666-666666666036", [
+            (1, "Ok"),
+            (3, "Lunch break laps around the block with Sam, then ice cream!!"),
+            (4, nil),
+            (9, "Made it!"),
+        ]),
+        // Cinder, a betta in a colour morph: a photo alone and a long line with a photo.
+        ("6b000000-0000-0000-0000-000000000037", [
+            (2, nil),
+            (7, "Skipped the bus on purpose and walked all the way to work :)"),
+        ]),
+        // Octavia, the octopus: two photos with lines.
+        ("32222222-2222-2222-2222-222222222222", [
+            (3, "Foggy pier"),
+            (10, "Walked to the market instead of driving"),
+        ]),
+        // Sunny, the clownfish: one photo with a line at the cap.
+        ("54444444-4444-4444-4444-444444444444", [
+            (4, "Walked the long way home through the park and saw two herons"),
+        ]),
+        // Halo, the jellyfish: two photos with short lines.
+        ("6b000000-0000-0000-0000-000000000041", [
+            (1, "Snow!"),
+            (6, "Dog walk"),
+        ]),
+    ]
+
+    /// The seeded memories for `records` (the roster as the launch laid it out,
+    /// `chronologicalSeed`): each on its tank's day, in the evening (or just before the tank
+    /// finished, on its last day), at the stage the creature would have reached by then. Ids
+    /// are fixed, so the photo files written for them (`memorySeedPhotoIDs`) are found again,
+    /// and a later launch can replace exactly these.
+    public static func memorySeed(for records: [GalleryRecord], calendar: Calendar = .current) -> [TankMemory] {
+        var memories: [TankMemory] = []
+        for (tankIndex, spec) in memorySpec.enumerated() {
+            guard let record = records.first(where: { $0.tankID.uuidString.lowercased() == spec.tankID }) else {
+                continue
+            }
+            let days = max(1, record.daysToComplete)
+            let lastStage = max(0, record.species.growthStages.count - 1)
+            var daysKept: Set<Int> = []
+            for (entryIndex, entry) in spec.memories.enumerated() {
+                let tankDay = min(max(1, entry.day), days)
+                guard daysKept.insert(tankDay).inserted else { continue }
+                let dayStart = calendar.date(
+                    byAdding: .day, value: tankDay - 1, to: calendar.startOfDay(for: record.startedAt)
+                )!
+                // An evening walk, kept inside the tank's run.
+                let evening = dayStart.addingTimeInterval(TimeInterval((17 * 60 + entryIndex * 23) * 60))
+                let createdAt = min(
+                    max(evening, record.startedAt.addingTimeInterval(30 * 60)),
+                    record.completedAt.addingTimeInterval(-10 * 60)
+                )
+                // The bar fills about evenly over the run, a stage per growth segment.
+                let progress = Double(tankDay - 1) / Double(days)
+                let stage = min(lastStage, Int(progress * Double(lastStage + 1)))
+                let n = tankIndex * 16 + entryIndex + 1
+                memories.append(TankMemory(
+                    id: seedUUID(prefix: "0c", n),
+                    tankID: record.tankID,
+                    stageIndex: stage,
+                    createdAt: createdAt,
+                    caption: entry.caption,
+                    photoID: seedUUID(prefix: "0d", n)
+                ))
+            }
+        }
+        return memories
+    }
+
+    /// Every seeded memory's id, whatever the roster's dates: a launch replaces these.
+    public static var memorySeedIDs: Set<UUID> {
+        Set(memorySpec.enumerated().flatMap { tankIndex, spec in
+            spec.memories.indices.map { seedUUID(prefix: "0c", tankIndex * 16 + $0 + 1) }
+        })
+    }
+
+    /// Every photo the memory seed refers to, for the DEBUG launch that draws a stand-in
+    /// picture for each.
+    public static var memorySeedPhotoIDs: [UUID] {
+        memorySpec.enumerated().flatMap { tankIndex, spec in
+            spec.memories.indices.map { seedUUID(prefix: "0d", tankIndex * 16 + $0 + 1) }
+        }
+    }
+
+    private static func seedUUID(prefix: String, _ n: Int) -> UUID {
+        UUID(uuidString: "\(prefix)000000-0000-0000-0000-\(String(format: "%012d", n))")!
+    }
+}

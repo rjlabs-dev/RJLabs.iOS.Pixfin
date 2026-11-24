@@ -58,7 +58,16 @@ extension DependencyValues {
     }
 
     public enum CameraAccessServiceKey: DependencyKey {
-        public static let liveValue: any CameraAccessService & Sendable = CameraAccessServiceImpl()
+        /// A DEBUG build in the simulator, which has no camera, is granted one: the memory flow
+        /// then shows its stand-in camera (a drawn picture), so a memory, which always has a
+        /// photo, can still be made without a device.
+        public static let liveValue: any CameraAccessService & Sendable = {
+            #if DEBUG && targetEnvironment(simulator)
+            FixedCameraAccessService(.granted)
+            #else
+            CameraAccessServiceImpl()
+            #endif
+        }()
         /// Previews have no camera to present.
         public static let previewValue: any CameraAccessService & Sendable = FixedCameraAccessService(.unavailable)
     }

@@ -427,6 +427,7 @@ extension WatchAppFeature.State {
             tank: snapshot.tank,
             currentLifetimeSteps: snapshot.currentLifetimeSteps,
             dailyWalk: snapshot.dailyWalk,
+            completedTankSteps: snapshot.completedTankSteps,
             creaturesRaised: snapshot.creaturesRaised,
             daysActive: snapshot.daysActive,
             now: glanceNow

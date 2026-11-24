@@ -92,97 +92,187 @@
       }
     },
     "TankMemory.CameraOff.Message" : {
-      "comment" : "Note on the new-memory sheet, shown once, when the reader has turned off Pixfin's camera access. The memory can still be saved with a line of text only. Names the iOS Settings app by its own name in each language. Calm, never an error.",
+      "comment" : "Alert message when the reader taps the tank's camera button but has turned camera access off for Pixfin: a memory always has a photo, so says why nothing can be kept and where to turn the camera on. Plain and calm, not a warning. 'Settings' is the iOS Settings app, by its name in the language.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Kamerazugriff ist aus, daher besteht diese Erinnerung nur aus einer Zeile. Du kannst die Kamera in den Einstellungen einschalten."
+            "value" : "Eine Erinnerung beginnt mit einem Foto. Erlaube Pixfin die Kamera in den Einstellungen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Camera access is off, so this memory is a line only. You can turn the camera on in Settings."
+            "value" : "A memory starts with a photo. Turn on the camera for Pixfin in Settings."
           }
         },
         "en-AU" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Camera access is off, so this memory is a line only. You can turn the camera on in Settings."
+            "value" : "A memory starts with a photo. Turn on the camera for Pixfin in Settings."
           }
         },
         "en-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Camera access is off, so this memory is a line only. You can turn the camera on in Settings."
+            "value" : "A memory starts with a photo. Turn on the camera for Pixfin in Settings."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Camera access is off, so this memory is a line only. You can turn the camera on in Settings."
+            "value" : "A memory starts with a photo. Turn on the camera for Pixfin in Settings."
           }
         },
         "en-NZ" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Camera access is off, so this memory is a line only. You can turn the camera on in Settings."
+            "value" : "A memory starts with a photo. Turn on the camera for Pixfin in Settings."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El acceso a la cámara está desactivado, así que este recuerdo será solo una línea. Puedes activar la cámara en Ajustes."
+            "value" : "Un recuerdo empieza con una foto. Activa la cámara para Pixfin en Ajustes."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’accès à l’appareil photo est désactivé, ce souvenir sera donc juste une ligne. Vous pouvez l’activer dans Réglages."
+            "value" : "Un souvenir commence par une photo. Activez l’appareil photo pour Pixfin dans Réglages."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’accès à l’appareil photo est désactivé, ce souvenir sera donc juste une ligne. Vous pouvez l’activer dans Réglages."
+            "value" : "Un souvenir commence par une photo. Activez l’appareil photo pour Pixfin dans Réglages."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’accesso alla fotocamera è disattivato, quindi questo ricordo sarà solo una riga. Puoi attivare la fotocamera in Impostazioni."
+            "value" : "Un ricordo inizia con una foto. Attiva la fotocamera per Pixfin in Impostazioni."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "カメラへのアクセスがオフのため、この思い出はひとことだけになります。カメラは「設定」でオンにできます。"
+            "value" : "思い出は写真から始まります。設定でPixfinのカメラをオンにしてください。"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O acesso à câmera está desativado, então esta lembrança será só uma linha. Você pode ativar a câmera em Ajustes."
+            "value" : "Uma lembrança começa com uma foto. Ative a câmera para o Pixfin em Ajustes."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "相机访问已关闭，所以这条回忆只有一句话。你可以在「设置」中开启相机。"
+            "value" : "回忆从一张照片开始。请在「设置」中为 Pixfin 打开相机。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "相機取用權限已關閉，所以這條回憶只有一句話。你可以在「設定」中開啟相機。"
+            "value" : "回憶從一張照片開始。請在「設定」中為 Pixfin 開啟相機。"
+          }
+        }
+      }
+    },
+    "TankMemory.CameraOff.NotNow" : {
+      "comment" : "Alert button beside 'Open Settings' when camera access is off: closes the alert, nothing kept. The same words as Pixfin's other 'Not now' buttons.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jetzt nicht"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not now"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not now"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not now"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not now"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora no"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas maintenant"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas maintenant"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non ora"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今はしない"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agora não"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以后再说"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以後再說"
           }
         }
       }
     },
     "TankMemory.CameraOff.OpenSettings" : {
-      "comment" : "Button under the camera-off note. Opens Pixfin's page in the iOS Settings app. Same words as the other 'Open Settings' buttons in the app.",
+      "comment" : "Alert button when camera access is off: opens Pixfin's page in the iOS Settings app, where the camera is turned on. 'Settings' is that app's name in the language.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -267,6 +357,96 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "打開「設定」"
+          }
+        }
+      }
+    },
+    "TankMemory.CameraOff.Title" : {
+      "comment" : "Alert title when the reader taps the tank's camera button but has turned camera access off for Pixfin. Plain, no exclamation.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kamerazugriff ist aus"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Camera access is off"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Camera access is off"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Camera access is off"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Camera access is off"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Camera access is off"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El acceso a la cámara está desactivado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’accès à l’appareil photo est désactivé"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’accès à l’appareil photo est désactivé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’accesso alla fotocamera è disattivato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カメラへのアクセスがオフです"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O acesso à câmera está desativado"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "相机访问已关闭"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "相機取用權限已關閉"
           }
         }
       }
@@ -812,7 +992,7 @@
       }
     },
     "TankMemory.Replace.Confirm" : {
-      "comment" : "Alert button: goes on to take the new memory, which replaces the stage's earlier one. Not styled as destructive.",
+      "comment" : "Alert button: goes on to take the new memory, which replaces the one kept earlier today. Not styled as destructive.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -902,7 +1082,7 @@
       }
     },
     "TankMemory.Replace.Keep" : {
-      "comment" : "Alert button: keeps the stage's existing memory and takes no new one. 'It' is the memory.",
+      "comment" : "Alert button: keeps today's existing memory and takes no new one. 'It' is the memory.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -992,181 +1172,181 @@
       }
     },
     "TankMemory.Replace.Message" : {
-      "comment" : "Alert message under 'Replace this stage’s memory?'. Explains that a stage keeps one memory, so the new one would take the old one's place. Not a warning: plain and calm.",
+      "comment" : "Alert message under 'Replace today’s memory?'. Explains that a day keeps one memory, so the new one would take the old one's place. Not a warning: plain and calm.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jede Phase behält eine Erinnerung. Die neue tritt an die Stelle deiner bisherigen."
+            "value" : "Jeder Tag behält eine Erinnerung. Die neue tritt an die Stelle deiner bisherigen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Each stage keeps one memory. The new one takes the place of the one you have."
+            "value" : "Each day keeps one memory. The new one takes the place of the one you have."
           }
         },
         "en-AU" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Each stage keeps one memory. The new one takes the place of the one you have."
+            "value" : "Each day keeps one memory. The new one takes the place of the one you have."
           }
         },
         "en-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Each stage keeps one memory. The new one takes the place of the one you have."
+            "value" : "Each day keeps one memory. The new one takes the place of the one you have."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Each stage keeps one memory. The new one takes the place of the one you have."
+            "value" : "Each day keeps one memory. The new one takes the place of the one you have."
           }
         },
         "en-NZ" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Each stage keeps one memory. The new one takes the place of the one you have."
+            "value" : "Each day keeps one memory. The new one takes the place of the one you have."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cada etapa guarda un recuerdo. El nuevo ocupará el lugar del que tienes."
+            "value" : "Cada día guarda un recuerdo. El nuevo ocupará el lugar del que tienes."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chaque stade garde un souvenir. Le nouveau prendra la place de celui que vous avez."
+            "value" : "Chaque jour garde un souvenir. Le nouveau prendra la place de celui que vous avez."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chaque stade garde un souvenir. Le nouveau prendra la place de celui que vous avez."
+            "value" : "Chaque jour garde un souvenir. Le nouveau prendra la place de celui que vous avez."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ogni fase conserva un ricordo. Quello nuovo prenderà il posto di quello che hai."
+            "value" : "Ogni giorno conserva un ricordo. Quello nuovo prenderà il posto di quello che hai."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "思い出は各ステージにひとつです。新しい思い出が今の思い出と入れ替わります。"
+            "value" : "思い出は1日にひとつです。新しい思い出が今日の思い出と入れ替わります。"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cada fase guarda uma lembrança. A nova vai ocupar o lugar da que você tem."
+            "value" : "Cada dia guarda uma lembrança. A nova vai ocupar o lugar da que você tem."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "每个阶段只保留一条回忆。新的回忆会取代现有的那条。"
+            "value" : "每天只保留一条回忆。新的回忆会取代今天的那条。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "每個階段只保留一條回憶。新的回憶會取代現有的那條。"
+            "value" : "每天只保留一條回憶。新的回憶會取代今天的那條。"
           }
         }
       }
     },
     "TankMemory.Replace.Title" : {
-      "comment" : "Alert title when the reader starts a new memory for a growth stage that already has one. Each stage keeps one memory. Use the app's word for a growth stage (the creature detail's 'Stage').",
+      "comment" : "Alert title when the reader starts a new memory on a day the tank already kept one. Each day of a tank keeps one memory.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Erinnerung dieser Phase ersetzen?"
+            "value" : "Heutige Erinnerung ersetzen?"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Replace this stage’s memory?"
+            "value" : "Replace today’s memory?"
           }
         },
         "en-AU" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Replace this stage’s memory?"
+            "value" : "Replace today’s memory?"
           }
         },
         "en-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Replace this stage’s memory?"
+            "value" : "Replace today’s memory?"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Replace this stage’s memory?"
+            "value" : "Replace today’s memory?"
           }
         },
         "en-NZ" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Replace this stage’s memory?"
+            "value" : "Replace today’s memory?"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Reemplazar el recuerdo de esta etapa?"
+            "value" : "¿Reemplazar el recuerdo de hoy?"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Remplacer le souvenir de ce stade ?"
+            "value" : "Remplacer le souvenir d’aujourd’hui ?"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Remplacer le souvenir de ce stade ?"
+            "value" : "Remplacer le souvenir d’aujourd’hui ?"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sostituire il ricordo di questa fase?"
+            "value" : "Sostituire il ricordo di oggi?"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このステージの思い出を置き換えますか？"
+            "value" : "今日の思い出を置き換えますか？"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Substituir a lembrança desta fase?"
+            "value" : "Substituir a lembrança de hoje?"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "替换这个阶段的回忆？"
+            "value" : "替换今天的回忆？"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "替換這個階段的回憶？"
+            "value" : "替換今天的回憶？"
           }
         }
       }

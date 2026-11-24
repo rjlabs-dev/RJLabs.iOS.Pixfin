@@ -22,22 +22,31 @@ public struct StepsBarView: View {
 
     let stepDelta: Int
     let stepBudget: Int
+    let actualSteps: Int?
     let segmentsPerBar: Int
     let backdropIsBright: Bool
     let trackSpacing: CGFloat
 
-    /// - Parameter trackSpacing: The space between the label row and the segmented
-    ///   track. The tank's 4 pt unless a caller draws something taller than the
-    ///   track on it, which needs the room to clear the label row.
+    /// - Parameters:
+    ///   - stepDelta: The steps the bar fills to, at most the budget: the fill's count.
+    ///   - actualSteps: Every step actually walked, which can run past the budget (a long
+    ///     walk on the last day, a return after weeks away). Printed instead of `stepDelta`
+    ///     once the bar is full, so the label says what was walked ("200,000 / 40,000")
+    ///     rather than stopping at the budget. `nil` prints `stepDelta` throughout.
+    ///   - trackSpacing: The space between the label row and the segmented
+    ///     track. The tank's 4 pt unless a caller draws something taller than the
+    ///     track on it, which needs the room to clear the label row.
     public init(
         stepDelta: Int,
         stepBudget: Int,
+        actualSteps: Int? = nil,
         segmentsPerBar: Int,
         backdropIsBright: Bool,
         trackSpacing: CGFloat = 4
     ) {
         self.stepDelta = stepDelta
         self.stepBudget = stepBudget
+        self.actualSteps = actualSteps
         self.segmentsPerBar = segmentsPerBar
         self.backdropIsBright = backdropIsBright
         self.trackSpacing = trackSpacing
@@ -58,7 +67,7 @@ public struct StepsBarView: View {
                         // on the opaque fallback), matching the pills.
                         .sceneOverlayForegroundStyle()
                     Spacer()
-                    Text(verbatim: "\(stepDelta.formatted()) / \(stepBudget.formatted())")
+                    Text(verbatim: "\(shownSteps.formatted()) / \(stepBudget.formatted())")
                         .font(.subheadline.weight(.semibold).monospacedDigit())
                         .sceneOverlayForegroundStyle(secondary: true)
                 }
@@ -72,6 +81,19 @@ public struct StepsBarView: View {
             }
         }
         .accessibilityElement(children: .combine)
+    }
+
+    /// The count the label prints: the fill's while the bar fills, the steps actually walked
+    /// once it is full, since past the budget the fill's count would understate them.
+    private var shownSteps: Int {
+        Self.shownSteps(stepDelta: stepDelta, stepBudget: stepBudget, actualSteps: actualSteps)
+    }
+
+    /// The rule, shared with the widget's bar label so the two surfaces print the same count:
+    /// `stepDelta` (the fill's) until the bar is full, then `actualSteps` when given.
+    public static func shownSteps(stepDelta: Int, stepBudget: Int, actualSteps: Int?) -> Int {
+        guard let actualSteps, stepBudget > 0, stepDelta >= stepBudget else { return stepDelta }
+        return max(stepDelta, actualSteps)
     }
 }
 
@@ -231,6 +253,7 @@ public struct AnimatedStepsBarView: View, Animatable {
     public var steps: Double
 
     let stepBudget: Int
+    let actualSteps: Int?
     let segmentsPerBar: Int
     let backdropIsBright: Bool
     let trackSpacing: CGFloat
@@ -247,12 +270,14 @@ public struct AnimatedStepsBarView: View, Animatable {
     public init(
         steps: Double,
         stepBudget: Int,
+        actualSteps: Int? = nil,
         segmentsPerBar: Int,
         backdropIsBright: Bool,
         trackSpacing: CGFloat = 4
     ) {
         self.steps = steps
         self.stepBudget = stepBudget
+        self.actualSteps = actualSteps
         self.segmentsPerBar = segmentsPerBar
         self.backdropIsBright = backdropIsBright
         self.trackSpacing = trackSpacing
@@ -262,6 +287,7 @@ public struct AnimatedStepsBarView: View, Animatable {
         StepsBarView(
             stepDelta: Int(steps.rounded()),
             stepBudget: stepBudget,
+            actualSteps: actualSteps,
             segmentsPerBar: segmentsPerBar,
             backdropIsBright: backdropIsBright,
             trackSpacing: trackSpacing

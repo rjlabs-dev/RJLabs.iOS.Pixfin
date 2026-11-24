@@ -1,4 +1,5 @@
 import Foundation
+import Models
 
 public enum AnalyticsValue: Hashable, Sendable {
     case string(String)
@@ -575,14 +576,20 @@ public enum AnalyticsEventId: String, Sendable {
     case morphReverted                     = "morph_reverted"
 
     // MARK: Memories
-    /// A memory saved for the running tank's current stage from the camera button on the
-    /// water: `has_photo`, `has_caption`, `replaced` (whether it took the place of the stage's
+    /// A memory saved for the running tank's day from the camera button on the
+    /// water: `has_photo`, `has_caption`, `replaced` (whether it took the place of the day's
     /// earlier memory, which the reader agreed to first), plus the creature context. Never the
     /// caption, the photo, or anything worked out from either.
     case memoryAdded                       = "memory_added"
     /// Camera access refused (now, or before) when the reader went to take a memory's photo,
     /// with the creature context. The memory can still be saved with a line only.
     case memoryCameraDenied                = "memory_camera_denied"
+    /// A memory opened full screen from one of its cards, with `has_photo`, `has_caption`,
+    /// `source` (`MemoryViewSource`: the creature detail sheet, the Gallery's Memories segment
+    /// or an archived creature's Gallery entry) and the creature context of that memory's tank,
+    /// its stage being the one the memory was kept at. Never the caption, the photo, or anything
+    /// worked out from either. Swiping to another memory in the viewer reports nothing.
+    case memoryViewed                      = "memory_viewed"
 
     // MARK: Tank
     case tankForecastOpened = "tank_forecast_opened"
@@ -787,6 +794,10 @@ public enum AnalyticsEventId: String, Sendable {
     /// raised once included, which used to skip straight to the creature's entry.
     case gallerySpeciesRosterViewed        = "gallery_species_roster_viewed"
     case galleryEntryViewed                = "gallery_entry_viewed"
+    /// The reader switched the Gallery's segmented control, with `segment`
+    /// (`GallerySegment`: `collection` or `memories`). Never sent for the remembered segment
+    /// the tab restores when it loads: only a tap moves it.
+    case gallerySegmentSelected            = "gallery_segment_selected"
 
     /// A species entry was opened - from the encyclopedia catalog, or from a
     /// Gallery cell for a species not yet raised.
@@ -1084,8 +1095,12 @@ public enum AnalyticsParameterId: String, Sendable {
     case hasPhoto              = "has_photo"
     /// Whether a saved memory has a line, on `memory_added`. Never the line itself.
     case hasCaption            = "has_caption"
-    /// Whether a saved memory replaced the one already kept for its stage, on `memory_added`.
+    /// Whether a saved memory replaced the one already kept that day, on `memory_added`.
     case replaced              = "replaced"
+    /// Where a memory was opened from, on `memory_viewed` (`MemoryViewSource`).
+    case source                = "source"
+    /// The Gallery segment chosen, on `gallery_segment_selected` (`GallerySegment`).
+    case segment               = "segment"
     /// The standing state of the ambient-soundscape preference, as reported by
     /// a view event. Deliberately not the `enabled` above: that one is the state
     /// a *toggle tap* lands on, and PostHog properties are global across events,
@@ -1347,6 +1362,8 @@ public enum AnalyticsScreen: String, Sendable {
     case feedback
     case walkReminders       = "walk_reminders"
     case gallery             = "gallery"
+    /// The Gallery's Memories segment: every tank's memories. The grid is `gallery`.
+    case galleryMemories     = "gallery_memories"
     case galleryEntry        = "gallery_entry"
     case gallerySpeciesRoster = "gallery_species_roster"
     case speciesDetail       = "species_detail"
@@ -1386,4 +1403,47 @@ public enum AnalyticsCommand: Hashable, Sendable {
     case screen(AnalyticsScreen)
     case identify(userId: String, traits: [String: AnalyticsValue] = [:])
     case reset
+}
+
+// MARK: - Memories
+
+/// Where a memory was opened full screen from, the `source` of `memory_viewed`. Raw values are
+/// reported, so never rename one once shipped.
+public enum MemoryViewSource: String, Hashable, Sendable {
+    /// The Memories segment of the Gallery tab.
+    case gallery
+    /// An archived creature's Gallery entry.
+    case galleryEntry   = "gallery_entry"
+    /// The creature detail sheet, over the tank.
+    case creatureDetail = "creature_detail"
+}
+
+extension AnalyticsEvent {
+
+    /// `memory_viewed`, built in one place for every surface that opens a memory so none of
+    /// them can describe the same tap differently. The creature context is the tank's (tank,
+    /// species, journey) at the stage the memory was kept, which is also the stage
+    /// `memory_added` reported, so the two join. Nothing of the caption or the photo but
+    /// whether each is there.
+    public static func memoryViewed(
+        _ memory: TankMemory,
+        species: Species,
+        journeyID: String,
+        source: MemoryViewSource
+    ) -> AnalyticsEvent {
+        let stage = species.growthStage(at: memory.stageIndex)
+        return AnalyticsEvent(
+            id: .memoryViewed,
+            properties: [
+                .hasPhoto:           .bool(memory.photoID != nil),
+                .hasCaption:         .bool(memory.caption != nil),
+                .source:             .string(source.rawValue),
+                .tankId:             .string(memory.tankID.uuidString),
+                .speciesId:          .string(species.id),
+                .journeyId:          .string(journeyID),
+                .creatureStage:      .string(stage.id),
+                .creatureStageIndex: .int(memory.stageIndex),
+            ]
+        )
+    }
 }

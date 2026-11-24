@@ -746,7 +746,7 @@ extension CreatureDetailFeatureTests {
 
     // MARK: Viewer
 
-    @Test("a card opens its memory full screen and reads its photo; closing puts it away")
+    @Test("a card opens its memory full screen, reads its photo and reports memory_viewed; closing puts it away")
     func cardOpensViewerAndReadsPhoto() async throws {
         let recorder = RecordingAnalyticsProvider()
         let repository = InMemoryMemoryPhotoRepository()
@@ -771,10 +771,23 @@ extension CreatureDetailFeatureTests {
             $0.viewedMemoryID = nil
         }
         await store.finish()
-        #expect(await recorder.commands == [])
+        // The tap reports, with the tank's creature context at the memory's stage; the page
+        // shown again and the close report nothing. Never the caption.
+        #expect(await recorder.commands == [
+            .track(.init(id: .memoryViewed, properties: [
+                .hasPhoto:           .bool(true),
+                .hasCaption:         .bool(true),
+                .source:             .string("creature_detail"),
+                .tankId:             .string(Self.memoryTankID.uuidString),
+                .speciesId:          .string("goldfish"),
+                .journeyId:          .string(Self.memoryTank().journeyID),
+                .creatureStage:      .string("hatchling"),
+                .creatureStageIndex: .int(0),
+            ])),
+        ])
     }
 
-    @Test("a swipe to another memory reads that one's photo; a line-only memory reads nothing")
+    @Test("a swipe to another memory reads that one's photo and reports nothing; a line-only memory reads nothing")
     func swipeReadsNextPhoto() async throws {
         let recorder = RecordingAnalyticsProvider()
         let repository = InMemoryMemoryPhotoRepository()
@@ -796,7 +809,11 @@ extension CreatureDetailFeatureTests {
             $0.photos[UUID(11)] = photo
         }
         await store.finish()
-        #expect(await recorder.commands == [])
+        // Only the tap that opened the viewer, on the line-only memory.
+        #expect(await recorder.commands == [
+            .track(.memoryViewed(lineOnly, species: Self.species, journeyID: Self.memoryTank().journeyID,
+                                 source: .creatureDetail)),
+        ])
     }
 
     @Test("a photo that cannot be read stops the viewer waiting for it, and is not asked for again")
@@ -816,7 +833,10 @@ extension CreatureDetailFeatureTests {
         }
         await store.send(.binding(.set(\.viewedMemoryID, memory.id)))
         await store.finish()
-        #expect(await recorder.commands == [])
+        #expect(await recorder.commands == [
+            .track(.memoryViewed(memory, species: Self.species, journeyID: Self.memoryTank().journeyID,
+                                 source: .creatureDetail)),
+        ])
     }
 
     @Test("a tap naming no memory of this tank opens nothing")

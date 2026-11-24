@@ -181,7 +181,10 @@ when there is no tank), **Progress**, **Gallery**, **Settings**.
   roster row → archived-creature entry. Name frozen at archive. Share cards: creature
   portrait (completed tank, gallery), whole roster; the day-N progress card has no door
   since the tank's pills went. Header: species and habitats
-  collected, nudge line, creatures raised, days active.
+  collected, nudge line, creatures raised, days active. A segmented control in the bar
+  switches Collection | Memories (every tank's memories, running tank first, then newest
+  archived; remembered per device, `gallerySegment`); an archived entry shows its own
+  tank's memories.
 - **§3.10 Onboarding:** a 21-page question tour (concept → companion → naming → meet →
   diver ("Meet Pixfin") → questions → Health → walk time → weather → reminders → building → plan → commit),
   then straight to the chosen companion's tank (no paywall; the first tank is free). Rules: every answer comes back somewhere; permission pages end
@@ -203,7 +206,7 @@ when there is no tank), **Progress**, **Gallery**, **Settings**.
   morph has its own entry with a "Use" CTA.
 - **§3.15 Tank chrome:** no quick-stat pills, name or day line (all removed 2026-11-21):
   the active tank is the water and the steps panel, plus one exception: a round glass
-  camera button top right, *Add a memory* (§3.15.2, one memory per stage, device-only for
+  camera button top right, *Add a memory* (§3.15.2, one memory per day, device-only for
   now), faded whenever the panel fades. Colour morphs change from the colour
   row in the creature detail sheet (the tank's morph button went 2026-11-22). Reminders live in
   Settings, sound and Pixfin's voice in Settings' Sound section, sharing on the completed screen.

@@ -2,6 +2,7 @@
 import AppDependencies
 import AppTesting
 import ComposableArchitecture
+import MemoryUI
 import Models
 import SnapshotTesting
 import SwiftUI
@@ -25,7 +26,10 @@ struct CreatureDetailSnapshotTests {
         // below), so the tank carries no progress of its own.
         return Tank(
             id: UUID(uuidString: "11111111-1111-1111-1111-111111111111")!,
-            startedAt: Date(timeIntervalSince1970: 0),
+            // A few days before the memories below, so their cards read "Day 3 with Goldie"
+            // and on rather than counting from 1970. Every other view here is handed its day
+            // count and steps, so nothing else reads it.
+            startedAt: Date(timeIntervalSince1970: 1_789_800_000),
             tankStartStepsSnapshot: 12_500,
             tankOrdinal: 1,
             companionSpecies: species,
@@ -132,7 +136,8 @@ struct CreatureDetailSnapshotTests {
     }
 
     /// The Memories section under the stats: three cards in stage order (a photo with a line,
-    /// a line kept without a photo, and a photo whose thumbnail could not be read), or, on a
+    /// a line kept without a photo (as only memories from before a photo was required are, still
+    /// drawn), and a photo whose thumbnail could not be read), or, on a
     /// running tank that has none, the line saying how one is made.
     @Test(arguments: SnapshotLanguage.allCases, [true, false])
     func snapshotMemories(language: SnapshotLanguage, hasMemories: Bool) {
@@ -171,14 +176,15 @@ struct CreatureDetailSnapshotTests {
         }
     }
 
-    /// A memory full screen: a photo with its line, a line kept without a photo, and a photo
+    /// A memory full screen: a photo with its line, a line kept without a photo (from before a
+    /// photo was required), and a photo
     /// still being read with no thumbnail to stand in.
     @Test(arguments: SnapshotLanguage.allCases, ViewerVariant.allCases)
     func snapshotMemoryViewerPage(language: SnapshotLanguage, variant: ViewerVariant) {
         for device in language.devices(for: .light) {
             let host = UIHostingController(
                 rootView: MemoryViewerPage(
-                    species: Self.tank.companionSpecies,
+                    tankStartedAt: Self.tank.startedAt,
                     memory: variant.memory,
                     photo: variant == .photo ? Self.thumbnail : nil,
                     thumbnail: nil

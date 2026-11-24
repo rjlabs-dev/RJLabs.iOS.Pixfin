@@ -3,13 +3,15 @@ import AppDependencies
 import ComposableArchitecture
 import Encyclopedia
 import Foundation
+import MemoryUI
 import Models
 import SharedUI
 import SwiftUI
 
 /// Detail view for a single archived creature: the species hero card, the
-/// user's chosen name, the per-tank stats grid, and the full species
-/// reference (badges, quick facts, "did you know" overview, habitat/diet/
+/// user's chosen name, the per-tank stats grid, the tank's memories (only
+/// when it kept any; frozen and read only, a tap opens one full screen), and
+/// the full species reference (badges, quick facts, "did you know" overview, habitat/diet/
 /// behavior, and life stages) reused from the encyclopedia via
 /// `SpeciesInfoSections`.
 ///
@@ -32,10 +34,38 @@ public struct GalleryEntryFeature {
         /// the screen is re-opened from a fresh `.init(record:)`.
         var stagePreviewIndex: Int
 
-        public init(record: GalleryRecord) {
+        /// This tank's memories in the order they were kept, matched by `tankID` when the entry
+        /// is pushed.
+        /// Frozen with the record: memories are made only while their tank runs. Empty draws no
+        /// section.
+        let memories: [TankMemory]
+
+        /// Thumbnails by photo id, read on the entry's load; a card without one keeps its
+        /// placeholder.
+        var thumbnails: [UUID: Data] = [:]
+
+        /// The full-screen viewer, opened by a memory's card; nil while it is down.
+        var memoryViewer: MemoryViewerPresentation?
+
+        /// The memory the viewer is showing, which a swipe moves.
+        var viewedMemoryID: TankMemory.ID?
+
+        /// Full-size photos by photo id, read the first time the viewer shows each one.
+        var photos: [UUID: Data] = [:]
+
+        /// Photos whose full-size file could not be read, so the viewer stops waiting for them.
+        var unreadablePhotos: Set<UUID> = []
+
+        public init(record: GalleryRecord, memories: [TankMemory] = []) {
             self.record = record
             self.stagePreviewIndex = max(0, record.species.growthStages.count - 1)
+            self.memories = memories.memories(ofTank: record.tankID)
         }
+    }
+
+    /// The full-screen memory viewer's presentation, keyed by the memory it opened on.
+    public struct MemoryViewerPresentation: Hashable, Identifiable, Sendable {
+        public let id: TankMemory.ID
     }
 
     /// No dismissal action. This screen is only ever pushed onto the gallery's
@@ -62,6 +92,14 @@ public struct GalleryEntryFeature {
         /// rather than its id so the stack above builds the entry without
         /// re-resolving the catalog - the row already held the value.
         case varietyTapped(CreatureVariant)
+        /// A memory's thumbnail came back from the photo repository, or failed to.
+        case thumbnailLoaded(photoID: UUID, Result<Data, Error>)
+        /// A memory's card: the viewer opens on it, full screen.
+        case memoryTapped(TankMemory.ID)
+        /// The viewer's close button.
+        case memoryViewerCloseTapped
+        /// A memory's full-size photo came back from the photo repository, or failed to.
+        case photoLoaded(photoID: UUID, Result<Data, Error>)
         case delegate(Delegate)
     }
 
@@ -78,6 +116,24 @@ public struct GalleryEntryFeature {
 
     @Dependency(\.journeyRepository) var journeyRepository
     @Dependency(\.sharingService)    var sharingService
+    @Dependency(\.memoryPhotoRepository) var memoryPhotoRepository
+
+    /// Reads the full-size photo of `memoryID`, unless it has none or it is read already.
+    private func loadPhoto(for memoryID: TankMemory.ID, state: State) -> Effect<Action> {
+        guard
+            let photoID = state.memories.first(where: { $0.id == memoryID })?.photoID,
+            state.photos[photoID] == nil,
+            !state.unreadablePhotos.contains(photoID)
+        else { return .none }
+        return .run { [memoryPhotoRepository] send in
+            do {
+                let data = try await memoryPhotoRepository.loadPhoto(id: photoID)
+                await send(.photoLoaded(photoID: photoID, .success(data)))
+            } catch {
+                await send(.photoLoaded(photoID: photoID, .failure(error)))
+            }
+        }
+    }
 
     /// `gallery_entry_viewed`'s payload, shared by the push report and the
     /// reveal one so the two can never describe the same screen differently.
@@ -106,10 +162,59 @@ public struct GalleryEntryFeature {
         Reduce { state, action in
             switch action {
 
+            // A swipe in the viewer reads the new page's photo, the first time it is shown.
+            case .binding(\.viewedMemoryID):
+                guard let memoryID = state.viewedMemoryID else { return .none }
+                return loadPhoto(for: memoryID, state: state)
+
             case .binding:
                 return .none
 
-            case .onLoad, .screenReappeared:
+            // The memories' thumbnails, one after another off the main actor; a tank keeps one
+            // per stage at most, so all of them at once is a handful.
+            case .onLoad:
+                let photoIDs = state.memories.compactMap(\.photoID)
+                guard !photoIDs.isEmpty else { return .none }
+                return .run { [memoryPhotoRepository] send in
+                    for photoID in photoIDs {
+                        do {
+                            let data = try await memoryPhotoRepository.loadThumbnail(id: photoID)
+                            await send(.thumbnailLoaded(photoID: photoID, .success(data)))
+                        } catch {
+                            await send(.thumbnailLoaded(photoID: photoID, .failure(error)))
+                        }
+                    }
+                }
+
+            case .screenReappeared:
+                return .none
+
+            case let .thumbnailLoaded(photoID, .success(data)):
+                state.thumbnails[photoID] = data
+                return .none
+
+            // A missing or unreadable file keeps the card's placeholder.
+            case .thumbnailLoaded(_, .failure):
+                return .none
+
+            case let .memoryTapped(memoryID):
+                guard state.memories.contains(where: { $0.id == memoryID }) else { return .none }
+                state.memoryViewer = MemoryViewerPresentation(id: memoryID)
+                state.viewedMemoryID = memoryID
+                return loadPhoto(for: memoryID, state: state)
+
+            case .memoryViewerCloseTapped:
+                state.memoryViewer = nil
+                state.viewedMemoryID = nil
+                return .none
+
+            case let .photoLoaded(photoID, .success(data)):
+                state.photos[photoID] = data
+                return .none
+
+            // The viewer keeps drawing the thumbnail, or a photo glyph.
+            case let .photoLoaded(photoID, .failure):
+                state.unreadablePhotos.insert(photoID)
                 return .none
 
             case .shareTapped:
@@ -175,6 +280,15 @@ public struct GalleryEntryFeature {
                     ]
                 ))]
 
+            case let .memoryTapped(memoryID):
+                guard let memory = state.memories.first(where: { $0.id == memoryID }) else { return [] }
+                return [.track(.memoryViewed(
+                    memory,
+                    species: state.record.species,
+                    journeyID: state.record.journeyID,
+                    source: .galleryEntry
+                ))]
+
             default:
                 return []
             }
@@ -204,7 +318,10 @@ public struct GalleryEntryView: View {
             GalleryEntryContent(
                 record: store.record,
                 stageIndex: $store.stagePreviewIndex,
-                onVarietySelected: { store.send(.varietyTapped($0)) }
+                onVarietySelected: { store.send(.varietyTapped($0)) },
+                memories: store.memories,
+                thumbnails: store.thumbnails,
+                onMemoryTapped: { store.send(.memoryTapped($0)) }
             )
             .padding(.horizontal, 20)
             .padding(.vertical, 24)
@@ -228,6 +345,18 @@ public struct GalleryEntryView: View {
                 .accessibilityIdentifier(AccessibilityID.GalleryEntry.share)
             }
         }
+        // A memory full size, from its card; a swipe moves through this tank's memories.
+        .fullScreenCover(item: $store.memoryViewer) { _ in
+            MemoryViewerView(
+                tankStartedAt: store.record.startedAt,
+                memories: store.memories,
+                selection: $store.viewedMemoryID,
+                photos: store.photos,
+                thumbnails: store.thumbnails,
+                unreadablePhotos: store.unreadablePhotos,
+                onClose: { store.send(.memoryViewerCloseTapped) }
+            )
+        }
         .onLoad { store.send(.onLoad) }
     }
 }
@@ -250,6 +379,13 @@ struct GalleryEntryContent: View {
     /// this view directly, keep their existing construction.
     var onVarietySelected: ((CreatureVariant) -> Void)? = nil
 
+    /// This tank's memories in the order they were kept, and their thumbnails. Empty draws no section: an
+    /// archived tank's memories are frozen, so a line on how to make one would point at a
+    /// button this tank no longer has.
+    var memories: [TankMemory] = []
+    var thumbnails: [UUID: Data] = [:]
+    var onMemoryTapped: (TankMemory.ID) -> Void = { _ in }
+
     var body: some View {
         VStack(spacing: 24) {
             // The portrait and its caption are one unit, so they sit closer to
@@ -264,6 +400,14 @@ struct GalleryEntryContent: View {
             statsGrid
             if !record.dailyEffort.isEmpty {
                 TankBreakdownView(dailyEffort: record.dailyEffort)
+            }
+            if !memories.isEmpty {
+                MemoriesSection(
+                    tankStartedAt: record.startedAt,
+                    memories: memories,
+                    thumbnails: thumbnails,
+                    onMemoryTapped: onMemoryTapped
+                )
             }
             SpeciesInfoSections(
                 species: record.species,

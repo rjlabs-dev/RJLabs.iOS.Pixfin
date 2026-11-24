@@ -16,8 +16,9 @@ import UIKit
 @Suite(.serialized, .snapshots(record: .missing))
 struct TankMemoryFeatureSnapshotTests {
 
-    /// The caption sheet: after the camera with a photo, with a line typed, while the photo is
-    /// being written, with no camera, and with camera access off and its note.
+    /// The caption sheet, which opens only on a photo: after the camera, with a line typed, and
+    /// while the photo is being written. (Its no-camera and camera-off variants went when a
+    /// memory came to need a photo: those cases end in an alert or nothing, never this sheet.)
     @Test(arguments: Variant.allCases, SnapshotLanguage.allCases)
     func snapshotCaptionSheet(variant: Variant, language: SnapshotLanguage) {
         for theme in language.themes {
@@ -30,7 +31,7 @@ struct TankMemoryFeatureSnapshotTests {
                     Store(initialState: variant.state) { TankMemoryFeature() }
                 }
                 let host = UIHostingController(
-                    rootView: TankMemoryCaptionContent(store: store, showsCameraNote: variant == .cameraOff)
+                    rootView: TankMemoryCaptionContent(store: store)
                         .snapshotLanguage(language)
                         .preferredColorScheme(theme.colorScheme)
                         .snapshotGlassDisabled()
@@ -71,17 +72,14 @@ struct TankMemoryFeatureSnapshotTests {
         case photo
         case typed
         case saving
-        case noCamera
-        case cameraOff
 
         var state: TankMemoryFeature.State {
             var state = TankMemoryFeature.State(
                 tankID: UUID(0),
                 stageIndex: 1,
-                tankMemories: Shared(value: []),
-                cameraNoteShown: Shared(value: true)
+                tankMemories: Shared(value: [])
             )
-            state.captionSheet = .init(id: UUID(1), showsCameraNote: self == .cameraOff)
+            state.captionSheet = .init(id: UUID(1))
             switch self {
             case .photo:
                 state.capturedPhoto = Self.photo
@@ -92,8 +90,6 @@ struct TankMemoryFeatureSnapshotTests {
                 state.capturedPhoto = Self.photo
                 state.caption = "Took the long way home by the river"
                 state.isSaving = true
-            case .noCamera, .cameraOff:
-                break
             }
             return state
         }

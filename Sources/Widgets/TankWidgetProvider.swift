@@ -87,6 +87,7 @@ public struct TankWidgetProvider: TimelineProvider {
             tank: stored.tank,
             currentLifetimeSteps: stored.currentLifetimeSteps,
             dailyWalk: stored.dailyWalk,
+            completedTankSteps: stored.completedTankSteps,
             creaturesRaised: stored.creaturesRaised,
             daysActive: stored.daysActive,
             now: date,
