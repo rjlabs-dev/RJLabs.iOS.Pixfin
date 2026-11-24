@@ -74,9 +74,12 @@ Instagram, creator seeding, ASO); no paid ads.
 - **Off screen the drawn tank holds**; the return (foreground or tab switch) plays the
   catch-up and its owed stage-ups (`pendingStageAdvances`). A tank started off screen
   snaps (`displayedTankID`). Nothing waits on a background effect.
-- **Completion** (Features §3.7.1): archival waits for the travel to reach full and the
-  last stage-up, off screen too (held for the return's fill), then for Pixfin's stage-up line
-  to be read (it then congratulates in place); in-scene bloom (no push); `tank_archived_to_gallery` is the canonical
+- **Completion** (Features §3.7.1): archival waits for the travel to reach full, off screen
+  too (held for the return's fill), then for a Pixfin stage-up line still up to be read (it then
+  congratulates in place). The last line's stage-up is not played on the active screen
+  (`completionStageUpHeld`): the creature stays a stage short until it has glided down into its
+  completed place (`creatureSettledInPlace`), then transforms there as the in-scene bloom (no
+  push), never on the way; `tank_archived_to_gallery` is the canonical
   completion event (build funnels on it, not `progression_tank_completed`); completed
   screen keeps the live scene, a Share circle beside "Start a new tank" (no stats card: Pixfin
   says the days and steps after congratulating). Tanks 1-2 have no circle: Pixfin offers Share /

@@ -179,6 +179,20 @@ public struct CreatureSimulationFeature {
         /// is worth holding whichever kind it is.
         var stageTransitionAwaitingVisibility: Bool
 
+        /// The completion bloom is owed but held until the creature has swum into its place
+        /// on the completed screen (`creatureSettledInPlace`).
+        ///
+        /// The completed screen rests the creature at the scene's centre, well below where the
+        /// active screen had it (lower still when the diving buddy's line had raised it to the
+        /// top of the water), and the scene glides it there. Played at the archive, the halo and
+        /// bubbles went off up top and the creature then sank out of them: it read as spinning
+        /// first and moving after. Held, the creature goes down first and celebrates in place.
+        var completionBloomAwaitsPlace = false
+
+        /// Whether the completion bloom is waiting for the creature to reach its place, for
+        /// the scene, which reports the arrival, and the parent's tests.
+        public var isCompletionBloomAwaitingPlace: Bool { completionBloomAwaitsPlace }
+
         // MARK: Detail sheet presentation
 
         /// Presented by the creature's name button. The simulation view scopes
@@ -299,7 +313,10 @@ public struct CreatureSimulationFeature {
             journey: Journey?,
             reduceMotion: Bool
         ) {
-            if currentTank?.id != tank?.id { bubbleHoldStartedAt = nil }
+            if currentTank?.id != tank?.id {
+                bubbleHoldStartedAt = nil
+                completionBloomAwaitsPlace = false
+            }
             self.currentTank = tank
             self.growthSegment = growthSegment
             self.stepsSegment = stepsSegment
@@ -399,7 +416,9 @@ public struct CreatureSimulationFeature {
 
         /// Forwarded by the parent when the tank completes (the steps bar at
         /// its terminal segment). Replays the stage-transition glow + bubble
-        /// flourish at the creature's terminal stage. A completion the parent's
+        /// flourish at the creature's terminal stage, held until the creature has
+        /// glided into its place on the completed screen (`creatureSettledInPlace`),
+        /// so it moves down first and celebrates there. A completion the parent's
         /// bar travelled to has already played the stage-up into that stage and
         /// waited it out, so this follows it rather than landing on top of it;
         /// the `activeStageTransition == nil` guard means it never double-fires
@@ -407,6 +426,11 @@ public struct CreatureSimulationFeature {
         /// reconciled at launch gets, where the creature is already mature and
         /// nothing fresh advanced it.
         case completionBloom
+
+        /// Sent by the scene once the creature's rest point has arrived on the completed
+        /// screen's (the scene's centre) while a completion bloom waits for it. Plays the
+        /// bloom there, so the creature moves into place first and celebrates after.
+        case creatureSettledInPlace
 
         /// Internal — fired on a repeating cadence while the tank is
         /// completed (started by `.completionBloom`). Plays a gentle joyful
@@ -580,27 +604,22 @@ public struct CreatureSimulationFeature {
                 return stageTransitionCountdown()
 
             case .completionBloom:
-                guard let species = state.currentTank?.companionSpecies else {
+                guard state.currentTank?.companionSpecies != nil else {
                     return .none
                 }
 
                 var effects: [Effect<Action>] = []
 
                 // One-shot bloom: reuse the stage-transition vocabulary at
-                // the terminal stage. Skipped if a transition is already in
-                // flight - the completed screen appearing re-sends this while
-                // the archive's own bloom is still playing. Otherwise the
-                // creature is already mature (its last stage-up has finished,
-                // or it matured before launch), and cross-fading to the
-                // already-current terminal sprite reads as a glow/bubble pulse.
+                // the terminal stage, once the creature is in its place
+                // (`creatureSettledInPlace`). Skipped if a transition is already
+                // in flight. Otherwise the creature is already mature (its last
+                // stage-up has finished, or it matured before launch), and
+                // cross-fading to the already-current terminal sprite reads as a
+                // glow/bubble pulse. The completed screen appearing re-sends this
+                // while the archive's own bloom still waits, which only re-asks.
                 if state.activeStageTransition == nil {
-                    let terminalIndex = max(0, species.stageCount - 1)
-                    let stage = species.growthStage(at: terminalIndex)
-                    state.activeStageTransition = StageTransition(
-                        stage: stage,
-                        index: terminalIndex
-                    )
-                    effects.append(beginStageTransitionCountdown(state: &state))
+                    state.completionBloomAwaitsPlace = true
                 }
 
                 // Sustained periodic "joyful beat" so the creature keeps
@@ -628,6 +647,19 @@ public struct CreatureSimulationFeature {
 
                 if effects.isEmpty { return .none }
                 return .merge(effects)
+
+            case .creatureSettledInPlace:
+                guard state.completionBloomAwaitsPlace else { return .none }
+                state.completionBloomAwaitsPlace = false
+                guard state.activeStageTransition == nil,
+                      let species = state.currentTank?.companionSpecies
+                else { return .none }
+                let terminalIndex = max(0, species.stageCount - 1)
+                state.activeStageTransition = StageTransition(
+                    stage: species.growthStage(at: terminalIndex),
+                    index: terminalIndex
+                )
+                return beginStageTransitionCountdown(state: &state)
 
             case .celebrationBeat:
                 // Self-cancel once the tank is no longer completed (a new

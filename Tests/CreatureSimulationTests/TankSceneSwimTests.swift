@@ -368,6 +368,33 @@ struct TankSceneSwimTests {
         #expect(current == restPoint(0))
     }
 
+    /// The completion bloom waits for the creature to arrive in its place on the completed
+    /// screen: not while it is still on its way down, nor while it rests on the old height,
+    /// and as soon as it has arrived to the eye rather than at the glide's last sub-point snap.
+    @Test("the completion move counts as settled once it has arrived, not before")
+    func completionMoveSettles() {
+        let frame = 1.0 / 60.0
+        let response = TankScene.restPointResponse(forDistance: completionMove)
+        var current = restPoint(completionMove)
+        // Resting on the active screen's height is not being in place on the completed one.
+        #expect(!TankScene.isSettled(current, on: 0))
+        #expect(TankScene.isSettled(current, on: completionMove))
+
+        var frames = 0
+        while !TankScene.isSettled(current, on: 0), frames < 600 {
+            current = TankScene.glided(current, toward: 0, over: frame, response: response)
+            frames += 1
+        }
+        let seconds = Double(frames) * frame
+        // Settled a little before the spring's response, and not yet snapped onto the target.
+        #expect(seconds > 0.5)
+        #expect(seconds < response)
+        #expect(current != restPoint(0))
+
+        // Still moving fast mid-glide, however close: not settled.
+        #expect(!TankScene.isSettled(restPoint(1, velocity: -60), on: 0))
+    }
+
     /// Short moves keep the 0.9s spring the completion move needs; a long one - the creature
     /// rising to the top of the water for the diving buddy - takes longer in proportion, so it
     /// swims there rather than jumping, up to a ceiling.

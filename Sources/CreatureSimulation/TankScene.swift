@@ -192,6 +192,10 @@ final class TankScene: SKScene {
     /// flag (after `StageTransition.duration`) so a later advance animates.
     private var lastStageTransitionRunKey: String?
 
+    /// Whether `creatureSettledInPlace` went up for the completion bloom waiting now, so it
+    /// is sent once per wait rather than every frame until the reducer answers.
+    private var settledInPlaceReported = false
+
     #if DEBUG
     /// Screenshot capture: when set (via the `screenshotPose` launch flag), `applyCreature`
     /// pins the creature to a centered, upright, resting pose so a captured frame is
@@ -657,6 +661,7 @@ final class TankScene: SKScene {
             Self.glided($0, toward: state.creatureVerticalOffset, over: delta, response: restPointGlideResponse)
         } ?? RestPoint(offset: state.creatureVerticalOffset, velocity: 0)
         self.restPoint = restPoint
+        reportSettledInPlaceIfAwaited(state: state, restPoint: restPoint)
 
         // Creatures render at a constant size for the whole tank — they do
         // NOT grow with the growth bar. Stage progression is conveyed only by
@@ -722,6 +727,42 @@ final class TankScene: SKScene {
             creatureNode.setScale(pose.scale + swimResidual.scale)
         }
     }
+
+    /// Tells the reducer the creature has arrived where the completed screen rests it, once,
+    /// while a completion bloom waits for that, so the bloom plays in place rather than up
+    /// where the active screen had the creature.
+    ///
+    /// Only once the band is gone (`bandCenterY == nil`, the completed screen's centre):
+    /// the bloom is raised at the archive, a layout pass before the completed screen clears
+    /// the band, and the rest point is still settled on the old target in between.
+    private func reportSettledInPlaceIfAwaited(
+        state: CreatureSimulationFeature.State,
+        restPoint: RestPoint
+    ) {
+        guard state.isCompletionBloomAwaitingPlace else {
+            settledInPlaceReported = false
+            return
+        }
+        guard !settledInPlaceReported,
+              state.bandCenterY == nil,
+              Self.isSettled(restPoint, on: state.creatureVerticalOffset)
+        else { return }
+        settledInPlaceReported = true
+        store?.send(.creatureSettledInPlace)
+    }
+
+    /// Whether a rest point has, to the eye, arrived on `target`: within a couple of points
+    /// and barely moving. Looser than the glide's own snap, whose last fraction of a point
+    /// takes a while on a critically damped spring and is invisible.
+    static func isSettled(_ point: RestPoint, on target: CGFloat) -> Bool {
+        abs(point.offset - target) < settledDistance && abs(point.velocity) < settledSpeed
+    }
+
+    /// Scene points from its target within which a rest point counts as settled.
+    static let settledDistance: CGFloat = 2
+
+    /// Scene points a second under which a rest point counts as settled.
+    static let settledSpeed: CGFloat = 20
 
     /// Keeps the stage transition's glow ring and bubble burst on the creature.
     ///

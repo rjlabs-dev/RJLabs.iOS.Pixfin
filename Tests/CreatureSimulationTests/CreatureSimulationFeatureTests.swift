@@ -481,7 +481,7 @@ struct CreatureSimulationFeatureTests {
 
     // MARK: - .completionBloom lifecycle
 
-    @Test("completionBloom replays the flourish at the terminal stage, sleeps the duration, clears; not tracked")
+    @Test("completionBloom waits for the creature to settle in place, then replays the flourish at the terminal stage, sleeps the duration, clears; not tracked")
     func completionBloomFiresTerminalFlourish() async {
         let recorder = RecordingAnalyticsProvider()
         let clock = TestClock()
@@ -502,7 +502,14 @@ struct CreatureSimulationFeatureTests {
 
         // goldfish → 5 stages → terminal index 4 ("mature").
         let terminal = StageTransition(stage: Self.fishStages[4], index: 4)
+        // Nothing plays yet: the creature is still swimming down to where the
+        // completed screen rests it, and a halo raised here would go off above it.
         await store.send(.completionBloom) {
+            $0.completionBloomAwaitsPlace = true
+        }
+        await clock.advance(by: StageTransition.duration)
+        await store.send(.creatureSettledInPlace) {
+            $0.completionBloomAwaitsPlace = false
             $0.activeStageTransition = terminal
         }
         await clock.advance(by: StageTransition.duration)
@@ -545,6 +552,55 @@ struct CreatureSimulationFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [])
+    }
+
+    @Test("creatureSettledInPlace with no completion bloom waiting is a no-op")
+    func settledInPlaceWithoutWaitingBloomIsNoOp() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = CreatureSimulationFeature.State()
+        initial.reduce(
+            tank: Self.completedTank(species: Self.goldfish),
+            growthSegment: Self.goldfish.stageCount - 1,
+            stepsSegment: 5,
+            journey: Self.freshwaterDrift,
+            reduceMotion: true
+        )
+        let store = TestStore(initialState: initial) {
+            CreatureSimulationFeature()
+        } withDependencies: {
+            $0.continuousClock = TestClock()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.creatureSettledInPlace)
+
+        await store.finish()
+        #expect(await recorder.commands == [])
+    }
+
+    @Test("a waiting completion bloom is dropped when another tank takes the scene")
+    func waitingCompletionBloomDroppedOnTankChange() async {
+        var state = CreatureSimulationFeature.State()
+        state.reduce(
+            tank: Self.completedTank(species: Self.goldfish),
+            growthSegment: Self.goldfish.stageCount - 1,
+            stepsSegment: 5,
+            journey: Self.freshwaterDrift,
+            reduceMotion: true
+        )
+        state.completionBloomAwaitsPlace = true
+
+        #expect(state.isCompletionBloomAwaitingPlace)
+        // The next tank, started from the completed screen.
+        state.reduce(
+            tank: Self.activeTank(species: Self.goldfish, id: UUID()),
+            growthSegment: 0,
+            stepsSegment: 0,
+            journey: Self.freshwaterDrift,
+            reduceMotion: true
+        )
+
+        #expect(!state.isCompletionBloomAwaitingPlace)
     }
 
     @Test("completionBloom with no tank is a no-op")
@@ -1277,6 +1333,10 @@ struct CreatureSimulationFeatureTests {
         let terminalIndex = max(0, Self.goldfish.stageCount - 1)
         let terminal = Self.goldfish.growthStage(at: terminalIndex)
         await store.send(.completionBloom) {
+            $0.completionBloomAwaitsPlace = true
+        }
+        await store.send(.creatureSettledInPlace) {
+            $0.completionBloomAwaitsPlace = false
             $0.activeStageTransition = StageTransition(stage: terminal, index: terminalIndex)
             $0.stageTransitionAwaitingVisibility = true
         }
@@ -1374,9 +1434,9 @@ extension CreatureSimulationFeatureTests {
 
     fileprivate static let tankID = UUID(uuidString: "11111111-0000-0000-0000-000000000001")!
 
-    fileprivate static func activeTank(species: Species) -> Tank {
+    fileprivate static func activeTank(species: Species, id: UUID = tankID) -> Tank {
         Tank(
-            id: tankID,
+            id: id,
             startedAt: Date(timeIntervalSinceReferenceDate: 0),
             tankStartStepsSnapshot: 0,
             tankOrdinal: 1,

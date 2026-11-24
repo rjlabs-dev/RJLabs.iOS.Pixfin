@@ -1626,8 +1626,8 @@ struct TankFeatureTests {
         await clock.advance(by: .seconds(5))
 
         // Each line in turn: the bar reaches it, the creature transforms there, and the
-        // tank stays on the active screen - bar and all - through the last one too.
-        for (stage, line) in [(1, 10_000.0), (2, 20_000.0), (3, 30_000.0), (4, 40_000.0)] {
+        // tank stays on the active screen - bar and all.
+        for (stage, line) in [(1, 10_000.0), (2, 20_000.0), (3, 30_000.0)] {
             await store.receive(\.simulation.stageAdvanced)
             #expect(store.state.displayedStepDelta == line)
             #expect(store.state.displayedStageIndex == stage)
@@ -1640,21 +1640,32 @@ struct TankFeatureTests {
             await store.receive(\.simulation.stageTransitionFinished)
         }
 
-        // Full, and matured on screen - only now does the celebration take over.
+        // Full - and the last line's stage-up is the completed screen's, so the celebration
+        // takes over with the creature still a stage short.
         #expect(store.state.currentTank?.isCompleted == true)
         #expect(store.state.galleryRecords.count == 1)
         await store.receive(\.simulation.completionBloom)
+        #expect(store.state.displayedStageIndex == 3)
+        #expect(store.state.completionStageUpHeld)
+
+        // In its place there, it transforms.
+        await store.send(.simulation(.creatureSettledInPlace))
+        #expect(store.state.displayedStageIndex == 4)
+        #expect(store.state.simulation.stageIndex == 4)
+        #expect(store.state.completionStageUpHeld == false)
         await store.finish()
-        #expect(await spy.stageAdvancedCount == 4)
+        #expect(await spy.stageAdvancedCount == 3)
         #expect(await spy.celebrateCount == 1)
     }
 
     /// The completed screen does not draw the bar, so archiving on contact takes it off
     /// screen mid-travel. On the delivery that matters - a long walk read as the app opens,
     /// closing the last stretch at once - that throws away the whole climb and every
-    /// stage-up along it. So the archive waits for the bar to arrive at full AND for the
-    /// creature's last stage-up to play, on the active screen, before the celebration.
-    @Test("a completion waits for the bar to fill and the last stage-up to play")
+    /// stage-up along it. So the archive waits for the bar to arrive at full. The
+    /// creature's last stage-up is not played there but held for the completed screen,
+    /// once the creature has swum down into its place: played on the active screen, its
+    /// halo went off up top and the creature then sank out of it.
+    @Test("a completion waits for the bar to fill, and the last stage-up waits for the creature's place")
     func completionWaitsForTheBarAndTheLastStageUp() async throws {
         let steps = Shared<Int>(value: 30_000)
         let clock = TestClock()
@@ -1686,24 +1697,30 @@ struct TankFeatureTests {
         try await Self.advanceLeg(of: store, clock: clock, from: 32_000, to: 40_000)
         await store.receive(\.stepsBarLegFinished)
 
-        // Full, and maturing - still on the active screen.
-        await store.receive(\.simulation.stageAdvanced)
-        #expect(store.state.displayedStageIndex == 4)
-        #expect(store.state.currentTank?.isCompleted == false)
-
-        // The last stage-up's window closes, and the celebration takes the screen.
-        await clock.advance(by: StageTransition.duration)
-        await store.receive(\.simulation.stageTransitionFinished)
+        // Full, and the celebration takes the screen at once, the creature a stage short:
+        // no stage-up played on the active screen.
         #expect(store.state.currentTank?.isCompleted == true)
         #expect(store.state.galleryRecords.count == 1)
+        #expect(store.state.completionStageUpHeld)
+        #expect(store.state.displayedStageIndex == 3)
+        #expect(store.state.pendingStageAdvances.isEmpty)
 
-        // Teardown, as the other completion cases do it: the bloom - which plays after the
-        // stage-up rather than over it - the parent broadcast, the bloom's timer, then the
+        // The bloom waits for the creature to swim into its place on the completed screen.
+        await store.receive(\.simulation.completionBloom)
+        #expect(store.state.simulation.isCompletionBloomAwaitingPlace)
+        #expect(store.state.simulation.activeStageTransition == nil)
+        await store.receive(\.delegate.tankCompleted)
+
+        // There, the last stage-up plays: the grown sprite and the transformation together.
+        await store.send(.simulation(.creatureSettledInPlace))
+        #expect(store.state.displayedStageIndex == 4)
+        #expect(store.state.simulation.stageIndex == 4)
+        #expect(store.state.simulation.activeStageTransition?.index == 4)
+        #expect(store.state.completionStageUpHeld == false)
+
+        // Teardown, as the other completion cases do it: the bloom's timer, then the
         // celebration beat self-cancelling under Reduce Motion, so the store finishes with
         // nothing in flight.
-        await store.receive(\.simulation.completionBloom)
-        #expect(store.state.simulation.activeStageTransition != nil)
-        await store.receive(\.delegate.tankCompleted)
         await clock.advance(by: StageTransition.duration)
         await store.receive(\.simulation.stageTransitionFinished)
         await store.send(.reduceMotionChanged(true))
@@ -1712,10 +1729,64 @@ struct TankFeatureTests {
         await store.finish()
     }
 
+    /// The last stage-up held for the completed screen is not given up when the tank leaves the
+    /// screen before the creature reaches its place: the drawn creature stays a stage short
+    /// through the reconcile that snaps a resting tank, and transforms on the next look.
+    @Test("a last stage-up held for the completed screen survives leaving it, and plays on the return")
+    func heldLastStageUpSurvivesLeaving() async throws {
+        let steps = Shared<Int>(value: 30_000)
+        let clock = TestClock()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            lifetimeStepsShared: steps,
+            lifetimeTanksStarted: 2,  // not the first tank → no review-prompt effect
+            continuousClock: clock,
+            configureState: {
+                $0.isSceneVisible = true
+                $0.reduceMotion = true
+            }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+        await store.send(.progression(.start))
+
+        steps.withLock { $0 = 40_000 }
+        await store.send(.progression(.stepsChanged))
+        await store.receive(\.progression.delegate.tankCompleted)
+        await store.receive(\.stepsBarLegStarted)
+        try await Self.advanceLeg(of: store, clock: clock, from: 30_000, to: 32_000)
+        await store.receive(\.stepsBarLegFinished)
+        await store.receive(\.stepsBarLegStarted)
+        try await Self.advanceLeg(of: store, clock: clock, from: 32_000, to: 40_000)
+        await store.receive(\.stepsBarLegFinished)
+        await store.receive(\.simulation.completionBloom)
+        #expect(store.state.currentTank?.isCompleted == true)
+        #expect(store.state.completionStageUpHeld)
+
+        // Away and back before the creature reached its place: still a stage short.
+        await store.send(.sceneVisibilityChanged(false))
+        await store.send(.sceneVisibilityChanged(true))
+        #expect(store.state.completionStageUpHeld)
+        #expect(store.state.displayedStageIndex == 3)
+        #expect(store.state.simulation.stageIndex == 3)
+
+        // The completed screen shows again and the creature reaches its place: it transforms.
+        await store.send(.completedSceneAppeared)
+        await store.receive(\.simulation.completionBloom)
+        await store.send(.simulation(.creatureSettledInPlace))
+        #expect(store.state.completionStageUpHeld == false)
+        #expect(store.state.displayedStageIndex == 4)
+        #expect(store.state.simulation.activeStageTransition?.index == 4)
+
+        await clock.advance(by: StageTransition.duration)
+        await clock.advance(by: .seconds(60))
+        await store.skipReceivedActions(strict: false)
+        await store.finish()
+    }
+
     /// A user who leaves mid-climb comes back to the rest of the climb, not to the
     /// celebration: the completion stays held while nobody is watching, the return's
-    /// catch-up carries the bar the rest of the way to full and plays the last stage-up,
-    /// and only then is the tank archived. It used to archive the moment the travel halted,
+    /// catch-up carries the bar the rest of the way to full, and only then is the tank
+    /// archived (the last stage-up held for the completed screen). It used to archive the moment the travel halted,
     /// so the return opened on the completed screen with the fill thrown away.
     @Test("a completion held for the bar stays held while nobody is watching, and follows the return's fill")
     func heldCompletionWaitsOutADeparture() async throws {
@@ -1746,28 +1817,24 @@ struct TankFeatureTests {
         #expect(store.state.currentTank?.isCompleted == false)
         #expect(store.state.galleryRecords.isEmpty)
 
-        // Back. The bar fills the rest of the way, the last stage-up plays, and the
-        // celebration follows it.
+        // Back. The bar fills the rest of the way, and the celebration follows it.
         await store.send(.foregroundChanged(true))
         await store.receive(\.stepsBarLegStarted)
         #expect(store.state.displayedStepDelta == 40_000.0)
         #expect(store.state.currentTank?.isCompleted == false)
         try await Self.advanceLeg(of: store, clock: clock, from: 32_000, to: 40_000)
         await store.receive(\.stepsBarLegFinished)
-        await store.receive(\.simulation.stageAdvanced)
-        #expect(store.state.currentTank?.isCompleted == false)
-
-        await clock.advance(by: StageTransition.duration)
-        await store.receive(\.simulation.stageTransitionFinished)
+        // Full: archived at once, the last stage-up held for the completed screen.
         #expect(store.state.currentTank?.isCompleted == true)
         #expect(store.state.galleryRecords.count == 1)
+        #expect(store.state.completionStageUpHeld)
         #expect(store.state.completionAwaitsTravel == false)
         await Self.settleCompletion(store: store, clock: clock)
     }
 
     /// The last steps walked while the user was on another tab: coming back to the tank
-    /// shows the bar filling to full and the creature's last stage-up, and only then the
-    /// celebration - not the completed screen already up. The regression this pins: the
+    /// shows the bar filling to full, and only then the celebration (the creature's last
+    /// stage-up with it, in place) - not the completed screen already up. The regression this pins: the
     /// completion archived the tank at once with nobody looking.
     @Test("a tank completed off screen fills its bar on the return before the celebration")
     func offScreenCompletionFillsOnTheReturn() async throws {
@@ -1800,13 +1867,10 @@ struct TankFeatureTests {
         #expect(store.state.currentTank?.isCompleted == false)
         try await Self.advanceLeg(of: store, clock: clock, from: 35_000, to: 40_000)
         await store.receive(\.stepsBarLegFinished)
-        await store.receive(\.simulation.stageAdvanced)
-        #expect(store.state.currentTank?.isCompleted == false)
-
-        await clock.advance(by: StageTransition.duration)
-        await store.receive(\.simulation.stageTransitionFinished)
+        // Full: archived at once, the last stage-up held for the completed screen.
         #expect(store.state.currentTank?.isCompleted == true)
         #expect(store.state.galleryRecords.count == 1)
+        #expect(store.state.completionStageUpHeld)
         await Self.settleCompletion(store: store, clock: clock)
     }
 
@@ -2383,8 +2447,12 @@ struct TankFeatureTests {
 
         await store.send(.completedSceneAppeared)
         await store.receive(\.simulation.completionBloom)
-        #expect(store.state.simulation.activeStageTransition != nil)
+        // Held until the creature has swum into its place on the completed screen.
+        #expect(store.state.simulation.isCompletionBloomAwaitingPlace)
+        #expect(store.state.simulation.activeStageTransition == nil)
 
+        // The scene reports the creature in its place; the bloom plays there.
+        await store.send(.simulation(.creatureSettledInPlace))
         await clock.advance(by: StageTransition.duration)
         await store.receive(\.simulation.stageTransitionFinished)
         #expect(store.state.simulation.activeStageTransition == nil)
@@ -2428,6 +2496,8 @@ struct TankFeatureTests {
         await store.send(.progression(.delegate(.tankCompleted)))
         await store.receive(\.simulation.completionBloom)
         await store.receive(\.delegate.tankCompleted)
+        // The scene reports the creature in its place; the bloom plays there.
+        await store.send(.simulation(.creatureSettledInPlace))
         await clock.advance(by: StageTransition.duration)
         await store.receive(\.simulation.stageTransitionFinished)
         // Same wind-down as the neighbouring completion test: Reduce Motion on,
@@ -2544,6 +2614,8 @@ struct TankFeatureTests {
         await store.receive(\.delegate.tankCompleted)
 
         // Bloom stage-transition timer clears.
+        // The scene reports the creature in its place; the bloom plays there.
+        await store.send(.simulation(.creatureSettledInPlace))
         await clock.advance(by: StageTransition.duration)
         await store.receive(\.simulation.stageTransitionFinished)
 
@@ -2617,6 +2689,8 @@ struct TankFeatureTests {
         // only care about the audio switch).
         await store.receive(\.simulation.completionBloom)
         await store.receive(\.delegate.tankCompleted)
+        // The scene reports the creature in its place; the bloom plays there.
+        await store.send(.simulation(.creatureSettledInPlace))
         await clock.advance(by: StageTransition.duration)
         await store.receive(\.simulation.stageTransitionFinished)
         await store.send(.reduceMotionChanged(true))
@@ -2846,9 +2920,33 @@ struct TankFeatureTests {
         await clock.advance(by: .seconds(travel.legDuration(from: from, to: to)))
     }
 
+    /// Carries a bar from 20,000 to a full 40,000: the third stage's line at 30,000 plays its
+    /// stage-up (bringing the buddy with its line), and the last line's is held for the
+    /// completed screen, so the bar goes straight on to full.
+    fileprivate static func travelToFullThroughTheThirdStageUp(
+        store: TestStoreOf<TankFeature>,
+        clock: TestClock<Duration>
+    ) async throws {
+        for (from, to) in [(20_000.0, 24_000.0), (24_000.0, 30_000.0)] {
+            await store.receive(\.stepsBarLegStarted)
+            try await advanceLeg(of: store, clock: clock, from: from, to: to)
+            await store.receive(\.stepsBarLegFinished)
+        }
+        await store.receive(\.simulation.stageAdvanced)
+        await clock.advance(by: StageTransition.duration)
+        await store.receive(\.simulation.stageTransitionFinished)
+        for (from, to) in [(30_000.0, 32_000.0), (32_000.0, 40_000.0)] {
+            await store.receive(\.stepsBarLegStarted)
+            try await advanceLeg(of: store, clock: clock, from: from, to: to)
+            await store.receive(\.stepsBarLegFinished)
+        }
+    }
+
     fileprivate static func settleCompletion(store: TestStoreOf<TankFeature>, clock: TestClock<Duration>) async {
         await store.receive(\.simulation.completionBloom)
         await store.receive(\.delegate.tankCompleted)
+        // The scene reports the creature in its place; the bloom plays there.
+        await store.send(.simulation(.creatureSettledInPlace))
         await clock.advance(by: StageTransition.duration)
         await store.receive(\.simulation.stageTransitionFinished)
         await store.send(.reduceMotionChanged(true))
@@ -6797,7 +6895,9 @@ extension TankFeatureTests {
         // The bloom plays as it would with no buddy, sent by the archival ahead of the visit's
         // report.
         await store.receive(\.simulation.completionBloom)
-        #expect(store.state.simulation.activeStageTransition != nil)
+        // Held until the creature has swum into its place on the completed screen.
+        #expect(store.state.simulation.isCompletionBloomAwaitingPlace)
+        #expect(store.state.simulation.activeStageTransition == nil)
         await store.receive(\.diverVisitShown)
 
         let stats = DiverLine.completionStats(days: Self.fixtureDaysToComplete, steps: 40_000)
@@ -7312,13 +7412,15 @@ extension TankFeatureTests {
         await store.finish()
     }
 
-    /// The walk that completes the tank plays its last stage-up with the buddy saying its
-    /// stage-up line. The celebration waits for that line to be read, then the buddy, still up,
-    /// turns to congratulating in place. Archiving as the stage-up ended cut the line off
-    /// mid-sentence for the completed one.
+    /// The walk that completes the tank crosses a stage line on the way, and the buddy is
+    /// still saying that stage-up's line when the bar arrives at full. The celebration waits
+    /// for the line to be read, then the buddy, still up, turns to congratulating in place.
+    /// Archiving as the bar arrived cut the line off mid-sentence for the completed one. (The
+    /// last line's own stage-up is the completed screen's, so the line held for is the one
+    /// before it.)
     @Test("a completion waits for the buddy's stage-up line, then the buddy congratulates in place")
     func completionWaitsForTheStageUpLine() async throws {
-        let steps = Shared<Int>(value: 30_000)
+        let steps = Shared<Int>(value: 20_000)
         let clock = TestClock()
         let store = Self.makeStore(
             // A third tank, so the visit ends on the tank's numbers rather than a talk-through.
@@ -7338,19 +7440,12 @@ extension TankFeatureTests {
         steps.withLock { $0 = 40_000 }
         await store.send(.progression(.stepsChanged))
         await store.receive(\.progression.delegate.tankCompleted)
-        await store.receive(\.stepsBarLegStarted)
-        try await Self.advanceLeg(of: store, clock: clock, from: 30_000, to: 32_000)
-        await store.receive(\.stepsBarLegFinished)
-        await store.receive(\.stepsBarLegStarted)
-        try await Self.advanceLeg(of: store, clock: clock, from: 32_000, to: 40_000)
-        await store.receive(\.stepsBarLegFinished)
-        await store.receive(\.simulation.stageAdvanced)
+        try await Self.travelToFullThroughTheThirdStageUp(store: store, clock: clock)
         let visit = try #require(store.state.diverVisit)
         #expect(visit.moment == .stageUp)
 
-        // The last stage-up over and the bar full, but the buddy is still talking: held.
-        await clock.advance(by: StageTransition.duration)
-        await store.receive(\.simulation.stageTransitionFinished)
+        // The bar full, but the buddy is still saying the stage-up's line: held.
+        #expect(store.state.isDiverStageUpLineUp)
         #expect(store.state.stepsBarTravel == nil)
         #expect(store.state.completionAwaitsDiverLine)
         #expect(store.state.currentTank?.isCompleted == false)
@@ -7371,6 +7466,8 @@ extension TankFeatureTests {
 
         await store.receive(\.simulation.completionBloom)
         await store.receive(\.delegate.tankCompleted)
+        // The scene reports the creature in its place; the bloom plays there.
+        await store.send(.simulation(.creatureSettledInPlace))
         await clock.advance(by: StageTransition.duration)
         await store.receive(\.simulation.stageTransitionFinished)
         await store.send(.reduceMotionChanged(true))
@@ -7387,7 +7484,7 @@ extension TankFeatureTests {
     /// out of sight ends the visit, and the archive goes ahead then.
     @Test("a completion held for the buddy's line goes ahead when the tank leaves the screen")
     func completionHeldForTheLineGoesAheadOffScreen() async throws {
-        let steps = Shared<Int>(value: 30_000)
+        let steps = Shared<Int>(value: 20_000)
         let clock = TestClock()
         let store = Self.makeStore(
             currentTank: Self.activeTank(),
@@ -7407,15 +7504,7 @@ extension TankFeatureTests {
         steps.withLock { $0 = 40_000 }
         await store.send(.progression(.stepsChanged))
         await store.receive(\.progression.delegate.tankCompleted)
-        await store.receive(\.stepsBarLegStarted)
-        try await Self.advanceLeg(of: store, clock: clock, from: 30_000, to: 32_000)
-        await store.receive(\.stepsBarLegFinished)
-        await store.receive(\.stepsBarLegStarted)
-        try await Self.advanceLeg(of: store, clock: clock, from: 32_000, to: 40_000)
-        await store.receive(\.stepsBarLegFinished)
-        await store.receive(\.simulation.stageAdvanced)
-        await clock.advance(by: StageTransition.duration)
-        await store.receive(\.simulation.stageTransitionFinished)
+        try await Self.travelToFullThroughTheThirdStageUp(store: store, clock: clock)
         #expect(store.state.completionAwaitsDiverLine)
         #expect(store.state.currentTank?.isCompleted == false)
 

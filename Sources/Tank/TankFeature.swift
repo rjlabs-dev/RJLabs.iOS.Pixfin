@@ -313,6 +313,18 @@ public struct TankFeature {
         /// out of sight, the visit ended), so the hold can never outlast the line.
         var completionAwaitsDiverLine: Bool
 
+        /// The creature's last stage-up is held for the completed screen: the bar travelled
+        /// to full on a completing tank, and the creature is drawn one stage short until it
+        /// has swum down into its place there (`creatureSettledInPlace`), where it transforms.
+        ///
+        /// Played on the active screen, the transformation's halo went off up where the
+        /// creature rests over the bar (at the top of the water when the buddy is talking),
+        /// and the completed screen then moved the creature down out of it: it read as a
+        /// spin first and a move after. Held, the creature moves down first and transforms
+        /// in place, the completion bloom being that transformation. Never persisted: a
+        /// process that dies first opens on the grown creature, as the launch reconcile does.
+        var completionStageUpHeld = false
+
         /// App-wide premium entitlement — written only by
         /// `SubscriptionService` implementations (purchase / restore /
         /// launch reconcile / renewal updates); Tank just reads it and owns
@@ -1802,6 +1814,16 @@ extension TankFeature {
             guard state.stepsBarTravel?.isHolding == true else { return .none }
             return advanceStepsBarTravel(state: &state)
 
+        // The creature has swum into its place on the completed screen, and the scope above
+        // has started the completion bloom there: a held last stage-up is drawn from this
+        // action on, so the scene meets the grown sprite and the transformation revealing
+        // it together.
+        case .simulation(.creatureSettledInPlace):
+            guard state.completionStageUpHeld else { return .none }
+            state.completionStageUpHeld = false
+            state.drawLiveTank()
+            return .none
+
         case .simulation:
             return .none
 
@@ -2365,6 +2387,14 @@ extension TankFeature {
         while state.displayedGrowthSegment < reached {
             let next = state.displayedGrowthSegment + 1
             let stageIndex = tank.displayedStageIndex(forGrowthSegment: next)
+            // The last line on a completing tank: its stage-up is the completed screen's to
+            // play, once the creature is in its place there (`completionStageUpHeld`). The
+            // bar goes on to full and the creature stays a stage short until then.
+            if next == tank.growthSegmentsPerBar, state.completionAwaitsTravel {
+                state.pendingStageAdvances.removeAll { $0.index == stageIndex }
+                state.completionStageUpHeld = true
+                break
+            }
             if let owed = state.pendingStageAdvances.firstIndex(where: { $0.index == stageIndex }) {
                 let advance = state.pendingStageAdvances.remove(at: owed)
                 // The creature is drawn at `next` once the transformation below has
@@ -2490,6 +2520,7 @@ extension TankFeature {
             state.stepsBarTravel = nil
             state.completionAwaitsTravel = false
             state.completionAwaitsDiverLine = false
+            state.completionStageUpHeld = false
             state.pendingStageAdvances = []
             state.displayedTankID = tankID
             state.drawLiveTank()
@@ -2663,7 +2694,9 @@ extension TankFeature {
             dailyEffortEffect,
             // In-scene bloom. A completion the bar travelled to has already shown
             // the creature's last stage-up and waited it out, so the bloom plays
-            // after it rather than over it. It is the only flourish a completion
+            // after it rather than over it - and only once the creature has swum
+            // down into its place on the completed screen, which the simulation
+            // waits for. It is the only flourish a completion
             // gets otherwise - one reconciled at launch, or one archived with
             // nobody watching, where it is parked for the return - and the
             // simulation guards against it doubling up with one still playing.
@@ -3476,11 +3509,18 @@ extension TankFeature.State {
     /// drawn at is one - a live count, or a stop, which is a line's whole step count.
     func growthSegment(atDrawnCount steps: Double) -> Int {
         guard let tank = currentTank else { return 0 }
-        return ProgressionBudgets.stepsSegment(
+        return heldGrowthSegment(ProgressionBudgets.stepsSegment(
             stepDelta: Int(steps),
             tankOrdinal: tank.tankOrdinal,
             segmentsPerBar: tank.growthSegmentsPerBar
-        )
+        ))
+    }
+
+    /// `segment`, kept a line short of the last while the last stage-up is held for the
+    /// completed screen (`completionStageUpHeld`).
+    func heldGrowthSegment(_ segment: Int) -> Int {
+        guard completionStageUpHeld, let tank = currentTank else { return segment }
+        return min(segment, max(0, tank.growthSegmentsPerBar - 1))
     }
 
     /// The journey segments a drawn count has completed - the scenery's resolution rather
@@ -3538,7 +3578,7 @@ extension TankFeature.State {
     mutating func drawLiveTank() {
         let live = Double(progression.creditedStepDelta)
         if displayedStepDelta != live { displayedStepDelta = live }
-        let growth = progression.computedGrowthSegment
+        let growth = heldGrowthSegment(progression.computedGrowthSegment)
         if displayedGrowthSegment != growth { displayedGrowthSegment = growth }
         let scene = progression.computedStepsSegment
         if displayedStepsSegment != scene { displayedStepsSegment = scene }
