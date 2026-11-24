@@ -202,7 +202,9 @@ when there is no tank), **Progress**, **Gallery**, **Settings**.
   entry has a collection strip and a "Raise" nav-bar CTA (hidden mid-tank); each colour
   morph has its own entry with a "Use" CTA.
 - **§3.15 Tank chrome:** no quick-stat pills, name or day line (all removed 2026-11-21):
-  the active tank is the water and the steps panel. Colour morphs change from the colour
+  the active tank is the water and the steps panel, plus one exception: a round glass
+  camera button top right, *Add a memory* (§3.15.2, one memory per stage, device-only for
+  now), faded whenever the panel fades. Colour morphs change from the colour
   row in the creature detail sheet (the tank's morph button went 2026-11-22). Reminders live in
   Settings, sound and Pixfin's voice in Settings' Sound section, sharing on the completed screen.
 - **§3.15.1 Weather sky:** on by default with When-In-Use location; WeatherKit forecast,
@@ -290,8 +292,8 @@ side-by-side) and Release (TestFlight + App Store). No staging.
 - **`@Shared` slices** (Stack §2.3): `currentTank`, `galleryRecords`, `daysActive`,
   `lifetimeTanksStarted`, `planStartedOn` (CloudKit-mirrored in RELEASE);
   `iapEntitlements` (written only by `SubscriptionService` impls); `onboardingProfile`,
-  `dailyWalk`, `newTankDraft` (device-local); `firstTankStarted` (Keychain, outlives the
-  app). App Group `group.app.rjlabs.pixfin`.
+  `dailyWalk`, `newTankDraft`, `tankMemories` (device-local; the last to be mirrored, TODO);
+  `firstTankStarted` (Keychain, outlives the app). App Group `group.app.rjlabs.pixfin`.
 - **`PremiumGate`** (`Models`) holds gate policy; `evaluateHardGate` applies it in one
   place. Invariant: anyone who can see the app has everything.
 - **Dependencies** (Stack §2.4) are `@DependencyClient`s in `AppDependencies` (Live /

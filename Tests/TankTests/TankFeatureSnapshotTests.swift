@@ -165,6 +165,34 @@ struct TankFeatureSnapshotTests {
         }
     }
 
+    /// The memory button at the water's top right, at the largest accessibility text size: the
+    /// circle grows with its glyph and stays clear of the status bar and the steps panel. Every
+    /// other active baseline (`active-*`, `sky-*`, the diver visits) draws it at the default
+    /// size, faded out where the buddy's visit has buttons.
+    @Test(arguments: [DeviceConfig.iPhone, .iPad])
+    func snapshotActiveStateMemoryButtonLargeType(device: DeviceConfig) {
+        for theme in Theme.allCases {
+            let height: CGFloat = device.width > 500 ? 1366 : 844
+            let tank = Self.activeTank()
+            let store = Self.store(currentTank: tank)
+            let view = ActiveTankScreenContent(store: store, tank: tank, now: Self.fixedNow,
+                                              minContentHeight: height) {
+                ScenePlaceholder()
+            }
+            .frame(width: device.width)
+            .background(.background)
+            .environment(\.dynamicTypeSize, .accessibility5)
+            .preferredColorScheme(theme.colorScheme).snapshotGlassDisabled()
+            .environment(\.colorScheme, theme.colorScheme)
+            assertSnapshot(
+                of: view,
+                as: .image(layout: .fixed(width: device.width, height: height),
+                           traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)),
+                named: "active-memory-button-ax5-\(theme.label)-\(device.label)"
+            )
+        }
+    }
+
     // `active-premium-*` is gone with the Premium crown. It existed because the
     // pill count changed the top row's *arrangement* - five pills fit beside the
     // creature's name on a phone where six did not - so a subscriber's row landed

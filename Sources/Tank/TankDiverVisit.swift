@@ -337,6 +337,15 @@ extension TankFeature.State {
         return diverVisit.hasButtons && diverVisit.phase != .leaving
     }
 
+    /// Whether the memory button on the water fades out for the buddy's buttons: whenever the
+    /// steps panel does, so the screen has one rule for what steps aside. It keeps its place
+    /// and takes no touch while faded, and comes back when the visit's line starts to go.
+    var memoryButtonYields: Bool { diverHidesStepsPanel }
+
+    /// Whether the running tank shows the memory button at all: never on a completed tank,
+    /// whose memories are frozen. While it shows it may still be faded (`memoryButtonYields`).
+    var showsMemoryButton: Bool { phase == .active }
+
     /// Where the creature's bottom edge rests, in global points: the middle of its water band and
     /// half its drawn height. Nil until the scene has sized it and the band is measured (and in
     /// the snapshot suites, which draw no scene).

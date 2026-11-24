@@ -446,6 +446,33 @@ extension SharedReaderKey where Self == FileStorageKey<NewTankDraft?>.Default {
     }
 }
 
+// Declared once for both configs (no DEBUG/#else split) for now: the memories stay on the
+// device that made them until their sync lands. Memories are progress the reader cannot make
+// again, so RELEASE will mirror this slice to CloudKit (one record per memory, like the
+// gallery) with the photos as assets; until then a reinstall loses them.
+extension SharedReaderKey where Self == FileStorageKey<[TankMemory]>.Default {
+
+    /// Every memory kept from every tank, in the order they were made (`TankMemory`): one per
+    /// stage per tank, metadata only. The photos are files beside it (`MemoryPhotoRepository`).
+    public static var tankMemories: Self {
+        Self[
+            .fileStorage(AppGroup.containerURL.appending(path: "tankMemories.json")),
+            default: []
+        ]
+    }
+}
+
+// Identical in both configs (no DEBUG/#else split): device-local, like the buddy's bookkeeping.
+extension SharedReaderKey where Self == AppStorageKey<Bool>.Default {
+
+    /// Whether a memory's caption sheet has told the reader that camera access is off and where
+    /// to turn it on. Said once per install, so a reader who refused the camera is not asked
+    /// again on every memory.
+    public static var tankMemoryCameraNoteShown: Self {
+        Self[.appStorage("tankMemoryCameraNoteShown"), default: false]
+    }
+}
+
 // `iapEntitlements` is a *cache of StoreKit's truth*, not primary progress: the
 // launch reconcile re-derives it from `Transaction.currentEntitlements` every
 // launch, so it never needs CloudKit (StoreKit restores purchases across

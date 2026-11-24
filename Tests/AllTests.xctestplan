@@ -158,6 +158,13 @@
     {
       "target": {
         "containerPath": "container:",
+        "identifier": "TankMemoryTests",
+        "name": "TankMemoryTests"
+      }
+    },
+    {
+      "target": {
+        "containerPath": "container:",
         "identifier": "CreatureSimulationTests",
         "name": "CreatureSimulationTests"
       }

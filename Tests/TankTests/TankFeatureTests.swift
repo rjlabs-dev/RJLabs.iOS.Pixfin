@@ -22,6 +22,8 @@ import Testing
 import WalkReminders
 
 @testable import Tank
+// For the memory flow's camera flag, which the tank reads to quiet its soundscape.
+@testable import TankMemory
 
 @MainActor
 struct TankFeatureTests {
@@ -7509,6 +7511,155 @@ extension TankFeatureTests {
         #expect(TankFeature.diverWeather(sky(.clear, celsius: 18, windKilometresPerHour: 28.9), at: Self.fixedNow) == .sun)
         #expect(TankFeature.diverWeather(sky(.rain, windKilometresPerHour: 60), at: Self.fixedNow) == .rain)
         #expect(TankFeature.diverWeather(sky(.snow, windKilometresPerHour: 60), at: Self.fixedNow) == .snow)
+    }
+}
+
+// MARK: - Memories
+
+extension TankFeatureTests {
+
+    @Test("the memory button is on a running tank and never on a completed one")
+    func memoryButtonOnlyOnActiveTank() async {
+        let active = Self.makeStore(currentTank: Self.activeTank())
+        #expect(active.state.showsMemoryButton)
+
+        let completed = Self.makeStore(currentTank: Self.activeTank(completedAt: Self.fixedNow))
+        #expect(completed.state.showsMemoryButton == false)
+    }
+
+    @Test("a tap on a completed tank starts no memory and reports nothing")
+    func memoryButtonDoesNothingOnCompletedTank() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(completedAt: Self.fixedNow),
+            lifetimeSteps: 40_000,
+            recorder: recorder
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.memoryButtonTapped)
+        await store.skipInFlightEffects()
+
+        #expect(store.state.memory == nil)
+        #expect(await recorder.commands == [])
+    }
+
+    /// The stage is the live one, the stage every event names: 12,000 of a first tank's 40,000
+    /// is past the first of its four 10,000-step segments.
+    @Test("a tap on a running tank opens a memory for the live stage, carrying the creature context")
+    func memoryButtonOpensMemoryForLiveStage() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(currentTank: Self.activeTank(), lifetimeSteps: 12_000, recorder: recorder)
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.memoryButtonTapped)
+        await store.skipInFlightEffects()
+
+        #expect(store.state.creatureStage?.index == 1)
+        #expect(store.state.memory == TankMemoryFeature.State(
+            tankID: Self.tankID,
+            stageIndex: 1,
+            creatureContext: store.state.creatureContext
+        ))
+        // The flow covers the tank, so nothing waiting on an uncovered tank goes ahead under it.
+        #expect(store.state.isTankUncovered == false)
+        // Untracked here: `memory_added` is the flow's own event.
+        #expect(await recorder.commands == [])
+    }
+
+    @Test("a second tap while a memory is open changes nothing")
+    func memoryButtonIgnoredWhileOpen() async {
+        let open = TankMemoryFeature.State(tankID: Self.tankID, stageIndex: 0, creatureContext: [:])
+        let store = Self.makeStore(currentTank: Self.activeTank(), lifetimeSteps: 12_000) {
+            $0.memory = open
+        }
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.memoryButtonTapped)
+        await store.skipInFlightEffects()
+
+        #expect(store.state.memory == open)
+    }
+
+    /// The same moments the steps panel fades: a visit with buttons, until its line starts to go.
+    @Test("while the buddy shows buttons the button yields, and a tap starts nothing")
+    func memoryButtonYieldsToDiverButtons() async {
+        let store = Self.makeStore(currentTank: Self.activeTank(), lifetimeSteps: 12_000) {
+            $0.diverVisit = TankFeature.DiverVisit(
+                id: 1,
+                tankID: Self.tankID,
+                moment: .widgetSuggestion,
+                line: .widgetSuggestion(name: "Goldie"),
+                phase: .talking,
+                isDepartureScheduled: false
+            )
+        }
+        store.exhaustivity = .off(showSkippedAssertions: false)
+        #expect(store.state.diverHidesStepsPanel)
+        #expect(store.state.memoryButtonYields)
+        // Faded, not gone: it keeps its place.
+        #expect(store.state.showsMemoryButton)
+
+        await store.send(.memoryButtonTapped)
+        await store.skipInFlightEffects()
+        #expect(store.state.memory == nil)
+    }
+
+    @Test("a visit with no buttons leaves the button as it is")
+    func memoryButtonStaysForPlainVisit() async {
+        let store = Self.makeStore(currentTank: Self.activeTank(), lifetimeSteps: 12_000) {
+            $0.diverVisit = TankFeature.DiverVisit(
+                id: 1,
+                tankID: Self.tankID,
+                moment: .widgetSuggestion,
+                line: .widgetSuggestion(name: "Goldie"),
+                // Its line going: the panel and the button come back.
+                phase: .leaving,
+                isDepartureScheduled: true
+            )
+        }
+        #expect(store.state.memoryButtonYields == false)
+        #expect(store.state.showsMemoryButton)
+    }
+
+    @Test("the flow saying it is done takes it down, saved or not", arguments: [true, false])
+    func memoryDelegateTakesFlowDown(saved: Bool) async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(currentTank: Self.activeTank(), lifetimeSteps: 12_000, recorder: recorder) {
+            $0.memory = TankMemoryFeature.State(
+                tankID: Self.tankID,
+                stageIndex: 1,
+                creatureContext: [:],
+                tankMemories: Shared(value: [])
+            )
+        }
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        let memory = TankMemory(id: UUID(0), tankID: Self.tankID, stageIndex: 1, createdAt: Self.fixedNow)
+        await store.send(.memory(.presented(.delegate(saved ? .saved(memory, replaced: false) : .cancelled))))
+        await store.skipInFlightEffects()
+
+        #expect(store.state.memory == nil)
+        // The tank reports nothing of its own for it: the one event is the flow's, as the
+        // delegate passes through it on the way up.
+        let expected: [AnalyticsCommand] = saved
+            ? [.track(.init(id: .memoryAdded, properties: [
+                .hasPhoto: .bool(false), .hasCaption: .bool(false), .replaced: .bool(false),
+            ]))]
+            : []
+        #expect(await recorder.commands == expected)
+    }
+
+    @Test("the tank's soundscape counts the camera as a full-screen cover, and the caption sheet as none")
+    func cameraCountsAsFullScreenCover() {
+        var state = TankFeature.State(currentTank: Shared<Tank?>(value: Self.activeTank()))
+        var memory = TankMemoryFeature.State(tankID: Self.tankID, stageIndex: 1, tankMemories: Shared(value: []))
+        state.memory = memory
+        #expect(state.isUnderFullScreenCover == false)
+
+        memory.showsCamera = true
+        state.memory = memory
+        #expect(state.isUnderFullScreenCover)
     }
 }
 

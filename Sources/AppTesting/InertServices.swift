@@ -274,3 +274,23 @@ public struct InertProtectedDataService: ProtectedDataService {
     // it stays waiting rather than re-probing mid-render.
     public func becameAvailable() -> AsyncStream<Void> { AsyncStream { _ in } }
 }
+
+public struct InertMemoryPhotoRepository: MemoryPhotoRepository {
+    public init() {}
+    public func save(_ photo: CapturedPhoto, id: UUID) async throws {
+        try await withCheckedThrowingContinuation { (_: CheckedContinuation<Void, Error>) in }
+    }
+    public func loadThumbnail(id: UUID) async throws -> Data {
+        try await withCheckedThrowingContinuation { (_: CheckedContinuation<Data, Error>) in }
+    }
+    public func loadPhoto(id: UUID) async throws -> Data {
+        try await withCheckedThrowingContinuation { (_: CheckedContinuation<Data, Error>) in }
+    }
+}
+
+public struct InertCameraAccessService: CameraAccessService {
+    public init() {}
+    public func requestAccess() async -> CameraAccess {
+        await withCheckedContinuation { (_: CheckedContinuation<CameraAccess, Never>) in }
+    }
+}

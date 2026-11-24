@@ -574,6 +574,16 @@ public enum AnalyticsEventId: String, Sendable {
     /// two stay readable against each other.
     case morphReverted                     = "morph_reverted"
 
+    // MARK: Memories
+    /// A memory saved for the running tank's current stage from the camera button on the
+    /// water: `has_photo`, `has_caption`, `replaced` (whether it took the place of the stage's
+    /// earlier memory, which the reader agreed to first), plus the creature context. Never the
+    /// caption, the photo, or anything worked out from either.
+    case memoryAdded                       = "memory_added"
+    /// Camera access refused (now, or before) when the reader went to take a memory's photo,
+    /// with the creature context. The memory can still be saved with a line only.
+    case memoryCameraDenied                = "memory_camera_denied"
+
     // MARK: Tank
     case tankForecastOpened = "tank_forecast_opened"
     /// A tap on "Weather unavailable", sent once its retry resolves, carrying `succeeded`.
@@ -1070,6 +1080,12 @@ public enum AnalyticsParameterId: String, Sendable {
     case weatherUnavailable    = "weather_unavailable"
     /// Whether a weather retry tap ended with a forecast, on `tank_weather_retry_tapped`.
     case succeeded             = "succeeded"
+    /// Whether a saved memory has a photo, on `memory_added`.
+    case hasPhoto              = "has_photo"
+    /// Whether a saved memory has a line, on `memory_added`. Never the line itself.
+    case hasCaption            = "has_caption"
+    /// Whether a saved memory replaced the one already kept for its stage, on `memory_added`.
+    case replaced              = "replaced"
     /// The standing state of the ambient-soundscape preference, as reported by
     /// a view event. Deliberately not the `enabled` above: that one is the state
     /// a *toggle tap* lands on, and PostHog properties are global across events,

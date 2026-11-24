@@ -14,6 +14,7 @@ import SharedUI
 import Sharing
 import SwiftUI
 import TankBackground
+import TankMemory
 // For re-queueing the walk reminders (opened from Settings) when the goal their
 // notifications state moves.
 import WalkReminders
@@ -498,7 +499,7 @@ public struct TankFeature {
         /// `isSceneVisible` stays true under one, and the tank's soundscape - the celebration's
         /// music on a finished tank - played on under the paywall. Everything the tank plays on
         /// its own reads this and goes quiet; it comes back when the cover goes.
-        public var isUnderFullScreenCover: Bool { paywall != nil }
+        public var isUnderFullScreenCover: Bool { paywall != nil || memory?.isCameraUp == true }
 
         /// Whether there is a day boundary worth watching for: an active tank, in front
         /// of someone.
@@ -647,6 +648,13 @@ public struct TankFeature {
         /// nothing drew: for anybody starting a tank with none running, it did
         /// nothing.
         @Presents public var morphSheet: MorphFeature.State?
+
+        /// A memory being made for the running tank's current stage, from the camera button on
+        /// the water: the replace question, the system camera and the caption sheet
+        /// (`TankMemoryFeature`), which talks back only through its delegate. Presented by
+        /// `TankView`, which is mounted whenever a tank is running, the only time the button
+        /// shows.
+        @Presents public var memory: TankMemoryFeature.State?
 
         /// Colour morphs the active tank's species offers, re-derived on load
         /// and on every new tank rather than stored, because the bundled
@@ -859,6 +867,7 @@ public struct TankFeature {
                 && !launchReportOwed
                 && paywall == nil
                 && morphSheet == nil
+                && memory == nil
         }
 
         /// The creature's current growth stage paired with its index in the
@@ -959,6 +968,7 @@ public struct TankFeature {
                 && !showsForecast
                 && paywall == nil
                 && morphSheet == nil
+                && memory == nil
                 && widgetGuide == nil
                 && !showsHealthAccessGuide
                 && !simulation.isPresentingCreatureDetail
@@ -1064,6 +1074,9 @@ public struct TankFeature {
         case stepsAccessAnswered
         /// The completed screen's Share button: shares the finished creature's portrait.
         case shareCompletionTapped
+        /// The camera button on the running tank's water: starts a memory for the creature's
+        /// current stage (`memory`).
+        case memoryButtonTapped
 
         // SwiftUI environment changes propagated into the reducer
         case reduceMotionChanged(Bool)
@@ -1219,6 +1232,7 @@ public struct TankFeature {
         case simulation(CreatureSimulationFeature.Action)
         case paywall(PresentationAction<PaywallFeature.Action>)
         case morphSheet(PresentationAction<MorphFeature.Action>)
+        case memory(PresentationAction<TankMemoryFeature.Action>)
 
         case delegate(Delegate)
     }
@@ -1361,6 +1375,7 @@ public struct TankFeature {
         }
         .ifLet(\.$paywall,        action: \.paywall)        { PaywallFeature() }
         .ifLet(\.$morphSheet,     action: \.morphSheet)     { MorphFeature() }
+        .ifLet(\.$memory,         action: \.memory)         { TankMemoryFeature() }
         // The soundscape goes quiet under a full-screen paywall and comes back when it goes
         // (`isUnderFullScreenCover`). Out here, after the `ifLet`s, so a cover this feature
         // seats or takes down - a paywall closing - is seen; one seated
@@ -1873,6 +1888,36 @@ extension TankFeature {
             return .none
 
         case .morphSheet:
+            return .none
+
+        // MARK: Memories
+
+        // Only on a running tank, and not while the buddy's buttons have the button faded out
+        // (`memoryButtonYields`): the same tap the view no longer takes, refused here too. The
+        // stage is the live one, the stage every event names, so a memory and its
+        // `memory_added` agree.
+        case .memoryButtonTapped:
+            guard
+                state.phase == .active,
+                state.memory == nil,
+                !state.memoryButtonYields,
+                let tank = state.currentTank,
+                let stage = state.creatureStage
+            else { return .none }
+            state.memory = TankMemoryFeature.State(
+                tankID: tank.id,
+                stageIndex: stage.index,
+                creatureContext: state.creatureContext
+            )
+            return .none
+
+        // Saved or not, the flow is over; the memory itself is already filed by the flow.
+        case .memory(.presented(.delegate(.saved))),
+             .memory(.presented(.delegate(.cancelled))):
+            state.memory = nil
+            return .none
+
+        case .memory:
             return .none
 
         // MARK: Paywall
@@ -3742,6 +3787,13 @@ public struct TankView: View {
         .sheet(item: $store.widgetGuide) { guide in
             WidgetGuideSheet(guide: guide)
         }
+        // A memory for the creature's current stage, from the camera button on the water: the
+        // replace question, the camera and the caption sheet hang off an invisible host.
+        .background {
+            if let memoryStore = store.scope(state: \.memory, action: \.memory.presented) {
+                TankMemoryView(store: memoryStore)
+            }
+        }
         // How to turn on Steps in iOS Settings, from the connect prompt under the bar.
         .sheet(isPresented: $store.showsHealthAccessGuide) {
             HealthAccessGuideSheet {
@@ -3949,6 +4001,26 @@ private struct TankSceneSlot: View {
 }
 
 // MARK: - Active tank content
+
+/// Keeps the memory button out from under an open, upright iPhone Duo's status bar, a cluster in
+/// the top-right corner reaching about 70 pt down that the safe area does not clear (the reason
+/// the weather sky is taller there). Without the sky the button would stand in it; this pads
+/// the button down until its top is clear. The frame measured is this view's own, whose top the
+/// padding inside it does not move, so the two cannot chase each other.
+private struct StatusClusterClearance: ViewModifier {
+
+    let active: Bool
+    @State private var top: CGFloat = 0
+
+    /// Where the cluster ends from the top of the screen, and a little room under it.
+    static let clearance: CGFloat = 70 + 12
+
+    func body(content: Content) -> some View {
+        content
+            .padding(.top, active ? max(0, Self.clearance - top) : 0)
+            .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { top = $0 }
+    }
+}
 
 /// Sizes the full-bleed active layout. In the running app (`fixedHeight <= 0`)
 /// it fills its container so the scene can bleed past the safe area; snapshot
@@ -4244,10 +4316,23 @@ struct ActiveTankScreenContent<Scene: View>: View {
         .padding(.bottom, 20)
     }
 
-    /// The top chrome's slot, empty since the resubscribe banner that sat there went
-    /// (2026-11-24). Kept so the creature band's top edge is still measured from it.
+    /// The top chrome: the memory button, top right, over the water. Under the weather sky it
+    /// sits in the water just under the waterline, below the readout and its Apple Weather mark,
+    /// which keep the sky's right-hand corner; without the sky it is the first thing in the safe
+    /// area. The creature's band starts under it, so the creature never swims behind it.
+    ///
+    /// It fades out whenever the steps panel does for the buddy's buttons, and keeps its place
+    /// while it is faded, so nothing moves. On a wide tank whose buddy line stands beside the
+    /// creature the panel stays, and so does the button: the line is at the leading side.
     private var topChromeSlot: some View {
-        EmptyView()
+        HStack {
+            Spacer(minLength: 0)
+            if store.showsMemoryButton {
+                TankMemoryButton { store.send(.memoryButtonTapped) }
+                    .modifier(StepsPanelYield(hidden: store.memoryButtonYields && diverSideLine == nil))
+            }
+        }
+        .modifier(StatusClusterClearance(active: !store.showsSky && skyMetrics == .openDuoPortrait))
     }
 
     private var bars: some View {

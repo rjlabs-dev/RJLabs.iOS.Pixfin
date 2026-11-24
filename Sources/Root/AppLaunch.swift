@@ -733,6 +733,10 @@ public enum AppLaunch {
         Shared(wrappedValue: false, .diverWeatherTipSaid).withLock { $0 = false }
         Shared(wrappedValue: false, .diverRemindersTipSaid).withLock { $0 = false }
         Shared(wrappedValue: false, .diverReviewOfferMade).withLock { $0 = false }
+        Shared<[TankMemory]>(wrappedValue: [], .tankMemories).withLock { $0 = [] }
+        Shared(wrappedValue: false, .tankMemoryCameraNoteShown).withLock { $0 = false }
+        // The memories' photo files sit beside the slice in the run's own container.
+        try? FileManager.default.removeItem(at: MemoryPhotoFiles.directory)
         // Reminders aren't in `SharedKeys.swift` — the key is defined inline in
         // `WalkRemindersFeature` as `.fileStorage(URL.walkReminders)`, which still points at
         // the water-reminders file it inherited. Keep this path in sync.

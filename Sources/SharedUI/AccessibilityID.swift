@@ -429,6 +429,8 @@ public enum AccessibilityID {
         #endif
         /// The completed tank's header name button opens the detail sheet.
         public static let creatureName = "tank.creature-name"
+        /// The camera button on the running tank's water: starts a memory for the current stage.
+        public static let addMemory = "tank.add-memory"
         /// The diving buddy on a visit, peeking over the steps panel or the completed tank's
         /// stats: a button whose value is its line, and which says another line when tapped.
         public static let diverVisit = "tank.diver-visit"
@@ -793,6 +795,16 @@ public enum AccessibilityID {
         /// non-whitespace text). Send itself opens the system mail composer — not driven in e2e.
         public static let messageField = "feedback.message-field"
         public static let sendButton = "feedback.send"
+    }
+
+    /// A memory's caption sheet (`TankMemory`), after the camera or in its place.
+    public enum TankMemory {
+        public static let captionSheet = "tank-memory.caption"
+        public static let captionField = "tank-memory.caption.field"
+        public static let save = "tank-memory.save"
+        public static let cancel = "tank-memory.cancel"
+        /// The note that camera access is off, with its way into iOS Settings.
+        public static let openSettings = "tank-memory.open-settings"
     }
 
     /// `LegalDocumentView` (`SharedUI`) — the pushed Privacy / Terms screen, shared by Settings

@@ -24,6 +24,7 @@ let package = Package(
         .library(name: "Gallery",             targets: ["Gallery"]),
         .library(name: "Settings",            targets: ["Settings"]),
         .library(name: "Feedback",            targets: ["Feedback"]),
+        .library(name: "TankMemory",          targets: ["TankMemory"]),
         .library(name: "WhatsNew",            targets: ["WhatsNew"]),
         .library(name: "WalkReminders",       targets: ["WalkReminders"]),
         .library(name: "Progress",            targets: ["Progress"]),
@@ -365,6 +366,21 @@ let package = Package(
             resources: [.process("Resources")]
         ),
 
+        // A memory for the running tank's current stage: the camera, a one-line caption and
+        // the save. A leaf: the tank presents it and hears back through its delegate.
+        .target(
+            name: "TankMemory",
+            dependencies: [
+                "Models",
+                "SharedUI",
+                "AppDependencies",
+                "Analytics",
+                .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+                .product(name: "Sharing",                package: "swift-sharing"),
+            ],
+            resources: [.process("Resources")]
+        ),
+
         .target(
             name: "WalkReminders",
             dependencies: [
@@ -506,6 +522,9 @@ let package = Package(
                 // The diving buddy visits the tank at its milestones: a hello, a goal met,
                 // a stage-up and the completed tank. A leaf that presents nothing.
                 "Diver",
+                // A memory for the creature's current stage, from the camera button on the
+                // water. A leaf the tank presents.
+                "TankMemory",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 .product(name: "Sharing",                package: "swift-sharing"),
             ],
@@ -1023,6 +1042,21 @@ let package = Package(
                 "CreatureSimulation",
                 "CreatureDetail",
                 "Diver",
+                "TankMemory",
+                .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+                .product(name: "Sharing",                package: "swift-sharing"),
+                .product(name: "SnapshotTesting",        package: "swift-snapshot-testing"),
+            ]
+        ),
+        .testTarget(
+            name: "TankMemoryTests",
+            dependencies: [
+                "TankMemory",
+                "Models",
+                "SharedUI",
+                "AppDependencies",
+                "AppTesting",
+                "Analytics",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 .product(name: "Sharing",                package: "swift-sharing"),
                 .product(name: "SnapshotTesting",        package: "swift-snapshot-testing"),

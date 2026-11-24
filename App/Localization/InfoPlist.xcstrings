@@ -150,6 +150,96 @@
         }
       }
     },
+    "NSCameraUsageDescription" : {
+      "comment" : "Permission prompt shown the first time the reader taps the camera button on the tank to take a photo for a memory. Says what the camera is for: a photo kept as a memory of the reader's tank. No promise about where photos are stored. No adjective describing the reader.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin nutzt die Kamera, wenn du ein Foto als Erinnerung an dein Becken aufnimmst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin uses the camera when you take a photo to keep as a memory of your tank."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin uses the camera when you take a photo to keep as a memory of your tank."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin uses the camera when you take a photo to keep as a memory of your tank."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin uses the camera when you take a photo to keep as a memory of your tank."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin uses the camera when you take a photo to keep as a memory of your tank."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin usa la cámara cuando tomas una foto para guardarla como recuerdo de tu acuario."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin utilise l’appareil photo quand vous prenez une photo à garder en souvenir de votre aquarium."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin utilise l’appareil photo quand vous prenez une photo à garder en souvenir de votre aquarium."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin usa la fotocamera quando scatti una foto da tenere come ricordo del tuo acquario."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水槽の思い出として写真を撮るときに、Pixfin はカメラを使います。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Pixfin usa a câmera quando você tira uma foto para guardar como lembrança do seu aquário."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当你拍照留作鱼缸的回忆时，Pixfin 会使用相机。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "當你拍照留作魚缸的回憶時，Pixfin 會使用相機。"
+          }
+        }
+      }
+    },
     "NSHealthShareUsageDescription" : {
       "comment" : "Permission prompt shown when Pixfin requests read access to step data from Apple Health. Says what the steps are for, in the order the onboarding page before it does (Onboarding.HealthKit.Subtitle %@): to set the reader's daily step plan, then to grow their creature. That page says the name the reader gave their companion; this string is fixed in the app and cannot, so it keeps 'your creature', as the page's own line does when it has no name to say (Onboarding.HealthKit.Subtitle.NoName). Use the same word for 'plan' as that page and the pace page after it ('Your plan: 4,800 steps a day').",
       "extractionState" : "manual",

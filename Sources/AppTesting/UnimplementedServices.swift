@@ -373,3 +373,27 @@ public struct UnimplementedProtectedDataService: ProtectedDataService {
         return AsyncStream { $0.finish() }
     }
 }
+
+public struct UnimplementedMemoryPhotoRepository: MemoryPhotoRepository {
+    public init() {}
+    public func save(_ photo: CapturedPhoto, id: UUID) async throws {
+        Issue.record("MemoryPhotoRepository.save should not be called in this test")
+        throw MemoryPhotoError.encodingFailed
+    }
+    public func loadThumbnail(id: UUID) async throws -> Data {
+        Issue.record("MemoryPhotoRepository.loadThumbnail should not be called in this test")
+        throw MemoryPhotoError.notFound
+    }
+    public func loadPhoto(id: UUID) async throws -> Data {
+        Issue.record("MemoryPhotoRepository.loadPhoto should not be called in this test")
+        throw MemoryPhotoError.notFound
+    }
+}
+
+public struct UnimplementedCameraAccessService: CameraAccessService {
+    public init() {}
+    public func requestAccess() async -> CameraAccess {
+        Issue.record("CameraAccessService.requestAccess should not be called in this test")
+        return .unavailable
+    }
+}

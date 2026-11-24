@@ -42,6 +42,11 @@ INFOPLIST_KEY_NSHealthUpdateUsageDescription = Pixfin only reads your steps from
 // purpose string the app carries.
 INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = Pixfin uses your location to check the forecast for the time you walk. It stays on your device and is shared only with Apple to get the forecast.
 
+// The camera, asked for the first time the reader taps the tank's camera button to take a
+// photo for a memory. Localized in App/Localization/InfoPlist.xcstrings like the others; the
+// key has to be here as well, since the catalog only translates keys the Info.plist carries.
+INFOPLIST_KEY_NSCameraUsageDescription = Pixfin uses the camera when you take a photo to keep as a memory of your tank.
+
 // MARK: Platform
 
 IPHONEOS_DEPLOYMENT_TARGET = 26.0
