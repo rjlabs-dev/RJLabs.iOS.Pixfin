@@ -215,6 +215,9 @@ let package = Package(
                 "CreatureSimulation",
                 // Pixfin, who recaps the reader's last tank above the prices. A leaf.
                 "Diver",
+                // `StepPace`'s daily average, so the walking Pixfin compares above the prices is
+                // the reading the tank and the Progress tab state. A leaf.
+                "Progression",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 .product(name: "Sharing",                package: "swift-sharing"),
             ],

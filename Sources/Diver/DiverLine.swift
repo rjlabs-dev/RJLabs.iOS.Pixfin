@@ -156,6 +156,14 @@ public enum DiverLine: Hashable, Sendable {
     /// the catalog the reader's Gallery holds. "Your **Gallery** keeps growing! Species found:
     /// {found} of {total}." Labels rather than a sentence, so no word agrees with either count.
     case paywallGallery(found: Int, total: Int)
+    /// The paywall's prices, after the finished tank's numbers (`completionStats`) and in place of
+    /// `paywallGallery`, when the reader walked more while raising that creature than before they
+    /// met the buddy: "Before we met: {before} steps a day. With {name}: {during}. That’s {gain}
+    /// more walking!" `before` and `during` are steps a day, `name` the finished creature's, and
+    /// `gain` how much more `during` is than `before`, as a fraction (0.69 for 69%). Labels rather
+    /// than a sentence, so no word agrees with a number or the name. Only ever a rise: a drop is
+    /// never said (the paywall keeps the Gallery line instead).
+    case paywallWalkingChange(before: Int, during: Int, name: String, gain: Decimal)
     /// The paywall's prices, last, as the creature chosen and named for the next tank swims in at
     /// its first stage: "Next up: {name}! Let’s keep walking together.", `name` being the new
     /// creature's. It stays up beside the plans.
@@ -274,6 +282,11 @@ public enum DiverLine: Hashable, Sendable {
         case let .paywallGallery(found, total):
             Self.localized(
                 "Your **Gallery** keeps growing! Species found: \(Self.highlight(found.formatted(.number.locale(locale)))) of \(Self.highlight(total.formatted(.number.locale(locale)))).",
+                locale: locale
+            )
+        case let .paywallWalkingChange(before, during, name, gain):
+            Self.localized(
+                "Before we met: \(Self.highlight(before.formatted(.number.locale(locale)))) steps a day. With \(Self.highlight(name)): \(Self.highlight(during.formatted(.number.locale(locale)))). That’s \(Self.highlight(Self.percent(gain, locale: locale))) more walking!",
                 locale: locale
             )
         case let .paywallNextUp(name):

@@ -6,6 +6,7 @@ import CreatureCarousel
 import CreatureSimulation
 import Foundation
 import Models
+import Progression
 import SharedUI
 import SwiftUI
 import TankBackground
@@ -350,6 +351,11 @@ public struct PaywallFeature {
         /// introduces the chosen creature, and with nobody chosen. Never reported: its numbers
         /// are health numbers and its name the reader's own text.
         var recap: Recap?
+        /// How much more the reader walked while raising `recap`'s creature than before they met
+        /// Pixfin, which Pixfin says in place of the Gallery's count (`walkingChangeLoaded`).
+        /// `nil` until the read lands, and for good without a recap, without enough days on
+        /// either side, or when the walking did not rise. Never reported: health numbers.
+        var walkingChange: WalkingChange?
         var selectedPlan: SubscriptionPlan
         /// Whether `.onLoad` has already run for this presentation.
         ///
@@ -664,6 +670,67 @@ public struct PaywallFeature {
         let steps: Int
         let speciesFound: Int
         let speciesTotal: Int
+        /// When the finished creature's tank started and was completed: the days its walking is
+        /// read over (`walkingWindows`).
+        var tankStartedAt: Date = .distantPast
+        var tankCompletedAt: Date = .distantPast
+        /// The day the reader and Pixfin met: the plan's first day, or the first tank's start
+        /// when that is earlier (a reader from before the plan existed). The week before it is
+        /// the walking "before"; `nil` reads nothing.
+        var firstDay: DayKey?
+    }
+
+    /// What Pixfin says the reader's walking did (`State.walkingChange`): the average a day the
+    /// week before they met, and over the finished creature's tank, both as `StepPace` reads a
+    /// week - the days with any steps, at least three, rounded to the nearest hundred - so it is
+    /// the reading the tank's goal and the Progress tab state.
+    /// Public only because `Action.walkingChangeLoaded` carries it; its members stay internal.
+    public struct WalkingChange: Hashable, Sendable {
+        let before: Int
+        let during: Int
+
+        /// How much more `during` is than `before`, as a fraction, rounded down to a whole
+        /// percent so the line never claims a point more than was walked.
+        var gain: Decimal {
+            Decimal(((during - before) * 100) / before) / 100
+        }
+
+        /// The change the two reads give, or `nil` unless both have three days with steps and the
+        /// walking rose: a drop or no change is never said.
+        init?(before: [DayCount], during: [DayCount]) {
+            guard let before = StepPace.averageSteps(dailyCounts: before),
+                  let during = StepPace.averageSteps(dailyCounts: during)
+            else { return nil }
+            self.init(before: before, during: during)
+        }
+
+        init?(before: Int, during: Int) {
+            guard before > 0, during > before else { return nil }
+            self.before = before
+            self.during = during
+        }
+    }
+
+    /// The two windows the walking change reads, as `HealthKitService.dailySteps(from:to:)`
+    /// takes them (day starts, `to` excluded): the seven days before `firstDay`, and the
+    /// finished tank's days from the one it started on through the one it was completed on.
+    /// **Whole days only**: today is still going, so the tank's days stop at yesterday. `nil`
+    /// without a first day, or with no whole tank day yet.
+    static func walkingWindows(
+        for recap: Recap,
+        now: Date,
+        calendar: Calendar
+    ) -> (before: (from: Date, to: Date), during: (from: Date, to: Date))? {
+        guard let firstDay = recap.firstDay,
+              let beforeEnd = firstDay.start(in: calendar),
+              let beforeStart = calendar.date(byAdding: .day, value: -StepPace.windowDays, to: beforeEnd)
+        else { return nil }
+        let duringStart = calendar.startOfDay(for: recap.tankStartedAt)
+        let completedDay = calendar.startOfDay(for: recap.tankCompletedAt)
+        guard let afterCompleted = calendar.date(byAdding: .day, value: 1, to: completedDay) else { return nil }
+        let duringEnd = min(afterCompleted, calendar.startOfDay(for: now))
+        guard duringStart < duringEnd else { return nil }
+        return ((beforeStart, beforeEnd), (duringStart, duringEnd))
     }
 
     /// The recap the reader's Gallery gives (`Recap`), or `nil` while it holds nothing. The last
@@ -672,13 +739,22 @@ public struct PaywallFeature {
     /// is built where no dependency override reaches (`BundledSpeciesRepository.catalogCount`).
     static func recap() -> Recap? {
         @Shared(.galleryRecords) var records: [GalleryRecord]
-        return recap(records: records, catalog: BundledSpeciesRepository().allSpecies())
+        @Shared(.planStartedOn) var planStartedOn: DayKey?
+        return recap(records: records, catalog: BundledSpeciesRepository().allSpecies(), planStartedOn: planStartedOn)
     }
 
-    /// The recap `records` give against `catalog`, or `nil` for no records.
-    static func recap(records: [GalleryRecord], catalog: [Species]) -> Recap? {
+    /// The recap `records` give against `catalog`, or `nil` for no records. The day the reader
+    /// met Pixfin is the earlier of `planStartedOn` and the first tank's start.
+    static func recap(
+        records: [GalleryRecord],
+        catalog: [Species],
+        planStartedOn: DayKey? = nil,
+        calendar: Calendar = .current
+    ) -> Recap? {
         guard let last = records.max(by: { $0.completedAt < $1.completedAt }) else { return nil }
         let collection = SpeciesCollection.make(catalog: catalog, records: records)
+        let firstTankDay = records.map(\.startedAt).min().map { DayKey($0, calendar: calendar) }
+        let firstDay = [planStartedOn, firstTankDay].compactMap { $0 }.min()
         return Recap(
             name: last.creatureName,
             species: last.species,
@@ -686,7 +762,10 @@ public struct PaywallFeature {
             days: last.daysToComplete,
             steps: last.totalSteps,
             speciesFound: collection.speciesCollected,
-            speciesTotal: collection.speciesTotal
+            speciesTotal: collection.speciesTotal,
+            tankStartedAt: last.startedAt,
+            tankCompletedAt: last.completedAt,
+            firstDay: firstDay
         )
     }
 
@@ -836,6 +915,10 @@ public struct PaywallFeature {
         case stepAppeared(GuidedStep)
         /// Plays a sound for the creatures above the prices (`PaywallDiverRecap`).
         case soundCued(PaywallSound)
+        /// The reader's walking before they met Pixfin and over the finished tank, read once on
+        /// load beside a recap: what Pixfin says in place of the Gallery's count. A failed read
+        /// (no Health access, a locked store) leaves the Gallery line.
+        case walkingChangeLoaded(Result<WalkingChange?, Error>)
         case purchaseComplete(Result<Entitlement, Error>)
         case restoreComplete(Result<Entitlement, Error>)
         case delegate(Delegate)
@@ -902,6 +985,9 @@ public struct PaywallFeature {
     @Dependency(\.subscriptionService) var subscriptionService
     @Dependency(\.soundEffectService) var soundEffectService
     @Dependency(\.continuousClock) var clock
+    @Dependency(\.healthKitService) var healthKitService
+    @Dependency(\.date.now) var now
+    @Dependency(\.calendar) var calendar
 
     /// How long to wait before reading the entitlement a second time, when the read
     /// straight after the redemption sheet closed came back free. See
@@ -951,6 +1037,21 @@ public struct PaywallFeature {
         }
     }
 
+    /// Reads the walking Pixfin compares above the prices (`walkingChangeLoaded`): nothing without
+    /// a recap or its windows. Both weeks in one effect, so one answer lands.
+    private func readWalkingChange(_ state: State) -> Effect<Action> {
+        guard let recap = state.recap,
+              let windows = Self.walkingWindows(for: recap, now: now, calendar: calendar)
+        else { return .none }
+        return .run { [healthKitService] send in
+            await send(.walkingChangeLoaded(Result {
+                let before = try await healthKitService.dailySteps(from: windows.before.from, to: windows.before.to)
+                let during = try await healthKitService.dailySteps(from: windows.during.from, to: windows.during.to)
+                return WalkingChange(before: before, during: during)
+            }))
+        }
+    }
+
     public var body: some ReducerOf<Self> {
         BindingReducer()
 
@@ -967,7 +1068,7 @@ public struct PaywallFeature {
                 state.didLoad = true
                 // The localized prices, then the entitlement. One sequential effect keeps
                 // the action order deterministic. Neither gates the paywall from showing.
-                return .run { [subscriptionService] send in
+                let store: Effect<Action> = .run { [subscriptionService] send in
                     await send(.productsResponse(Result {
                         try await subscriptionService.products()
                     }))
@@ -975,9 +1076,17 @@ public struct PaywallFeature {
                         await subscriptionService.currentEntitlement()
                     ))
                 }
+                return .merge(store, readWalkingChange(state))
 
             case .entitlementResolved(let entitlement):
                 state.entitlement = entitlement
+                return .none
+
+            case let .walkingChangeLoaded(.success(change)):
+                state.walkingChange = change
+                return .none
+
+            case .walkingChangeLoaded(.failure):
                 return .none
 
             case .productsResponse(.success(let infos)):

@@ -5,6 +5,7 @@ import AudioServices
 import ComposableArchitecture
 import CreatureCarousel
 import CreatureSimulation
+import Diver
 import Foundation
 import Models
 import Sharing
@@ -56,6 +57,10 @@ struct PaywallFeatureTests {
         @Shared(.firstTankStarted) var firstTankStarted: Bool
         $draft.withLock { $0 = nil }
         $firstTankStarted.withLock { $0 = false }
+        // The recap's first day is the plan's start when that is earlier than the first tank,
+        // so the plan's slice is ambient too.
+        @Shared(.planStartedOn) var planStartedOn: DayKey?
+        $planStartedOn.withLock { $0 = nil }
     }
 
     private static let octopus = Species(
@@ -1759,9 +1764,185 @@ extension PaywallFeatureTests {
             days: 9,
             steps: 52_000,
             speciesFound: 2,
-            speciesTotal: 3
+            speciesTotal: 3,
+            tankStartedAt: Self.fixedNow.addingTimeInterval(-86_400 * 9),
+            tankCompletedAt: Self.fixedNow,
+            // No plan: the first tank's start, Ruby's, is the day the reader met Pixfin.
+            firstDay: DayKey(Self.fixedNow.addingTimeInterval(-86_400 * (60 + 12)))
         ))
         #expect(PaywallFeature.recap(records: [], catalog: catalog) == nil)
+    }
+
+    @Test("the day the reader met Pixfin is the earlier of the plan's start and the first tank's")
+    func recapFirstDayIsTheEarlierStart() {
+        let records = [Self.record("Bubbles", species: Self.octopus, completedAt: Self.fixedNow, days: 9)]
+        let tankDay = DayKey(Self.fixedNow.addingTimeInterval(-86_400 * 9))
+        let earlier = tankDay.adding(days: -40, in: .current)!
+        let later = tankDay.adding(days: 3, in: .current)!
+
+        #expect(PaywallFeature.recap(records: records, catalog: [Self.octopus], planStartedOn: earlier)?.firstDay == earlier)
+        // A reader from before the plan existed met Pixfin on their first tank, not on the plan's day.
+        #expect(PaywallFeature.recap(records: records, catalog: [Self.octopus], planStartedOn: later)?.firstDay == tankDay)
+    }
+
+    // MARK: Pixfin's walking before and after
+
+    private static let utc: Calendar = {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC")!
+        return calendar
+    }()
+
+    private static func utcDate(_ month: Int, _ day: Int, _ hour: Int = 0) -> Date {
+        utc.date(from: DateComponents(year: 2026, month: month, day: day, hour: hour))!
+    }
+
+    private static func counts(from start: DayKey, _ steps: [Int]) -> [DayCount] {
+        steps.enumerated().map { DayCount(day: start.adding(days: $0.offset, in: utc)!, count: $0.element) }
+    }
+
+    /// Met on 1 September; the finished tank ran from that evening to noon on 8 September.
+    private static let walkingRecap = PaywallFeature.Recap(
+        name: "Bubbles", species: octopus, variantID: nil,
+        days: 8, steps: 41_203, speciesFound: 3, speciesTotal: 32,
+        tankStartedAt: utcDate(9, 1, 18),
+        tankCompletedAt: utcDate(9, 8, 12),
+        firstDay: DayKey(year: 2026, month: 9, day: 1)
+    )
+
+    @Test("the walking change is StepPace's average before and during, said only when it rose")
+    func walkingChangeOnlyRises() throws {
+        let day = DayKey(year: 2026, month: 9, day: 1)
+        // 3,000 / 3,200 / 3,400 (and a day without steps, which does not count) against
+        // 5,000 / 5,400 / 5,800: 3,200 a day before, 5,400 during.
+        let change = try #require(PaywallFeature.WalkingChange(
+            before: Self.counts(from: day, [3_000, 0, 3_200, 3_400]),
+            during: Self.counts(from: day, [5_000, 5_400, 5_800])
+        ))
+        #expect(change.before == 3_200)
+        #expect(change.during == 5_400)
+        // 2,200 more on 3,200 is 68.75%, rounded down so the line never claims more.
+        #expect(change.gain == Decimal(string: "0.68"))
+
+        // A drop, no change, or fewer than three days with steps on either side says nothing.
+        #expect(PaywallFeature.WalkingChange(before: 5_400, during: 3_200) == nil)
+        #expect(PaywallFeature.WalkingChange(before: 5_400, during: 5_400) == nil)
+        #expect(PaywallFeature.WalkingChange(
+            before: Self.counts(from: day, [3_000, 3_200]),
+            during: Self.counts(from: day, [5_000, 5_400, 5_800])
+        ) == nil)
+        #expect(PaywallFeature.WalkingChange(
+            before: Self.counts(from: day, [3_000, 3_200, 3_400]),
+            during: Self.counts(from: day, [5_000, 0, 0])
+        ) == nil)
+    }
+
+    @Test("the walking change reads the week before the first day and the tank's whole days")
+    func walkingWindows() throws {
+        let windows = try #require(PaywallFeature.walkingWindows(
+            for: Self.walkingRecap, now: Self.utcDate(9, 20, 10), calendar: Self.utc
+        ))
+        #expect(windows.before.from == Self.utcDate(8, 25))
+        #expect(windows.before.to == Self.utcDate(9, 1))
+        #expect(windows.during.from == Self.utcDate(9, 1))
+        #expect(windows.during.to == Self.utcDate(9, 9))
+
+        // Completed today: today is still going, so the tank's days stop at yesterday.
+        let sameDay = try #require(PaywallFeature.walkingWindows(
+            for: Self.walkingRecap, now: Self.utcDate(9, 8, 20), calendar: Self.utc
+        ))
+        #expect(sameDay.during.to == Self.utcDate(9, 8))
+
+        // A tank that started today has no whole day yet; no first day reads nothing.
+        #expect(PaywallFeature.walkingWindows(
+            for: Self.walkingRecap, now: Self.utcDate(9, 1, 20), calendar: Self.utc
+        ) == nil)
+        var noFirstDay = Self.walkingRecap
+        noFirstDay.firstDay = nil
+        #expect(PaywallFeature.walkingWindows(
+            for: noFirstDay, now: Self.utcDate(9, 20, 10), calendar: Self.utc
+        ) == nil)
+    }
+
+    @Test("onLoad beside a recap reads both weeks from Health and keeps the change")
+    func onLoadReadsTheWalkingChange() async {
+        let recorder = RecordingAnalyticsProvider()
+        let health = WalkingHealthKitService(byStart: [
+            Self.utcDate(8, 25): Self.counts(from: DayKey(year: 2026, month: 8, day: 25), [3_000, 3_200, 3_400]),
+            Self.utcDate(9, 1): Self.counts(from: DayKey(year: 2026, month: 9, day: 1), [5_000, 5_400, 5_800]),
+        ])
+        let store = TestStore(initialState: PaywallFeature.State(
+            entryPoint: .newTankGate,
+            presentation: .guided,
+            companion: PaywallFeature.companion(from: Self.bettaDraft),
+            recap: Self.walkingRecap
+        )) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.subscriptionService = StubSubscriptionService(current: .notSubscribed)
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+            $0.healthKitService = health
+            $0.date.now = Self.utcDate(9, 20, 10)
+            $0.calendar = Self.utc
+        }
+        // The prices' effect runs beside the walking read; only the walking is this test's.
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.onLoad)
+        await store.receive(\.walkingChangeLoaded.success) {
+            $0.walkingChange = PaywallFeature.WalkingChange(before: 3_200, during: 5_400)
+        }
+        await store.finish()
+
+        #expect(health.windows.value == [
+            DateInterval(start: Self.utcDate(8, 25), end: Self.utcDate(9, 1)),
+            DateInterval(start: Self.utcDate(9, 1), end: Self.utcDate(9, 9)),
+        ])
+    }
+
+    @Test("without a recap the paywall never reads Health")
+    func noRecapNoWalkingRead() async {
+        let store = TestStore(initialState: PaywallFeature.State(
+            entryPoint: .newTankGate,
+            presentation: .guided,
+            companion: PaywallFeature.companion(from: Self.bettaDraft),
+            recap: nil
+        )) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.subscriptionService = StubSubscriptionService(current: .notSubscribed)
+            $0.analyticsService = AnalyticsServiceImpl(providers: [RecordingAnalyticsProvider()])
+            $0.healthKitService = UnimplementedHealthKitService()
+        }
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.onLoad)
+        await store.finish()
+        #expect(store.state.walkingChange == nil)
+    }
+
+    @Test("the walking read's answer lands on state, a failure leaves the Gallery line, and neither is reported")
+    func walkingChangeLoaded() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: PaywallFeature.State(
+            entryPoint: .newTankGate,
+            presentation: .guided,
+            companion: PaywallFeature.companion(from: Self.bettaDraft),
+            recap: Self.walkingRecap
+        )) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+        let change = PaywallFeature.WalkingChange(before: 3_200, during: 5_400)
+
+        await store.send(.walkingChangeLoaded(.failure(StubError.boom)))
+        await store.send(.walkingChangeLoaded(.success(nil)))
+        await store.send(.walkingChangeLoaded(.success(change))) {
+            $0.walkingChange = change
+        }
+        await store.finish()
+        #expect(await recorder.commands == [])
     }
 
     @Test("the gate reads the recap from the Gallery beside the kept tank, and drops it with nobody chosen")
@@ -1800,6 +1981,21 @@ extension PaywallFeatureTests {
             .paywallNextUp(name: "Ruby"),
         ])
         #expect(PaywallDiverRecap.lines(companionName: "Ruby", recap: nil) == [.growTogether(name: "Ruby")])
+    }
+
+    @Test("a rise in walking takes the Gallery line's place, before and during, named for the finished creature")
+    func recapLinesWithWalking() {
+        let recap = PaywallFeature.Recap(
+            name: "Bubbles", species: Self.octopus, variantID: nil,
+            days: 12, steps: 41_203, speciesFound: 3, speciesTotal: 32
+        )
+        let change = PaywallFeature.WalkingChange(before: 3_200, during: 5_400)
+        #expect(PaywallDiverRecap.lines(companionName: "Ruby", recap: recap, walkingChange: change) == [
+            .paywallGrewUp(name: "Bubbles"),
+            .completionStats(days: 12, steps: 41_203),
+            .paywallWalkingChange(before: 3_200, during: 5_400, name: "Bubbles", gain: Decimal(string: "0.68")!),
+            .paywallNextUp(name: "Ruby"),
+        ])
     }
 
     @Test("the kept tank wins over the tour's companion on the launch gate")
@@ -3050,3 +3246,19 @@ private struct SequencedEntitlementService: SubscriptionService {
     func restorePurchases() async throws -> Entitlement { .notSubscribed }
 }
 
+/// Answers each daily-steps read by the day its window starts on, and keeps every window asked for.
+private struct WalkingHealthKitService: HealthKitService {
+    let byStart: [Date: [DayCount]]
+    let windows = LockIsolated<[DateInterval]>([])
+
+    func requestStatusForAuthorization() async -> HealthAuthorizationRequestStatus { .unnecessary }
+    func requestAuthorization() async throws -> Bool { true }
+    func stepsReadAccess() async -> StepsReadAccess { .readable }
+    func cumulativeSteps(since startDate: Date) async throws -> Int { 0 }
+    func dailySteps(from: Date, to: Date) async throws -> [DayCount] {
+        windows.withValue { $0.append(DateInterval(start: from, end: to)) }
+        return byStart[from] ?? []
+    }
+    func dailySteps(since start: Date, to: Date) async throws -> [DayCount] { [] }
+    func stepUpdates(since startDate: Date) -> AsyncStream<Int> { AsyncStream { $0.finish() } }
+}

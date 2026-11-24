@@ -19,7 +19,9 @@ public enum PaywallSound: Hashable, Sendable {
 ///
 /// **With a finished tank** (`PaywallFeature.Recap`), the creature finished last swims above the
 /// buddy at its last stage while Pixfin says it grew all the way up, the days and steps its tank
-/// took, and how many of the catalog's species the Gallery holds. Then it swims off with its
+/// took, and then the reader's walking before they met against their walking while raising it
+/// (`PaywallFeature.WalkingChange`), or, when that did not rise or could not be read, how many of
+/// the catalog's species the Gallery holds. Then it swims off with its
 /// bubbles, the chosen creature arrives at its first stage with a flip, and Pixfin's last line,
 /// "Next up: {name}! Let's keep walking together.", stays beside the plans. **Before any tank is
 /// finished** the chosen creature is there from the start and Pixfin says only "Let's grow
@@ -35,6 +37,9 @@ struct PaywallDiverRecap: View {
     let companionVariantID: String?
     let companionName: String
     let recap: PaywallFeature.Recap?
+    /// The walking Pixfin compares on the third line, as the reducer has it: `nil` until its
+    /// read lands, and for good when there is nothing to say.
+    let walkingChange: PaywallFeature.WalkingChange?
     let reduceMotion: Bool
     let pageWidth: CGFloat
     let isVisible: Bool
@@ -51,6 +56,9 @@ struct PaywallDiverRecap: View {
     @State private var departure = Departure.staying
     /// The flip the chosen creature arrives with.
     @State private var arrival: CreatureShowcaseView.Cue?
+    /// `walkingChange` as Pixfin says it: taken while the third line is still to come, so a read
+    /// that lands late never rewrites a line already on screen.
+    @State private var saidWalkingChange: PaywallFeature.WalkingChange?
 
     private enum Departure {
         case staying, swimming, fading, gone
@@ -71,19 +79,38 @@ struct PaywallDiverRecap: View {
         static let maxCreatureSide: CGFloat = 240
     }
 
-    /// What Pixfin says, in order: the recap's four lines, or the one introduction.
-    static func lines(companionName: String, recap: PaywallFeature.Recap?) -> [DiverLine] {
+    /// What Pixfin says, in order: the recap's four lines, or the one introduction. The third is
+    /// the walking before and while the reader raised the finished creature when it rose, and the
+    /// Gallery's count otherwise.
+    static func lines(
+        companionName: String,
+        recap: PaywallFeature.Recap?,
+        walkingChange: PaywallFeature.WalkingChange? = nil
+    ) -> [DiverLine] {
         guard let recap else { return [.growTogether(name: companionName)] }
         return [
             .paywallGrewUp(name: recap.name),
             .completionStats(days: recap.days, steps: recap.steps),
-            .paywallGallery(found: recap.speciesFound, total: recap.speciesTotal),
+            walkingChange.map {
+                .paywallWalkingChange(before: $0.before, during: $0.during, name: recap.name, gain: $0.gain)
+            } ?? .paywallGallery(found: recap.speciesFound, total: recap.speciesTotal),
             .paywallNextUp(name: companionName),
         ]
     }
 
+    /// The beat of the walking line, past which `saidWalkingChange` stays as it is.
+    static let walkingBeat = 2
+
     private var lines: [DiverLine] {
-        Self.lines(companionName: companionName, recap: recap)
+        Self.lines(companionName: companionName, recap: recap, walkingChange: saidWalkingChange)
+    }
+
+    /// The lines the bubble keeps room for: every one Pixfin can say here, the Gallery's count
+    /// included while the walking line may still replace it, so a read landing does not move
+    /// the scene.
+    private var roomLines: [DiverLine] {
+        guard let recap else { return lines }
+        return lines + [.paywallGallery(found: recap.speciesFound, total: recap.speciesTotal)]
     }
 
     /// Whether the line being said is the last, which introduces the chosen creature.
@@ -108,13 +135,17 @@ struct PaywallDiverRecap: View {
                 // Whole under Reduce Motion, which the snapshot suites pass too.
                 reveals: !reduceMotion,
                 diverWidth: diverWidth,
-                reservesRoomFor: lines
+                reservesRoomFor: roomLines
             )
             .frame(width: contentWidth)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .contentShape(Rectangle())
         .onTapGesture { skip() }
+        .onChange(of: walkingChange, initial: true) { _, change in
+            guard beat < Self.walkingBeat else { return }
+            saidWalkingChange = change
+        }
         .task(id: Playback(beat: beat, isActive: isVisible && scenePhase == .active)) {
             await play(Playback(beat: beat, isActive: isVisible && scenePhase == .active))
         }

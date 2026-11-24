@@ -69,6 +69,7 @@ struct PaywallPlansPage: View {
                             companionVariantID: store.chosenVariantID,
                             companionName: store.chosenName ?? companion.defaultCompanionName,
                             recap: store.recap,
+                            walkingChange: store.walkingChange,
                             reduceMotion: reduceMotion,
                             pageWidth: proxy.size.width,
                             isVisible: isSceneVisible,

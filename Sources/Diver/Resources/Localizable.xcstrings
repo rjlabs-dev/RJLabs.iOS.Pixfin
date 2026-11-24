@@ -631,6 +631,96 @@
         }
       }
     },
+    "Before we met: %@ steps a day. With %@: %@. That’s %@ more walking!" : {
+      "comment" : "The diving buddy, Pixfin, at the top of the subscription screen, after the numbers of the tank the reader just finished (it replaces the Gallery count there when the reader walked more): how much the reader walked a day before they met Pixfin, and how much while raising that creature. A cartoon diver says it, the words appearing one at a time beside it. %1$@ is the reader's average steps a day in the week before they started using the app, %2$@ the name the reader gave the creature they just raised (a proper noun; no adjective or article that agrees with it), %3$@ their average steps a day while raising it, %4$@ how much more that is, already formatted as a percentage for the language ('69%'). All four are drawn in the accent colour. Short labels rather than a sentence, so no word has to agree with a number or the name. Proud and warm, celebrating the reader; never a reproach. Said to the reader. Pixfin is the diving buddy's own name: never translated, and nothing may agree with it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bevor wir uns kannten: %1$@ Schritte am Tag. Mit %2$@: %3$@. Das sind %4$@ mehr Schritte!"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Before we met: %1$@ steps a day. With %2$@: %3$@. That’s %4$@ more walking!"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Before we met: %1$@ steps a day. With %2$@: %3$@. That’s %4$@ more walking!"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Before we met: %1$@ steps a day. With %2$@: %3$@. That’s %4$@ more walking!"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Before we met: %1$@ steps a day. With %2$@: %3$@. That’s %4$@ more walking!"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Before we met: %1$@ steps a day. With %2$@: %3$@. That’s %4$@ more walking!"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antes de conocernos: %1$@ pasos al día. Con %2$@: %3$@. ¡Eso es un %4$@ más!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avant notre rencontre : %1$@ pas par jour. Avec %2$@ : %3$@. Ça fait %4$@ de plus !"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avant notre rencontre : %1$@ pas par jour. Avec %2$@ : %3$@. Ça fait %4$@ de plus!"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prima di conoscerci: %1$@ passi al giorno. Con %2$@: %3$@. Sono il %4$@ in più!"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出会う前：1日%1$@歩。%2$@といっしょ：%3$@歩。%4$@も多く歩いてるよ！"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antes de nos conhecermos: %1$@ passos por dia. Com %2$@: %3$@. São %4$@ a mais!"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我们认识之前：每天%1$@步。和%2$@一起：%3$@步。多走了%4$@！"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我們認識之前：每天%1$@步。和%2$@一起：%3$@步。多走了%4$@！"
+          }
+        }
+      }
+    },
     "Day %lld with %@! Stage: %@." : {
       "comment" : "The diving buddy's daily announcement on the tank, said just before its hello: a cartoon diver peeking over the steps panel says it, the words appearing one at a time beside it. %1$lld is the day of the tank (1 on the day it started). %2$@ is the name the reader gave their companion creature (a proper noun), drawn in the accent colour; no adjective or article that agrees with it. %3$@ is the companion's current growth stage's display name, already translated (such as 'Juvenile' or 'Fry'), drawn in the accent colour; it stands alone as a label, with no article. Cheerful, short.",
       "extractionState" : "manual",

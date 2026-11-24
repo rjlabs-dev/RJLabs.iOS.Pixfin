@@ -241,6 +241,23 @@ struct DiverAppearanceTests {
             == "Deine Galerie wächst! Entdeckte Arten: 3 von 32.")
     }
 
+    /// The paywall's walking line: both averages, the creature's name and the gain are its key
+    /// words, each formatted in the line's language and kept in its place.
+    @Test("the paywall's walking line picks out before, the name, during and the gain")
+    func paywallWalkingChangePicksOutTheNumbers() {
+        let line = DiverLine.paywallWalkingChange(before: 3_200, during: 5_400, name: "Bubbles", gain: Decimal(string: "0.68")!)
+        let text = line.text(locale: Locale(identifier: "en_US"))
+        #expect(String(text.characters) == "Before we met: 3,200 steps a day. With Bubbles: 5,400. That’s 68% more walking!")
+        var accented: [String] = []
+        for (color, range) in text.runs[AttributeScopes.SwiftUIAttributes.ForegroundColorAttribute.self]
+        where color == Color.accentColor {
+            accented.append(String(text[range].characters))
+        }
+        #expect(accented == ["3,200", "Bubbles", "5,400", "68%"])
+        #expect(String(line.text(locale: Locale(identifier: "de_DE")).characters)
+            == "Bevor wir uns kannten: 3.200 Schritte am Tag. Mit Bubbles: 5.400. Das sind 68 % mehr Schritte!")
+    }
+
     /// The day's announcement makes the companion's name and its stage the heroes, in the
     /// accent, and leaves the day plain; the arguments keep their places in a language that
     /// reorders them.
