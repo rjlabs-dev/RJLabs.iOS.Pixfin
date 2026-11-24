@@ -64,7 +64,7 @@ struct PaywallSpecialOffer: Equatable {
 ///   comparison the card's percentage makes, said in words.
 /// - **Pixfin under the price**, cheering: "My best deal ever: 80% off! Let's keep the journey
 ///   going with {name}.", the same saving the card claims, and the creature chosen for the next
-///   tank ("… going together." with nobody chosen, from the resubscribe banner).
+///   tank ("… going together." with nobody chosen).
 /// - **"🐠 Cancel anytime" over one button, "Claim my 80% off"**, the paywall's deep-blue capsule
 ///   (`PaywallPrimaryButtonStyle`), the companion's disc on it as on the prices page's; an error
 ///   or a restore's answer takes the line's place. Brainrot's second button, "I'd rather pay full
@@ -76,7 +76,7 @@ struct PaywallSpecialOffer: Equatable {
 ///
 /// **Over the paywall's own Open Water** (`PaywallBackdrop`), as the gift in front of it is: pale
 /// aqua in Light, deep navy in Dark, with the over-water ink. It was drawn over `firefly-dusk`'s
-/// purple until 2026-11-05; the resubscribe banner still is (`PaywallSpecialOfferStyle`).
+/// purple until 2026-11-05.
 ///
 /// **Laid over the paywall rather than presented from it** (`PaywallView`), so it goes up the
 /// moment a cancel lands, whatever Apple's sheet is still doing on its way down.
@@ -137,7 +137,7 @@ struct PaywallSpecialOfferScreen: View {
                         .padding(24)
                         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
                 } else if store.specialOffer == nil {
-                    // Only opened on its own, from the resubscribe banner: over the prices it goes
+                    // Only opened on its own, through the Home Screen gift: over the prices it goes
                     // up once they are in. Until they are, a spinner, and the retry if they fail.
                     PaywallSpecialOfferPriceWait(store: store)
                 }
@@ -167,8 +167,8 @@ struct PaywallSpecialOfferScreen: View {
     }
 }
 
-/// What the offer draws before StoreKit has priced it, when it is opened on its own from the
-/// resubscribe banner: a spinner while the fetch is out, and the paywall's own retry once it has
+/// What the offer draws before StoreKit has priced it, when it is opened on its own through the
+/// Home Screen gift: a spinner while the fetch is out, and the paywall's own retry once it has
 /// failed. In the over-water ink.
 private struct PaywallSpecialOfferPriceWait: View {
 
@@ -489,29 +489,4 @@ struct PaywallSpecialOfferDiscountCard: View {
             // A soft glow, so the gold holds its edge against the pale aqua.
             .shadow(color: Self.gold.opacity(0.45), radius: 4 * pageScale)
     }
-}
-
-// MARK: - The water
-
-/// What the tank's resubscribe banner borrows from the offer it opens: the water the offer was
-/// drawn over until 2026-11-05, which the banner keeps, and the saving, so the two never claim
-/// different numbers.
-public enum PaywallSpecialOfferStyle {
-
-    /// The saving the offer's card claims against the monthly plan (`PaywallSpecialOffer.discount`).
-    public static var discount: Decimal { PaywallSpecialOffer.discount }
-
-    /// The journey the offer's water is drawn from, `firefly-dusk`.
-    ///
-    /// A `Journey` is `Sendable`, so a nonisolated static serves the banner's view.
-    public static let journey: Journey = {
-        let repository = BundledJourneyRepository()
-        return repository.journey(id: journeyID) ?? repository.defaultJourney(for: .satoyama)
-    }()
-
-    static let journeyID = "firefly-dusk"
-
-    /// The keyframe's point in the journey the offer draws: the paywall's own and the new-tank
-    /// pickers'.
-    public static let progress: Double = 0.6
 }

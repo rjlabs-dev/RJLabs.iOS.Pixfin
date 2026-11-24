@@ -71,7 +71,6 @@ class PixfinUITestCase: XCTestCase {
                 restorePremium: Bool = false, failingPurchase: Bool = false,
                 cancelledPurchase: Bool = false, specialOfferPurchase: Bool = false,
                 failingProductLoad: Bool = false,
-                cancelledTrial: Bool = false,
                 seedActiveTank: Bool = false, creatureTouchAnywhere: Bool = false,
                 emptyGallery: Bool = false,
                 firstTankSpent: Bool = false,
@@ -101,7 +100,7 @@ class PixfinUITestCase: XCTestCase {
         // Another subscription mock means the test drives a purchase, so it must
         // start free whatever the default would say.
         let namesAnotherMock = freeTierSubscription || restorePremium || failingPurchase
-            || cancelledPurchase || specialOfferPurchase || failingProductLoad || cancelledTrial
+            || cancelledPurchase || specialOfferPurchase || failingProductLoad
         if premium ?? !namesAnotherMock {
             arguments += UITestLaunchArgument.premiumEntitlement.launchArguments
         }
@@ -122,9 +121,6 @@ class PixfinUITestCase: XCTestCase {
         }
         if failingProductLoad {
             arguments += UITestLaunchArgument.failingProductLoadSubscriptionMock.launchArguments
-        }
-        if cancelledTrial {
-            arguments += UITestLaunchArgument.cancelledTrialSubscriptionMock.launchArguments
         }
         if seedActiveTank {
             arguments += UITestLaunchArgument.seedActiveTank.launchArguments

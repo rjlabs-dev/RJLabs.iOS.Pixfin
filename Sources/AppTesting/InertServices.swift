@@ -146,12 +146,7 @@ public struct InertSubscriptionService: SubscriptionService {
     }
     public func freeTrialRenewal() async -> FreeTrialRenewal {
         await withCheckedContinuation { (_: CheckedContinuation<FreeTrialRenewal, Never>) in }
-    }
-    /// Returns at once rather than suspending: it hands nothing back, so there is no state for a
-    /// late answer to change, and a read that never finished would leave every return to the
-    /// foreground in an `AppFeature` test with an effect still running.
-    public func refreshSubscriptionEnding() async {}
-}
+    }}
 
 public struct InertAnalyticsService: AnalyticsService {
     public init() {}

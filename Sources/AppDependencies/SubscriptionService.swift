@@ -27,16 +27,6 @@ public protocol SubscriptionService: Sendable {
     /// Read at launch, for the trial reminder, which is taken down once there is
     /// nothing left for it to warn about.
     func freeTrialRenewal() async -> FreeTrialRenewal
-
-    /// Re-reads whether the running subscription will lapse rather than renew, and publishes the
-    /// answer to `@Shared(.subscriptionEnding)`, which the tank's resubscribe banner draws.
-    ///
-    /// Turning auto-renewal off makes no transaction, so nothing else in the app hears about it:
-    /// the service reads it at launch, after a purchase or a restore and whenever StoreKit reports
-    /// a status change, and `AppFeature` asks again on every return to the foreground, since a
-    /// cancellation is usually made in iOS Settings with the app in the background. Fire-and-forget,
-    /// like `reconcileAtLaunch()`: an answer StoreKit cannot give leaves the slice as it was.
-    func refreshSubscriptionEnding() async
 }
 
 /// Whether a free trial will turn into a charge - the one thing the trial reminder
@@ -69,10 +59,6 @@ extension SubscriptionService {
         .unknown
     }
 
-    /// Default: nothing. The mocks have no renewal record to read, so the slice stays at its
-    /// `nil` default and no banner is drawn; `SubscriptionServiceImpl` reads the real one.
-    public func refreshSubscriptionEnding() async {}
-
     /// Fixture prices for the mock / preview / test conformers, so they don't
     /// each re-declare this. The live `SubscriptionServiceImpl` overrides it
     /// with StoreKit's localized `Product.displayPrice`, so production never
@@ -103,13 +89,6 @@ private func markEntitlementResolved() {
     $resolved.withLock { $0 = true }
 }
 
-/// Single write-point for `@Shared(.subscriptionEnding)`, on the same rule as `published(_:)`:
-/// services write it, features only read it.
-private func publishedEnding(_ ending: SubscriptionEnding?) {
-    @Shared(.subscriptionEnding) var shared: SubscriptionEnding?
-    $shared.withLock { $0 = ending }
-}
-
 public final class SubscriptionServiceImpl: SubscriptionService {
 
     // Last entitlement proven by a verified transaction handled in this
@@ -128,11 +107,6 @@ public final class SubscriptionServiceImpl: SubscriptionService {
     // launch until `finish()` is called), so it must run for the app's
     // lifetime.
     private let transactionUpdates: Task<Void, Never>
-
-    // Re-reads whether the subscription will lapse whenever StoreKit reports a status change.
-    // Turning auto-renewal off makes no transaction, so `transactionUpdates` above never hears
-    // about it; this is the stream that does, while the app is running.
-    private let statusUpdates: Task<Void, Never>
 
     public init() {
         // The task captures the lock, not `self` — `self` isn't fully
@@ -184,20 +158,12 @@ public final class SubscriptionServiceImpl: SubscriptionService {
                 if let redemption = OfferCodeRedemption(transaction: transaction) {
                     OfferCodeRedemption.report(redemption)
                 }
-                // A renewal or a refund can change what is ending, and when.
-                await Self.publishSubscriptionEnding()
-            }
-        }
-        statusUpdates = Task {
-            for await _ in Product.SubscriptionInfo.Status.updates {
-                await Self.publishSubscriptionEnding()
             }
         }
     }
 
     deinit {
         transactionUpdates.cancel()
-        statusUpdates.cancel()
     }
 
     public func currentEntitlement() async -> Entitlement {
@@ -215,9 +181,8 @@ public final class SubscriptionServiceImpl: SubscriptionService {
     }
 
     public func reconcileAtLaunch() async {
-        // Only the entitlement gates the app. RootFeature refreshes renewal
-        // status independently, so a slow product/status request cannot keep
-        // the launch completion signal (and a held paywall) waiting.
+        // Only the entitlement gates the app, so nothing slower than it holds the
+        // launch completion signal (and a held paywall) waiting.
         // Capture the lock (not `self`) so the read stays a small Sendable unit.
         let lastVerified = lastVerifiedEntitlement
         await Self.runLaunchReconcile(
@@ -310,9 +275,6 @@ public final class SubscriptionServiceImpl: SubscriptionService {
                 throw SubscriptionError.storeKitFailed(.unverifiedTransaction)
             }
             await transaction.finish()
-            // A purchase made from the resubscribe banner switches renewal back on, and the
-            // banner should go with the sheet rather than on the next status update.
-            await Self.publishSubscriptionEnding()
             // Derive from the transaction in hand, not a re-read of
             // `currentEntitlements` — that read can lag a just-finished
             // purchase (seen in the local StoreKit test environment), which
@@ -379,11 +341,9 @@ public final class SubscriptionServiceImpl: SubscriptionService {
             // the transaction may already be synced to this device. Fall back to
             // currentEntitlements and only surface the error if nothing is owned.
             let entitlement = await publishedEntitlement()
-            await Self.publishSubscriptionEnding()
             if entitlement.isPremium { return entitlement }
             throw Self.classified(error)
         }
-        await Self.publishSubscriptionEnding()
         return await publishedEntitlement()
     }
 
@@ -437,23 +397,6 @@ public final class SubscriptionServiceImpl: SubscriptionService {
         return Self.freeTrialRenewal(of: statuses.map { TrialRenewalRecord($0) })
     }
 
-    public func refreshSubscriptionEnding() async {
-        await Self.publishSubscriptionEnding()
-    }
-
-    /// Reads the group's status records and publishes what is ending, if anything. Static so the
-    /// init-time update listeners can call it without capturing `self`. An answer StoreKit cannot
-    /// give - offline, a record that does not verify - publishes nothing, so a banner already up
-    /// stays up rather than flickering away on a bad read.
-    private static func publishSubscriptionEnding() async {
-        guard let records = await subscriptionGroupRecords() else { return }
-        switch subscriptionEnding(of: records, now: Date()) {
-        case .ending(let ending): publishedEnding(ending)
-        case .notEnding:          publishedEnding(nil)
-        case .unknown:            break
-        }
-    }
-
     /// The subscription group's status records, or `nil` when StoreKit cannot give them: offline,
     /// or the product not loading. Any recurring plan's product reads the group.
     private static func subscriptionGroupRecords() async -> [TrialRenewalRecord]? {
@@ -462,51 +405,6 @@ public final class SubscriptionServiceImpl: SubscriptionService {
             let statuses = try? await product.subscription?.status
         else { return nil }
         return statuses.map { TrialRenewalRecord($0) }
-    }
-
-    /// What `subscriptionEnding(of:now:)` found.
-    enum SubscriptionEndingAnswer: Equatable, Sendable {
-        /// A subscription is running and will not renew.
-        case ending(SubscriptionEnding)
-        /// Nothing is ending: a subscription renews, or none is running.
-        case notEnding
-        /// A record that could have been the running subscription did not verify.
-        case unknown
-    }
-
-    /// The rule `publishSubscriptionEnding()` applies to the group's status records, on their
-    /// fields - the same records `freeTrialRenewal(of:)` reads, and for the same reason: `Status`
-    /// has no public initializer, so this is what the tests drive.
-    ///
-    /// Ending means a record that is still subscribed, whose renewal info says it will not renew,
-    /// and whose period has not run out. **Any record that renews means nothing is ending**: a
-    /// reader who switched renewal back on, or bought another plan in the group, is staying, and
-    /// a banner asking them to resubscribe would be asking them to do what they have done. A
-    /// refunded record is skipped, as it grants nothing. One that is still subscribed but does
-    /// not verify could be either, so it is no answer. Of several ending, the one that lasts
-    /// longest is the one the reader keeps until.
-    static func subscriptionEnding(of records: [TrialRenewalRecord], now: Date) -> SubscriptionEndingAnswer {
-        var latest: SubscriptionEnding?
-        var isUnknown = false
-        for record in records where record.state == .subscribed {
-            guard let transaction = record.transaction, let willAutoRenew = record.willAutoRenew else {
-                isUnknown = true
-                continue
-            }
-            guard !transaction.isRevoked else { continue }
-            if willAutoRenew { return .notEnding }
-            guard let endsAt = transaction.expirationDate, endsAt > now else { continue }
-            if let latest, latest.endsAt >= endsAt { continue }
-            latest = SubscriptionEnding(
-                endsAt: endsAt,
-                isFreeTrial: transaction.offerPaymentMode == .freeTrial,
-                plan: transaction.productID.flatMap { id in
-                    SubscriptionPlan.allCases.first { $0.productID == id }
-                }
-            )
-        }
-        if isUnknown { return .unknown }
-        return latest.map(SubscriptionEndingAnswer.ending) ?? .notEnding
     }
 
     /// The rule `freeTrialRenewal()` applies to the group's status records, on their fields:
@@ -536,7 +434,7 @@ public final class SubscriptionServiceImpl: SubscriptionService {
     }
 
     /// One record of the subscription group's status, cut down to the fields the free-trial
-    /// and subscription-ending questions read. A half that did not verify is `nil`: it could be
+    /// and active-subscription questions read. A half that did not verify is `nil`: it could be
     /// the free trial, so it is no answer rather than a "no".
     struct TrialRenewalRecord: Sendable {
 
@@ -971,55 +869,6 @@ public struct MockSubscriptionServiceFailingPurchase: SubscriptionService {
     public func restorePurchases() async throws -> Entitlement {
         try await Task.sleep(for: .seconds(1))
         throw SubscriptionError.unknown
-    }
-}
-
-/// A free trial the reader has cancelled, still running, 55 hours from its end - the state the
-/// tank's resubscribe banner is drawn in. Claiming the special offer resubscribes: the
-/// subscription renews from then on and nothing is ending. Every other purchase is cancelled.
-/// XCUITest-only (the `cancelledTrialSubscriptionMock` launch flag).
-public struct MockSubscriptionServiceCancelledTrial: SubscriptionService {
-
-    /// When the cancelled week ends: fixed once per process, so every read agrees.
-    public static let trialEnd = Date().addingTimeInterval(55 * 3_600 + 57 * 60 + 2)
-
-    /// Whether the special offer has been claimed in this process.
-    private static let resubscribed = OSAllocatedUnfairLock(initialState: false)
-
-    public init() {}
-
-    private var entitlement: Entitlement {
-        Self.resubscribed.withLock { $0 }
-            ? Entitlement(status: .subscribed(renewsOn: Self.trialEnd))
-            : Entitlement(status: .trialActive(until: Self.trialEnd))
-    }
-
-    public func currentEntitlement() async -> Entitlement { published(entitlement) }
-
-    public func refreshEntitlements() async throws -> Entitlement { published(entitlement) }
-
-    public func purchase(plan: SubscriptionPlan) async throws -> Entitlement {
-        try await Task.sleep(for: .seconds(1))
-        guard plan == .yearlyDiscount else { throw SubscriptionError.cancelled }
-        Self.resubscribed.withLock { $0 = true }
-        publishedEnding(nil)
-        return published(entitlement)
-    }
-
-    public func restorePurchases() async throws -> Entitlement { published(entitlement) }
-
-    public func reconcileAtLaunch() async {
-        published(entitlement)
-        await refreshSubscriptionEnding()
-        markEntitlementResolved()
-    }
-
-    public func refreshSubscriptionEnding() async {
-        publishedEnding(
-            Self.resubscribed.withLock { $0 }
-                ? nil
-                : SubscriptionEnding(endsAt: Self.trialEnd, isFreeTrial: true, plan: .yearly)
-        )
     }
 }
 

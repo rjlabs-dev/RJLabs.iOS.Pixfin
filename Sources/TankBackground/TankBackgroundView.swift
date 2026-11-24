@@ -260,7 +260,7 @@ public extension TankBackgroundView {
     /// keyframe's own `gradientColorIDs` — not the theme stops — are correct.
     ///
     /// `showsLightRays: false` drops the journey's light shafts and keeps everything else - for
-    /// a small card such as the tank's resubscribe banner, where shafts read as streaks.
+    /// a small card, where shafts read as streaks.
     init(
         journey: Journey,
         progress: Double = 0,

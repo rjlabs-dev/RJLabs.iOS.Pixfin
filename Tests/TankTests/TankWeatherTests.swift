@@ -718,7 +718,7 @@ struct TankWeatherTests {
         var state = TankFeature.State(currentTank: Shared(value: tank), lifetimeSteps: Shared(value: 0),
             lifetimeTanksStarted: Shared(value: 1), galleryRecords: Shared(value: []), daysActive: Shared(value: []),
             reminderSchedule: Shared(value: []), soundEnabled: Shared(value: false), weatherEnabled: Shared(value: true), entitlement: Shared(value: .lifetime),
-            subscriptionEnding: Shared(value: nil), dailyWalk: Shared(value: nil), dailyWalkGoal: Shared(value: 0),
+            dailyWalk: Shared(value: nil), dailyWalkGoal: Shared(value: 0),
             dailyWalkCheeredDay: Shared(value: 0), onboardingProfile: Shared(value: OnboardingProfile()))
         state.simulation.reduce(tank: tank, growthSegment: state.displayedGrowthSegment,
                                 stepsSegment: state.displayedStepsSegment, journey: journey, reduceMotion: false)

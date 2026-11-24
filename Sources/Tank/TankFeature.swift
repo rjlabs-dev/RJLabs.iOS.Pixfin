@@ -331,12 +331,6 @@ public struct TankFeature {
         /// the paywall sheet's presentation slot.
         @Shared public var entitlement: Entitlement
 
-        /// The subscription that is still running and will not renew, or `nil` when nothing is
-        /// ending - what the resubscribe banner draws. Written only by `SubscriptionService`
-        /// implementations, at launch, on every return to the foreground and on every StoreKit
-        /// status change; the tank only reads it.
-        @Shared public var subscriptionEnding: SubscriptionEnding?
-
         /// Device-local weather and chrome, never stored or mirrored.
         public var locationAuthorization: LocationAuthorization = .notDetermined
         /// The last forecast fetched. A failed fetch keeps it, but only for the next request
@@ -500,12 +494,11 @@ public struct TankFeature {
         /// transformation until there is someone to watch it.
         public var canAnimateScene: Bool { isSceneVisible && isForeground }
 
-        /// Whether a full-screen paywall covers the tank: the hard gate's, or the resubscribe
-        /// banner's offer. SwiftUI keeps the view under a full-screen cover on screen, so
+        /// Whether a full-screen paywall covers the tank: the hard gate's. SwiftUI keeps the view under a full-screen cover on screen, so
         /// `isSceneVisible` stays true under one, and the tank's soundscape - the celebration's
         /// music on a finished tank - played on under the paywall. Everything the tank plays on
         /// its own reads this and goes quiet; it comes back when the cover goes.
-        public var isUnderFullScreenCover: Bool { paywall != nil || resubscribeOffer != nil }
+        public var isUnderFullScreenCover: Bool { paywall != nil }
 
         /// Whether there is a day boundary worth watching for: an active tank, in front
         /// of someone.
@@ -638,16 +631,6 @@ public struct TankFeature {
         /// the reason above: the guards that read it are Tank's.
         @Presents public var paywall: PaywallFeature.State?
 
-        /// The special offer the resubscribe banner opens - the discounted yearly plan, 80% off
-        /// the monthly price - over the tank, for a subscriber who has switched renewal off.
-        ///
-        /// **Its own slot rather than `paywall`'s**, because that one is the hard gate and its
-        /// rules are written for a door: it refuses to close on being asked, the navigation
-        /// stack starts a chosen creature's tank from its purchase, and `evaluateHardGate` takes
-        /// it down whenever the reader is premium - which this reader is, all the while the
-        /// offer is up. This one closes like a sheet and starts nothing.
-        @Presents public var resubscribeOffer: PaywallFeature.State?
-
         /// The colour-morph sheet, opened from the new-tank flow's naming step.
         ///
         /// It lives here rather than on that step because the step is a
@@ -711,7 +694,6 @@ public struct TankFeature {
             soundEnabled: Shared<Bool> = Shared(wrappedValue: false, .soundEnabled),
             weatherEnabled: Shared<Bool> = Shared(wrappedValue: true, .weatherEnabled),
             entitlement: Shared<Entitlement> = Shared(wrappedValue: .notSubscribed, .iapEntitlements),
-            subscriptionEnding: Shared<SubscriptionEnding?> = Shared(wrappedValue: nil, .subscriptionEnding),
             dailyWalk: Shared<DailyWalk?> = Shared(wrappedValue: nil, .dailyWalk),
             dailyWalkGoal: Shared<Int> = Shared(wrappedValue: 0, .dailyWalkGoal),
             dailyWalkCheeredDay: Shared<Int> = Shared(wrappedValue: 0, .dailyWalkCheeredDay),
@@ -782,7 +764,6 @@ public struct TankFeature {
             self.completionAwaitsTravel = false
             self.completionAwaitsDiverLine = false
             self._entitlement = entitlement
-            self._subscriptionEnding = subscriptionEnding
             self.reduceMotion = false
             self.canReadSteps = true
             self.isSceneVisible = false
@@ -815,25 +796,6 @@ public struct TankFeature {
             availableMorphs = repository
                 .variants(forSpeciesID: species.id)
                 .filter { species.resolvesEveryStage(variant: $0.id) }
-        }
-
-        /// Whether the resubscribe banner is on the tank: a free trial is ending, on a tank
-        /// screen, and the reader holds nothing that outlasts it.
-        ///
-        /// Only a free trial. A reader who switched renewal off on a paid month or year has
-        /// already paid for that period and keeps everything until it ends; a banner counting
-        /// that paid period down, months ahead, reads as nagging someone who paid. The trial is
-        /// the moment the offer can still turn a cancellation into a first payment.
-        ///
-        /// Lifetime is the one thing that outlasts a trial. A reader who bought it and also has a
-        /// subscription winding down keeps everything when that subscription ends, so asking them
-        /// to resubscribe would be selling them what they own. The end date is not checked here:
-        /// the banner's own clock takes it down the second it passes (`ResubscribeBanner`), and
-        /// the next read of StoreKit clears the slice.
-        public var showsResubscribeBanner: Bool {
-            subscriptionEnding?.isFreeTrial == true
-                && entitlement.status != .lifetime
-                && phase != .empty
         }
 
         /// Whether to show the "steps aren't reaching Pixfin" prompt under the
@@ -896,7 +858,6 @@ public struct TankFeature {
                 && isSceneVisible
                 && !launchReportOwed
                 && paywall == nil
-                && resubscribeOffer == nil
                 && morphSheet == nil
         }
 
@@ -997,7 +958,6 @@ public struct TankFeature {
             !externallyCovered && !handOffCurtainUp
                 && !showsForecast
                 && paywall == nil
-                && resubscribeOffer == nil
                 && morphSheet == nil
                 && widgetGuide == nil
                 && !showsHealthAccessGuide
@@ -1150,11 +1110,6 @@ public struct TankFeature {
         /// was confirmed) without a visibility/foreground transition. Sent from
         /// the view on `currentTank.journeyID` change.
         case ambientAudioReevaluate
-        /// The resubscribe banner came on screen. Analytics only: its impression, against which
-        /// its taps are read.
-        case resubscribeBannerAppeared
-        /// The resubscribe banner's button was tapped: opens the special offer over the tank.
-        case resubscribeBannerTapped
 
         /// Read today's walk now. Sent by `State.reduce(canReadSteps:)`, which is where a
         /// readable answer arrives and which, being a state method, cannot reach Health
@@ -1263,7 +1218,6 @@ public struct TankFeature {
         case progression(ProgressionFeature.Action)
         case simulation(CreatureSimulationFeature.Action)
         case paywall(PresentationAction<PaywallFeature.Action>)
-        case resubscribeOffer(PresentationAction<PaywallFeature.Action>)
         case morphSheet(PresentationAction<MorphFeature.Action>)
 
         case delegate(Delegate)
@@ -1406,11 +1360,10 @@ public struct TankFeature {
             return .merge(effect, cheer, heldCompletion, diver, weather)
         }
         .ifLet(\.$paywall,        action: \.paywall)        { PaywallFeature() }
-        .ifLet(\.$resubscribeOffer, action: \.resubscribeOffer) { PaywallFeature() }
         .ifLet(\.$morphSheet,     action: \.morphSheet)     { MorphFeature() }
         // The soundscape goes quiet under a full-screen paywall and comes back when it goes
         // (`isUnderFullScreenCover`). Out here, after the `ifLet`s, so a cover this feature
-        // seats or takes down - the resubscribe offer, a paywall closing - is seen; one seated
+        // seats or takes down - a paywall closing - is seen; one seated
         // from outside it is asked for by `AppFeature`.
         .onChange(of: \.isUnderFullScreenCover) { _, _ in
             Reduce { state, _ in
@@ -1939,35 +1892,6 @@ extension TankFeature {
             return .none
 
         case .paywall:
-            return .none
-
-        // MARK: Resubscribe banner
-
-        case .resubscribeBannerAppeared:
-            return .none
-
-        case .resubscribeBannerTapped:
-            // Only while the banner is drawn, and never over a paywall or a second offer: the
-            // hard gate's cover and this one are both full-screen, and one is enough.
-            guard
-                state.showsResubscribeBanner,
-                state.resubscribeOffer == nil,
-                state.paywall == nil
-            else { return .none }
-            state.resubscribeOffer = PaywallFeature.State(
-                entryPoint: .resubscribeBanner,
-                presentation: .specialOffer
-            )
-            return .none
-
-        // The purchase switched renewal back on. The service has already re-read StoreKit and
-        // cleared `subscriptionEnding`, which takes the banner down under the closing cover.
-        case .resubscribeOffer(.presented(.delegate(.subscribed))),
-             .resubscribeOffer(.presented(.delegate(.dismissed))):
-            state.resubscribeOffer = nil
-            return .send(.screenReappeared)
-
-        case .resubscribeOffer:
             return .none
 
         // MARK: Progression delegates
@@ -2855,23 +2779,6 @@ extension TankFeature {
         ]
     }
 
-    /// What the resubscribe banner's two events carry: whether the period running out is a free
-    /// trial, the plan it is, and how many whole days are left - so the banner's tap rate can be
-    /// read against how close the end is, which is what its countdown leans on. Empty with no
-    /// subscription ending.
-    static func resubscribeBannerProperties(state: State) -> [AnalyticsParameterId: AnalyticsValue] {
-        guard let ending = state.subscriptionEnding else { return [:] }
-        @Dependency(\.date.now) var now
-        var properties: [AnalyticsParameterId: AnalyticsValue] = [
-            .isFreeTrial: .bool(ending.isFreeTrial),
-            .daysLeft: .int(ResubscribeBannerCopy.daysLeft(until: ending.endsAt, now: now)),
-        ]
-        if let plan = ending.plan {
-            properties[.plan] = .string(plan.rawValue)
-        }
-        return properties
-    }
-
     static func mapAnalytics(state: State, action: Action) -> [AnalyticsCommand] {
         switch action {
         case .forecastTapped:
@@ -2880,35 +2787,6 @@ extension TankFeature {
 
         case let .weatherRetryResolved(succeeded):
             return [.track(.init(id: .tankWeatherRetryTapped, properties: [.succeeded: .bool(succeeded)]))]
-
-        // Counted per appearance of the banner, from the view: a tab switch back, a relaunch,
-        // the banner arriving on a screen already open. A background relaunch builds the view
-        // with nobody looking, and the delivery gate drops what that reports (default-deny).
-        case .resubscribeBannerAppeared:
-            guard state.showsResubscribeBanner else { return [] }
-            return [.track(.init(
-                id: .tankResubscribeBannerViewed,
-                properties: Self.resubscribeBannerProperties(state: state)
-            ))]
-
-        // Guarded like the reducer, so a tap that opened nothing is not counted.
-        case .resubscribeBannerTapped:
-            guard
-                state.showsResubscribeBanner,
-                state.resubscribeOffer == nil,
-                state.paywall == nil
-            else { return [] }
-            return [.track(.init(
-                id: .tankResubscribeBannerTapped,
-                properties: Self.resubscribeBannerProperties(state: state)
-            ))]
-
-        // The offer's other outcome, beside a purchase of it. Its close button reports
-        // `paywall_special_offer_closed` from inside; this is the funnel's own dismissal, which
-        // every entry point is read against, and only the presenter can send it.
-        case .resubscribeOffer(.presented(.delegate(.dismissed))):
-            guard let offer = state.resubscribeOffer else { return [] }
-            return [PaywallFeature.dismissedCommand(state: offer)]
 
         case .onLoad:
             // Nothing at all while a paywall covers the tab, and the onboarding
@@ -3642,10 +3520,6 @@ extension TankFeature.State {
         entryPoint: PaywallEntryPoint,
         presentation: PaywallFeature.Presentation = .standard
     ) {
-        // One full-screen cover at a time. The gate only shuts on somebody who is not paying,
-        // and the offer is only up for somebody who is, so the two meet only when a subscription
-        // runs out with the offer on screen - and then the gate is the one that matters.
-        self.resubscribeOffer = nil
         self.paywall = PaywallFeature.State(
             entryPoint: entryPoint,
             presentation: presentation
@@ -3863,11 +3737,6 @@ public struct TankView: View {
         // row is reached from the theme-step root whenever nothing is running.
         // The state slots are still Tank's (`paywall`, `morphSheet`); only the
         // presentations moved.
-        // The special offer the resubscribe banner opens, full screen as it is over the paywall.
-        // Its close button is the only way down: a cover has no swipe.
-        .fullScreenCover(item: $store.scope(\.resubscribeOffer, action: \.resubscribeOffer)) { childStore in
-            PaywallView(store: childStore)
-        }
         // The widget how-to, from the diving buddy's offer of it after the tour's hand-off:
         // Settings' sheet, on the places the reader picked on the tour's placement page.
         .sheet(item: $store.widgetGuide) { guide in
@@ -4158,7 +4027,7 @@ struct ActiveTankScreenContent<Scene: View>: View {
     let scene: Scene
 
     // The water band's two edges, in global points: the bottom of the top chrome (the
-    // top of the water, or the resubscribe banner while one is up) and the top of the
+    // top of the water) and the top of the
     // steps bar's panel. `pushCreatureBand()` reports their
     // midpoint to the simulation, which subtracts it from the scene's own midY -
     // measured by the scene itself, not from here.
@@ -4221,8 +4090,7 @@ struct ActiveTankScreenContent<Scene: View>: View {
 
     /// Reports the visible water band so the creature can rest centred in it.
     ///
-    /// The band runs from the top of the water (under the resubscribe banner while one
-    /// is up) to the top of the steps bar's panel. It sits above screen centre because
+    /// The band runs from the top of the water to the top of the steps bar's panel. It sits above screen centre because
     /// the bottom cluster is tall, which is the whole reason an offset exists at all.
     ///
     /// The band is the water between the two blocks of chrome that span the screen, so
@@ -4324,7 +4192,7 @@ struct ActiveTankScreenContent<Scene: View>: View {
                 .frame(height: max(0, skyMetrics.skyHeight - geometry.safeAreaInsets.top - 8), alignment: .bottomTrailing)
                 .offset(y: -14)
                 VStack(spacing: 12) {
-                    resubscribeBanner
+                    topChromeSlot
                 }
                 .onGeometryChange(for: CGFloat.self) {
                     $0.frame(in: .global).maxY
@@ -4351,7 +4219,7 @@ struct ActiveTankScreenContent<Scene: View>: View {
             VStack(spacing: 12) {
                 // At the top of the water, nowhere near the steps bar, whose panel is the
                 // tank's own business.
-                resubscribeBanner
+                topChromeSlot
             }
             // The top chrome's bottom edge (global) = the top of the creature's band. The
             // banner's, while it is up, so the creature rests in the water under it rather than
@@ -4376,15 +4244,10 @@ struct ActiveTankScreenContent<Scene: View>: View {
         .padding(.bottom, 20)
     }
 
-    /// The resubscribe banner, while a subscription that will not renew is still running.
-    @ViewBuilder
-    private var resubscribeBanner: some View {
-        if store.showsResubscribeBanner, let ending = store.subscriptionEnding {
-            ResubscribeBanner(ending: ending, reduceMotion: store.reduceMotion) {
-                store.send(.resubscribeBannerTapped)
-            }
-            .onAppear { store.send(.resubscribeBannerAppeared) }
-        }
+    /// The top chrome's slot, empty since the resubscribe banner that sat there went
+    /// (2026-11-24). Kept so the creature band's top edge is still measured from it.
+    private var topChromeSlot: some View {
+        EmptyView()
     }
 
     private var bars: some View {
@@ -4565,15 +4428,6 @@ struct CompletedTankScreenContent<Scene: View>: View {
                 .sceneOverlayBackdrop(journeyID: tank.journeyID)
             Spacer(minLength: 8)
             VStack(spacing: 16) {
-                // Above the Share and "Start a new tank" row, leaving the celebration's
-                // header to itself: starting the next tank is what a subscription that runs out
-                // would stop.
-                if store.showsResubscribeBanner, let ending = store.subscriptionEnding {
-                    ResubscribeBanner(ending: ending, reduceMotion: store.reduceMotion) {
-                        store.send(.resubscribeBannerTapped)
-                    }
-                    .onAppear { store.send(.resubscribeBannerAppeared) }
-                }
                 // The days it took and the steps walked are the diving buddy's to say (its
                 // completed visit), not a card of their own.
                 actions

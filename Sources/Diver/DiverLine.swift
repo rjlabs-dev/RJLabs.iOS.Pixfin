@@ -167,8 +167,8 @@ public enum DiverLine: Hashable, Sendable {
     /// The paywall's special offer, opened from the gift: how good the deal is and who it is for.
     /// "My best deal ever: {80%} off! Let’s keep the journey going with {name}.", `discount` the
     /// offer's own saving (formatted as a percentage in the line's language) and `name` the
-    /// creature chosen for the next tank, or "… going together." with nobody chosen (the
-    /// resubscribe banner's offer).
+    /// creature chosen for the next tank, or "… going together." with nobody chosen (a launch
+    /// gate or Home Screen gift with no tank kept).
     case specialOfferDeal(discount: Decimal, name: String?)
     /// Said after the hello's line, to the reader: what keeping up today's walk buys the
     /// companion. "Keep it up and {name} reaches the next stage {day}.", or "… finishes growing

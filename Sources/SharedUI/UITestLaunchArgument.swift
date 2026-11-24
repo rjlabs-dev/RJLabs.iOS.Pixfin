@@ -141,11 +141,6 @@ public enum UITestLaunchArgument: String {
     /// control appears, the tap reloads the prices, the control disappears).
     case failingProductLoadSubscriptionMock = "uitest-failing-product-load-subscription-mock"
 
-    /// A free trial the reader has cancelled, 55 hours from its end: premium, with the tank's
-    /// resubscribe banner up. Claiming the special offer resubscribes in-process and takes the
-    /// banner down; every other purchase is cancelled.
-    case cancelledTrialSubscriptionMock = "uitest-cancelled-trial-subscription-mock"
-
     /// Make the DEBUG permission mocks report permissions as denied, surfacing the
     /// denied-permission UI: the Progress tab's "Connect Apple Health" prompt, Settings' "Not connected" /
     /// "Disabled" rows, the walk-reminders card's "Open Settings" route, and onboarding's

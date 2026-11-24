@@ -763,66 +763,6 @@ struct RootFeatureTests {
 
     // MARK: - Launch
 
-    @Test("a stalled renewal-status request cannot hold the entitlement answer or paywall", .timeLimit(.minutes(1)))
-    func stalledSubscriptionEndingDoesNotHoldTheGate() async {
-        let (entitlements, resolveEntitlements) = AsyncStream.makeStream(of: Void.self)
-        let (ending, finishEnding) = AsyncStream.makeStream(of: Void.self)
-        let (started, endingStarted) = AsyncStream.makeStream(of: Void.self)
-        let service = UnsyncedSubscriptionService(
-            entitlement: .notSubscribed,
-            syncLanded: entitlements,
-            endingMayFinish: ending,
-            endingStarted: endingStarted
-        )
-        defer {
-            resolveEntitlements.finish()
-            finishEnding.finish()
-            endingStarted.finish()
-        }
-
-        await withDependencies {
-            $0.defaultAppStorage = UserDefaults(suiteName: Self.uniqueSuite())!
-            $0.analyticsService = AnalyticsServiceImpl(providers: [])
-            $0.subscriptionService = service
-        } operation: {
-            @Shared(.iapEntitlements) var entitlement: Entitlement
-            @Shared(.entitlementResolved) var resolved: Bool
-            $entitlement.withLock { $0 = .notSubscribed }
-            $resolved.withLock { $0 = false }
-            Self.clearCurrentTank()
-            // A reader who has started a tank before, so the free first tank is spent and the
-            // gate holds for StoreKit at the tour's end.
-            Self.setTanksStarted(1)
-            let store = TestStore(initialState: RootFeature.State()) { RootFeature() }
-            store.exhaustivity = .off(showSkippedAssertions: false)
-
-            let launch = await store.send(.launch)
-            // Handshake instead of sleeping: the secondary StoreKit request is
-            // definitely outstanding before the entitlement answer is released.
-            var iterator = started.makeAsyncIterator()
-            _ = await iterator.next()
-            await store.send(.screen(.onboarding(.delegate(.completed(
-                OnboardingFeature.OnboardingResult(healthKitGranted: true)
-            )))))
-            #expect(store.state.screen.app?.tank.tank.paywall == nil)
-
-            resolveEntitlements.yield()
-            await store.receive(\.entitlementReconciled)
-            await store.receive(\.screen.app.entitlementReconciled)
-            // Settled on the free answer: the tour's end shuts the gate only on a tank kept at a
-            // naming confirm, and there is none, so the reader goes on to the new-tank flow.
-            #expect(store.state.screen.app?.tank.pendingHardGate == nil)
-            #expect(store.state.screen.app?.tank.tank.paywall == nil)
-            #expect(!service.endingFinished.value,
-                    "settling must not wait for the optional renewal-status request")
-
-            finishEnding.yield()
-            // The shortcut observer lives for the process; end it with this launch.
-            await launch.cancel()
-            await store.finish()
-        }
-    }
-
     /// The entitlement reconcile runs from `.launch` whichever screen is up, so a fresh install
     /// asks StoreKit while the tour is still on screen rather than after it has handed over. The
     /// rest of the launch cascade still waits for the app screen.
@@ -919,9 +859,6 @@ private struct UnsyncedSubscriptionService: SubscriptionService {
     let entitlement: Entitlement
     /// Yields when StoreKit has synced the account's purchases back to this install.
     let syncLanded: AsyncStream<Void>
-    var endingMayFinish: AsyncStream<Void>? = nil
-    var endingStarted: AsyncStream<Void>.Continuation? = nil
-    let endingFinished = LockIsolated(false)
     let synced = LockIsolated(false)
 
     func currentEntitlement() async -> Entitlement { publish(read()) }
@@ -934,13 +871,6 @@ private struct UnsyncedSubscriptionService: SubscriptionService {
         publish(entitlement)
         @Shared(.entitlementResolved) var resolved: Bool
         $resolved.withLock { $0 = true }
-    }
-
-    func refreshSubscriptionEnding() async {
-        guard let endingMayFinish else { return }
-        endingStarted?.yield()
-        for await _ in endingMayFinish { break }
-        endingFinished.setValue(true)
     }
 
     func purchase(plan: SubscriptionPlan) async throws -> Entitlement {

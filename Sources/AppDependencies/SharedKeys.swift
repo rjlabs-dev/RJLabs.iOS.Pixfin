@@ -483,18 +483,3 @@ extension SharedReaderKey where Self == FileStorageKey<Bool>.Default {
         ]
     }
 }
-
-// A subscription that is still running but will not renew, or `nil` when nothing is ending -
-// what the tank's resubscribe banner draws. Written only by `SubscriptionService`
-// implementations, like `iapEntitlements`, and read by the tank.
-//
-// In memory in both configs, so a launch starts from `nil` and the banner arrives once StoreKit
-// has answered, a moment in. Persisting it would draw a banner at once on a relaunch, and also
-// a stale one for a reader who switched renewal back on while the app was closed, until the
-// same answer took it down: the less wrong of the two is the banner arriving a moment late.
-extension SharedReaderKey where Self == InMemoryKey<SubscriptionEnding?>.Default {
-
-    public static var subscriptionEnding: Self {
-        Self[.inMemory("subscriptionEnding"), default: nil]
-    }
-}

@@ -56,12 +56,8 @@ public enum PaywallEntryPoint: String, Sendable, Hashable, CaseIterable {
     /// It opens on the tank just named (`NewTankDraft`), which a purchase starts.
     /// Until 2026-11-24 it opened on a carousel of every creature (the `value` step).
     case newTankGate          = "new_tank_gate"
-    /// The resubscribe banner on the tank was tapped: a subscriber who has switched renewal off,
-    /// on a free trial or a paid plan, still inside the period they have, asked for the 80% off
-    /// offer. The only entry point whose reader is premium
-    /// while the paywall is up, so it opens on the special offer alone
-    /// (`Presentation.specialOffer`) and closes like any sheet.
-    case resubscribeBanner    = "resubscribe_banner"
+    // `resubscribe_banner` (the tank's banner for a cancelled free trial, opening the special
+    // offer alone) was removed with the banner on 2026-11-24; its raw value is not reused.
     /// The non-subscriber's Home Screen quick action, opening directly on the gift.
     case homeScreenGift       = "home_screen_gift"
 }
@@ -254,11 +250,8 @@ public struct PaywallFeature {
     public enum Presentation: String, Hashable, Sendable {
         case standard
         case guided
-        /// The special offer alone (`PaywallSpecialOfferScreen`), opened from the tank's
-        /// resubscribe banner. No walk page and no prices under it: its close button closes
-        /// the whole presentation (`Delegate.dismissed`) rather than revealing the prices, and
-        /// its one button buys the discounted yearly plan.
-        case specialOffer = "special_offer"
+        // `special_offer`, the offer alone that the resubscribe banner opened, went with the
+        // banner on 2026-11-24; its raw value is not reused.
     }
 
     /// The pages of the guided flow, in order. Raw values are the analytics `step` property.
@@ -520,8 +513,7 @@ public struct PaywallFeature {
             self.priceLoadState = .loading
             self.legalDocument = nil
             self.offerLegalDocument = nil
-            // The special offer is the whole of that presentation, so it is up from the start.
-            self.showsSpecialOffer = presentation == .specialOffer
+            self.showsSpecialOffer = false
             self.showsGift = entryPoint == .homeScreenGift
         }
 
@@ -656,8 +648,6 @@ public struct PaywallFeature {
             guard entryPoint == .launchGate, startsFirstTank() else { return nil }
         case .onboardingCompleted:
             break
-        case .resubscribeBanner:
-            return nil
         }
         @Shared(.onboardingProfile) var profile: OnboardingProfile
         return tourCompanion(from: profile)
@@ -935,7 +925,7 @@ public struct PaywallFeature {
     }
 
     /// Whether a price fetch that returned `infos` left this presentation with nothing to draw:
-    /// no prices at all, or - on an offer opened directly or through the Home Screen gift -
+    /// no prices at all, or - on the Home Screen gift, whose offer has no prices under it -
     /// not the two its card needs, the offer's
     /// and the monthly plan's it strikes through. Either way the retry is what is drawn, rather
     /// than a screen left empty until relaunch.
@@ -945,7 +935,7 @@ public struct PaywallFeature {
         entryPoint: PaywallEntryPoint? = nil
     ) -> Bool {
         guard !infos.isEmpty else { return true }
-        guard presentation == .specialOffer || entryPoint == .homeScreenGift else { return false }
+        guard entryPoint == .homeScreenGift else { return false }
         let plans = Set(infos.map(\.plan))
         return !plans.contains(.yearlyDiscount) || !plans.contains(.monthly)
     }
@@ -1065,10 +1055,10 @@ public struct PaywallFeature {
             case .specialOfferCloseTapped:
                 // Keep the offer in place while its purchase or redemption sheet is opening.
                 guard state.showsSpecialOffer, !state.isLoading, !state.isPresentingRedeemCode else { return .none }
-                // Opened on its own, from the resubscribe banner, there are no prices under the
-                // offer to go back to: the close is the presentation's, and the presenter takes
-                // it down. The offer stays drawn while it goes.
-                if state.presentation == .specialOffer || state.entryPoint == .homeScreenGift {
+                // Opened through the Home Screen gift there are no prices under the offer to go
+                // back to: the close is the presentation's, and the presenter takes it down. The
+                // offer stays drawn while it goes.
+                if state.entryPoint == .homeScreenGift {
                     state.errorMessage = nil
                     return .send(.delegate(.dismissed))
                 }
@@ -1265,9 +1255,7 @@ public struct PaywallFeature {
                     ]
                 }
                 return [
-                    // The special offer alone is a screen of its own, and named as the offer is
-                    // when it goes up over the prices.
-                    .screen(state.presentation == .specialOffer ? .paywallSpecialOffer : .paywall),
+                    .screen(.paywall),
                     .track(.init(id: .paywallViewed, properties: funnel)),
                 ]
 
@@ -1365,7 +1353,7 @@ public struct PaywallFeature {
                 guard state.showsSpecialOffer, !state.isLoading, !state.isPresentingRedeemCode else { return [] }
                 // Opened on its own there are no prices to reveal: the screen it closes onto is
                 // the presenter's to announce.
-                guard state.presentation != .specialOffer, state.entryPoint != .homeScreenGift else {
+                guard state.entryPoint != .homeScreenGift else {
                     return [.track(.init(id: .paywallSpecialOfferClosed, properties: funnel))]
                 }
                 return [
@@ -1609,14 +1597,7 @@ public struct PaywallView: View {
     }
 
     public var body: some View {
-        Group {
-            if store.presentation == .specialOffer {
-                // Opened from the tank's resubscribe banner: the offer alone.
-                PaywallSpecialOfferScreen(store: store, reduceMotion: reduceMotion)
-            } else {
-                gatedBody
-            }
-        }
+        gatedBody
         .offerCodeRedemptionSheet(isRequested: store.isPresentingRedeemCode) {
             store.send(.redeemCodeDismissed)
         }

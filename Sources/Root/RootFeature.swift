@@ -229,9 +229,6 @@ public struct RootFeature {
                     await send(.entitlementReconciled(startedAt: startedAt))
                     await analyticsService.flush()
                 }
-                let refreshEnding: Effect<Action> = .run { [subscriptionService] _ in
-                    await subscriptionService.refreshSubscriptionEnding()
-                }
 
                 // The rest of launch-time coordination (HealthKit step observer, watch
                 // and cloud sync) belongs to the app screen - dispatched from here so it
@@ -243,8 +240,8 @@ public struct RootFeature {
                 // does. Not forwarded during onboarding; once that finishes and the app
                 // screen mounts, the app screen's own view `.onLoad` arms coordination
                 // (the idempotent guard dedupes the two).
-                guard case .app = state.screen else { return .merge(reconcile, refreshEnding, shortcuts) }
-                return .merge(reconcile, refreshEnding, shortcuts, .send(.screen(.app(.onLoad))))
+                guard case .app = state.screen else { return .merge(reconcile, shortcuts) }
+                return .merge(reconcile, shortcuts, .send(.screen(.app(.onLoad))))
 
             case let .giftShortcutVisibilityChanged(visible):
                 let update: Effect<Action> = .run { [homeScreenQuickActionService] _ in

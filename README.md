@@ -239,10 +239,9 @@ when there is no tank), **Progress**, **Gallery**, **Settings**.
   record `@Shared(.firstTankStarted)`, which survives a reinstall) is never gated. The free
   first tank is the trial: **no free trial** on the plans (since 2026-11-24). Yearly $44.99,
   Monthly $9.99; special offer yearly $22.99 (no trial either), sold only after a genuine
-  cancel at Apple's sheet (behind the "gift" page), the Home Screen gift quick action
-  (offered only once the first tank is done), or the resubscribe banner (shown only for a
-  cancelled free trial, never a cancelled paid period). Lifetime ($79.99) is off sale but
-  still restored.
+  cancel at Apple's sheet (behind the "gift" page) or the Home Screen gift quick action
+  (offered only once the first tank is done); the resubscribe banner was removed
+  2026-11-24. Lifetime ($79.99) is off sale but still restored.
 - **Grace:** an unfinished tank keeps everything until it is done (the free first tank
   included); the gate closes at the next tank's naming confirm.
 - **The door is the naming confirm** (2026-11-24): "Start a new tank" opens the new-tank
@@ -252,8 +251,8 @@ when there is no tank), **Progress**, **Gallery**, **Settings**.
   tour's end shuts the gate only while a tank is kept**; with nothing named, the app opens as
   it was left. DEBUG builds keep the Keychain flag in an App Group file (`MockKeychain`).
 - **Gate entry points:** `launch_gate`, `new_tank_gate` (`onboarding_completed` kept as
-  the gate's reason at the tour's end; it no longer presents); offers
-  `resubscribe_banner`, `home_screen_gift`. No ✕; only purchase, restore, redeemed code
+  the gate's reason at the tour's end; it no longer presents); offer
+  `home_screen_gift` (`resubscribe_banner` retired). No ✕; only purchase, restore, redeemed code
   or grace dismiss it. Decided on StoreKit's answer, never the entitlement default.
 - **Pages:** P2 prices (Pixfin above two plan cards, Yearly preselected: it recaps the last
   finished tank (grown creature, days and steps, species found) then introduces the chosen
@@ -291,7 +290,7 @@ side-by-side) and Release (TestFlight + App Store). No staging.
   `lifetimeTanksStarted`, `planStartedOn` (CloudKit-mirrored in RELEASE);
   `iapEntitlements` (written only by `SubscriptionService` impls); `onboardingProfile`,
   `dailyWalk`, `newTankDraft` (device-local); `firstTankStarted` (Keychain, outlives the
-  app); `subscriptionEnding` (in-memory). App Group `group.app.rjlabs.pixfin`.
+  app). App Group `group.app.rjlabs.pixfin`.
 - **`PremiumGate`** (`Models`) holds gate policy; `evaluateHardGate` applies it in one
   place. Invariant: anyone who can see the app has everything.
 - **Dependencies** (Stack §2.4) are `@DependencyClient`s in `AppDependencies` (Live /
@@ -386,8 +385,8 @@ resolves it at runtime by name.
   `.cancelled` (user said no) vs `.storeKitCancelled` (StoreKit refused) are distinct.
   If `currentEntitlements` is empty, also read subscription status. One
   `Transaction.updates` iterator in the app; it finishes only its own products and
-  reports offer codes (`offer_code_redeemed`). Renewal-off is read from
-  `Status.updates` for the resubscribe banner.
+  reports offer codes (`offer_code_redeemed`). No `Status.updates` listener (it went
+  with the resubscribe banner).
 - **Notifications** (Stack §9): local only; walk reminders as dated one-shots under
   `pixfin.walk-reminder.`; clear the old `pixfin.water-reminder.` prefix too.
   `NotificationPresenter` shows foreground banners and reports taps (`push_opened`).

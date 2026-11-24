@@ -407,11 +407,6 @@ public enum AccessibilityID {
         /// The steps progress bar. A combined element whose label carries the "N / M"
         /// count, so a test reads `.label` to assert progress moved.
         public static let stepsBar = "tank.bar.steps"
-        /// The resubscribe banner, drawn while a subscription that will not renew is still
-        /// running: its words, combined into one element, so a test can assert it is shown.
-        public static let resubscribeBanner = "tank.resubscribe-banner"
-        /// The banner's Resubscribe button, which opens the special offer.
-        public static let resubscribeBannerButton = "tank.resubscribe-banner.button"
         /// The connect-Health prompt shown under the steps bar when steps are
         /// unreadable. Opens the Health app.
         public static let connectHealth = "tank.connect-health"
