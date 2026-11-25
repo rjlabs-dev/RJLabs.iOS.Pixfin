@@ -136,6 +136,25 @@ public enum DiverPose: String, CaseIterable, Hashable, Sendable {
         self == .beckon ? -14 : 0
     }
 
+    /// How far the whole diver sways sideways either side of its place, in body widths, in step
+    /// with the arms' swing: only a beckon's, pulling back toward the screen's right as the hand
+    /// folds in and coming out into the page as the arm reaches, so the body scoops with it.
+    var bodySway: Double {
+        self == .beckon ? 0.1 : 0
+    }
+
+    /// How far the lean swings either side of `lean`, in degrees, with `bodySway`: a beckon
+    /// stands a little straighter as it pulls back and leans further in as it reaches.
+    var leanSwing: Double {
+        self == .beckon ? 5 : 0
+    }
+
+    /// Where the swings (`rightSwing`, `leftSwing`, `leftBendSwing`, `bodySway`) are at `time`,
+    /// as an angle for `sin`: one turn a `swingPeriod`.
+    func swingPhase(at time: Double) -> Double {
+        time.truncatingRemainder(dividingBy: swingPeriod) / swingPeriod * 2 * .pi
+    }
+
     /// Down and out: far enough from the body that the arm reads as an arm, not so far that the
     /// diver looks startled.
     private static let restAngle = 130.0
@@ -251,12 +270,15 @@ public struct DiverView: View {
                 .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
                 // About the bottom of the body, so the top leans over and the feet stay; the
                 // bubbles lean with the helmet they rise from. Upright under Reduce Motion.
+                .modifier(DiverSway(
+                    offset: pose.bodySway * layout.unit,
+                    lean: pose.leanSwing,
+                    phase: pose.swingPhase(at: time),
+                    anchor: Self.leanAnchor(layout: layout, size: proxy.size)
+                ))
                 .rotationEffect(
                     .degrees(reduceMotion ? 0 : pose.lean),
-                    anchor: UnitPoint(
-                        x: layout.body.midX / max(1, proxy.size.width),
-                        y: layout.body.maxY / max(1, proxy.size.height)
-                    )
+                    anchor: Self.leanAnchor(layout: layout, size: proxy.size)
                 )
                 .animation(.spring(duration: 0.8, bounce: 0.3), value: pose.lean)
             }
@@ -270,6 +292,11 @@ public struct DiverView: View {
         .accessibilityLabel(label ?? Text(verbatim: ""))
         .accessibilityAddTraits(.isImage)
         .accessibilityHidden(label == nil)
+    }
+
+    /// The bottom middle of the body, which the diver leans and sways about.
+    private static func leanAnchor(layout: DiverLayout, size: CGSize) -> UnitPoint {
+        UnitPoint(x: layout.body.midX / max(1, size.width), y: layout.body.maxY / max(1, size.height))
     }
 
     // MARK: The parts
@@ -294,8 +321,7 @@ public struct DiverView: View {
     }
 
     private func arms(layout: DiverLayout, time: Double) -> some View {
-        let period = pose.swingPeriod
-        let phase = time.truncatingRemainder(dividingBy: period) / period * 2 * .pi
+        let phase = pose.swingPhase(at: time)
         return ZStack {
             ZStack(alignment: .topLeading) {
                 arm(.left, angle: pose.leftAngle, swing: pose.leftSwing, bend: pose.leftBend, bendSwing: pose.leftBendSwing, phase: phase, layout: layout)
@@ -378,6 +404,37 @@ public struct DiverView: View {
     /// A pose's or a face's cross-fade under Reduce Motion, and a face's change at any time.
     private static let crossFade = 0.25
     private static let armsIdentity = "arms"
+}
+
+// MARK: - The body's sway
+
+/// The whole diver moved `offset` points either side of its place and turned `lean` degrees
+/// either side of its lean, with `sin(phase)`. The amounts are animatable, so a pose starting or
+/// ending a sway eases it in and out; the `phase` is not, so its ticking on never cuts that
+/// short. Still at its middle wherever the phase is (time stopped under Reduce Motion and in
+/// snapshots).
+struct DiverSway: ViewModifier, Animatable {
+    var offset: Double
+    var lean: Double
+    let phase: Double
+    let anchor: UnitPoint
+
+    /// `nonisolated` because `Animatable` is not main-actor-bound and this modifier is. It only
+    /// reads and writes two `Double`s.
+    nonisolated var animatableData: AnimatablePair<Double, Double> {
+        get { AnimatablePair(offset, lean) }
+        set {
+            offset = newValue.first
+            lean = newValue.second
+        }
+    }
+
+    func body(content: Content) -> some View {
+        let swing = sin(phase)
+        content
+            .rotationEffect(.degrees(lean * swing), anchor: anchor)
+            .offset(x: offset * swing)
+    }
 }
 
 // MARK: - An arm

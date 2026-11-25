@@ -254,6 +254,7 @@ struct DiverAppearanceTests {
         for pose in DiverPose.allCases where pose != .beckon {
             #expect(pose.lean == 0, "\(pose) should stand upright")
             #expect(pose.leftSwing == 0 && pose.leftBendSwing == 0, "\(pose) should not scoop")
+            #expect(pose.bodySway == 0 && pose.leanSwing == 0, "\(pose) should not sway")
         }
         let beckon = DiverPose.beckon
         #expect(beckon.lean < 0)
@@ -269,6 +270,10 @@ struct DiverAppearanceTests {
         #expect(inAngle - inBend > 90)
         #expect(beckon.rightAngle == DiverPose.rest.rightAngle)
         #expect(beckon.rightBend == 0 && beckon.rightSwing == 0)
+        // The body scoops with the arm: it pulls back right and stands straighter as the hand
+        // folds in (the swings' positive side), never leaning out of the page.
+        #expect(beckon.bodySway > 0)
+        #expect(beckon.leanSwing > 0 && beckon.leanSwing < -beckon.lean)
     }
 
     /// The paywall's memories line: the count and the Gallery are its key words, the count
