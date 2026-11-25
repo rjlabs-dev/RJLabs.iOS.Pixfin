@@ -647,16 +647,16 @@ struct OnboardingConceptSideTabBar: View {
 // MARK: - Navigation bars
 
 /// The navigation bar of a tab whose content has scrolled under it, in the compact layout: the
-/// title in the middle, the tab's buttons in glass at the trailing end, and a hairline under the
+/// title in the middle, the tab's buttons (if it has any) in glass at the trailing end, and a hairline under the
 /// bar. Measured off recordings of the app's Progress tab and Gallery: the bar is 54 pt tall under
 /// the status bar, its items centred in its top 44 pt, and each button 44 pt across, the last 20 pt
 /// in from the screen's edge and the Gallery's two 12 pt apart.
 struct OnboardingConceptNavigationBar: View {
 
     let title: Text
-    /// The buttons' symbols, leading to trailing: the Progress tab's share button, or the
-    /// Gallery's encyclopedia and share buttons.
-    var symbols: [String] = ["square.and.arrow.up"]
+    /// The buttons' symbols, leading to trailing: none for the Progress tab, the Gallery's
+    /// encyclopedia and share buttons.
+    var symbols: [String] = []
 
     private enum Metrics {
         static let height: CGFloat = 54

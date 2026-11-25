@@ -464,7 +464,7 @@ struct OnboardingConceptTankScreen: View {
 // MARK: - The plan
 
 /// The Progress tab as a reader sees it five weeks into their plan: on a phone scrolled down to the
-/// plan, the title in the navigation bar with the share button beside it, Your plan, Plan progress,
+/// plan, the title in the navigation bar, Your plan, Plan progress,
 /// Your companion, and the top of Your steps, cut above the tab bar with nothing drawn under it; on
 /// an iPad at its top, under its large title, from Goals met down to the top of the card under
 /// Your steps, where the screen ends.
@@ -555,14 +555,12 @@ struct OnboardingConceptProgressScreen: View {
         }
     }
 
-    /// An iPad's: at its top, the large title over the tab's column of cards, the share button at
-    /// the end of the tab bar's row.
+    /// An iPad's: at its top, the large title over the tab's column of cards.
     private func regular(_ plan: OnboardingConceptSample.Plan) -> some View {
         OnboardingConceptScreenFrame(
             chrome: chrome,
             tab: .progress,
             margin: 0,
-            toolbarSymbols: ["square.and.arrow.up"],
             now: sample.now
         ) {
             Color(.systemBackground)
