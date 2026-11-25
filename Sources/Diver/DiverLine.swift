@@ -177,6 +177,10 @@ public enum DiverLine: Hashable, Sendable {
     /// its first stage: "Next up: {name}! Let’s keep walking together.", `name` being the new
     /// creature's. It stays up beside the plans.
     case paywallNextUp(name: String)
+    /// The paywall's prices, in `paywallNextUp`'s place once that creature has swum off ahead and
+    /// the buddy beckons after it from the screen's edge: "Come on! {name} is waiting for us."
+    /// It stays up beside the plans.
+    case paywallComeOn(name: String)
     /// The paywall's gift, put up after a cancel at Apple's payment sheet: "Wait! I have a
     /// **special offer** just for you. Open your **gift**!" It names no price or saving, which is
     /// the offer's to say once the gift is opened.
@@ -307,6 +311,8 @@ public enum DiverLine: Hashable, Sendable {
             )
         case let .paywallNextUp(name):
             Self.localized("Next up: \(Self.highlight(name))! Let’s keep walking together.", locale: locale)
+        case let .paywallComeOn(name):
+            Self.localized("Come on! \(Self.highlight(name)) is waiting for us.", locale: locale)
         case .giftOffer:
             Self.localized("Wait! I have a **special offer** just for you. Open your **gift**!", locale: locale)
         case let .specialOfferDeal(discount, name):

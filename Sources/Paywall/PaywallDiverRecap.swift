@@ -9,8 +9,8 @@ import SwiftUI
 public enum PaywallSound: Hashable, Sendable {
     /// A reaction's own sound, as the reaction starts: the new creature's flip as it arrives.
     case reaction(Reaction)
-    /// The bubbles the finished creature leaves behind as it swims off. None under Reduce
-    /// Motion, where it fades out instead.
+    /// The bubbles a creature leaves behind as it swims off: the finished one, then the chosen
+    /// one. None under Reduce Motion, where it fades out instead.
     case bubbleCurtain
 }
 
@@ -23,7 +23,11 @@ public enum PaywallSound: Hashable, Sendable {
 /// (`PaywallFeature.WalkingChange`), or, when that did not rise or could not be read, how many of
 /// the catalog's species the Gallery holds. Then it swims off with its
 /// bubbles, the chosen creature arrives at its first stage with a flip, and Pixfin's last line,
-/// "Next up: {name}! Let's keep walking together.", stays beside the plans. **Before any tank is
+/// "Next up: {name}! Let's keep walking together.", stays beside the plans. Once the line has
+/// been read, the chosen creature swims off to the right in its bubbles as the finished one did,
+/// and Pixfin slides over to peek in from the page's right edge, half its body past it, leaning
+/// in and waving the reader along like someone at a door (`DiverPose.beckon`): the journey goes
+/// on. **Before any tank is
 /// finished** the chosen creature is there from the start and Pixfin says only "Let's grow
 /// {name} together."
 ///
@@ -59,6 +63,9 @@ struct PaywallDiverRecap: View {
     /// `walkingChange` as Pixfin says it: taken while the third line is still to come, so a read
     /// that lands late never rewrites a line already on screen.
     @State private var saidWalkingChange: PaywallFeature.WalkingChange?
+    /// Where the chosen creature is in its own exit, once its line has been read: Pixfin
+    /// beckons after it from the moment it sets off.
+    @State private var onward = Departure.staying
 
     private enum Departure {
         case staying, swimming, fading, gone
@@ -81,7 +88,9 @@ struct PaywallDiverRecap: View {
 
     /// What Pixfin says, in order: the recap's lines, or the one introduction. After the finished
     /// tank's numbers come its memories when it kept any, then the walking before and while the
-    /// reader raised the finished creature when it rose, and the Gallery's count otherwise.
+    /// reader raised the finished creature when it rose. The Gallery's count stands in for the
+    /// walking only on a tank that kept no memories: beside them it is one Gallery line too many.
+    /// The last is the chosen creature's introduction, which `comeOn` replaces once it swims on.
     static func lines(
         companionName: String,
         recap: PaywallFeature.Recap?,
@@ -91,18 +100,24 @@ struct PaywallDiverRecap: View {
         return [
             .paywallGrewUp(name: recap.name),
             .completionStats(days: recap.days, steps: recap.steps),
-        ] + (recap.memories > 0 ? [.paywallMemories(count: recap.memories)] : []) + [
-            walkingChange.map {
-                .paywallWalkingChange(before: $0.before, during: $0.during, name: recap.name, gain: $0.gain)
-            } ?? .paywallGallery(found: recap.speciesFound, total: recap.speciesTotal),
-            .paywallNextUp(name: companionName),
-        ]
+        ] + (recap.memories > 0 ? [.paywallMemories(count: recap.memories)] : [])
+            + (walkingChange.map {
+                [.paywallWalkingChange(before: $0.before, during: $0.during, name: recap.name, gain: $0.gain)]
+            } ?? (recap.memories > 0 ? [] : [.paywallGallery(found: recap.speciesFound, total: recap.speciesTotal)]))
+            + [.paywallNextUp(name: companionName)]
     }
 
-    /// The beat of the walking line, past which `saidWalkingChange` stays as it is: the one before
-    /// the last.
+    /// What Pixfin says in place of the last line once the chosen creature swims off ahead,
+    /// beckoning after it, or `nil` where nothing swims off (no recap).
+    static func comeOn(companionName: String, recap: PaywallFeature.Recap?) -> DiverLine? {
+        recap == nil ? nil : .paywallComeOn(name: companionName)
+    }
+
+    /// The beat of the walking line, past which `saidWalkingChange` stays as it is: after the
+    /// tank's numbers and its memories.
     private var walkingBeat: Int {
-        lines.count - 2
+        guard let recap else { return 0 }
+        return recap.memories > 0 ? 3 : 2
     }
 
     private var lines: [DiverLine] {
@@ -110,11 +125,13 @@ struct PaywallDiverRecap: View {
     }
 
     /// The lines the bubble keeps room for: every one Pixfin can say here, the Gallery's count
-    /// included while the walking line may still replace it, so a read landing does not move
-    /// the scene.
+    /// included while the walking line may still replace it, and the one it beckons with, so
+    /// neither a read landing nor the creature swimming off moves the scene.
     private var roomLines: [DiverLine] {
         guard let recap else { return lines }
-        return lines + [.paywallGallery(found: recap.speciesFound, total: recap.speciesTotal)]
+        return lines
+            + [.paywallGallery(found: recap.speciesFound, total: recap.speciesTotal)]
+            + [Self.comeOn(companionName: companionName, recap: recap)].compactMap { $0 }
     }
 
     /// Whether the line being said is the last, which introduces the chosen creature.
@@ -139,7 +156,11 @@ struct PaywallDiverRecap: View {
                 // Whole under Reduce Motion, which the snapshot suites pass too.
                 reveals: !reduceMotion,
                 diverWidth: diverWidth,
-                reservesRoomFor: roomLines
+                reservesRoomFor: roomLines,
+                diverShift: beckonsFromTheEdge
+                    // The body's middle, the canvas's, onto the page's right edge.
+                    ? diverWidth / 2 + (pageWidth - contentWidth) / 2
+                    : 0
             )
             .frame(width: contentWidth)
         }
@@ -162,12 +183,25 @@ struct PaywallDiverRecap: View {
 
     /// Every line, joined, for VoiceOver, which reads the scene once rather than as it plays.
     private var spokenLines: String {
-        lines.map { String($0.text(locale: locale).characters) }.joined(separator: " ")
+        (lines + [Self.comeOn(companionName: companionName, recap: recap)].compactMap { $0 })
+            .map { String($0.text(locale: locale).characters) }
+            .joined(separator: " ")
     }
 
-    /// The line being said, which the pose and expression follow.
+    /// Whether Pixfin has moved over to peek in from the page's right edge, half its body past
+    /// it, beckoning after the chosen creature (`DiverPose.beckon`). Not under Reduce Motion,
+    /// where it beckons from its place.
+    private var beckonsFromTheEdge: Bool {
+        onward != .staying && !reduceMotion
+    }
+
+    /// The line being said, which the pose and expression follow: once the chosen creature has
+    /// set off, the one Pixfin beckons after it with.
     private var currentLine: DiverLine {
-        lines[min(beat, lines.count - 1)]
+        if onward != .staying, let comeOn = Self.comeOn(companionName: companionName, recap: recap) {
+            return comeOn
+        }
+        return lines[min(beat, lines.count - 1)]
     }
 
     private var pose: DiverPose {
@@ -176,6 +210,7 @@ struct PaywallDiverRecap: View {
         case .completionStats, .paywallMemories: .rest
         case .paywallWalkingChange, .paywallGallery: .raised
         case .paywallNextUp: .highFive
+        case .paywallComeOn: .beckon
         default: .wave
         }
     }
@@ -191,7 +226,7 @@ struct PaywallDiverRecap: View {
     // MARK: The creatures
 
     /// The finished creature at its last stage until it has left, then the chosen one at its
-    /// first.
+    /// first until it has left too.
     @ViewBuilder
     private var creatures: some View {
         if let recap, departure != .gone {
@@ -199,23 +234,35 @@ struct PaywallDiverRecap: View {
                 species: recap.species,
                 stage: recap.species.growthStage(at: recap.species.stageCount - 1),
                 variantID: recap.variantID,
-                cue: nil
+                cue: nil,
+                swimsOff: departure == .swimming,
+                onSwamOff: { leave() }
             )
             .opacity(departure == .fading ? 0 : 1)
             .id("raised")
-        } else {
+        } else if onward != .gone {
             showcase(
                 species: companion,
                 stage: companion.growthStage(at: 0),
                 variantID: companionVariantID,
-                cue: reduceMotion ? nil : arrival
+                cue: reduceMotion ? nil : arrival,
+                swimsOff: onward == .swimming,
+                onSwamOff: { onward = .gone }
             )
+            .opacity(onward == .fading ? 0 : 1)
             .id("chosen")
             .transition(.opacity)
         }
     }
 
-    private func showcase(species: Species, stage: GrowthStage, variantID: String?, cue: CreatureShowcaseView.Cue?) -> some View {
+    private func showcase(
+        species: Species,
+        stage: GrowthStage,
+        variantID: String?,
+        cue: CreatureShowcaseView.Cue?,
+        swimsOff: Bool,
+        onSwamOff: @escaping @MainActor () -> Void
+    ) -> some View {
         GeometryReader { proxy in
             let size = proxy.size
             if size.width > 0, size.height > 0 {
@@ -232,8 +279,8 @@ struct PaywallDiverRecap: View {
                     )],
                     reduceMotion: reduceMotion,
                     cue: cue,
-                    swimsOffscreen: departure == .swimming,
-                    onSwamOffscreen: { leave() }
+                    swimsOffscreen: swimsOff,
+                    onSwamOffscreen: onSwamOff
                 )
             }
         }
@@ -292,11 +339,22 @@ struct PaywallDiverRecap: View {
             departure = .gone
             beat = lines.count - 1
         }
-        guard !reduceMotion else { return }
+        let lastLine = lines[lines.count - 1]
         Task { @MainActor in
-            guard await pause(.milliseconds(500)) else { return }
-            arrival = .init(id: 1, reaction: .flip)
-            playSound(.reaction(.flip))
+            if !reduceMotion {
+                guard await pause(.milliseconds(500)) else { return }
+                arrival = .init(id: 1, reaction: .flip)
+                playSound(.reaction(.flip))
+            }
+            // Once its introduction has been read, it goes on ahead as the finished one did.
+            guard await pause(.seconds(Self.holdTime(for: lastLine, locale: locale, reduceMotion: reduceMotion)))
+            else { return }
+            if reduceMotion {
+                withAnimation(.easeInOut(duration: 0.3)) { onward = .fading } completion: { onward = .gone }
+            } else {
+                onward = .swimming
+                playSound(.bubbleCurtain)
+            }
         }
     }
 

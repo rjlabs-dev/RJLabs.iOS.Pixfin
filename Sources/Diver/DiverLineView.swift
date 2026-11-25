@@ -207,6 +207,7 @@ public struct DiverWithLine: View {
     let diverLabel: Text?
     let revealDelay: Duration
     let reservedLines: [DiverLine]
+    let diverShift: CGFloat
 
     /// - Parameters:
     ///   - line: What the diver says.
@@ -219,6 +220,9 @@ public struct DiverWithLine: View {
     ///   - revealDelay: How long a revealed line waits before its first word (`DiverLineView`).
     ///   - reservesRoomFor: Lines the host will switch to in the same place. The line's room is
     ///     kept as tall as the tallest of them, so nothing around it moves as the lines change.
+    ///   - diverShift: How far the diver is drawn to the right of its place, in points, the line
+    ///     staying where it is: the paywall's beckon puts half the body past the screen's edge.
+    ///     A change springs there.
     public init(
         line: DiverLine,
         appearance: DiverAppearance = .default,
@@ -229,7 +233,8 @@ public struct DiverWithLine: View {
         diverWidth: CGFloat = 200,
         diverAccessibilityLabel: Text? = nil,
         revealDelay: Duration = .zero,
-        reservesRoomFor reservedLines: [DiverLine] = []
+        reservesRoomFor reservedLines: [DiverLine] = [],
+        diverShift: CGFloat = 0
     ) {
         self.line = line
         self.appearance = appearance
@@ -241,6 +246,7 @@ public struct DiverWithLine: View {
         self.diverLabel = diverAccessibilityLabel
         self.revealDelay = revealDelay
         self.reservedLines = reservedLines
+        self.diverShift = diverShift
     }
 
     public var body: some View {
@@ -263,6 +269,8 @@ public struct DiverWithLine: View {
                 accessibilityLabel: diverLabel
             )
             .frame(width: diverWidth)
+            .offset(x: diverShift)
+            .animation(.spring(duration: 0.9, bounce: 0.2), value: diverShift)
             .alignmentGuide(.diverHelmet) { $0.height * DiverGeometry.helmetCentreShare }
             // Who is speaking before what is said, where the diver is described at all.
             .accessibilitySortPriority(1)

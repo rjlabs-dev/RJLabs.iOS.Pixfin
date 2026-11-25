@@ -194,7 +194,7 @@ public enum DiverReach {
         let upperArm = DiverGeometry.upperArmLength(reach: pose.reach) * height
         let forearm = DiverGeometry.armElbow.y * height
         let shoulder = pose.leftAngle * .pi / 180
-        let hand = (pose.leftAngle - pose.bend) * .pi / 180
+        let hand = (pose.leftAngle - pose.leftBend) * .pi / 180
         return CGPoint(
             x: socket.x + upperArm * sin(shoulder) + forearm * sin(hand),
             y: socket.y - upperArm * cos(shoulder) - forearm * cos(hand)
@@ -206,7 +206,7 @@ public enum DiverReach {
         let elbow = rightElbow(canvasWidth: canvasWidth, pose: pose)
         // From the elbow's centre to the sprite's top edge, where the fingers end.
         let forearm = DiverGeometry.armElbow.y * DiverLayout(canvasWidth: canvasWidth).armSize.height
-        let hand = (pose.rightAngle + pose.bend) * .pi / 180
+        let hand = (pose.rightAngle + pose.rightBend) * .pi / 180
         return CGPoint(x: elbow.x + forearm * sin(hand), y: elbow.y - forearm * cos(hand))
     }
 }

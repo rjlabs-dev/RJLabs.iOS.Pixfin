@@ -103,6 +103,7 @@ struct DiverAppearanceTests {
         DiverLine.widgetSuggestion(name: "Pip"),
         DiverLine.paywallGrewUp(name: "Pip"),
         DiverLine.paywallNextUp(name: "Pip"),
+        DiverLine.paywallComeOn(name: "Pip"),
     ])
     func linesPickOutTheName(line: DiverLine) throws {
         let text = line.text(locale: Locale(identifier: "en"))
@@ -243,6 +244,31 @@ struct DiverAppearanceTests {
         #expect(accented == ["Gallery", "3", "32"])
         #expect(String(line.text(locale: Locale(identifier: "de_DE")).characters)
             == "Deine Galerie wächst! Entdeckte Arten: 3 von 32.")
+    }
+
+    /// The beckon is the one pose that leans: peeking in from the right edge, its top toward the
+    /// screen's left. Its left arm scoops, "come over here": stretched out straight, then the
+    /// elbow lifting and folding the hand in to the helmet. The other arm rests past the edge.
+    @Test("only a beckon leans, in toward an arm that scoops from straight out to folded in")
+    func onlyBeckonLeans() {
+        for pose in DiverPose.allCases where pose != .beckon {
+            #expect(pose.lean == 0, "\(pose) should stand upright")
+            #expect(pose.leftSwing == 0 && pose.leftBendSwing == 0, "\(pose) should not scoop")
+        }
+        let beckon = DiverPose.beckon
+        #expect(beckon.lean < 0)
+        // Out: the arm lowered toward the side and the elbow straight.
+        let outAngle = beckon.leftAngle - beckon.leftSwing
+        let outBend = beckon.leftBend - beckon.leftBendSwing
+        #expect(outAngle < -60 && outAngle > DiverPose.rest.leftAngle)
+        #expect(abs(outBend) < 1)
+        // In: the upper arm lifted and the forearm folded in past upright, toward the helmet.
+        let inAngle = beckon.leftAngle + beckon.leftSwing
+        let inBend = beckon.leftBend + beckon.leftBendSwing
+        #expect(inAngle > outAngle)
+        #expect(inAngle - inBend > 90)
+        #expect(beckon.rightAngle == DiverPose.rest.rightAngle)
+        #expect(beckon.rightBend == 0 && beckon.rightSwing == 0)
     }
 
     /// The paywall's memories line: the count and the Gallery are its key words, the count

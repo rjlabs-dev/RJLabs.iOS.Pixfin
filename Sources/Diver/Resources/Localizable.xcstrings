@@ -721,6 +721,96 @@
         }
       }
     },
+    "Come on! %@ is waiting for us." : {
+      "comment" : "The diving buddy's last line at the top of the subscription screen, after it has introduced the creature the reader chose for their next tank and that creature has swum off ahead: the buddy peeks in from the screen's edge and waves the reader over to follow. %1$@ is the creature's name as the reader gave it (or its species' suggested name), drawn in the accent colour; nothing may agree with it (no gendered words). Friendly and inviting, never pushy. Said to the reader. Pixfin is the diving buddy's own name: never translated, and nothing may agree with it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Komm mit! %1$@ wartet schon auf uns."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Come on! %1$@ is waiting for us."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Come on! %1$@ is waiting for us."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Come on! %1$@ is waiting for us."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Come on! %1$@ is waiting for us."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Come on! %1$@ is waiting for us."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Vamos! %1$@ nos está esperando."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viens ! %1$@ nous attend."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viens! %1$@ nous attend."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dai, vieni! %1$@ ci sta aspettando."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "さあ、行こう！%1$@が待ってるよ。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vem! %1$@ está esperando a gente."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快来！%1$@在等我们呢。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快來！%1$@在等我們呢。"
+          }
+        }
+      }
+    },
     "Day %lld with %@! Stage: %@." : {
       "comment" : "The diving buddy's daily announcement on the tank, said just before its hello: a cartoon diver peeking over the steps panel says it, the words appearing one at a time beside it. %1$lld is the day of the tank (1 on the day it started). %2$@ is the name the reader gave their companion creature (a proper noun), drawn in the accent colour; no adjective or article that agrees with it. %3$@ is the companion's current growth stage's display name, already translated (such as 'Juvenile' or 'Fry'), drawn in the accent colour; it stands alone as a label, with no article. Cheerful, short.",
       "extractionState" : "manual",

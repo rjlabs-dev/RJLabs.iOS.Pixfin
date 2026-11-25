@@ -31,6 +31,16 @@ public enum DiverPose: String, CaseIterable, Hashable, Sendable {
     /// the side and a little up, touching something beside it; the other at rest: the
     /// creature-tap demo's double tap and long press, from the companion's side.
     case reach
+    /// Peeking in from the screen's right edge, as someone leans out from behind a door to call
+    /// a friend over: the top of the diver tipped toward the screen's left, the bottom where it
+    /// was, and the arm on that side scooping the reader in, "come over here": stretched out
+    /// straight to the side, then the elbow lifting and folding so the hand sweeps in to the
+    /// helmet, then out straight again (`leftSwing` and `leftBendSwing` together, one unhurried
+    /// scoop a `swingPeriod`). A forearm flicking on a still upper arm reads as a goodbye wave instead.
+    /// The other arm rests (the host has half the body past the edge). The paywall's last recap line, after the creature chosen
+    /// for the next tank has swum on ahead. No lean under Reduce Motion (`lean`), where the
+    /// arm alone says it.
+    case beckon
 
     /// The left arm's turn from upright about its plug, in degrees clockwise; negative turns it
     /// outward, as the arm is the right one mirrored.
@@ -38,6 +48,8 @@ public enum DiverPose: String, CaseIterable, Hashable, Sendable {
         switch self {
         case .rest, .wave, .highFive: -Self.restAngle
         case .raised: -Self.raisedAngle
+        // Halfway through the scoop: between out straight (-75) and the elbow lifted (-35).
+        case .beckon: -55
         // Out to the side and a little up.
         case .reach: -70
         case .hang: -Self.hangAngle
@@ -56,21 +68,46 @@ public enum DiverPose: String, CaseIterable, Hashable, Sendable {
         case .wave: 20
         // Up and across toward the helmet, as a hand held up to meet another.
         case .highFive: -14
+        case .beckon: Self.restAngle
         case .hang: Self.hangAngle
         case .brace: Self.braceAngle
         case .press: Self.pressAngle
         }
     }
 
-    /// How far each forearm turns at the elbow from straight on, in degrees, toward the body's
-    /// side below the elbow (clockwise for the right arm; the left mirrors it). Only `brace` and
-    /// `press` bend.
-    var bend: Double {
+    /// How far the left forearm turns at the elbow from straight on, in degrees, toward the
+    /// body's side below the elbow (the right arm's way, mirrored); negative folds it up and in.
+    /// Both arms of `brace` and `press` bend, and a beckon's left arm is halfway through its
+    /// scoop, between straight (0) and folded in to the helmet (-140), about which it swings
+    /// (`leftBendSwing`).
+    var leftBend: Double {
         switch self {
-        case .rest, .raised, .wave, .highFive, .hang, .reach: 0
+        case .beckon: -70
+        default: rightBend
+        }
+    }
+
+    /// How far the right forearm turns at the elbow from straight on, in degrees, toward the
+    /// body's side below the elbow (clockwise). Only `brace` and `press` bend it.
+    var rightBend: Double {
+        switch self {
+        case .rest, .raised, .wave, .highFive, .hang, .reach, .beckon: 0
         case .brace: Self.braceBend
         case .press: Self.pressBend
         }
+    }
+
+    /// How far the left forearm swings either side of `leftBend`, in degrees, in step with the
+    /// arm's own swing (`leftSwing`): only a beckon's scoop. Negative, so the elbow folds as the
+    /// upper arm lifts, and straightens as it reaches out.
+    var leftBendSwing: Double {
+        self == .beckon ? -70 : 0
+    }
+
+    /// How far the left arm swings either side of its angle, in degrees: only a beckon's scoop,
+    /// the upper arm lifting as the forearm folds in and lowering as it stretches out.
+    var leftSwing: Double {
+        self == .beckon ? 20 : 0
     }
 
     /// How far the upper arms are drawn toward the long ones, 0 to 1: 0 is the arm sprite's own
@@ -78,14 +115,25 @@ public enum DiverPose: String, CaseIterable, Hashable, Sendable {
     /// slides out to it as a pose swings there, and back in after.
     var reach: Double {
         switch self {
-        case .rest, .raised, .wave, .highFive, .hang, .reach: 0
+        case .rest, .raised, .wave, .highFive, .hang, .reach, .beckon: 0
         case .brace, .press: 1
         }
     }
 
-    /// How far the right arm swings either side of its angle, in degrees: only a wave swings.
+    /// How far the right arm swings either side of its angle, in degrees: only a wave swings it.
     var rightSwing: Double {
         self == .wave ? 14 : 0
+    }
+
+    /// One swing, there and back, in seconds: a wave's, and a beckon's slower scoop.
+    var swingPeriod: Double {
+        self == .beckon ? 1.8 : 1.2
+    }
+
+    /// How far the whole diver leans, in degrees clockwise about the bottom of its body: only a
+    /// beckon leans, its top toward the screen's left, peeking in.
+    var lean: Double {
+        self == .beckon ? -14 : 0
     }
 
     /// Down and out: far enough from the body that the arm reads as an arm, not so far that the
@@ -201,6 +249,16 @@ public struct DiverView: View {
                     }
                 }
                 .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
+                // About the bottom of the body, so the top leans over and the feet stay; the
+                // bubbles lean with the helmet they rise from. Upright under Reduce Motion.
+                .rotationEffect(
+                    .degrees(reduceMotion ? 0 : pose.lean),
+                    anchor: UnitPoint(
+                        x: layout.body.midX / max(1, proxy.size.width),
+                        y: layout.body.maxY / max(1, proxy.size.height)
+                    )
+                )
+                .animation(.spring(duration: 0.8, bounce: 0.3), value: pose.lean)
             }
         }
         // Drawn left to right whatever the language: the sprites and the face are pictures, not
@@ -236,11 +294,12 @@ public struct DiverView: View {
     }
 
     private func arms(layout: DiverLayout, time: Double) -> some View {
-        let phase = time.truncatingRemainder(dividingBy: Self.swingPeriod) / Self.swingPeriod * 2 * .pi
+        let period = pose.swingPeriod
+        let phase = time.truncatingRemainder(dividingBy: period) / period * 2 * .pi
         return ZStack {
             ZStack(alignment: .topLeading) {
-                arm(.left, angle: pose.leftAngle, swing: 0, phase: phase, layout: layout)
-                arm(.right, angle: pose.rightAngle, swing: pose.rightSwing, phase: phase, layout: layout)
+                arm(.left, angle: pose.leftAngle, swing: pose.leftSwing, bend: pose.leftBend, bendSwing: pose.leftBendSwing, phase: phase, layout: layout)
+                arm(.right, angle: pose.rightAngle, swing: pose.rightSwing, bend: pose.rightBend, bendSwing: 0, phase: phase, layout: layout)
             }
             // Under Reduce Motion the arms do not travel to a new pose; the old pose fades into
             // the new one instead.
@@ -257,6 +316,8 @@ public struct DiverView: View {
         _ side: DiverArm.Side,
         angle: Double,
         swing: Double,
+        bend: Double,
+        bendSwing: Double,
         phase: Double,
         layout: DiverLayout
     ) -> some View {
@@ -266,9 +327,10 @@ public struct DiverView: View {
         // The arm's frame stands so its plug lands on the socket's centre.
         return DiverArm(
             angle: angle,
-            bend: pose.bend,
+            bend: bend,
             reach: pose.reach,
             swing: swing,
+            bendSwing: bendSwing,
             phase: phase,
             side: side,
             suit: appearance.suit
@@ -313,8 +375,6 @@ public struct DiverView: View {
     }
 
     private static let bobPeriod = 3.4
-    /// One swing of a wave, there and back.
-    private static let swingPeriod = 1.2
     /// A pose's or a face's cross-fade under Reduce Motion, and a face's change at any time.
     private static let crossFade = 0.25
     private static let armsIdentity = "arms"
@@ -323,9 +383,10 @@ public struct DiverView: View {
 // MARK: - An arm
 
 /// One arm, turned `angle` plus `swing` either side of it about its plug, its forearm turned a
-/// further `bend` at the elbow and its upper arm drawn `reach` of the way to the long one. All
-/// four are animatable, so a new pose swings the arm there; the swing's `phase` is not, so the
-/// idle swing ticking on never cuts a pose's animation short.
+/// further `bend` plus `bendSwing` either side of it at the elbow (in step with the swing) and
+/// its upper arm drawn `reach` of the way to the long one. All are animatable, so a new pose
+/// swings the arm there; the swing's `phase` is not, so the idle swing ticking on never cuts a
+/// pose's animation short.
 ///
 /// A straight arm of its own length is the arm sprite once. Any other is jointed: the long
 /// upper-arm sprite, cut off at the elbow (so the upper arm slides out and in as `reach`
@@ -348,20 +409,30 @@ struct DiverArm: View, Animatable {
     var bend: Double
     var reach: Double
     var swing: Double
+    var bendSwing: Double = 0
     let phase: Double
     let side: Side
     let suit: DiverAppearance.Suit
 
     /// `nonisolated` because `Animatable` is not main-actor-bound and this view is. It only reads
-    /// and writes two `Double`s.
-    nonisolated var animatableData: AnimatablePair<AnimatablePair<Double, Double>, AnimatablePair<Double, Double>> {
-        get { AnimatablePair(AnimatablePair(angle, swing), AnimatablePair(bend, reach)) }
+    /// and writes `Double`s.
+    nonisolated var animatableData: AnimatablePair<
+        AnimatablePair<Double, Double>,
+        AnimatablePair<AnimatablePair<Double, Double>, Double>
+    > {
+        get { AnimatablePair(AnimatablePair(angle, swing), AnimatablePair(AnimatablePair(bend, bendSwing), reach)) }
         set {
             angle = newValue.first.first
             swing = newValue.first.second
-            bend = newValue.second.first
+            bend = newValue.second.first.first
+            bendSwing = newValue.second.first.second
             reach = newValue.second.second
         }
+    }
+
+    /// The forearm's turn at the elbow this frame: `bend`, and the curl either side of it.
+    private var elbowTurn: Double {
+        bend + bendSwing * sin(phase)
     }
 
     var body: some View {
@@ -372,7 +443,7 @@ struct DiverArm: View, Animatable {
     }
 
     @ViewBuilder private var sprite: some View {
-        if bend == 0, reach == 0 {
+        if bend == 0, bendSwing == 0, reach == 0 {
             // Straight and its own length: the sprite once, as every pose but the push draws it.
             painted(DiverArt.arm)
         } else {
@@ -411,7 +482,7 @@ struct DiverArm: View, Animatable {
                 .frame(width: size.width, height: size.height)
                 .offset(y: lift)
                 .rotationEffect(
-                    .degrees(bend),
+                    .degrees(elbowTurn),
                     anchor: UnitPoint(x: elbow.x / size.width, y: elbow.y / size.height)
                 )
         }

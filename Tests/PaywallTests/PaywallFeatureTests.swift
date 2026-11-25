@@ -2003,7 +2003,7 @@ extension PaywallFeatureTests {
         #expect(PaywallDiverRecap.lines(companionName: "Ruby", recap: nil) == [.growTogether(name: "Ruby")])
     }
 
-    @Test("a tank that kept memories adds their count after its numbers")
+    @Test("a tank that kept memories adds their count after its numbers, without the Gallery's count")
     func recapLinesWithMemories() {
         var recap = PaywallFeature.Recap(
             name: "Bubbles", species: Self.octopus, variantID: nil,
@@ -2014,7 +2014,6 @@ extension PaywallFeatureTests {
             .paywallGrewUp(name: "Bubbles"),
             .completionStats(days: 12, steps: 41_203),
             .paywallMemories(count: 4),
-            .paywallGallery(found: 3, total: 32),
             .paywallNextUp(name: "Ruby"),
         ])
         let change = PaywallFeature.WalkingChange(before: 3_200, during: 5_400)
@@ -2025,6 +2024,16 @@ extension PaywallFeatureTests {
             .paywallWalkingChange(before: 3_200, during: 5_400, name: "Bubbles", gain: Decimal(string: "0.68")!),
             .paywallNextUp(name: "Ruby"),
         ])
+    }
+
+    @Test("once the chosen creature swims off, Pixfin beckons after it by name; nothing swims off without a recap")
+    func comeOnLine() {
+        let recap = PaywallFeature.Recap(
+            name: "Bubbles", species: Self.octopus, variantID: nil,
+            days: 12, steps: 41_203, speciesFound: 3, speciesTotal: 32
+        )
+        #expect(PaywallDiverRecap.comeOn(companionName: "Ruby", recap: recap) == .paywallComeOn(name: "Ruby"))
+        #expect(PaywallDiverRecap.comeOn(companionName: "Ruby", recap: nil) == nil)
     }
 
     @Test("a rise in walking takes the Gallery line's place, before and during, named for the finished creature")
