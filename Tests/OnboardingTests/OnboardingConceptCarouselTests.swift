@@ -1,6 +1,7 @@
 import AppDependencies
 import AppTesting
 import CreatureSimulation
+import Diver
 import Foundation
 import Models
 import Progression
@@ -645,18 +646,18 @@ struct OnboardingConceptCarouselTests {
         #expect(!sample.history.isGoalMet(on: sample.today))
     }
 
-    /// The line under the tank's walk is the tank's own projection for this tank and walk: the
+    /// The companion card's next stage is the tank's own projection for this tank and walk: the
     /// goldfish is 9,250 steps short of grown, finishing today's walk leaves 6,070 of them, and
     /// tomorrow's goal is 6,300.
-    @Test("the tank on page one's phone promises what the tank would: the Shubunkin grows up tomorrow")
+    @Test("page one's sample promises what the tank would: the Shubunkin grows up tomorrow")
     func sampleProjectionGrowsUpTomorrow() throws {
         let projection = try #require(Self.sample.projection)
         #expect(projection == DailyWalkProjection(milestone: .growsUp, daysFromToday: 1))
     }
 
     /// The creature rests where the tank would rest it on this screen: halfway down the water
-    /// between the top of the content and the steps panel, at the tank's own size for a screen that big,
-    /// centred across.
+    /// between the camera button and the steps panel, 12 pt clear of each, at the tank's own size
+    /// for a screen that big, centred across.
     @Test("the creature on page one's device rests in the tank's band, at the tank's size", arguments: MockupDevice.allCases)
     func tankCreatureRestsInTheBand(device: MockupDevice) {
         let chrome = device.conceptChrome
@@ -664,15 +665,47 @@ struct OnboardingConceptCarouselTests {
         let frame = OnboardingConceptTankScreen.creatureFrame(in: chrome)
         let side = CreatureShowcaseView.tankCreatureLongestEdge(onScreenOfSize: screen)
         let tank = OnboardingConceptTankScreen.TankChrome.self
-        let waterTop = tank.waterTop(in: chrome)
+        let buttonBottom = tank.memoryButtonBottom(in: chrome, showsWeather: false)
         let panelTop = tank.panelTop(in: chrome)
+        #expect(buttonBottom == tank.waterTop(in: chrome) + 54)
         #expect(abs(frame.width * screen.width - side) < 0.000_1)
         #expect(abs(frame.height * screen.height - side) < 0.000_1)
         #expect(abs(frame.midX - 0.5) < 0.000_1)
-        #expect(abs(frame.midY * screen.height - (waterTop + panelTop) / 2) < 0.000_1)
-        // The whole square is water: below the top of the content and above the panel.
-        #expect(frame.minY * screen.height > waterTop)
+        #expect(abs(frame.midY * screen.height - (buttonBottom + 12 + panelTop - 12) / 2) < 0.000_1)
+        // The whole square is water: below the camera button and above the panel.
+        #expect(frame.minY * screen.height > buttonBottom)
         #expect(frame.maxY * screen.height < panelTop)
+    }
+
+    /// With weather the camera button stands under the forecast, 12 pt below it, and the creature's
+    /// band starts 12 pt under the button, as the tank's sky chrome lays them out.
+    @Test("with weather, page one's camera button stands under the forecast", arguments: MockupDevice.allCases)
+    func weatherPutsTheCameraUnderTheForecast(device: MockupDevice) {
+        let chrome = device.conceptChrome
+        let tank = OnboardingConceptTankScreen.TankChrome.self
+        let readout = tank.weatherReadoutHeight(in: chrome)
+        #expect(tank.memoryButtonBottom(in: chrome, showsWeather: true) == tank.waterTop(in: chrome) + readout + 12 + 54)
+        #expect(tank.bandTop(in: chrome, showsWeather: true) == tank.memoryButtonBottom(in: chrome, showsWeather: true) + 12)
+    }
+
+    /// Pixfin rests on the panel at the tank's size: on a phone 58% of the panel's width, at most
+    /// 320 pt; on an iPad grown to 55% of it, at most 540 pt, but its shown part never over a
+    /// quarter of the water above the panel.
+    @Test("Pixfin on page one's device rests at the tank's size")
+    func restingDiverTakesTheTanksSize() {
+        typealias Screen = OnboardingConceptTankScreen
+        // A phone's panel, 402 - 2 x 20 pt wide.
+        #expect(abs(Screen.diverWidth(forPanelWidth: 362, waterHeight: 600) - 362 * 0.58) < 0.000_1)
+        // Never over 320 pt on a phone-sized page.
+        #expect(Screen.diverWidth(forPanelWidth: 580, waterHeight: 2_000) == 320)
+        // A tall iPad: 55% of the panel, held to 540 pt.
+        #expect(Screen.diverWidth(forPanelWidth: 984, waterHeight: 10_000) == 540)
+        // A short, wide page: held to a quarter of the water, never under the phone size.
+        let short = Screen.diverWidth(forPanelWidth: 984, waterHeight: 700)
+        #expect(abs(DiverPeek.shownHeight(canvasWidth: short) - 175) < 0.001)
+        #expect(short > 520 * 0.58)
+        // Never under the phone size, however short the water.
+        #expect(abs(Screen.diverWidth(forPanelWidth: 984, waterHeight: 100) - 520 * 0.58) < 0.000_1)
     }
 
     // MARK: Devices
@@ -755,23 +788,24 @@ struct OnboardingConceptCarouselTests {
 
     /// The tank on an iPad is laid out where screenshots of the app on the Simulator's iPad Pro
     /// 13-inch (M5) put it: the content starting 94 pt down, under the tab bar's row, and the
-    /// steps panel starting 1,211 pt down, 50 pt above the foot of the screen. The creature rests
-    /// halfway between, 652.5 pt down: it rested at 684.6 in the screenshots while the tank had a
-    /// 66 pt top row (name, day line and pills), removed 2026-11-21. On the phone the content
-    /// starts 70 pt down.
+    /// steps panel ending 1,326 pt down, 50 pt above the foot of the screen, 96 pt tall now that
+    /// it has no projection line (it started at 1,211 pt with it). The creature rests halfway
+    /// between the camera button (to 148 pt) and the panel, 12 pt clear of each: 689 pt down. On
+    /// the phone the content starts 70 pt down.
     @Test("the tank on page one's iPad is laid out where the app lays it out")
     func padTankIsLaidOutAsTheAppsIs() {
         let tank = OnboardingConceptTankScreen.TankChrome.self
         let padWaterTop: CGFloat = 94
-        let padPanelTop: CGFloat = 1_211
+        let padPanelBottom: CGFloat = 1_326
         let phoneWaterTop: CGFloat = 70
         #expect(tank.waterTop(in: .pad) == padWaterTop)
-        #expect(tank.panelTop(in: .pad) == padPanelTop)
+        #expect(tank.panelTop(in: .pad) + tank.panelHeight == padPanelBottom)
+        #expect(tank.memoryButtonBottom(in: .pad, showsWeather: false) == 148)
         #expect(tank.waterTop(in: .phone) == phoneWaterTop)
 
         let screen = OnboardingConceptChrome.pad.screen
         let restingY = OnboardingConceptTankScreen.creatureFrame(in: .pad).midY * screen.height
-        #expect(abs(restingY - 652.5) < 1.0, "the creature rests \(restingY) pt down")
+        #expect(abs(restingY - 689) < 1.0, "the creature rests \(restingY) pt down")
     }
 
     /// The iPad's tab bar sits in the middle of the row across the top of its screen, and the

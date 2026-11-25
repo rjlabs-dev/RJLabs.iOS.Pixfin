@@ -1,6 +1,7 @@
 import AppDependencies
 import Charts
 import CreatureSimulation
+import Diver
 import Models
 import Progression
 import SharedUI
@@ -11,7 +12,8 @@ import TankBackground
 
 /// The tank tab as the app draws it: the tank's water with its
 /// silhouettes drifting and the creature swimming in it, and over them the tank's chrome - the
-/// clear sky and forecast at the top, the steps panel at the bottom.
+/// clear sky and forecast at the top, the camera button under them, top right, and the steps panel
+/// at the bottom with Pixfin, the diving buddy, resting on it.
 ///
 /// **The water and the creature are the tank's own views.** `TankBackgroundView` draws the
 /// journey's water, particles and far-plane blobs, and `CreatureShowcaseView` swims the creature on
@@ -19,7 +21,7 @@ import TankBackground
 /// here is what their tank will do.
 ///
 /// **The chrome is drawn to the tank's measurements** (`ActiveTankScreenContent`,
-/// `MorphButton`, `DailyWalkView`), which live in the Tank module this one
+/// `TankMemoryButton`, `TankDiverVisitView`, `DailyWalkView`), which live in modules this one
 /// does not link: the same fonts, paddings and ink, its glass drawn to look like the tank's, and
 /// nothing in it a control. When the tank's chrome changes, this is the copy to change with it.
 ///
@@ -193,8 +195,8 @@ struct OnboardingConceptTankScreen: View {
 
     /// Where the tank rests its creature on `chrome`'s screen, as unit coordinates of it: centred
     /// across it and halfway down the open water, in a square of the longest edge the tank draws
-    /// a creature at on a screen that big. The band runs from the top of the water (under the
-    /// forecast with weather) to the steps panel. A
+    /// a creature at on a screen that big. The band runs from under the camera button (under the
+    /// forecast too, with weather) to the steps panel, 12 pt clear of each, as the tank's does. A
     /// completed tank holds its creature at the middle of the screen, between its header and its
     /// stats, as the app's completed screen does.
     static func creatureFrame(
@@ -204,19 +206,9 @@ struct OnboardingConceptTankScreen: View {
     ) -> CGRect {
         let screen = chrome.screen
         let side = CreatureShowcaseView.tankCreatureLongestEdge(onScreenOfSize: screen)
-        let top: CGFloat
-        let bottom: CGFloat
-        if completed {
-            top = screen.height / 2
-            bottom = screen.height / 2
-        } else if showsWeather {
-            top = chrome.safeAreaTop + TankChrome.topPadding + TankChrome.weatherReadoutHeight(in: chrome) + 12
-            bottom = TankChrome.panelTop(in: chrome) - 12
-        } else {
-            top = TankChrome.waterTop(in: chrome)
-            bottom = TankChrome.panelTop(in: chrome)
-        }
-        let centreY = (top + bottom) / 2
+        let centreY = completed
+            ? screen.height / 2
+            : (TankChrome.bandTop(in: chrome, showsWeather: showsWeather) + TankChrome.bandBottom(in: chrome)) / 2
         return CGRect(
             x: (screen.width - side) / 2 / screen.width,
             y: (centreY - side / 2) / screen.height,
@@ -228,22 +220,45 @@ struct OnboardingConceptTankScreen: View {
     // MARK: Chrome
 
     /// Where the tank's chrome sits inside a tab's safe areas at the default text size, read off a
-    /// recording of the app: the content starts 8 pt under the top of the safe area, and the panel
-    /// is 115 pt tall and 30 pt above the foot of the content - the tab bar on a phone, the home
-    /// indicator on an iPad, where screenshots of the app put it at the same distances.
+    /// recording of the app: the content starts 8 pt under the top of the safe area, and the
+    /// panel's foot is 30 pt above the foot of the content - the tab bar on a phone, the home
+    /// indicator on an iPad, where screenshots of the app put it at the same distances. The panel
+    /// measured 115 pt tall while it held the projection line (a caption line and its 3 pt), which
+    /// went 2026-11-23 for the diving buddy's lines: 96 pt without it.
     enum TankChrome {
         static let topPadding: CGFloat = 8
         static let bottomPadding: CGFloat = 30
-        static let panelHeight: CGFloat = 115
+        static let panelHeight: CGFloat = 96
+        /// The camera button's diameter at the default text size (`TankMemoryButton`).
+        static let memoryButtonDiameter: CGFloat = 54
+        /// The space between the chrome's rows, and what the creature's band keeps clear of the
+        /// chrome above and below it.
+        static let spacing: CGFloat = 12
 
         static func weatherReadoutHeight(in chrome: OnboardingConceptChrome) -> CGFloat {
             max(0, OnboardingConceptWeatherSky.skyHeight(in: chrome) - chrome.safeAreaTop - topPadding)
         }
 
-        /// How far down `chrome`'s screen the water starts: the top of the content, with nothing
-        /// drawn over it now that the tank has no top row.
+        /// How far down `chrome`'s screen the content starts: the top of the water, where the
+        /// camera button stands without weather.
         static func waterTop(in chrome: OnboardingConceptChrome) -> CGFloat {
             chrome.safeAreaTop + topPadding
+        }
+
+        /// How far down `chrome`'s screen the camera button ends: under the forecast with weather.
+        static func memoryButtonBottom(in chrome: OnboardingConceptChrome, showsWeather: Bool) -> CGFloat {
+            let readout = showsWeather ? weatherReadoutHeight(in: chrome) + spacing : 0
+            return waterTop(in: chrome) + readout + memoryButtonDiameter
+        }
+
+        /// The top of the creature's band: clear of the camera button.
+        static func bandTop(in chrome: OnboardingConceptChrome, showsWeather: Bool) -> CGFloat {
+            memoryButtonBottom(in: chrome, showsWeather: showsWeather) + spacing
+        }
+
+        /// The bottom of the creature's band: clear of the steps panel.
+        static func bandBottom(in chrome: OnboardingConceptChrome) -> CGFloat {
+            panelTop(in: chrome) - spacing
         }
 
         /// How far down `chrome`'s screen the steps panel starts.
@@ -252,10 +267,11 @@ struct OnboardingConceptTankScreen: View {
         }
     }
 
-    /// The forecast above the open water (with weather), and the steps panel
-    /// below it. Nothing else: the tank draws no name, day line or pills.
+    /// The forecast above the open water (with weather), the camera button under it, and the
+    /// steps panel at the bottom with Pixfin resting on it. Nothing else: the tank draws no name,
+    /// day line or pills.
     private var tankChrome: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: TankChrome.spacing) {
             if showsWeather {
                 OnboardingConceptWeatherReadout(now: sample.now, calendar: sample.calendar)
                     .padding(.leading, 100)
@@ -263,11 +279,71 @@ struct OnboardingConceptTankScreen: View {
                     .frame(height: TankChrome.weatherReadoutHeight(in: chrome), alignment: .bottomTrailing)
                     .offset(y: -14)
             }
+            HStack {
+                Spacer(minLength: 0)
+                memoryButton
+            }
             Spacer(minLength: 8)
             panel
+                .overlay(alignment: .top) {
+                    restingDiver
+                }
         }
         .padding(.top, TankChrome.topPadding)
         .padding(.bottom, TankChrome.bottomPadding)
+    }
+
+    /// The tank's camera button, *Add a memory*: a round accent-tinted glass circle with the
+    /// camera, top right. Not a control here.
+    private var memoryButton: some View {
+        Button {} label: {
+            Image(systemName: "camera")
+        }
+        .glassButtonStyle(tint: .accentColor)
+        .frame(width: TankChrome.memoryButtonDiameter)
+    }
+
+    // MARK: Pixfin
+
+    /// Pixfin at rest between visits, as the tank draws it: peeking over the steps panel close to
+    /// the screen's right edge, the panel's edge cropping it a little above the shoulders.
+    private var restingDiver: some View {
+        GeometryReader { geometry in
+            let width = Self.diverWidth(
+                forPanelWidth: geometry.size.width,
+                waterHeight: TankChrome.panelTop(in: chrome)
+            )
+            Color.clear
+                .frame(width: geometry.size.width, height: 0)
+                .overlay(alignment: .bottomTrailing) {
+                    DiverView()
+                        .frame(width: width)
+                        .frame(width: width, height: DiverPeek.shownHeight(canvasWidth: width), alignment: .top)
+                        .clipped()
+                        // Into the chrome's side margin: only the canvas's empty trailing side
+                        // reaches past the panel.
+                        .padding(.trailing, -Self.diverEdgeOverhang)
+                }
+        }
+    }
+
+    /// How far the diver's canvas reaches past the panel's trailing end, as on the tank.
+    static let diverEdgeOverhang: CGFloat = 36
+
+    /// The diver's canvas width over a panel `width` wide, under `waterHeight` of water, by the
+    /// tank's rule (`TankDiverVisitView.diverWidth`): on a phone 58% of the panel (held to 520 pt),
+    /// at most 320 pt; on a wide page grown by `DiverSizing` at the tank's share and cap, but its
+    /// shown part never over a quarter of the water above the panel.
+    static func diverWidth(forPanelWidth width: CGFloat, waterHeight: CGFloat) -> CGFloat {
+        let phone = min(320, min(width, 520) * 0.58)
+        let grown = DiverSizing.canvasWidth(
+            phoneWidth: phone,
+            pageWidth: width,
+            share: DiverSizing.tankPageShare,
+            maxWidth: DiverSizing.tankMaxWidth
+        )
+        let tallest = waterHeight * 0.25 / DiverPeek.shownHeight(canvasWidth: 1)
+        return max(phone, min(grown, tallest))
     }
 
     // MARK: The completed tank
@@ -350,30 +426,22 @@ struct OnboardingConceptTankScreen: View {
         .sceneOverlayBackdrop(brightInLightMode: false)
     }
 
-    /// Today's walk as the tank writes it: the ring, "Today 3,120 / 6,300" and the time left,
-    /// and under them what keeping it up buys the creature.
+    /// Today's walk as the tank writes it: the ring, "Today 3,120 / 6,300" and the time left.
+    /// No projection line under them: the tank dropped it for Pixfin's lines.
     private var walkRow: some View {
         let walk = snapshot.dailyWalk ?? sample.walk
         return HStack(alignment: .top, spacing: 10) {
             DailyWalkRing(fraction: walk.fraction, isMet: walk.isMet, ground: .overWater(isBright: backdropIsBright))
                 .padding(.top, 1)
-            VStack(alignment: .leading, spacing: 3) {
-                ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        todayText(walk)
-                        Spacer(minLength: 8)
-                        statusText(walk)
-                    }
-                    VStack(alignment: .leading, spacing: 2) {
-                        todayText(walk)
-                        statusText(walk)
-                    }
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    todayText(walk)
+                    Spacer(minLength: 8)
+                    statusText(walk)
                 }
-                if let projection = OnboardingConceptSample.projection(for: snapshot) {
-                    projectionText(projection)
-                        .font(.caption)
-                        .sceneOverlayForegroundStyle(secondary: true)
-                        .fixedSize(horizontal: false, vertical: true)
+                VStack(alignment: .leading, spacing: 2) {
+                    todayText(walk)
+                    statusText(walk)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -390,30 +458,6 @@ struct OnboardingConceptTankScreen: View {
         DailyWalkStatusText(isMet: walk.isMet, minutesLeft: walk.minutesLeft)
             .font(walk.isMet ? Font.footnote.weight(.semibold) : Font.footnote)
             .sceneOverlayForegroundStyle(secondary: !walk.isMet)
-    }
-
-    /// "Keep it up and Lucky finishes growing tomorrow.", naming the creature.
-    private func projectionText(_ projection: DailyWalkProjection) -> Text {
-        let name = creatureName
-        let when = whenText(daysFromToday: projection.daysFromToday)
-        switch projection.milestone {
-        case .nextStage:
-            return Text("Onboarding.Concept.Phone.Walk.NextStage \(name) \(when)", bundle: .module)
-        case .growsUp:
-            return Text("Onboarding.Concept.Phone.Walk.GrowsUp \(name) \(when)", bundle: .module)
-        }
-    }
-
-    private func whenText(daysFromToday days: Int) -> Text {
-        switch days {
-        case ...0:
-            return Text("Onboarding.Concept.Phone.Walk.Today", bundle: .module)
-        case 1:
-            return Text("Onboarding.Concept.Phone.Walk.Tomorrow", bundle: .module)
-        default:
-            let date = sample.calendar.date(byAdding: .day, value: days, to: sample.now) ?? sample.now
-            return Text("Onboarding.Concept.Phone.Walk.Weekday \(date, format: .dateTime.weekday(.wide))", bundle: .module)
-        }
     }
 }
 
