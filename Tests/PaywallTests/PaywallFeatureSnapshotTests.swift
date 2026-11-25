@@ -105,7 +105,8 @@ struct PaywallFeatureSnapshotTests {
                 // "$9.99/month".
                 break
             case .monthlySelected:
-                // The monthly card in the accent and the yearly one in grey.
+                // The monthly card in the accent and the yearly one in grey, with
+                // "Cancel anytime" over the button as on yearly.
                 state.selectedPlan = .monthly
             case .withError:
                 // In the reassurance line's place, over the button.
