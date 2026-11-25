@@ -23490,6 +23490,96 @@
         }
       }
     },
+    "Share.Caption.Memory %@": {
+      "comment": "Pre-filled share-sheet caption for a memory's card (the reader's photo of a day's walk). %@ is the steps walked that day, already grouped (\"8,412\"). The reader's own post, first person in spirit.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ Schritte #Pixfin"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ steps #Pixfin"
+          }
+        },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ steps #Pixfin"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ steps #Pixfin"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ steps #Pixfin"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ steps #Pixfin"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ pasos #Pixfin"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ pas #Pixfin"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ pas #Pixfin"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ passi #Pixfin"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@歩 #Pixfin"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ passos #Pixfin"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 步 #Pixfin"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 步 #Pixfin"
+          }
+        }
+      }
+    },
     "Share.Caption.Plan %@": {
       "comment": "Pre-filled share-sheet caption for the Progress tab's share card, which the reader posts in their own voice: their walking plan, named by its daily step goal. %@ is the goal, already formatted with the language's digit grouping (5,300). Say the goal the way WalkPlan.DailyGoal does. Keep the fish and the hashtag as they are.",
       "extractionState": "manual",
@@ -23888,6 +23978,96 @@
           "stringUnit": {
             "state": "translated",
             "value": "在 Pixfin 養育了 %lld 隻夥伴 🐠 #Pixfin"
+          }
+        }
+      }
+    },
+    "Share.Memory.Steps %@": {
+      "comment": "Headline of a memory's share card, over the reader's photo: the steps walked that day. %@ is the number, already grouped (\"8,412\"). No full stop.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ Schritte"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ steps"
+          }
+        },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ steps"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ steps"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ steps"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ steps"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ pasos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ pas"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ pas"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ passi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@歩"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ passos"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 步"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 步"
           }
         }
       }

@@ -274,7 +274,6 @@ public struct TankMemoryFeature {
             // this closure sees has not filed it yet.
             case let .delegate(.saved(memory, replaced)):
                 var properties = state.creatureContext
-                properties[.hasPhoto] = .bool(memory.photoID != nil)
                 properties[.hasCaption] = .bool(memory.caption != nil)
                 properties[.replaced] = .bool(replaced)
                 return [.track(.init(id: .memoryAdded, properties: properties))]

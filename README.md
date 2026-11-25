@@ -179,7 +179,8 @@ when there is no tank), **Progress**, **Gallery**, **Settings**.
 - **§3.9 Gallery:** grid is the bundled catalog (32 species, 5 biome sections), one cell
   per species (collected / dimmed undiscovered). Collected cell → species roster;
   roster row → archived-creature entry. Name frozen at archive. Share cards: creature
-  portrait (completed tank, gallery), whole roster; the day-N progress card has no door
+  portrait (completed tank, gallery), whole roster, a memory (Share in its viewer: that day's
+  steps over the photo, no creature or day number); the day-N progress card has no door
   since the tank's pills went. Header: species and habitats
   collected, nudge line, creatures raised, days active. A segmented control in the bar
   switches Collection | Memories (every tank's memories, running tank first, then newest

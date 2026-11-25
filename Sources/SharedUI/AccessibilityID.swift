@@ -703,6 +703,8 @@ public enum AccessibilityID {
         /// The full-screen memory viewer and its close button.
         public static let viewer = "memories.viewer"
         public static let viewerClose = "memories.viewer.close"
+        /// The viewer's Share button: the memory on screen as a share card.
+        public static let viewerShare = "memories.viewer.share"
     }
 
     /// The changelog screen pushed from Settings. Read-only, so the root anchor

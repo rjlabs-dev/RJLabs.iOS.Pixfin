@@ -5,8 +5,7 @@ import SwiftUI
 /// A tank's memories full screen, opened from a card: the photo as large as the screen allows,
 /// then the line, which day of the tank it was ("Day 12") and the date. A swipe sideways moves
 /// between the memories handed in (one tank's, in the order they were kept), with page dots when
-/// there is more than one. A memory kept without a photo (only one from before 2026-11-24, when a
-/// photo became required) shows its line large in the photo's place. It is opened only from a screen that names the creature, so it does not again.
+/// there is more than one. It is opened only from a screen that names the creature, so it does not again.
 ///
 /// Always on black, as photos are viewed in Photos, whatever the appearance: the picture is the
 /// subject, and a light page would frame it in glare.
@@ -17,6 +16,11 @@ import SwiftUI
 /// time its page shows (`photos`), the thumbnail standing in until then, and lists those that
 /// could not be read (`unreadablePhotos`) so their page stops waiting, and those that are only
 /// in iCloud, out of reach for now (`offlinePhotos`), so their page says so under the thumbnail.
+///
+/// **Share** (top leading, opposite the close button) hands the memory on screen to `onShare`;
+/// the presenter shares it as a card (`ShareContent.memory`). It waits while the memory's
+/// picture has not been read at all (`MemoryShareData.canShare`), and is absent with no
+/// `onShare`.
 public struct MemoryViewerView: View {
 
     let tankStartedAt: Date
@@ -26,6 +30,7 @@ public struct MemoryViewerView: View {
     let thumbnails: [UUID: Data]
     let unreadablePhotos: Set<UUID>
     let offlinePhotos: Set<UUID>
+    let onShare: ((TankMemory.ID) -> Void)?
     let onClose: () -> Void
 
     public init(
@@ -36,6 +41,7 @@ public struct MemoryViewerView: View {
         thumbnails: [UUID: Data],
         unreadablePhotos: Set<UUID>,
         offlinePhotos: Set<UUID> = [],
+        onShare: ((TankMemory.ID) -> Void)? = nil,
         onClose: @escaping () -> Void
     ) {
         self.tankStartedAt = tankStartedAt
@@ -45,7 +51,13 @@ public struct MemoryViewerView: View {
         self.thumbnails = thumbnails
         self.unreadablePhotos = unreadablePhotos
         self.offlinePhotos = offlinePhotos
+        self.onShare = onShare
         self.onClose = onClose
+    }
+
+    /// The memory on screen.
+    private var shownMemory: TankMemory? {
+        memories.first { $0.id == selection }
     }
 
     public var body: some View {
@@ -55,10 +67,10 @@ public struct MemoryViewerView: View {
                     MemoryViewerPage(
                         tankStartedAt: tankStartedAt,
                         memory: memory,
-                        photo: memory.photoID.flatMap { photos[$0] },
-                        thumbnail: memory.photoID.flatMap { thumbnails[$0] },
-                        photoUnreadable: memory.photoID.map { unreadablePhotos.contains($0) } ?? false,
-                        photoNeedsConnection: memory.photoID.map { offlinePhotos.contains($0) } ?? false
+                        photo: photos[memory.photoID],
+                        thumbnail: thumbnails[memory.photoID],
+                        photoUnreadable: unreadablePhotos.contains(memory.photoID),
+                        photoNeedsConnection: offlinePhotos.contains(memory.photoID)
                     )
                     .tag(Optional(memory.id))
                 }
@@ -67,6 +79,22 @@ public struct MemoryViewerView: View {
             .background(Color.black.ignoresSafeArea())
             .accessibilityIdentifier(AccessibilityID.Memories.viewer)
             .toolbar {
+                if let onShare {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button {
+                            if let memory = shownMemory { onShare(memory.id) }
+                        } label: {
+                            Label {
+                                Text("Memories.Viewer.Share", bundle: .module)
+                            } icon: {
+                                Image(systemName: "square.and.arrow.up")
+                            }
+                            .labelStyle(.iconOnly)
+                        }
+                        .disabled(!canShareShownMemory)
+                        .accessibilityIdentifier(AccessibilityID.Memories.viewerShare)
+                    }
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button(role: .close, action: onClose)
                         .accessibilityIdentifier(AccessibilityID.Memories.viewerClose)
@@ -75,6 +103,11 @@ public struct MemoryViewerView: View {
             .toolbarBackground(.hidden, for: .navigationBar)
         }
         .environment(\.colorScheme, .dark)
+    }
+
+    private var canShareShownMemory: Bool {
+        guard let memory = shownMemory else { return false }
+        return MemoryShareData.canShare(memory, photos: photos, thumbnails: thumbnails)
     }
 }
 
@@ -123,42 +156,26 @@ public struct MemoryViewerPage: View {
 
     @ViewBuilder
     private var picture: some View {
-        if memory.photoID != nil {
-            if let image = MemoryImage.image(photo ?? thumbnail) {
-                image
-                    .resizable()
-                    .scaledToFit()
-                    .accessibilityLabel(Text("Memories.Photo", bundle: .module))
-            } else if photoUnreadable || photoNeedsConnection {
-                Image(systemName: "photo")
-                    .font(.system(size: 44, weight: .regular))
-                    .foregroundStyle(.secondary)
-                    .accessibilityHidden(true)
-            } else {
-                ProgressView()
-                    .tint(.white)
-            }
-        } else if let caption = memory.caption {
-            // A line kept without a photo (from before a photo was required) is the memory
-            // itself: large, where the photo would be.
-            VStack(spacing: 16) {
-                Image(systemName: "quote.opening")
-                    .font(.system(size: 36, weight: .regular))
-                    .foregroundStyle(.secondary)
-                    .accessibilityHidden(true)
-                Text(verbatim: caption)
-                    .font(.title.weight(.semibold))
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .padding(.horizontal, 32)
+        if let image = MemoryImage.image(photo ?? thumbnail) {
+            image
+                .resizable()
+                .scaledToFit()
+                .accessibilityLabel(Text("Memories.Photo", bundle: .module))
+        } else if photoUnreadable || photoNeedsConnection {
+            Image(systemName: "photo")
+                .font(.system(size: 44, weight: .regular))
+                .foregroundStyle(.secondary)
+                .accessibilityHidden(true)
+        } else {
+            ProgressView()
+                .tint(.white)
         }
     }
 
     private var details: some View {
         VStack(alignment: .leading, spacing: 4) {
-            // Under a photo the line leads; a line-only memory already shows it large above.
-            if memory.photoID != nil, let caption = memory.caption {
+            // The photo's line leads.
+            if let caption = memory.caption {
                 Text(verbatim: caption)
                     .font(.title3.weight(.semibold))
                     .fixedSize(horizontal: false, vertical: true)
@@ -171,7 +188,7 @@ public struct MemoryViewerPage: View {
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
             // Plain and quiet, never an error: the photo is safe, only the full size waits.
-            if memory.photoID != nil, photo == nil, photoNeedsConnection {
+            if photo == nil, photoNeedsConnection {
                 Text("Memories.Viewer.NeedsConnection", bundle: .module)
                     .font(.footnote)
                     .foregroundStyle(.secondary)

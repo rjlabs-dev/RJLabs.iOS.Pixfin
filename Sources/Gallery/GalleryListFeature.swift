@@ -256,6 +256,8 @@ public struct GalleryListFeature {
         case memoryTapped(TankMemory.ID)
         /// The viewer's close button.
         case memoryViewerCloseTapped
+        /// The viewer's Share: the memory on screen, as a share card.
+        case memoryShareTapped(TankMemory.ID)
         /// A full-size photo came back from the photo repository, or failed to.
         case photoLoaded(photoID: UUID, Result<Data, Error>)
         case delegate(Delegate)
@@ -283,6 +285,29 @@ public struct GalleryListFeature {
     @Dependency(\.speciesRepository)      var speciesRepository
     @Dependency(\.sharingService)         var sharingService
     @Dependency(\.memoryPhotoRepository)  var memoryPhotoRepository
+    @Dependency(\.journeyRepository)      var journeyRepository
+    @Dependency(\.calendar)               var calendar
+    @Dependency(\.healthKitService)       var healthKitService
+
+    /// The share card for `memoryID`, or `nil` when it is in no group of the album or none of
+    /// its picture has been read yet.
+    private func shareData(for memoryID: TankMemory.ID, state: State) -> MemoryShareData? {
+        guard
+            let memory = state.tankMemories.first(where: { $0.id == memoryID }),
+            let group = state.memoryAlbum.first(where: { $0.id == memory.tankID })
+        else { return nil }
+        return MemoryShareData.make(
+            memory: memory,
+            theme: group.species.theme,
+            scene: journeyRepository.scene(
+                journeyID: group.journeyID,
+                theme: group.species.theme,
+                progress: MemoryShareData.journeyProgress(species: group.species, stageIndex: memory.stageIndex)
+            ),
+            photos: state.photos,
+            thumbnails: state.thumbnails
+        )
+    }
 
     /// Reads the thumbnails of `photoIDs` one after another, off the main actor; the cards
     /// draw as they arrive.
@@ -380,7 +405,7 @@ public struct GalleryListFeature {
 
             case let .memoryTankAppeared(tankID):
                 let photoIDs = state.memories(forTankID: tankID)
-                    .compactMap(\.photoID)
+                    .map(\.photoID)
                     .filter { !state.requestedThumbnails.contains($0) }
                 state.requestedThumbnails.formUnion(photoIDs)
                 return loadThumbnails(photoIDs)
@@ -406,6 +431,17 @@ public struct GalleryListFeature {
                 state.memoryViewer = nil
                 state.viewedMemoryID = nil
                 return .none
+
+            // The picture the viewer is showing (full size, else the thumbnail) under the steps
+            // walked that day, read from Health now, on the water the creature swam in that day.
+            // Nothing to share until the picture is read.
+            case let .memoryShareTapped(memoryID):
+                guard let share = shareData(for: memoryID, state: state) else { return .none }
+                return .run { [sharingService, healthKitService, calendar] _ in
+                    var share = share
+                    share.steps = await healthKitService.steps(onDayOf: share.date, calendar: calendar)
+                    await sharingService.share(.memory(share))
+                }
 
             case let .photoLoaded(photoID, .success(data)):
                 state.offlinePhotos.remove(photoID)
@@ -521,6 +557,20 @@ public struct GalleryListFeature {
                       let group = state.memoryAlbum.first(where: { $0.id == memory.tankID })
                 else { return [] }
                 return [.track(.memoryViewed(
+                    memory,
+                    species: group.species,
+                    journeyID: group.journeyID,
+                    source: .gallery
+                ))]
+
+            // Mirrors the reducer's guard: a share that brings up no sheet reports nothing.
+            case let .memoryShareTapped(memoryID):
+                guard
+                    let memory = state.tankMemories.first(where: { $0.id == memoryID }),
+                    let group = state.memoryAlbum.first(where: { $0.id == memory.tankID }),
+                    MemoryShareData.canShare(memory, photos: state.photos, thumbnails: state.thumbnails)
+                else { return [] }
+                return [.track(.memoryShareTapped(
                     memory,
                     species: group.species,
                     journeyID: group.journeyID,
@@ -666,6 +716,7 @@ public struct GalleryListView: View {
                     thumbnails: store.thumbnails,
                     unreadablePhotos: store.unreadablePhotos,
                     offlinePhotos: store.offlinePhotos,
+                    onShare: { store.send(.memoryShareTapped($0)) },
                     onClose: { store.send(.memoryViewerCloseTapped) }
                 )
             }

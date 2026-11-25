@@ -57,7 +57,7 @@ struct TankMemoryFeatureTests {
         #expect(repository.savedIDs == [UUID(1)])
         // A first memory for the day replaces nothing, so no photo is taken back.
         #expect(repository.removedIDs == [])
-        #expect(await recorder.commands == [Self.memoryAdded(hasPhoto: true, hasCaption: true, replaced: false)])
+        #expect(await recorder.commands == [Self.memoryAdded(hasCaption: true, replaced: false)])
     }
 
     // MARK: - Caption
@@ -115,7 +115,7 @@ struct TankMemoryFeatureTests {
         await store.receive(\.delegate.saved)
 
         await store.finish()
-        #expect(await recorder.commands == [Self.memoryAdded(hasPhoto: true, hasCaption: false, replaced: false)])
+        #expect(await recorder.commands == [Self.memoryAdded(hasCaption: false, replaced: false)])
     }
 
     /// A memory always has a photo: the sheet opens only on one, and Save with none, however it
@@ -195,7 +195,7 @@ struct TankMemoryFeatureTests {
         await store.finish()
         // The replaced memory's photo goes, here and in iCloud; the other day's stays.
         #expect(repository.removedIDs == [UUID(201)])
-        #expect(await recorder.commands == [Self.memoryAdded(hasPhoto: true, hasCaption: true, replaced: true)])
+        #expect(await recorder.commands == [Self.memoryAdded(hasCaption: true, replaced: true)])
     }
 
     @Test("Keep it ends the flow with today's memory as it was, and reports nothing")
@@ -384,9 +384,8 @@ struct TankMemoryFeatureTests {
         .creatureStageIndex: .int(2),
     ]
 
-    static func memoryAdded(hasPhoto: Bool, hasCaption: Bool, replaced: Bool) -> AnalyticsCommand {
+    static func memoryAdded(hasCaption: Bool, replaced: Bool) -> AnalyticsCommand {
         var properties = context
-        properties[.hasPhoto] = .bool(hasPhoto)
         properties[.hasCaption] = .bool(hasCaption)
         properties[.replaced] = .bool(replaced)
         return .track(.init(id: .memoryAdded, properties: properties))

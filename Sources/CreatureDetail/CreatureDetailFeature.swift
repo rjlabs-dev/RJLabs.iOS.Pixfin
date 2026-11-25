@@ -198,6 +198,8 @@ public struct CreatureDetailFeature {
         case memoryTapped(TankMemory.ID)
         /// The viewer's close button.
         case memoryViewerCloseTapped
+        /// The viewer's Share: the memory on screen, as a share card.
+        case memoryShareTapped(TankMemory.ID)
         /// A memory's full-size photo came back from the photo repository, or failed to.
         case photoLoaded(photoID: UUID, Result<Data, Error>)
 
@@ -216,6 +218,10 @@ public struct CreatureDetailFeature {
 
     @Dependency(\.variantRepository) var variantRepository
     @Dependency(\.memoryPhotoRepository) var memoryPhotoRepository
+    @Dependency(\.journeyRepository) var journeyRepository
+    @Dependency(\.sharingService) var sharingService
+    @Dependency(\.calendar) var calendar
+    @Dependency(\.healthKitService) var healthKitService
 
     /// Reads the full-size photo of `memoryID`, unless it has none or it is read already.
     private func loadPhoto(for memoryID: TankMemory.ID, state: State) -> Effect<Action> {
@@ -234,6 +240,24 @@ public struct CreatureDetailFeature {
         }
     }
 
+    /// The share card for `memoryID`, or `nil` when the sheet does not hold it or has read
+    /// none of its picture yet.
+    private func shareData(for memoryID: TankMemory.ID, state: State) -> MemoryShareData? {
+        guard let memory = state.memories.first(where: { $0.id == memoryID }) else { return nil }
+        let species = state.tank.companionSpecies
+        return MemoryShareData.make(
+            memory: memory,
+            theme: species.theme,
+            scene: journeyRepository.scene(
+                journeyID: state.tank.journeyID,
+                theme: species.theme,
+                progress: MemoryShareData.journeyProgress(species: species, stageIndex: memory.stageIndex)
+            ),
+            photos: state.photos,
+            thumbnails: state.thumbnails
+        )
+    }
+
     public var body: some ReducerOf<Self> {
         BindingReducer()
 
@@ -250,7 +274,7 @@ public struct CreatureDetailFeature {
                     .filter { species.resolvesEveryStage(variant: $0.id) }
                 // Each memory's thumbnail, read off the main actor one by one as the sheet
                 // opens; the cards draw as they arrive.
-                let photoIDs = state.memories.compactMap(\.photoID)
+                let photoIDs = state.memories.map(\.photoID)
                 guard !photoIDs.isEmpty else { return .none }
                 return .run { [memoryPhotoRepository] send in
                     for photoID in photoIDs {
@@ -287,6 +311,17 @@ public struct CreatureDetailFeature {
                 state.memoryViewer = nil
                 state.viewedMemoryID = nil
                 return .none
+
+            // The picture the viewer is showing (full size, else the thumbnail) under the steps
+            // walked that day, read from Health now, on the water the creature swam in that day.
+            // Nothing to share until the picture is read.
+            case let .memoryShareTapped(memoryID):
+                guard let share = shareData(for: memoryID, state: state) else { return .none }
+                return .run { [sharingService, healthKitService, calendar] _ in
+                    var share = share
+                    share.steps = await healthKitService.steps(onDayOf: share.date, calendar: calendar)
+                    await sharingService.share(.memory(share))
+                }
 
             case let .photoLoaded(photoID, .success(data)):
                 state.offlinePhotos.remove(photoID)
@@ -416,6 +451,19 @@ public struct CreatureDetailFeature {
                     source: .creatureDetail
                 ))]
 
+            // Mirrors the reducer's guard: a share that brings up no sheet reports nothing.
+            case let .memoryShareTapped(memoryID):
+                guard
+                    let memory = state.memories.first(where: { $0.id == memoryID }),
+                    MemoryShareData.canShare(memory, photos: state.photos, thumbnails: state.thumbnails)
+                else { return [] }
+                return [.track(.memoryShareTapped(
+                    memory,
+                    species: state.tank.companionSpecies,
+                    journeyID: state.tank.journeyID,
+                    source: .creatureDetail
+                ))]
+
             // Pre-base, so the tank still wears the morph it had: the outgoing one
             // is what a revert names. Mirrors the reducer's guards, so an apply that
             // writes nothing reports nothing.
@@ -518,6 +566,7 @@ public struct CreatureDetailView: View {
                 thumbnails: store.thumbnails,
                 unreadablePhotos: store.unreadablePhotos,
                 offlinePhotos: store.offlinePhotos,
+                onShare: { store.send(.memoryShareTapped($0)) },
                 onClose: { store.send(.memoryViewerCloseTapped) }
             )
         }

@@ -577,19 +577,24 @@ public enum AnalyticsEventId: String, Sendable {
 
     // MARK: Memories
     /// A memory saved for the running tank's day from the camera button on the
-    /// water: `has_photo`, `has_caption`, `replaced` (whether it took the place of the day's
+    /// water: `has_caption`, `replaced` (whether it took the place of the day's
     /// earlier memory, which the reader agreed to first), plus the creature context. Never the
     /// caption, the photo, or anything worked out from either.
     case memoryAdded                       = "memory_added"
     /// Camera access refused (now, or before) when the reader went to take a memory's photo,
-    /// with the creature context. The memory can still be saved with a line only.
+    /// with the creature context. Nothing is saved: a memory needs its photo.
     case memoryCameraDenied                = "memory_camera_denied"
-    /// A memory opened full screen from one of its cards, with `has_photo`, `has_caption`,
+    /// A memory opened full screen from one of its cards, with `has_caption`,
     /// `source` (`MemoryViewSource`: the creature detail sheet, the Gallery's Memories segment
     /// or an archived creature's Gallery entry) and the creature context of that memory's tank,
     /// its stage being the one the memory was kept at. Never the caption, the photo, or anything
     /// worked out from either. Swiping to another memory in the viewer reports nothing.
     case memoryViewed                      = "memory_viewed"
+    /// Share in the full-screen memory viewer, as the share sheet comes up with the memory's
+    /// card: `memory_viewed`'s payload (`has_caption`, `source` and the creature
+    /// context of the memory's tank at the stage it was kept). Never the caption, the photo,
+    /// the day or the date. Whether the reader went on to post is not known, as for every share.
+    case memoryShareTapped                 = "memory_share_tapped"
 
     // MARK: Tank
     case tankForecastOpened = "tank_forecast_opened"
@@ -1091,13 +1096,12 @@ public enum AnalyticsParameterId: String, Sendable {
     case weatherUnavailable    = "weather_unavailable"
     /// Whether a weather retry tap ended with a forecast, on `tank_weather_retry_tapped`.
     case succeeded             = "succeeded"
-    /// Whether a saved memory has a photo, on `memory_added`.
-    case hasPhoto              = "has_photo"
     /// Whether a saved memory has a line, on `memory_added`. Never the line itself.
     case hasCaption            = "has_caption"
     /// Whether a saved memory replaced the one already kept that day, on `memory_added`.
     case replaced              = "replaced"
-    /// Where a memory was opened from, on `memory_viewed` (`MemoryViewSource`).
+    /// Where a memory was opened from, on `memory_viewed` and `memory_share_tapped`
+    /// (`MemoryViewSource`).
     case source                = "source"
     /// The Gallery segment chosen, on `gallery_segment_selected` (`GallerySegment`).
     case segment               = "segment"
@@ -1407,7 +1411,8 @@ public enum AnalyticsCommand: Hashable, Sendable {
 
 // MARK: - Memories
 
-/// Where a memory was opened full screen from, the `source` of `memory_viewed`. Raw values are
+/// Where a memory was opened full screen from, the `source` of `memory_viewed` and of a share
+/// from that viewer (`memory_share_tapped`). Raw values are
 /// reported, so never rename one once shipped.
 public enum MemoryViewSource: String, Hashable, Sendable {
     /// The Memories segment of the Gallery tab.
@@ -1431,11 +1436,31 @@ extension AnalyticsEvent {
         journeyID: String,
         source: MemoryViewSource
     ) -> AnalyticsEvent {
+        memoryEvent(.memoryViewed, memory, species: species, journeyID: journeyID, source: source)
+    }
+
+    /// `memory_share_tapped`, with exactly `memory_viewed`'s payload, so a share joins the view
+    /// it was made from.
+    public static func memoryShareTapped(
+        _ memory: TankMemory,
+        species: Species,
+        journeyID: String,
+        source: MemoryViewSource
+    ) -> AnalyticsEvent {
+        memoryEvent(.memoryShareTapped, memory, species: species, journeyID: journeyID, source: source)
+    }
+
+    private static func memoryEvent(
+        _ id: AnalyticsEventId,
+        _ memory: TankMemory,
+        species: Species,
+        journeyID: String,
+        source: MemoryViewSource
+    ) -> AnalyticsEvent {
         let stage = species.growthStage(at: memory.stageIndex)
         return AnalyticsEvent(
-            id: .memoryViewed,
+            id: id,
             properties: [
-                .hasPhoto:           .bool(memory.photoID != nil),
                 .hasCaption:         .bool(memory.caption != nil),
                 .source:             .string(source.rawValue),
                 .tankId:             .string(memory.tankID.uuidString),

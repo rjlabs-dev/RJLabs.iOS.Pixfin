@@ -200,14 +200,14 @@ struct CloudSyncFeatureTests {
     // MARK: Memories
 
     fileprivate static func memory(
-        _ id: Int, day: Int, hour: Int = 10, photo: Int?
+        _ id: Int, day: Int, hour: Int = 10, photo: Int
     ) -> TankMemory {
         TankMemory(
             id: UUID(id),
             tankID: tankID,
             stageIndex: 1,
             createdAt: tankStart.addingTimeInterval(TimeInterval(day * 86_400 + hour * 3_600)),
-            photoID: photo.map { UUID($0) }
+            photoID: UUID(photo)
         )
     }
 

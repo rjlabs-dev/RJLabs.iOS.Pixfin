@@ -5,6 +5,7 @@ import ComposableArchitecture
 import Foundation
 import Models
 import Morph
+import SharedUI
 import Sharing
 import Testing
 #if canImport(UIKit)
@@ -610,13 +611,14 @@ extension CreatureDetailFeatureTests {
         )
     }
 
+    /// Every memory has a photo: `900 + id` unless one is given.
     private static func memory(
         _ id: Int, tank: UUID = memoryTankID, stage: Int, caption: String? = nil, photo: Int? = nil
     ) -> TankMemory {
         TankMemory(
             id: UUID(id), tankID: tank, stageIndex: stage,
             createdAt: Date(timeIntervalSince1970: 86_400),
-            caption: caption, photoID: photo.map { UUID($0) }
+            caption: caption, photoID: UUID(photo ?? 900 + id)
         )
     }
 
@@ -693,8 +695,6 @@ extension CreatureDetailFeatureTests {
             tank: Self.memoryTank(),
             memories: [
                 Self.memory(1, stage: 1, photo: 11),
-                // A line only: nothing to load.
-                Self.memory(2, stage: 2, caption: "No camera"),
                 Self.memory(3, stage: 0, photo: 10),
             ],
             repository: repository,
@@ -775,7 +775,6 @@ extension CreatureDetailFeatureTests {
         // shown again and the close report nothing. Never the caption.
         #expect(await recorder.commands == [
             .track(.init(id: .memoryViewed, properties: [
-                .hasPhoto:           .bool(true),
                 .hasCaption:         .bool(true),
                 .source:             .string("creature_detail"),
                 .tankId:             .string(Self.memoryTankID.uuidString),
@@ -787,31 +786,36 @@ extension CreatureDetailFeatureTests {
         ])
     }
 
-    @Test("a swipe to another memory reads that one's photo and reports nothing; a line-only memory reads nothing")
+    @Test("a swipe to another memory reads that one's photo and reports nothing")
     func swipeReadsNextPhoto() async throws {
         let recorder = RecordingAnalyticsProvider()
         let repository = InMemoryMemoryPhotoRepository()
+        try await repository.save(CapturedPhoto(image: UIImage()), id: UUID(10))
         try await repository.save(CapturedPhoto(image: UIImage()), id: UUID(11))
-        let photo = try await repository.loadPhoto(id: UUID(11))
-        let lineOnly = Self.memory(1, stage: 0, caption: "No camera")
-        let withPhoto = Self.memory(2, stage: 1, photo: 11)
-        let store = Self.memoryStore(tank: Self.memoryTank(), memories: [lineOnly, withPhoto],
+        let firstPhoto = try await repository.loadPhoto(id: UUID(10))
+        let secondPhoto = try await repository.loadPhoto(id: UUID(11))
+        let first = Self.memory(1, stage: 0, caption: "Park", photo: 10)
+        let second = Self.memory(2, stage: 1, photo: 11)
+        let store = Self.memoryStore(tank: Self.memoryTank(), memories: [first, second],
                                      repository: repository, recorder: recorder)
 
-        await store.send(.memoryTapped(lineOnly.id)) {
-            $0.memoryViewer = .init(id: lineOnly.id)
-            $0.viewedMemoryID = lineOnly.id
-        }
-        await store.send(.binding(.set(\.viewedMemoryID, withPhoto.id))) {
-            $0.viewedMemoryID = withPhoto.id
+        await store.send(.memoryTapped(first.id)) {
+            $0.memoryViewer = .init(id: first.id)
+            $0.viewedMemoryID = first.id
         }
         await store.receive(\.photoLoaded) {
-            $0.photos[UUID(11)] = photo
+            $0.photos[UUID(10)] = firstPhoto
+        }
+        await store.send(.binding(.set(\.viewedMemoryID, second.id))) {
+            $0.viewedMemoryID = second.id
+        }
+        await store.receive(\.photoLoaded) {
+            $0.photos[UUID(11)] = secondPhoto
         }
         await store.finish()
-        // Only the tap that opened the viewer, on the line-only memory.
+        // Only the tap that opened the viewer.
         #expect(await recorder.commands == [
-            .track(.memoryViewed(lineOnly, species: Self.species, journeyID: Self.memoryTank().journeyID,
+            .track(.memoryViewed(first, species: Self.species, journeyID: Self.memoryTank().journeyID,
                                  source: .creatureDetail)),
         ])
     }
@@ -875,6 +879,122 @@ extension CreatureDetailFeatureTests {
         let store = Self.memoryStore(tank: Self.memoryTank(), memories: [], recorder: recorder)
         await store.send(.memoryTapped(UUID(42)))
         await store.finish()
+        #expect(await recorder.commands == [])
+    }
+
+    // MARK: Share
+
+    private static var utcCalendar: Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC")!
+        return calendar
+    }
+
+    /// The card the sheet should share for `memory`: its photo and line under the day's steps,
+    /// on the tank's water at the memory's stage.
+    private static func expectedShare(_ memory: TankMemory, photo: Data, steps: Int?) -> ShareContent {
+        let tank = memoryTank()
+        return .memory(MemoryShareData(
+            photo: photo,
+            caption: memory.caption,
+            date: memory.createdAt,
+            steps: steps,
+            theme: species.theme,
+            scene: BundledJourneyRepository().scene(
+                journeyID: tank.journeyID,
+                theme: species.theme,
+                progress: MemoryShareData.journeyProgress(species: species, stageIndex: memory.stageIndex)
+            )
+        ))
+    }
+
+    private static func shareStore(
+        memories: [TankMemory],
+        sharer: any SharingService,
+        health: DayStepsHealthKitService = DayStepsHealthKitService(steps: 8_412),
+        recorder: RecordingAnalyticsProvider
+    ) -> TestStoreOf<CreatureDetailFeature> {
+        let store = memoryStore(tank: memoryTank(), memories: memories, recorder: recorder)
+        store.dependencies.sharingService = sharer
+        store.dependencies.healthKitService = health
+        store.dependencies.journeyRepository = BundledJourneyRepository()
+        store.dependencies.calendar = utcCalendar
+        return store
+    }
+
+    @Test("Share in the viewer shares the full-size photo under the day's steps and reports memory_share_tapped")
+    func shareSendsFullSizePhoto() async {
+        let recorder = RecordingAnalyticsProvider()
+        let sharer = RecordingSharingService()
+        let health = DayStepsHealthKitService(steps: 8_412)
+        let memory = Self.memory(1, stage: 1, caption: "Park", photo: 10)
+        let store = Self.shareStore(memories: [memory], sharer: sharer, health: health, recorder: recorder)
+
+        await store.send(.thumbnailLoaded(photoID: UUID(10), .success(Data([1])))) {
+            $0.thumbnails[UUID(10)] = Data([1])
+        }
+        await store.send(.photoLoaded(photoID: UUID(10), .success(Data([2])))) {
+            $0.photos[UUID(10)] = Data([2])
+        }
+        await store.send(.memoryShareTapped(memory.id))
+        await store.finish()
+
+        // The full size, not the thumbnail standing in for it, under the steps of the memory's
+        // whole calendar day (kept 1970-01-02, UTC).
+        #expect(await sharer.shared == [Self.expectedShare(memory, photo: Data([2]), steps: 8_412)])
+        #expect(await health.windows == [
+            Date(timeIntervalSince1970: 86_400)...Date(timeIntervalSince1970: 2 * 86_400),
+        ])
+        // Never the caption, the steps or the date.
+        #expect(await recorder.commands == [
+            .track(.init(id: .memoryShareTapped, properties: [
+                .hasCaption:         .bool(true),
+                .source:             .string("creature_detail"),
+                .tankId:             .string(Self.memoryTankID.uuidString),
+                .speciesId:          .string("goldfish"),
+                .journeyId:          .string(Self.memoryTank().journeyID),
+                .creatureStage:      .string("mature"),
+                .creatureStageIndex: .int(1),
+            ])),
+        ])
+    }
+
+    @Test("a memory whose full-size photo is out of reach shares its thumbnail; with Health unreadable, no steps")
+    func shareFallsBackToThumbnail() async {
+        let recorder = RecordingAnalyticsProvider()
+        let sharer = RecordingSharingService()
+        let memory = Self.memory(1, stage: 0, photo: 10)
+        let store = Self.shareStore(memories: [memory], sharer: sharer,
+                                    health: DayStepsHealthKitService(steps: nil), recorder: recorder)
+
+        await store.send(.thumbnailLoaded(photoID: UUID(10), .success(Data([1])))) {
+            $0.thumbnails[UUID(10)] = Data([1])
+        }
+        await store.send(.photoLoaded(photoID: UUID(10), .failure(MemoryPhotoError.needsConnection))) {
+            $0.offlinePhotos = [UUID(10)]
+        }
+        await store.send(.memoryShareTapped(memory.id))
+        await store.finish()
+
+        #expect(await sharer.shared == [Self.expectedShare(memory, photo: Data([1]), steps: nil)])
+        #expect(await recorder.commands == [
+            .track(.memoryShareTapped(memory, species: Self.species, journeyID: Self.memoryTank().journeyID,
+                                      source: .creatureDetail)),
+        ])
+    }
+
+    @Test("Share before any of the photo is read, or naming no memory of this tank, shares and reports nothing")
+    func shareWithoutPictureDoesNothing() async {
+        let recorder = RecordingAnalyticsProvider()
+        let health = DayStepsHealthKitService(steps: 8_412)
+        let memory = Self.memory(1, stage: 0, photo: 10)
+        let store = Self.shareStore(memories: [memory], sharer: UnimplementedSharingService(), health: health,
+                                    recorder: recorder)
+
+        await store.send(.memoryShareTapped(memory.id))
+        await store.send(.memoryShareTapped(UUID(42)))
+        await store.finish()
+        #expect(await health.windows == [])
         #expect(await recorder.commands == [])
     }
     #endif

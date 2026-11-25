@@ -136,8 +136,7 @@ struct CreatureDetailSnapshotTests {
     }
 
     /// The Memories section under the stats: three cards in stage order (a photo with a line,
-    /// a line kept without a photo (as only memories from before a photo was required are, still
-    /// drawn), and a photo whose thumbnail could not be read), or, on a
+    /// and two photos whose thumbnails have not been read, one with a line), or, on a
     /// running tank that has none, the line saying how one is made.
     @Test(arguments: SnapshotLanguage.allCases, [true, false])
     func snapshotMemories(language: SnapshotLanguage, hasMemories: Bool) {
@@ -176,8 +175,7 @@ struct CreatureDetailSnapshotTests {
         }
     }
 
-    /// A memory full screen: a photo with its line, a line kept without a photo (from before a
-    /// photo was required), a photo still being read with no thumbnail to stand in, and a
+    /// A memory full screen: a photo with its line, a photo still being read with no thumbnail to stand in, and a
     /// thumbnail standing in for a full-size photo only iCloud has, offline, with its line.
     @Test(arguments: SnapshotLanguage.allCases, ViewerVariant.allCases)
     func snapshotMemoryViewerPage(language: SnapshotLanguage, variant: ViewerVariant) {
@@ -204,12 +202,11 @@ struct CreatureDetailSnapshotTests {
     }
 
     enum ViewerVariant: String, CaseIterable, Sendable {
-        case photo, lineOnly, loading, offline
+        case photo, loading, offline
 
         var memory: TankMemory {
             switch self {
             case .photo, .offline: CreatureDetailSnapshotTests.memories[0]
-            case .lineOnly: CreatureDetailSnapshotTests.memories[1]
             case .loading: CreatureDetailSnapshotTests.memories[2]
             }
         }
@@ -228,7 +225,8 @@ struct CreatureDetailSnapshotTests {
             id: UUID(uuidString: "55555555-5555-5555-5555-555555555552")!,
             tankID: tank.id, stageIndex: 1,
             createdAt: Date(timeIntervalSince1970: 1_790_172_800),
-            caption: "Rainy morning, still went out"
+            caption: "Rainy morning, still went out",
+            photoID: UUID(uuidString: "66666666-6666-6666-6666-666666666665")!
         ),
         TankMemory(
             id: UUID(uuidString: "55555555-5555-5555-5555-555555555553")!,

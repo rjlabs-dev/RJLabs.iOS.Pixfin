@@ -103,7 +103,7 @@ public struct CloudSyncFeature {
                 let restorePlanStart = state.planStartedOn == nil
                 // The photos this device's memories point at: the ones whose files may still
                 // be waiting to go up.
-                let photoIDs = Set(state.tankMemories.compactMap(\.photoID))
+                let photoIDs = Set(state.tankMemories.map(\.photoID))
                 return .run { [cloudSyncService, memoryPhotoRepository] send in
                     guard await cloudSyncService.accountStatus() == .available else {
                         // Nothing will come back, which is an answer too.

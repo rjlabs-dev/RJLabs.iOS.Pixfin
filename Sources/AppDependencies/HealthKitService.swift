@@ -154,6 +154,19 @@ public protocol HealthKitService: Sendable {
 
 public extension HealthKitService {
 
+    /// The steps walked on the calendar day `date` falls on: the whole day for a past one, so
+    /// far for today. `nil` for a day with none, and when Health cannot be read (no access reads
+    /// as no steps), so a caller never shows a zero. A memory's share card leads with it.
+    func steps(onDayOf date: Date, calendar: Calendar) async -> Int? {
+        let start = calendar.startOfDay(for: date)
+        guard
+            let end = calendar.date(byAdding: .day, value: 1, to: start),
+            let steps = try? await dailySteps(from: start, to: end).reduce(0, { $0 + $1.count }),
+            steps > 0
+        else { return nil }
+        return steps
+    }
+
     /// Default for conformances that don't model the request status (most test stubs):
     /// `.shouldRequest`, i.e. the fresh-prompt path. The live impl and the DEBUG mock
     /// override this. Onboarding advances without a prompt for unreadable steps only on

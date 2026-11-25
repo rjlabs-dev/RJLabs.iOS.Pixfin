@@ -6,8 +6,7 @@ import UIKit
 #endif
 
 /// One tank's memories as a row of cards, in the order they are handed in (the caller sorts them
-/// by when they were kept): each card the photo's thumbnail (or, for a line kept without one, an
-/// opening quote), which day of the tank it was ("Day 12"), the date, and its line. A tap on a card calls `onMemoryTapped`, which opens it full screen
+/// by when they were kept): each card the photo's thumbnail, which day of the tank it was ("Day 12"), the date, and its line. A tap on a card calls `onMemoryTapped`, which opens it full screen
 /// (`MemoryViewerView`).
 ///
 /// **The day, not the stage.** A growth stage is the app's bookkeeping; what a reader keeps a
@@ -97,23 +96,15 @@ public struct MemoryCardRow: View {
 
     @ViewBuilder
     private func picture(_ memory: TankMemory) -> some View {
-        if let photoID = memory.photoID {
-            if let image = MemoryImage.image(thumbnails[photoID]) {
-                image
-                    .resizable()
-                    .scaledToFill()
-                    .accessibilityLabel(Text("Memories.Photo", bundle: .module))
-            } else {
-                // Loading, or the file could not be read: the card keeps its shape.
-                placeholder(systemName: "photo")
-                    .accessibilityLabel(Text("Memories.Photo", bundle: .module))
-            }
+        if let image = MemoryImage.image(thumbnails[memory.photoID]) {
+            image
+                .resizable()
+                .scaledToFill()
+                .accessibilityLabel(Text("Memories.Photo", bundle: .module))
         } else {
-            // A line kept without a photo, which only memories from before 2026-11-24 can be:
-            // a memory needs a photo now. Never deleted, so still drawn: the card's square
-            // carries a quote mark, and the line reads under it as on every card.
-            placeholder(systemName: "quote.opening")
-                .accessibilityHidden(true)
+            // Loading, or the file could not be read: the card keeps its shape.
+            placeholder(systemName: "photo")
+                .accessibilityLabel(Text("Memories.Photo", bundle: .module))
         }
     }
 

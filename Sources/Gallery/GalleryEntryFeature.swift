@@ -102,6 +102,8 @@ public struct GalleryEntryFeature {
         case memoryTapped(TankMemory.ID)
         /// The viewer's close button.
         case memoryViewerCloseTapped
+        /// The viewer's Share: the memory on screen, as a share card.
+        case memoryShareTapped(TankMemory.ID)
         /// A memory's full-size photo came back from the photo repository, or failed to.
         case photoLoaded(photoID: UUID, Result<Data, Error>)
         case delegate(Delegate)
@@ -121,6 +123,26 @@ public struct GalleryEntryFeature {
     @Dependency(\.journeyRepository) var journeyRepository
     @Dependency(\.sharingService)    var sharingService
     @Dependency(\.memoryPhotoRepository) var memoryPhotoRepository
+    @Dependency(\.calendar)         var calendar
+    @Dependency(\.healthKitService) var healthKitService
+
+    /// The share card for `memoryID`, or `nil` when this tank does not hold it or none of its
+    /// picture has been read yet.
+    private func shareData(for memoryID: TankMemory.ID, state: State) -> MemoryShareData? {
+        guard let memory = state.memories.first(where: { $0.id == memoryID }) else { return nil }
+        let record = state.record
+        return MemoryShareData.make(
+            memory: memory,
+            theme: record.theme,
+            scene: journeyRepository.scene(
+                journeyID: record.journeyID,
+                theme: record.theme,
+                progress: MemoryShareData.journeyProgress(species: record.species, stageIndex: memory.stageIndex)
+            ),
+            photos: state.photos,
+            thumbnails: state.thumbnails
+        )
+    }
 
     /// Reads the full-size photo of `memoryID`, unless it has none or it is read already.
     private func loadPhoto(for memoryID: TankMemory.ID, state: State) -> Effect<Action> {
@@ -177,7 +199,7 @@ public struct GalleryEntryFeature {
             // The memories' thumbnails, one after another off the main actor; a tank keeps one
             // per stage at most, so all of them at once is a handful.
             case .onLoad:
-                let photoIDs = state.memories.compactMap(\.photoID)
+                let photoIDs = state.memories.map(\.photoID)
                 guard !photoIDs.isEmpty else { return .none }
                 return .run { [memoryPhotoRepository] send in
                     for photoID in photoIDs {
@@ -211,6 +233,17 @@ public struct GalleryEntryFeature {
                 state.memoryViewer = nil
                 state.viewedMemoryID = nil
                 return .none
+
+            // The picture the viewer is showing (full size, else the thumbnail) under the steps
+            // walked that day, read from Health now, on the water the creature swam in that day.
+            // Nothing to share until the picture is read.
+            case let .memoryShareTapped(memoryID):
+                guard let share = shareData(for: memoryID, state: state) else { return .none }
+                return .run { [sharingService, healthKitService, calendar] _ in
+                    var share = share
+                    share.steps = await healthKitService.steps(onDayOf: share.date, calendar: calendar)
+                    await sharingService.share(.memory(share))
+                }
 
             case let .photoLoaded(photoID, .success(data)):
                 state.offlinePhotos.remove(photoID)
@@ -298,6 +331,19 @@ public struct GalleryEntryFeature {
                     source: .galleryEntry
                 ))]
 
+            // Mirrors the reducer's guard: a share that brings up no sheet reports nothing.
+            case let .memoryShareTapped(memoryID):
+                guard
+                    let memory = state.memories.first(where: { $0.id == memoryID }),
+                    MemoryShareData.canShare(memory, photos: state.photos, thumbnails: state.thumbnails)
+                else { return [] }
+                return [.track(.memoryShareTapped(
+                    memory,
+                    species: state.record.species,
+                    journeyID: state.record.journeyID,
+                    source: .galleryEntry
+                ))]
+
             default:
                 return []
             }
@@ -364,6 +410,7 @@ public struct GalleryEntryView: View {
                 thumbnails: store.thumbnails,
                 unreadablePhotos: store.unreadablePhotos,
                 offlinePhotos: store.offlinePhotos,
+                onShare: { store.send(.memoryShareTapped($0)) },
                 onClose: { store.send(.memoryViewerCloseTapped) }
             )
         }

@@ -40,6 +40,9 @@ public enum ShareContent: Equatable, Sendable {
     case creatureRoster(creatures: [RosterShareCreature], total: Int)
     /// The reader's walking plan and how it is going, shared from the Progress tab.
     case progressSummary(ProgressShareData)
+    /// One memory a tank kept, shared from the full-screen memory viewer: its photo, its line
+    /// and which day of the tank it was, with the creature on the tank's water.
+    case memory(MemoryShareData)
 }
 
 /// One entry on the roster share card. A flattened projection of a
@@ -262,6 +265,85 @@ public struct ProgressShareData: Equatable, Sendable {
     }
 }
 
+/// Everything the memory share card draws, packed by the screen whose viewer is showing the
+/// memory (the creature detail sheet, the Gallery's Memories segment, an archived creature's
+/// entry) from what that viewer already holds, so the card shows the picture the reader is
+/// looking at.
+///
+/// **What a reader is proud of is the walk**, so the card leads with the steps walked that day,
+/// over the photo. No creature and no name (the photo and the walk are the reader's own; a fish
+/// in the corner made it read as an app screenshot), and no "Day 12", which only means something
+/// inside the app.
+///
+/// **The photo rides along as data** (HEIC), the full size when the viewer has read it, else
+/// the thumbnail: nothing is read again to share. The photo, the line and the steps go no
+/// further than the image the reader chooses to post: nothing of them rides an analytics event.
+public struct MemoryShareData: Equatable, Sendable {
+
+    /// The photo as HEIC data.
+    public let photo: Data
+    /// The memory's line, drawn as the reader typed it.
+    public let caption: String?
+    /// When the memory was kept, drawn as a date with its year.
+    public let date: Date
+    /// The steps walked on the memory's calendar day, read from Health as the share starts (the
+    /// whole day for a past one, so far for today). `nil` when Health has none to give (no
+    /// access, or no steps): the card then leaves the line out rather than print a zero.
+    public var steps: Int?
+    /// The tank's theme, for the water's fallback gradient and its ink.
+    public let theme: SpeciesTheme
+    /// The tank's journey where the creature was that day, resolved by the caller, which can
+    /// reach the journey catalog; `nil` falls back to the theme gradient.
+    public let scene: JourneyScene?
+
+    public init(
+        photo: Data,
+        caption: String?,
+        date: Date,
+        steps: Int? = nil,
+        theme: SpeciesTheme,
+        scene: JourneyScene? = nil
+    ) {
+        self.photo = photo
+        self.caption = caption
+        self.date = date
+        self.steps = steps
+        self.theme = theme
+        self.scene = scene
+    }
+
+    /// The card for `memory` from what a viewer holds: its full-size photo if read (`photos`),
+    /// else its thumbnail. `nil` while neither has been read, so the share would post a card
+    /// with a hole in it; the viewer's Share stays off then (`canShare`). The steps are left for
+    /// the share to read.
+    public static func make(
+        memory: TankMemory,
+        theme: SpeciesTheme,
+        scene: JourneyScene?,
+        photos: [UUID: Data],
+        thumbnails: [UUID: Data]
+    ) -> MemoryShareData? {
+        guard let photo = photos[memory.photoID] ?? thumbnails[memory.photoID] else { return nil }
+        return MemoryShareData(photo: photo, caption: memory.caption, date: memory.createdAt, theme: theme, scene: scene)
+    }
+
+    /// Whether a viewer holding `photos` and `thumbnails` has enough of `memory` to share it:
+    /// its photo read, full size or thumbnail.
+    public static func canShare(_ memory: TankMemory, photos: [UUID: Data], thumbnails: [UUID: Data]) -> Bool {
+        photos[memory.photoID] != nil || thumbnails[memory.photoID] != nil
+    }
+
+    /// Where along its journey's water the creature was at `stageIndex`, `0...1`: the share
+    /// card draws the water of that day rather than the tank's end, the way the bar's
+    /// progress moves the scene. One stage line per growth stage, so the stage's share of the
+    /// stages after the first.
+    public static func journeyProgress(species: Species, stageIndex: Int) -> Double {
+        let lastStage = species.growthStages.count - 1
+        guard lastStage > 0 else { return 0 }
+        return min(1, max(0, Double(stageIndex) / Double(lastStage)))
+    }
+}
+
 /// Renders a `ShareContent` to an image and presents the system share sheet.
 ///
 /// Lives in `SharedUI`, not `AppDependencies`: it renders SwiftUI cards via
@@ -358,6 +440,12 @@ public struct SharingServiceImpl: SharingService {
             // The plan, named by its goal. Formatted here rather than left to the format string,
             // whose integer specifier carries no digit grouping: "5,300", not "5300".
             return String(localized: "Share.Caption.Plan \(data.goal.formatted())", bundle: .module)
+        // The walk, as the card leads with it; without steps, the tag alone. Never the line,
+        // which is the reader's to write under their post. Grouped here, as the plan's goal is:
+        // the format string's own specifier carries no digit grouping.
+        case let .memory(data):
+            guard let steps = data.steps else { return "#Pixfin" }
+            return String(localized: "Share.Caption.Memory \(steps.formatted())", bundle: .module)
         }
     }
 
@@ -409,10 +497,15 @@ public struct SharingServiceImpl: SharingService {
         #if os(iOS)
         case let .progressSummary(data):
             card = AnyView(ProgressSummaryCard(data: data, format: format))
+        case let .memory(data):
+            card = AnyView(MemoryShareCard(data: data, format: format))
         #else
         // Drawn with the tank's ring and the plan's words, which are iOS-only - and the watch never
         // shares anything, so there is nothing to draw it for.
         case .progressSummary:
+            return nil
+        // A photo decoded through UIKit; the watch never shares anything.
+        case .memory:
             return nil
         #endif
         }

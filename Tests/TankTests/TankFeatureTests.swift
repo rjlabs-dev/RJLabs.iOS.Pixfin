@@ -7635,7 +7635,8 @@ extension TankFeatureTests {
         }
         store.exhaustivity = .off(showSkippedAssertions: false)
 
-        let memory = TankMemory(id: UUID(0), tankID: Self.tankID, stageIndex: 1, createdAt: Self.fixedNow)
+        let memory = TankMemory(id: UUID(0), tankID: Self.tankID, stageIndex: 1, createdAt: Self.fixedNow,
+                                photoID: UUID(1))
         await store.send(.memory(.presented(.delegate(saved ? .saved(memory, replaced: false) : .cancelled))))
         await store.skipInFlightEffects()
 
@@ -7644,7 +7645,7 @@ extension TankFeatureTests {
         // delegate passes through it on the way up.
         let expected: [AnalyticsCommand] = saved
             ? [.track(.init(id: .memoryAdded, properties: [
-                .hasPhoto: .bool(false), .hasCaption: .bool(false), .replaced: .bool(false),
+                .hasCaption: .bool(false), .replaced: .bool(false),
             ]))]
             : []
         #expect(await recorder.commands == expected)

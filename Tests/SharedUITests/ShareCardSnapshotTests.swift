@@ -11,8 +11,8 @@ import UIKit
 @testable import SharedUI
 
 /// Snapshot coverage for the share artifacts `SharingService` renders to images:
-/// `TankProgressCard`, `CreaturePortraitCard`, `CreatureRosterCard` and
-/// `ProgressSummaryCard`. Each card carries its own `.frame`, so there's no device
+/// `TankProgressCard`, `CreaturePortraitCard`, `CreatureRosterCard`,
+/// `ProgressSummaryCard` and `MemoryShareCard`. Each card carries its own `.frame`, so there's no device
 /// axis — only light/dark and the feed/story aspect, captured via the
 /// `.sizeThatFits` strategy directly on the SwiftUI view (the card's own `.frame`
 /// gives it an intrinsic size, so no `UIHostingController` is needed).
@@ -129,6 +129,30 @@ struct ShareCardSnapshotTests {
                         traits: UITraitCollection(userInterfaceStyle: appearance.uiStyle)
                     ),
                     named: "plan-\(fixture.label)-\(format.rawValue)-\(appearance.label)",
+                    language: language
+                )
+            }
+        }
+    }
+
+    /// A memory's card: a landscape and an upright photo (both cropped to the one frame), a line
+    /// at the 60-character cap, a photo with no line, no steps to lead with, and a six-figure day.
+    @Test(arguments: ShareCardFixtures.Memory.allCases, SnapshotLanguage.allCases)
+    func memory(fixture: ShareCardFixtures.Memory, language: SnapshotLanguage) {
+        for appearance in ShareCardFixtures.appearances(for: language) {
+            for format in ShareCardFormat.allCases {
+                let view = MemoryShareCard(data: fixture.data, format: format)
+                    .environment(\.colorScheme, appearance.colorScheme)
+                    .snapshotLanguage(language)
+                    .preferredColorScheme(appearance.colorScheme)
+
+                assertSnapshot(
+                    of: view,
+                    as: .image(
+                        layout: .sizeThatFits,
+                        traits: UITraitCollection(userInterfaceStyle: appearance.uiStyle)
+                    ),
+                    named: "memory-\(fixture.label)-\(format.rawValue)-\(appearance.label)",
                     language: language
                 )
             }
@@ -400,6 +424,66 @@ enum ShareCardFixtures {
         stageIndex: 2,
         variantID: "shubunkin"
     )
+
+    enum Memory: String, CaseIterable, Sendable {
+        case landscape   // a photo held sideways, with a line
+        case upright     // a photo held upright, with a line
+        case longLine    // a line at the 60-character cap
+        case noLine      // a photo without a line
+        case noSteps     // Health had no steps to give: no headline, never a zero
+        case manySteps   // a six-figure day, the headline's longest
+
+        var label: String { rawValue }
+
+        var data: MemoryShareData {
+            let photo: Data
+            switch self {
+            case .upright: photo = ShareCardFixtures.photo(width: 450, height: 600)
+            default:       photo = ShareCardFixtures.photo(width: 600, height: 450)
+            }
+            let caption: String?
+            switch self {
+            case .longLine: caption = "Rain all morning, then the long way home by the river paths!"
+            case .noLine:   caption = nil
+            default:        caption = "Walked to the park after work"
+            }
+            let steps: Int?
+            switch self {
+            case .noSteps:   steps = nil
+            case .manySteps: steps = 104_250
+            default:         steps = 8_412
+            }
+            return MemoryShareData(
+                photo: photo,
+                caption: caption,
+                // Midday, so the date reads the same in any time zone the suite runs in.
+                date: ShareCardFixtures.anchor.addingTimeInterval(12 * 3_600),
+                steps: steps,
+                theme: .freshwater,
+                scene: JourneyScene(
+                    journey: BundledJourneyRepository().journey(
+                        id: BundledJourneyRepository.JourneyID.petalRaft
+                    )!,
+                    progress: 0.5
+                )
+            )
+        }
+    }
+
+    /// A stand-in photo, drawn the same every run: a sky over a park's grass, with a sun, so a
+    /// crop that loses the frame's edges shows.
+    static func photo(width: CGFloat, height: CGFloat) -> Data {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        return UIGraphicsImageRenderer(size: CGSize(width: width, height: height), format: format).image { context in
+            UIColor(red: 0.53, green: 0.78, blue: 0.95, alpha: 1).setFill()
+            context.fill(CGRect(x: 0, y: 0, width: width, height: height * 0.6))
+            UIColor(red: 0.36, green: 0.62, blue: 0.29, alpha: 1).setFill()
+            context.fill(CGRect(x: 0, y: height * 0.6, width: width, height: height * 0.4))
+            UIColor(red: 1, green: 0.85, blue: 0.35, alpha: 1).setFill()
+            context.cgContext.fillEllipse(in: CGRect(x: width * 0.7, y: height * 0.12, width: width * 0.14, height: width * 0.14))
+        }.pngData()!
+    }
 
     // MARK: Builders
 

@@ -9,13 +9,15 @@ struct TankMemoryTests {
     static let tankB = UUID(uuidString: "00000000-0000-0000-0000-00000000000B")!
     static let now = Date(timeIntervalSince1970: 1_790_000_000)
 
+    /// Every memory has a photo: `photo(id)` unless one is given.
     static func memory(
         _ id: Int, tank: UUID = tankA, stage: Int = 0, at date: Date = now, caption: String? = nil,
         photo: UUID? = nil
     ) -> TankMemory {
         TankMemory(
             id: UUID(uuidString: String(format: "00000000-0000-0000-0000-%012d", id))!,
-            tankID: tank, stageIndex: stage, createdAt: date, caption: caption, photoID: photo
+            tankID: tank, stageIndex: stage, createdAt: date, caption: caption,
+            photoID: photo ?? Self.photo(id)
         )
     }
 

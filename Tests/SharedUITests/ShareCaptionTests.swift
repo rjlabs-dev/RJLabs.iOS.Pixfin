@@ -68,6 +68,24 @@ struct ShareCaptionTests {
         #expect(!caption.contains("Share.Caption"), "caption fell through to the raw key")
     }
 
+    @Test("the memory caption resolves, states the day's steps grouped, and carries the brand hashtag")
+    func memoryCaption() {
+        let caption = SharingServiceImpl.caption(for: .memory(Self.memoryData))
+
+        #expect(caption.contains(8_412.formatted()))
+        #expect(caption.contains("#Pixfin"))
+        // The line is the reader's to write under their post, never pre-filled for them.
+        #expect(!caption.contains("Walked to the park"))
+        #expect(!caption.contains("Share.Caption"), "caption fell through to the raw key")
+    }
+
+    @Test("a memory shared without steps (Health unreadable) is captioned with the tag alone, never a zero")
+    func memoryCaptionWithoutSteps() {
+        var data = Self.memoryData
+        data.steps = nil
+        #expect(SharingServiceImpl.caption(for: .memory(data)) == "#Pixfin")
+    }
+
     @Test("no caption smuggles in a URL — a link would let some share targets swap the card for an unfurl")
     func captionsCarryNoURL() {
         let captions = [
@@ -80,6 +98,7 @@ struct ShareCaptionTests {
                 )
             ),
             SharingServiceImpl.caption(for: .progressSummary(Self.planData)),
+            SharingServiceImpl.caption(for: .memory(Self.memoryData)),
         ]
         for caption in captions {
             #expect(!caption.lowercased().contains("http"))
@@ -102,6 +121,7 @@ struct ShareCaptionTests {
                 total: 6
             ),
             .progressSummary(Self.planData),
+            .memory(Self.memoryData),
         ]
         for content in contents {
             for format in ShareCardFormat.allCases {
@@ -219,6 +239,20 @@ struct ShareCaptionTests {
             }
         ),
         companion: .init(name: "Goldie", species: goldfish, stageIndex: 2)
+    )
+
+    /// A memory with its photo (a small drawn picture: the card decodes whatever the viewer
+    /// held), its line and the day's steps.
+    static let memoryData = MemoryShareData(
+        photo: UIGraphicsImageRenderer(size: CGSize(width: 40, height: 30)).image { context in
+            UIColor.systemTeal.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 40, height: 30))
+        }.pngData()!,
+        caption: "Walked to the park after work",
+        date: Date(timeIntervalSince1970: 1_778_025_600),
+        steps: 8_412,
+        theme: .freshwater,
+        scene: scene
     )
 
     static let record = GalleryRecord(

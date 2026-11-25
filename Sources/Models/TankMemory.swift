@@ -1,7 +1,8 @@
 import Foundation
 
-/// A moment the reader kept from a running tank: a photo they took, a line they wrote, or both,
-/// from one day of the tank, with the creature's growth stage at the time.
+/// A moment the reader kept from a running tank: a photo they took, with an optional line under
+/// it, from one day of the tank, with the creature's growth stage at the time. **Always a photo:**
+/// the line is the photo's caption, never a memory of its own.
 ///
 /// **One per day per tank.** A tank holds at most one memory for each calendar day it runs; a
 /// second one on the same day replaces the first, and only after the reader says so. The day is
@@ -33,9 +34,8 @@ public struct TankMemory: Codable, Hashable, Identifiable, Sendable {
     /// The reader's line, or `nil` for none. Never empty: an empty or blank line is stored as
     /// `nil` (`normalizedCaption`).
     public var caption: String?
-    /// The photo's file name stem, or `nil` for a memory with no photo (no camera, or camera
-    /// access refused).
-    public var photoID: UUID?
+    /// The photo's file name stem (`MemoryPhotoRepository`).
+    public var photoID: UUID
 
     public init(
         id: UUID,
@@ -43,7 +43,7 @@ public struct TankMemory: Codable, Hashable, Identifiable, Sendable {
         stageIndex: Int,
         createdAt: Date,
         caption: String? = nil,
-        photoID: UUID? = nil
+        photoID: UUID
     ) {
         self.id = id
         self.tankID = tankID
@@ -132,7 +132,7 @@ extension Array where Element == TankMemory {
                 // The later of the two is the day's memory; an earlier one from the cloud is
                 // one this device has replaced already.
                 guard memory.createdAt > merged[index].createdAt else { continue }
-                if let photoID = merged[index].photoID { displaced.append(photoID) }
+                displaced.append(merged[index].photoID)
                 merged[index] = memory
             } else {
                 merged.append(memory)

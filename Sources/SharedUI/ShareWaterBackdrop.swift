@@ -41,6 +41,7 @@ public struct ShareWaterBackdrop: View {
     private let scene: JourneyScene?
     private let theme: SpeciesTheme
     private let hasHeader: Bool
+    private let showsParticles: Bool
     private let particleExclusionRects: [CGRect]
 
     @Environment(\.colorScheme) private var colorScheme
@@ -49,11 +50,13 @@ public struct ShareWaterBackdrop: View {
         scene: JourneyScene?,
         theme: SpeciesTheme,
         hasHeader: Bool = true,
+        showsParticles: Bool = true,
         particleExclusionRects: [CGRect] = []
     ) {
         self.scene = scene
         self.theme = theme
         self.hasHeader = hasHeader
+        self.showsParticles = showsParticles
         self.particleExclusionRects = particleExclusionRects
     }
 
@@ -118,7 +121,9 @@ public struct ShareWaterBackdrop: View {
             if let depth = SurfaceShimmerView.depthFraction(for: scene.keyframe.particleConfig) {
                 SurfaceShimmerView(depthFraction: depth)
             }
-            if let particle = scene.keyframe.particleConfig {
+            // A card whose subject is a photo leaves them out (`showsParticles`): drifting
+            // specks and fish around someone's picture read as clutter, not water.
+            if showsParticles, let particle = scene.keyframe.particleConfig {
                 VisibleParticleField(
                     config: particle,
                     seed: StaticParticleField.seed(for: scene.journeyID),
@@ -208,7 +213,8 @@ extension View {
     func shareWaterBackground(
         scene: JourneyScene?,
         theme: SpeciesTheme,
-        hasHeader: Bool = true
+        hasHeader: Bool = true,
+        showsParticles: Bool = true
     ) -> some View {
         backgroundPreferenceValue(ShareCardParticleExclusionKey.self) { exclusions in
             GeometryReader { proxy in
@@ -216,6 +222,7 @@ extension View {
                     scene: scene,
                     theme: theme,
                     hasHeader: hasHeader,
+                    showsParticles: showsParticles,
                     particleExclusionRects: exclusions.map {
                         proxy[$0.bounds].insetBy(dx: -$0.clearance, dy: -$0.clearance)
                     }
