@@ -450,9 +450,8 @@ public enum AccessibilityID {
         /// completed screen.
         public static let diverShare = "tank.diver-visit.share.share"
         public static let diverShareNotNow = "tank.diver-visit.share.not-now"
-        /// "Rate Pixfin" and "Not now" under the diving buddy's rating request.
+        /// "Rate Pixfin" under the diving buddy's rating request.
         public static let diverReviewRate = "tank.diver-visit.review.rate"
-        public static let diverReviewNotNow = "tank.diver-visit.review.not-now"
 
         /// The completed-tank celebration scene (root anchor), its "Start a new tank" CTA, and the
         /// Share button (presents the system share sheet, or the picker of the tank's memories and

@@ -144,16 +144,14 @@ public enum DiverLine: Hashable, Sendable {
     /// new tank" comes in under the buddy once it has been said.
     /// "Ready for the next one? Tap Start a new tank to meet a new companion!"
     case startNewTankNudge
-    /// The buddy asking for an App Store rating, "Rate Pixfin" and "Not now" under it: on the
-    /// fourth tap in a row on a first tank past 15,000 steps, or else on that tank's completed
-    /// screen. Asked once. "Enjoying our dives together? A quick rating would mean the world to
-    /// me!"
+    /// The buddy asking for an App Store rating, "Rate Pixfin" under it (no "Not now": it stays
+    /// until the button is tapped): on the fourth tap in a row on a first tank past 15,000 steps,
+    /// or else on that tank's completed screen. Asked once. "Enjoying our dives together? A quick
+    /// rating would mean the world to me!"
     case reviewOffer
     /// "Rate Pixfin" tapped, Apple's rating dialog asked for (which may or may not show): "Thank
     /// you so much! That means a lot to me."
     case reviewThanks
-    /// "Not now": "No problem! You can rate Pixfin any time in Settings."
-    case reviewDeclined
     /// The paywall's prices, first, to a reader who has finished a tank: the creature they raised
     /// last, swimming beside the buddy at its last stage. "Look how far we came! {name} grew all
     /// the way up.", `name` being that creature's. The buddy says it rather than the creature: the
@@ -290,8 +288,6 @@ public enum DiverLine: Hashable, Sendable {
             Self.localized("Enjoying our dives together? A quick **rating** would mean the world to me!", locale: locale)
         case .reviewThanks:
             Self.localized("Thank you so much! That means a lot to me.", locale: locale)
-        case .reviewDeclined:
-            Self.localized("No problem! You can rate **Pixfin** any time in **Settings**.", locale: locale)
         case let .paywallGrewUp(name):
             Self.localized("Look how far we came! \(Self.highlight(name)) grew all the way up.", locale: locale)
         case let .paywallMemories(count):

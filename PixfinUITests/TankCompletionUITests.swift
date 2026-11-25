@@ -311,17 +311,18 @@ final class TankCompletionUITests: PixfinUITestCase {
 
     /// A first tank's "Start a new tank" waits for the diving buddy to talk the completion
     /// through - the congratulation, the numbers, its rating request (a fresh install has never
-    /// been asked, so the celebration asks; "Not now" answers it here) and its line pointing at
-    /// the button - with no share offer to answer and no Share button at any point.
+    /// been asked, so the celebration asks; "Rate Pixfin", its only button, answers it here) and
+    /// its line pointing at the button - with no share offer to answer and no Share button at any
+    /// point.
     private func finishFirstTankTalk(file: StaticString = #filePath, line: UInt = #line) {
         let startNewTank = app.buttons[AccessibilityID.Tank.startNewTank]
-        let notNow = app.buttons[AccessibilityID.Tank.diverReviewNotNow]
+        let rate = app.buttons[AccessibilityID.Tank.diverReviewRate]
         // Whichever comes first: the request (asked once per install, so a talk begun again
         // after it was asked goes straight on) or the button.
         let deadline = Date().addingTimeInterval(40)
         while Date() < deadline, !(startNewTank.exists && startNewTank.isHittable) {
-            if notNow.exists, notNow.isHittable {
-                notNow.tap()
+            if rate.exists, rate.isHittable {
+                rate.tap()
                 break
             }
             _ = startNewTank.waitForExistence(timeout: 0.5)

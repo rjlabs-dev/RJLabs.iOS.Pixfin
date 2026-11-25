@@ -747,9 +747,8 @@ public enum AnalyticsEventId: String, Sendable {
     /// **Requested, never shown**: Apple says nothing about whether it appeared. Asked once per
     /// install. Carries `moment` and the creature context. Foreground only, like the visit.
     case diverReviewAccepted               = "diver_review_accepted"
-    /// "Not now" under the same request: the buddy says Settings can rate the app any time. The
-    /// same properties. Foreground only.
-    case diverReviewDeclined               = "diver_review_declined"
+    // `diver_review_declined` is retired with the request's "Not now" (2026-11-25) and never to
+    // be reused.
     // `tank_resubscribe_banner_viewed` and `tank_resubscribe_banner_tapped` are retired with
     // the resubscribe banner (2026-11-24) and never to be reused.
 
@@ -1015,7 +1014,7 @@ extension AnalyticsEventId {
         // `diver_sound_turned_on` and `diver_sound_declined`, the weather offer's
         // `diver_weather_turned_on` and `diver_weather_declined`, the share offer's
         // `diver_share_tapped` and `diver_share_declined`, the rating request's
-        // `diver_review_accepted` and `diver_review_declined`): a visit begins
+        // `diver_review_accepted`): a visit begins
         // only with the tank on screen, in the foreground, so one reported from the background
         // could only be a visit nobody saw.
         default:

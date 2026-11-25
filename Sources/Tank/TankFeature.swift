@@ -1193,8 +1193,6 @@ public struct TankFeature {
         /// "Rate Pixfin" under the buddy's rating request: Apple's rating dialog is asked for, which
         /// may or may not show, and the buddy thanks the reader.
         case diverReviewAccepted
-        /// "Not now" under the rating request: the buddy says Settings can rate the app any time.
-        case diverReviewDeclined
         /// A talked-through tank's last line, pointing at "Start a new tank", has come in whole: the
         /// button fades in.
         case diverStartNewTankNudgeShown(visitID: Int)
@@ -2129,7 +2127,7 @@ extension TankFeature {
              .diverVoiceTurnedOn, .diverVoiceDeclined,
              .diverWeatherTurnedOn, .diverWeatherLocationAnswered, .diverWeatherDeclined,
              .diverShareTapped, .diverShareDeclined, .diverStartNewTankNudgeShown,
-             .diverReviewAccepted, .diverReviewDeclined,
+             .diverReviewAccepted,
              .diverTapDemoFinished, .diverTapDemoTouched, .diverTapDemoStepEnded,
              .diverVoiceChanged, .diverVoiceWaitEnded,
              .handOffCurtainChanged, .diverHandOffQuietEnded:
@@ -3334,13 +3332,11 @@ extension TankFeature {
 
         // The reader's answer to the buddy's rating request, guarded like the reducer. Whether
         // Apple then showed its dialog is never known, so it is not claimed.
-        case .diverReviewAccepted, .diverReviewDeclined:
+        case .diverReviewAccepted:
             guard let visit = state.diverVisit, visit.phase != .leaving, visit.asksForReview else {
                 return []
             }
-            let id: AnalyticsEventId
-            if case .diverReviewAccepted = action { id = .diverReviewAccepted } else { id = .diverReviewDeclined }
-            return [.track(.init(id: id, properties: Self.diverVisitProperties(visit, state: state)))]
+            return [.track(.init(id: .diverReviewAccepted, properties: Self.diverVisitProperties(visit, state: state)))]
 
         // The reader's answer to a second tank's share offer, guarded like the reducer. "Share"
         // also reports `tank_completion_share_tapped` through the share it sends.

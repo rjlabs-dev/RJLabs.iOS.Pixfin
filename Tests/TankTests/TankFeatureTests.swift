@@ -7022,12 +7022,12 @@ extension TankFeatureTests {
     }
 
     /// The rating request on taps: the fourth tap in a row on a first tank past 15,000 steps asks,
-    /// "Rate Pixfin" and "Not now" under the line, the steps panel fading for them. A tap changes
-    /// nothing until it is answered; "Rate Pixfin" asks Apple's dialog for itself, "Not now" says
-    /// Settings can rate the app. It is asked once per install, and the visit leaves once the
-    /// answer is read.
-    @Test("the fourth tap in a row on a first tank past 15,000 steps asks for a rating", arguments: [true, false])
-    func fourthTapAsksForARating(accepts: Bool) async throws {
+    /// "Rate Pixfin" under the line (no "Not now"), the steps panel fading for it. It stays until
+    /// the button is tapped, and a tap on the buddy changes nothing meanwhile; "Rate Pixfin" asks
+    /// Apple's dialog for itself, the buddy thanks the reader, and the visit leaves once that is
+    /// read. It is asked once per install.
+    @Test("the fourth tap in a row on a first tank past 15,000 steps asks for a rating")
+    func fourthTapAsksForARating() async throws {
         let recorder = RecordingAnalyticsProvider()
         let reviewPrompt = RecordingReviewPromptService()
         let clock = TestClock()
@@ -7059,14 +7059,15 @@ extension TankFeatureTests {
         #expect(store.state.diverReviewOfferMade)
         #expect(store.state.diverHidesStepsPanel)
 
-        // It waits for the answer: a tap changes nothing.
+        // It waits for the button: time passes and a tap changes nothing.
         await clock.advance(by: .seconds(120))
         await store.skipReceivedActions()
         await store.send(.diverTapped)
         #expect(store.state.diverVisit?.line == .reviewOffer)
+        #expect(store.state.diverHidesStepsPanel)
 
-        await store.send(accepts ? .diverReviewAccepted : .diverReviewDeclined)
-        #expect(store.state.diverVisit?.line == (accepts ? .reviewThanks : .reviewDeclined))
+        await store.send(.diverReviewAccepted)
+        #expect(store.state.diverVisit?.line == .reviewThanks)
         #expect(store.state.diverVisit?.hasButtons == false)
         await clock.advance(by: .seconds(120))
         await store.skipReceivedActions()
@@ -7074,14 +7075,14 @@ extension TankFeatureTests {
         #expect(store.state.diverConsecutiveTaps == 0)
         await store.finish()
 
-        #expect(await reviewPrompt.requests == (accepts ? 1 : 0))
-        let answer: AnalyticsEventId = accepts ? .diverReviewAccepted : .diverReviewDeclined
-        let answers = await Self.tracked(answer, in: recorder)
+        #expect(await reviewPrompt.requests == 1)
+        let answers = await Self.tracked(.diverReviewAccepted, in: recorder)
         #expect(answers.count == 1)
         if case let .track(event)? = answers.first {
             #expect(event.properties[.moment] == .string("review_offer"))
         }
     }
+
 
     /// The fourth tap asks only on a first tank past 15,000 steps, and only once per install.
     @Test("the fourth tap asks for no rating at 15,000 steps or short of them, on a later tank, or once asked",
@@ -7161,14 +7162,15 @@ extension TankFeatureTests {
         #expect(store.state.diverVisit?.moment == .reviewOffer)
         #expect(store.state.diverVisit?.asksForReview == true)
         #expect(store.state.diverReviewOfferMade)
-        await store.send(.diverReviewDeclined)
+        await store.send(.diverReviewAccepted)
         await clock.advance(by: .seconds(120))
         await store.skipReceivedActions()
         await store.finish()
     }
 
     /// A first tank whose taps never asked for a rating asks on its completed screen, after the
-    /// numbers, and then points at the next tank; "Start a new tank" waits for all of it.
+    /// numbers, waits for "Rate Pixfin" (there is no "Not now"), and then points at the next tank;
+    /// "Start a new tank" waits for all of it.
     @Test("a first tank never asked on taps asks for a rating on its completed screen, then points at Start a new tank")
     func firstTankCompletionAsksForARatingIfTapsNeverDid() async throws {
         let clock = TestClock()
@@ -7201,8 +7203,14 @@ extension TankFeatureTests {
         #expect(store.state.diverReviewOfferMade)
         #expect(store.state.holdsStartNewTankForDiver)
 
-        await store.send(.diverReviewDeclined)
-        #expect(store.state.diverVisit?.line == .reviewDeclined)
+        // It waits for the button.
+        await clock.advance(by: .seconds(120))
+        await store.skipReceivedActions()
+        #expect(store.state.diverVisit?.line == .reviewOffer)
+        #expect(store.state.holdsStartNewTankForDiver)
+
+        await store.send(.diverReviewAccepted)
+        #expect(store.state.diverVisit?.line == .reviewThanks)
         #expect(store.state.diverVisit?.nextLine == .startNewTankNudge)
         #expect(store.state.holdsStartNewTankForDiver)
 

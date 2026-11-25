@@ -67,8 +67,9 @@ extension TankFeature {
             /// Settings can set them, in place of the buddy's next line. Said once.
             case remindersTip = "reminders_tip"
             /// On the fourth tap in a row on a first tank past 15,000 steps: the buddy asks for an
-            /// App Store rating, "Rate Pixfin" and "Not now" under the line. It stays until it is
-            /// answered, then leaves like a hello. Asked once per install (`diverReviewOfferMade`);
+            /// App Store rating, "Rate Pixfin" under the line (no "Not now"). It stays until the
+            /// button is tapped, then thanks the reader and leaves like a hello. Asked once per
+            /// install (`diverReviewOfferMade`);
             /// a first tank that never asks here asks on its completed screen, in the completed
             /// moment.
             case reviewOffer = "review_offer"
@@ -230,9 +231,9 @@ extension TankFeature {
             return true
         }
 
-        /// Whether the visit is asking for an App Store rating, "Rate Pixfin" and "Not now" under
-        /// the line, until it is answered: on taps (the review-offer moment) or on a first tank's
-        /// completed screen (the completed moment).
+        /// Whether the visit is asking for an App Store rating, "Rate Pixfin" under the line: on
+        /// taps (the review-offer moment) or on a first tank's completed screen (the completed
+        /// moment). There is no "Not now": it stays until the button is tapped.
         var asksForReview: Bool { line == .reviewOffer }
 
         /// "Turn on weather" was tapped and the location answer is not in yet (the system's
@@ -812,7 +813,7 @@ extension TankFeature {
             }
             state.diverVisit?.nextLine = after
         }
-        // Asked once per install, whatever the answer.
+        // Asked once per install.
         if next == .reviewOffer { state.$diverReviewOfferMade.withLock { $0 = true } }
         // The talk-through's last line: once it has come in whole, the talk is over and "Start a
         // new tank" fades in. The wait is the line's own word reveal, after the beat a new line
@@ -1014,7 +1015,7 @@ extension TankFeature {
                 let said = sayDiverNextLine(state: &state)
                 return .merge(said, scheduleDiverDeparture(state: &state))
             }
-            // The rating request's answer read: a talk of its own, nothing follows it in place.
+            // The rating request's thanks read: a talk of its own, nothing follows it in place.
             if visit.moment == .reviewOffer {
                 return leaveDiverVisit(state: &state)
             }
@@ -1297,20 +1298,18 @@ extension TankFeature {
             state.diverCompletionTalkFinishedTankID = state.currentTank?.id
             return .none
 
-        case .diverReviewAccepted, .diverReviewDeclined:
+        case .diverReviewAccepted:
             guard let visit = state.diverVisit, visit.phase != .leaving, visit.asksForReview else {
                 return .none
             }
-            let accepted: Bool
-            if case .diverReviewAccepted = action { accepted = true } else { accepted = false }
-            state.diverVisit?.line = accepted ? .reviewThanks : .reviewDeclined
+            state.diverVisit?.line = .reviewThanks
             // Apple decides whether its dialog shows (at most three times a year, never once the
             // reader has turned rating requests off), and says nothing either way.
-            let review: Effect<Action> = accepted
-                ? .run { [reviewPromptService] _ in await reviewPromptService.requestReview() }
-                : .none
+            let review: Effect<Action> = .run { [reviewPromptService] _ in
+                await reviewPromptService.requestReview()
+            }
             // On a first tank's completed screen the talk goes on to the next tank; on taps the
-            // visit leaves once the answer is read.
+            // visit leaves once the thanks is read.
             if visit.moment == .completed { state.diverVisit?.nextLine = .startNewTankNudge }
             if visit.phase == .arriving { return review }
             return .merge(review, scheduleDiverDeparture(state: &state))
@@ -1599,7 +1598,6 @@ struct TankDiverVisitAnchor: View {
                             onShare: { store.send(.diverShareTapped) },
                             onDeclineShare: { store.send(.diverShareDeclined) },
                             onRate: { store.send(.diverReviewAccepted) },
-                            onDeclineReview: { store.send(.diverReviewDeclined) },
                             onVoice: { store.send(.diverVoiceChanged(visitID: $0, $1, speaking: $2)) }
                         )
                         // Into the chrome's side margin: the canvas's empty trailing side
@@ -1677,8 +1675,6 @@ struct TankDiverVisitView: View {
     var onDeclineShare: () -> Void = {}
     /// "Rate Pixfin" under the rating request.
     var onRate: () -> Void = {}
-    /// "Not now" under the rating request.
-    var onDeclineReview: () -> Void = {}
     /// Pixfin's voice starting a line of the visit (`true`), or finishing it (`false`).
     var onVoice: (_ visitID: Int, DiverLine, _ speaking: Bool) -> Void = { _, _, _ in }
 
@@ -2052,21 +2048,12 @@ struct TankDiverVisitView: View {
     }
 
     private var reviewButtons: some View {
-        VStack(spacing: 8) {
-            Button(action: onRate) {
-                Text("Tank.Diver.Review.Rate", bundle: .module)
-            }
-            .glassButtonStyle(tint: .accentColor)
-            .contentShape(Capsule())
-            .accessibilityIdentifier(AccessibilityID.Tank.diverReviewRate)
-
-            Button(action: onDeclineReview) {
-                Text("Tank.Diver.Review.NotNow", bundle: .module)
-            }
-            .glassButtonStyle()
-            .contentShape(Capsule())
-            .accessibilityIdentifier(AccessibilityID.Tank.diverReviewNotNow)
+        Button(action: onRate) {
+            Text("Tank.Diver.Review.Rate", bundle: .module)
         }
+        .glassButtonStyle(tint: .accentColor)
+        .contentShape(Capsule())
+        .accessibilityIdentifier(AccessibilityID.Tank.diverReviewRate)
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 

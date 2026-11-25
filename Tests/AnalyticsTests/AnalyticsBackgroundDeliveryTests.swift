@@ -86,7 +86,6 @@ struct AnalyticsBackgroundDeliveryTests {
             .diverShareTapped,
             .diverShareDeclined,
             .diverReviewAccepted,
-            .diverReviewDeclined,
         ]
     )
     func ambientEventsAreNotDeliverable(id: AnalyticsEventId) {
