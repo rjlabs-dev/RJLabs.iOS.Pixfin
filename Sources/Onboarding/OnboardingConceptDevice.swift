@@ -62,12 +62,15 @@ struct OnboardingConceptChrome: Equatable, Sendable {
 
     /// Where the regular layout puts the tab's buttons: in a row ending `trailingInset` in from the
     /// screen's right edge, centred `centreY` down it, or in a column `trailingInset` in, its first
-    /// button centred `centreY` down; each `buttonDiameter` across. The compact layout draws them
-    /// in the tab's own navigation bar instead (`OnboardingConceptNavigationBar`).
+    /// button centred `centreY` down; each `buttonDiameter` across. A row's leading item (the
+    /// Gallery's segmented control) starts `leadingInset` in from the screen's left edge, level
+    /// with the buttons. The compact layout draws them in the tab's own navigation bar instead
+    /// (`OnboardingConceptNavigationBar`).
     struct Toolbar: Equatable, Sendable {
         let axis: Axis
         let centreY: CGFloat
         let trailingInset: CGFloat
+        var leadingInset: CGFloat = 20
         var buttonDiameter: CGFloat = OnboardingConceptToolbarButtons.defaultDiameter
     }
 
@@ -119,7 +122,12 @@ struct OnboardingConceptChrome: Equatable, Sendable {
         screen: PadMockupGeometry.screen,
         layout: .regular,
         tabBar: .top,
-        toolbar: Toolbar(axis: .horizontal, centreY: TopRow.centreY, trailingInset: TopRow.buttonInset),
+        toolbar: Toolbar(
+            axis: .horizontal,
+            centreY: TopRow.centreY,
+            trailingInset: TopRow.buttonInset,
+            leadingInset: TopRow.buttonInset
+        ),
         statusBar: .pad,
         safeAreaTop: 86,
         safeAreaBottom: 20,
@@ -342,6 +350,11 @@ struct OnboardingConceptScreenFrame<Background: View, Content: View>: View {
     /// bar's row. The compact layout ignores them: there the buttons are in the tab's own
     /// navigation bar, which the screen draws (`OnboardingConceptNavigationBar`).
     let toolbarSymbols: [String]
+    /// The segments of a segmented control at the leading end of the row, the first one selected
+    /// (the Gallery's Collection | Memories), which the regular layout draws level with the
+    /// buttons. Only where the buttons stand in a row: a column has no leading end. The compact
+    /// layout ignores them, as it does the buttons.
+    let toolbarSegments: [Text]
     /// The day an iPad's status bar shows.
     let now: Date
     let background: Background
@@ -352,6 +365,7 @@ struct OnboardingConceptScreenFrame<Background: View, Content: View>: View {
         tab: OnboardingConceptTabBar.Tab,
         margin: CGFloat? = nil,
         toolbarSymbols: [String] = [],
+        toolbarSegments: [Text] = [],
         now: Date,
         @ViewBuilder background: () -> Background,
         @ViewBuilder content: () -> Content
@@ -360,6 +374,7 @@ struct OnboardingConceptScreenFrame<Background: View, Content: View>: View {
         self.tab = tab
         self.margin = margin ?? chrome.margin
         self.toolbarSymbols = toolbarSymbols
+        self.toolbarSegments = toolbarSegments
         self.now = now
         self.background = background()
         self.content = content()
@@ -423,6 +438,15 @@ struct OnboardingConceptScreenFrame<Background: View, Content: View>: View {
             let length = OnboardingConceptToolbarButtons.width(count: toolbarSymbols.count, diameter: toolbar.buttonDiameter)
             OnboardingConceptToolbarButtons(symbols: toolbarSymbols, axis: toolbar.axis, diameter: toolbar.buttonDiameter)
                 .position(toolbarCentre(length: length))
+        }
+        if chrome.layout == .regular && chrome.toolbar.axis == .horizontal && !toolbarSegments.isEmpty {
+            let toolbar = chrome.toolbar
+            OnboardingConceptSegmentedControl(segments: toolbarSegments, height: toolbar.buttonDiameter)
+                .fixedSize()
+                .frame(height: toolbar.buttonDiameter)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.leading, toolbar.leadingInset)
+                .position(x: chrome.screen.width / 2, y: toolbar.centreY)
         }
     }
 
@@ -648,15 +672,19 @@ struct OnboardingConceptSideTabBar: View {
 
 /// The navigation bar of a tab whose content has scrolled under it, in the compact layout: the
 /// title in the middle, the tab's buttons (if it has any) in glass at the trailing end, and a hairline under the
-/// bar. Measured off recordings of the app's Progress tab and Gallery: the bar is 54 pt tall under
+/// bar. A tab with a segmented control at the leading end (the Gallery's Collection | Memories)
+/// draws no title, as the app's bar draws none beside it. Measured off recordings of the app's Progress tab and Gallery: the bar is 54 pt tall under
 /// the status bar, its items centred in its top 44 pt, and each button 44 pt across, the last 20 pt
 /// in from the screen's edge and the Gallery's two 12 pt apart.
 struct OnboardingConceptNavigationBar: View {
 
     let title: Text
-    /// The buttons' symbols, leading to trailing: none for the Progress tab, the Gallery's
-    /// encyclopedia and share buttons.
+    /// The buttons' symbols, leading to trailing: none for the Progress tab, the Gallery's share
+    /// and encyclopedia buttons.
     var symbols: [String] = []
+    /// A segmented control's segments at the leading end, the first one selected, in the title's
+    /// place: none for the Progress tab, the Gallery's Collection | Memories.
+    var segments: [Text] = []
 
     private enum Metrics {
         static let height: CGFloat = 54
@@ -671,16 +699,22 @@ struct OnboardingConceptNavigationBar: View {
 
     var body: some View {
         ZStack {
-            title
-                .font(.headline)
-                .lineLimit(1)
-                // Clear of the buttons on either side, as a bar keeps its title centred.
-                .padding(.horizontal, titleClearance)
+            if segments.isEmpty {
+                title
+                    .font(.headline)
+                    .lineLimit(1)
+                    // Clear of the buttons on either side, as a bar keeps its title centred.
+                    .padding(.horizontal, titleClearance)
+            }
             HStack(spacing: 0) {
+                if !segments.isEmpty {
+                    OnboardingConceptSegmentedControl(segments: segments)
+                        .fixedSize()
+                }
                 Spacer(minLength: 0)
                 OnboardingConceptToolbarButtons(symbols: symbols)
             }
-            .padding(.trailing, Metrics.buttonInset)
+            .padding(.horizontal, Metrics.buttonInset)
         }
         .frame(maxWidth: .infinity)
         .frame(height: Metrics.itemsHeight)
@@ -740,6 +774,45 @@ struct OnboardingConceptToolbarButtons: View {
                     .onboardingConceptGlass(in: Circle(), .regular)
             }
         }
+    }
+}
+
+/// A segmented control as the app's navigation bar draws one (the Gallery's Collection |
+/// Memories): a glass capsule as tall as a bar button, its segments' names side by side in the
+/// label colour, the first one selected on a pill of its own. Drawn from a screenshot of the app's
+/// bar: 15 pt medium names, the pill 4 pt in from the capsule's edge. The bar's own glass is turned
+/// off behind it, so it is one capsule, not two.
+struct OnboardingConceptSegmentedControl: View {
+
+    let segments: [Text]
+    var height: CGFloat = OnboardingConceptToolbarButtons.defaultDiameter
+
+    private enum Metrics {
+        static let inset: CGFloat = 4
+        static let segmentPadding: CGFloat = 14
+        static let fontSize: CGFloat = 15
+    }
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(segments.indices, id: \.self) { index in
+                segments[index]
+                    .font(.system(size: Metrics.fontSize, weight: .medium))
+                    .lineLimit(1)
+                    .foregroundStyle(.primary)
+                    .padding(.horizontal, Metrics.segmentPadding)
+                    .frame(maxHeight: .infinity)
+                    .background {
+                        if index == 0 {
+                            Capsule()
+                                .fill(Color.primary.opacity(0.09))
+                        }
+                    }
+            }
+        }
+        .padding(Metrics.inset)
+        .frame(height: height)
+        .onboardingConceptGlass(in: Capsule(), .regular)
     }
 }
 

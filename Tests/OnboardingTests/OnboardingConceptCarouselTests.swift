@@ -826,6 +826,43 @@ struct OnboardingConceptCarouselTests {
         )
     }
 
+    /// The iPad's Gallery has its segmented control at the start of the row across the top, as the
+    /// app's bar has it: in every language it ends clear of the tab bar in the row's middle.
+    @Test("the iPad's tab bar keeps clear of the Gallery's segments, in every language", arguments: SnapshotLanguage.allCases)
+    func padTabBarClearsTheSegments(language: SnapshotLanguage) throws {
+        let bar = try #require(Self.idealSize(language: language) {
+            OnboardingConceptTopTabBar(selected: .gallery)
+        })
+        let segments = try #require(Self.idealSize(language: language) {
+            OnboardingConceptSegmentedControl(segments: OnboardingConceptGalleryScreen.segments)
+        })
+        let chrome = OnboardingConceptChrome.pad
+        let segmentsTrailing = chrome.toolbar.leadingInset + segments.width
+        let barLeading = (chrome.screen.width - bar.width) / 2
+        #expect(
+            segmentsTrailing + 12 <= barLeading,
+            "In \(language.label) the segments end \(segmentsTrailing) pt across, the tab bar starts \(barLeading) pt across"
+        )
+    }
+
+    /// The phone's Gallery bar holds the segmented control at its leading end and the two buttons
+    /// at its trailing end: in every language the control's names are short enough to keep it
+    /// clear of the buttons.
+    @Test("the phone's Gallery bar fits its segments beside its buttons, in every language", arguments: SnapshotLanguage.allCases)
+    func phoneGalleryBarFitsTheSegments(language: SnapshotLanguage) throws {
+        let segments = try #require(Self.idealSize(language: language) {
+            OnboardingConceptSegmentedControl(segments: OnboardingConceptGalleryScreen.segments)
+        })
+        let screen = OnboardingConceptChrome.phone.screen
+        let inset: CGFloat = 20
+        let buttons = OnboardingConceptToolbarButtons.width(count: OnboardingConceptGalleryScreen.Metrics.toolbarSymbols.count)
+        let buttonsLeading = screen.width - inset - buttons
+        #expect(
+            inset + segments.width + 12 <= buttonsLeading,
+            "In \(language.label) the segments are \(segments.width) pt wide, the buttons start \(buttonsLeading) pt across"
+        )
+    }
+
     // MARK: Fit
 
     /// The words reserve the tallest slide's height, so nothing under them or above them jumps as

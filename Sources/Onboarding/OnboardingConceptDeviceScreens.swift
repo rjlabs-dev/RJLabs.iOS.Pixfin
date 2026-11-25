@@ -1260,18 +1260,20 @@ private struct OnboardingConceptCompanionCard: View {
 // MARK: - The collection
 
 /// The Gallery with every species collected, on its own water, its bubbles rising: on a phone
-/// scrolled past its header, its title folded into the bar beside the encyclopedia and share
-/// buttons, then Freshwater and the whole of the Amazon, between the two bars with nothing drawn
-/// under either; on an iPad at its top, under its large title, the header and every biome, a row
-/// of creatures each, down to where the screen ends.
+/// scrolled past its header, its bar holding the Collection | Memories control at the leading end
+/// (Collection selected) and the share and encyclopedia buttons at the trailing end, with no title,
+/// as the app's bar has it, then Freshwater and the whole of the Amazon, between the two bars with
+/// nothing drawn under either; on an iPad at its top, the control and the buttons either side of
+/// the tab bar's row, then the header and every biome, a row of creatures each, down to where the
+/// screen ends.
 ///
 /// **On an iPhone Duo it is scrolled past its header too, in the regular layout's grid**, as
-/// screenshots of the app on the Simulator's iPhone Duo have it (`galleryScrolledTop`). Open, its
-/// title is in the bar across the top, beside the buttons, and the page shows Freshwater, the
-/// Amazon and the reef's first row, five to a row, ending above the floating tab bar with nothing
-/// drawn under it. Folded, there is no bar to fold a title into - the buttons are in the column down
-/// the right - so the page starts at the top of the screen with Freshwater and runs on through the
-/// Amazon to the foot of the screen, three to a row.
+/// screenshots of the app on the Simulator's iPhone Duo have it (`galleryScrolledTop`). Open, the
+/// control is at the leading end of the bar across the top, level with the buttons, and the page
+/// shows Freshwater, the Amazon and the reef's first row, five to a row, ending above the floating
+/// tab bar with nothing drawn under it. Folded, there is no bar - the buttons are in the column down
+/// the right, where a segmented control has no place - so the page starts at the top of the screen
+/// with Freshwater and runs on through the Amazon to the foot of the screen, three to a row.
 ///
 /// **Drawn to the Gallery's measurements** (`GalleryHeaderView`, `GallerySectionView`,
 /// `GalleryCell`), which live in the Gallery module this one does not link: the same fonts, spacing
@@ -1316,7 +1318,7 @@ struct OnboardingConceptGalleryScreen: View {
         static let blockSpacing: CGFloat = 24
         /// Between one biome and the next on a phone, where the Gallery has 24.
         static let compactBlockSpacing: CGFloat = 16
-        /// How far under an iPad's large title the header starts, as the Gallery's content does.
+        /// How far under the top of an iPad's tab content the header starts.
         static let regularTopPadding: CGFloat = 24
         /// How far under a phone's navigation bar's edge the first biome's title rests, the page
         /// scrolled past the header as a recording of the app has it.
@@ -1330,8 +1332,8 @@ struct OnboardingConceptGalleryScreen: View {
         /// The most the page may lift, in a language whose lines run taller, before its first
         /// title would reach a phone's navigation bar's edge and be cut by it.
         static var maxLift: CGFloat { pageInset }
-        /// The tab's buttons: the encyclopedia and share.
-        static let toolbarSymbols = ["books.vertical", "square.and.arrow.up"]
+        /// The tab's buttons, leading to trailing: share, then the encyclopedia on the edge.
+        static let toolbarSymbols = ["square.and.arrow.up", "books.vertical"]
 
         /// The grid's columns on `chrome`'s screen: `GallerySectionView`'s adaptive columns, as
         /// many of at least `minimumCellWidth` as fit between the margins, `spacing` apart.
@@ -1382,6 +1384,14 @@ struct OnboardingConceptGalleryScreen: View {
         }
     }
 
+    /// The bar's segmented control, Collection selected, as the app's Gallery opens on it.
+    static var segments: [Text] {
+        [
+            Text("Onboarding.Concept.Phone.Gallery.Segment.Collection", bundle: .module),
+            Text("Onboarding.Concept.Phone.Gallery.Segment.Memories", bundle: .module),
+        ]
+    }
+
     var body: some View {
         switch chrome.layout {
         case .compact:
@@ -1395,7 +1405,7 @@ struct OnboardingConceptGalleryScreen: View {
         }
     }
 
-    /// A phone's: scrolled past the header, its title in the bar.
+    /// A phone's: scrolled past the header, the control and the buttons in the bar.
     private var compact: some View {
         // The frame keeps the content above the tab bar, and the page is cut at the navigation
         // bar's edge, so nothing of it is drawn under either bar.
@@ -1405,7 +1415,8 @@ struct OnboardingConceptGalleryScreen: View {
             VStack(spacing: 0) {
                 OnboardingConceptNavigationBar(
                     title: Text("Onboarding.Concept.Phone.Tab.Gallery", bundle: .module),
-                    symbols: Metrics.toolbarSymbols
+                    symbols: Metrics.toolbarSymbols,
+                    segments: Self.segments
                 )
                 .background(alignment: .bottom) {
                     scrollEdge(height: chrome.safeAreaTop + OnboardingConceptNavigationBar.height)
@@ -1423,32 +1434,26 @@ struct OnboardingConceptGalleryScreen: View {
         }
     }
 
-    /// An iPad's: at its top, the large title over the header and every biome, the encyclopedia and
-    /// share buttons at the end of the tab bar's row.
+    /// An iPad's: at its top, the header over every biome, the control at the start of the tab
+    /// bar's row and the share and encyclopedia buttons at its end. No large title: the app's
+    /// Gallery draws its title in neither size, the control standing in its place.
     private var regular: some View {
         OnboardingConceptScreenFrame(
             chrome: chrome,
             tab: .gallery,
             margin: 0,
             toolbarSymbols: Metrics.toolbarSymbols,
+            toolbarSegments: Self.segments,
             now: now
         ) {
             OnboardingConceptGalleryWater(reduceMotion: reduceMotion)
         } content: {
-            VStack(spacing: 0) {
-                OnboardingConceptLargeTitle(
-                    title: Text("Onboarding.Concept.Phone.Tab.Gallery", bundle: .module),
-                    overWater: true,
-                    margin: chrome.margin
-                )
-                .padding(.top, chrome.largeTitleTop)
-                VStack(spacing: Metrics.blockSpacing) {
-                    OnboardingConceptGalleryHeader(gallery: gallery)
-                        .padding(.horizontal, Metrics.margin)
-                    OnboardingConceptGalleryPage(gallery: gallery, grid: Metrics.grid(in: chrome))
-                }
-                .padding(.top, Metrics.regularTopPadding)
+            VStack(spacing: Metrics.blockSpacing) {
+                OnboardingConceptGalleryHeader(gallery: gallery)
+                    .padding(.horizontal, Metrics.margin)
+                OnboardingConceptGalleryPage(gallery: gallery, grid: Metrics.grid(in: chrome))
             }
+            .padding(.top, Metrics.regularTopPadding)
             // At its own height, cut at the foot of the screen, under the home indicator: the
             // Gallery runs on below it.
             .fixedSize(horizontal: false, vertical: true)
@@ -1460,8 +1465,8 @@ struct OnboardingConceptGalleryScreen: View {
     }
 
     /// An iPhone Duo's: scrolled past the header in the regular layout's grid, its first biome `top`
-    /// under the top of the tab's content. Under a bar across the top, open, the title is in that bar;
-    /// with none, folded, there is no title. Where the tab bar floats over the foot of the screen the
+    /// under the top of the tab's content. Under a bar across the top, open, the control and the
+    /// buttons are in that bar; with none, folded, the buttons stand in the column. Where the tab bar floats over the foot of the screen the
     /// page ends above it, as a phone's does; where it stands in the column the page runs on to the
     /// foot of the screen.
     private func scrolled(top: CGFloat) -> some View {
@@ -1471,6 +1476,7 @@ struct OnboardingConceptGalleryScreen: View {
             tab: .gallery,
             margin: 0,
             toolbarSymbols: Metrics.toolbarSymbols,
+            toolbarSegments: Self.segments,
             now: now
         ) {
             ZStack(alignment: .top) {
@@ -1501,22 +1507,16 @@ struct OnboardingConceptGalleryScreen: View {
     }
 
     /// The open Duo's bar over a Gallery scrolled under it: the scroll edge's ground from the top of
-    /// the screen to the content's, a hairline at its foot, and the title in the middle, level with
-    /// the tab's buttons beside it, as the app's bar has it.
+    /// the screen to the content's and a hairline at its foot. No title, as the app's bar has none
+    /// beside the control; the frame draws the control and the buttons over it.
     private var inlineBar: some View {
-        ZStack {
-            scrollEdge(height: chrome.safeAreaTop)
-                .overlay(alignment: .bottom) {
-                    Rectangle()
-                        .fill(Color(.separator))
-                        .frame(height: 0.5)
-                }
-            Text("Onboarding.Concept.Phone.Tab.Gallery", bundle: .module)
-                .font(.headline)
-                .lineLimit(1)
-                .position(x: chrome.screen.width / 2, y: chrome.toolbar.centreY)
-        }
-        .frame(width: chrome.screen.width, height: chrome.safeAreaTop)
+        scrollEdge(height: chrome.safeAreaTop)
+            .overlay(alignment: .bottom) {
+                Rectangle()
+                    .fill(Color(.separator))
+                    .frame(height: 0.5)
+            }
+            .frame(width: chrome.screen.width, height: chrome.safeAreaTop)
     }
 
     /// A bar's ground once the page has scrolled under it: the water again, from the top of the
