@@ -839,6 +839,36 @@ extension CreatureDetailFeatureTests {
         ])
     }
 
+    /// Only iCloud has the full-size photo and the device is offline: the page keeps the
+    /// thumbnail and says so, and the next time the photo is shown it is asked for again.
+    @Test("a full-size photo out of reach in iCloud is marked offline, and read once it can be")
+    func offlinePhotoIsAskedForAgain() async {
+        let recorder = RecordingAnalyticsProvider()
+        let repository = OfflineMemoryPhotoRepository(photos: [UUID(10): Data([7])])
+        let memory = Self.memory(1, stage: 0, photo: 10)
+        let store = Self.memoryStore(tank: Self.memoryTank(), memories: [memory],
+                                     repository: repository, recorder: recorder)
+
+        await store.send(.memoryTapped(memory.id)) {
+            $0.memoryViewer = .init(id: memory.id)
+            $0.viewedMemoryID = memory.id
+        }
+        await store.receive(\.photoLoaded) {
+            $0.offlinePhotos = [UUID(10)]
+        }
+        repository.isOnline.setValue(true)
+        await store.send(.binding(.set(\.viewedMemoryID, memory.id)))
+        await store.receive(\.photoLoaded) {
+            $0.offlinePhotos = []
+            $0.photos[UUID(10)] = Data([7])
+        }
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.memoryViewed(memory, species: Self.species, journeyID: Self.memoryTank().journeyID,
+                                 source: .creatureDetail)),
+        ])
+    }
+
     @Test("a tap naming no memory of this tank opens nothing")
     func unknownMemoryOpensNothing() async {
         let recorder = RecordingAnalyticsProvider()
@@ -848,4 +878,27 @@ extension CreatureDetailFeatureTests {
         #expect(await recorder.commands == [])
     }
     #endif
+}
+
+/// Full-size photos only iCloud holds: every read throws `needsConnection` until `isOnline`
+/// is set, as on a device offline.
+private struct OfflineMemoryPhotoRepository: MemoryPhotoRepository {
+    let photos: [UUID: Data]
+    let isOnline = LockIsolated(false)
+
+    func save(_ photo: CapturedPhoto, id: UUID) async throws {
+        Issue.record("The creature detail sheet never saves a memory")
+    }
+    func loadThumbnail(id: UUID) async throws -> Data { throw MemoryPhotoError.notFound }
+    func loadPhoto(id: UUID) async throws -> Data {
+        guard isOnline.value else { throw MemoryPhotoError.needsConnection }
+        guard let data = photos[id] else { throw MemoryPhotoError.notFound }
+        return data
+    }
+    func remove(id: UUID) async {
+        Issue.record("The creature detail sheet never removes a photo")
+    }
+    func sync(keeping photoIDs: Set<UUID>) async {
+        Issue.record("The creature detail sheet never syncs photos")
+    }
 }

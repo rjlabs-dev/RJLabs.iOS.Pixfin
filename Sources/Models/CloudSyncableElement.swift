@@ -21,3 +21,7 @@ public protocol CloudSyncableElement: Codable, Sendable, Identifiable, Equatable
 extension GalleryRecord: CloudSyncableElement {
     public var cloudRecordID: String { id.uuidString }
 }
+
+extension TankMemory: CloudSyncableElement {
+    public var cloudRecordID: String { id.uuidString }
+}

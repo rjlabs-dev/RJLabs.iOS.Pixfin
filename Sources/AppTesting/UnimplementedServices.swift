@@ -388,6 +388,12 @@ public struct UnimplementedMemoryPhotoRepository: MemoryPhotoRepository {
         Issue.record("MemoryPhotoRepository.loadPhoto should not be called in this test")
         throw MemoryPhotoError.notFound
     }
+    public func remove(id: UUID) async {
+        Issue.record("MemoryPhotoRepository.remove should not be called in this test")
+    }
+    public func sync(keeping photoIDs: Set<UUID>) async {
+        Issue.record("MemoryPhotoRepository.sync should not be called in this test")
+    }
 }
 
 public struct UnimplementedCameraAccessService: CameraAccessService {

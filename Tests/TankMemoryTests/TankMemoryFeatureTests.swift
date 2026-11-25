@@ -55,6 +55,8 @@ struct TankMemoryFeatureTests {
 
         await store.finish()
         #expect(repository.savedIDs == [UUID(1)])
+        // A first memory for the day replaces nothing, so no photo is taken back.
+        #expect(repository.removedIDs == [])
         #expect(await recorder.commands == [Self.memoryAdded(hasPhoto: true, hasCaption: true, replaced: false)])
     }
 
@@ -149,10 +151,11 @@ struct TankMemoryFeatureTests {
         // Earlier today, at the same stage or not: today's memory.
         let sameDay = TankMemory(id: UUID(101), tankID: Self.tankID, stageIndex: 1,
                                  createdAt: Self.now.addingTimeInterval(-60), caption: "Old", photoID: UUID(201))
+        let repository = InMemoryMemoryPhotoRepository()
         let store = Self.makeStore(
             memories: [earlierDay, sameDay],
             cameraAccess: .granted,
-            repository: InMemoryMemoryPhotoRepository(),
+            repository: repository,
             recorder: recorder
         )
         let photo = CapturedPhoto(image: UIImage())
@@ -190,6 +193,8 @@ struct TankMemoryFeatureTests {
         await store.receive(\.delegate.saved)
 
         await store.finish()
+        // The replaced memory's photo goes, here and in iCloud; the other day's stays.
+        #expect(repository.removedIDs == [UUID(201)])
         #expect(await recorder.commands == [Self.memoryAdded(hasPhoto: true, hasCaption: true, replaced: true)])
     }
 
@@ -439,5 +444,7 @@ private struct FailingMemoryPhotoRepository: MemoryPhotoRepository {
     func save(_ photo: CapturedPhoto, id: UUID) async throws { throw StubError.boom }
     func loadThumbnail(id: UUID) async throws -> Data { throw MemoryPhotoError.notFound }
     func loadPhoto(id: UUID) async throws -> Data { throw MemoryPhotoError.notFound }
+    func remove(id: UUID) async { Issue.record("Nothing was filed, so nothing is replaced") }
+    func sync(keeping photoIDs: Set<UUID>) async { Issue.record("Saving never syncs") }
 }
 #endif

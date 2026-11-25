@@ -391,6 +391,33 @@ struct GalleryMemoriesTests {
         #expect(await recorder.commands.count == 1)
     }
 
+    /// Only iCloud has the full-size photo and the device is offline: the page keeps the
+    /// thumbnail and says so, and the next time the photo is shown it is asked for again.
+    @Test("a full-size photo out of reach in iCloud is marked offline, and read once it can be")
+    func offlinePhotoIsAskedForAgain() async {
+        let recorder = RecordingAnalyticsProvider()
+        let photos = StubMemoryPhotoRepository(photos: [UUID(400): Data([40])], onlyInCloud: [UUID(400)])
+        let store = Self.makeStore(Self.state(segment: .memories), photos: photos, recorder: recorder)
+        let memory = Self.memories[3]  // running tank, photo 400
+
+        await store.send(.memoryTapped(memory.id)) {
+            $0.memoryViewer = .init(id: memory.id, tankID: Self.runningTankID)
+            $0.viewedMemoryID = memory.id
+        }
+        await store.receive(\.photoLoaded) {
+            $0.offlinePhotos = [UUID(400)]
+        }
+        await photos.goOnline()
+        // Shown again: asked for again, and this time read.
+        await store.send(.binding(.set(\.viewedMemoryID, memory.id)))
+        await store.receive(\.photoLoaded) {
+            $0.offlinePhotos = []
+            $0.photos[UUID(400)] = Data([40])
+        }
+        await store.finish()
+        #expect(await recorder.commands.count == 1)
+    }
+
     @Test("a tap on a memory with no tank to show it under, or none at all, opens and reports nothing")
     func unknownMemoryOpensNothing() async {
         let recorder = RecordingAnalyticsProvider()
@@ -482,6 +509,35 @@ struct GalleryMemoriesTests {
         #expect(await photos.thumbnailReads == [UUID(100), UUID(101)])
     }
 
+    @Test("an entry's full-size photo out of reach in iCloud is marked offline, and read once it can be")
+    func entryOfflinePhotoIsAskedForAgain() async {
+        let recorder = RecordingAnalyticsProvider()
+        let photos = StubMemoryPhotoRepository(photos: [UUID(101): Data([11])], onlyInCloud: [UUID(101)])
+        let store = TestStore(initialState: GalleryEntryFeature.State(record: Self.olderRecord, memories: Self.memories)) {
+            GalleryEntryFeature()
+        } withDependencies: {
+            $0.memoryPhotoRepository = photos
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+        let memory = Self.memories[0]  // photo 101
+
+        await store.send(.memoryTapped(memory.id)) {
+            $0.memoryViewer = .init(id: memory.id)
+            $0.viewedMemoryID = memory.id
+        }
+        await store.receive(\.photoLoaded) {
+            $0.offlinePhotos = [UUID(101)]
+        }
+        await photos.goOnline()
+        await store.send(.binding(.set(\.viewedMemoryID, memory.id)))
+        await store.receive(\.photoLoaded) {
+            $0.offlinePhotos = []
+            $0.photos[UUID(101)] = Data([11])
+        }
+        await store.finish()
+        #expect(await recorder.commands.count == 1)
+    }
+
     @Test("an entry's card opens the viewer and reports memory_viewed from the entry")
     func entryCardOpensViewer() async {
         let recorder = RecordingAnalyticsProvider()
@@ -527,16 +583,23 @@ struct GalleryMemoriesTests {
 // MARK: - Stubs
 
 /// Photo files by id, in memory, recording which thumbnails were read and in what order. A
-/// missing id throws, as an unreadable file does.
+/// missing id throws, as an unreadable file does. The full-size photos in `onlyInCloud` throw
+/// `needsConnection` until `goOnline()`, as photos only iCloud holds do on a device offline.
 actor StubMemoryPhotoRepository: MemoryPhotoRepository {
 
     private let storedThumbnails: [UUID: Data]
     private let storedPhotos: [UUID: Data]
+    private var onlyInCloud: Set<UUID>
     private(set) var thumbnailReads: [UUID] = []
 
-    init(thumbnails: [UUID: Data] = [:], photos: [UUID: Data] = [:]) {
+    init(thumbnails: [UUID: Data] = [:], photos: [UUID: Data] = [:], onlyInCloud: Set<UUID> = []) {
         self.storedThumbnails = thumbnails
         self.storedPhotos = photos
+        self.onlyInCloud = onlyInCloud
+    }
+
+    func goOnline() {
+        onlyInCloud = []
     }
 
     func save(_ photo: CapturedPhoto, id: UUID) async throws {
@@ -550,8 +613,17 @@ actor StubMemoryPhotoRepository: MemoryPhotoRepository {
     }
 
     func loadPhoto(id: UUID) async throws -> Data {
+        if onlyInCloud.contains(id) { throw MemoryPhotoError.needsConnection }
         guard let data = storedPhotos[id] else { throw MemoryPhotoError.notFound }
         return data
+    }
+
+    func remove(id: UUID) async {
+        Issue.record("The Gallery never removes a photo")
+    }
+
+    func sync(keeping photoIDs: Set<UUID>) async {
+        Issue.record("The Gallery never syncs photos")
     }
 }
 

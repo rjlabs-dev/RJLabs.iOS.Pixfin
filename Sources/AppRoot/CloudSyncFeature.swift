@@ -9,7 +9,8 @@ import Models
 /// Its one job is **first-launch restore**: if iCloud is available, each
 /// mirrored slice that is locally empty is pulled down from the user's private
 /// CloudKit DB and seated, so a delete + reinstall (or a fresh device) recovers
-/// the user's tank, gallery, days-active history and the day their plan started.
+/// the user's tank, gallery, memories, days-active history and the day their plan started.
+/// It also hands the memories' photos their launch sync (`MemoryPhotoRepository.sync`).
 /// Mirroring *writes* is owned by the `.cloudKitMirroredFileStorage` keys
 /// themselves; this feature only owns the read-back.
 ///
@@ -27,6 +28,7 @@ public struct CloudSyncFeature {
     public struct State: Equatable {
         @Shared var currentTank: Tank?
         @Shared var galleryRecords: [GalleryRecord]
+        @Shared var tankMemories: [TankMemory]
         @Shared var daysActive: Set<DayKey>
         @Shared var lifetimeTanksStarted: Int
         @Shared var planStartedOn: DayKey?
@@ -38,12 +40,14 @@ public struct CloudSyncFeature {
         public init(
             currentTank: Shared<Tank?> = Shared(wrappedValue: nil, .currentTank),
             galleryRecords: Shared<[GalleryRecord]> = Shared(wrappedValue: [], .galleryRecords),
+            tankMemories: Shared<[TankMemory]> = Shared(wrappedValue: [], .tankMemories),
             daysActive: Shared<Set<DayKey>> = Shared(wrappedValue: [], .daysActive),
             lifetimeTanksStarted: Shared<Int> = Shared(wrappedValue: 0, .lifetimeTanksStarted),
             planStartedOn: Shared<DayKey?> = Shared(wrappedValue: nil, .planStartedOn)
         ) {
             self._currentTank = currentTank
             self._galleryRecords = galleryRecords
+            self._tankMemories = tankMemories
             self._daysActive = daysActive
             self._lifetimeTanksStarted = lifetimeTanksStarted
             self._planStartedOn = planStartedOn
@@ -59,6 +63,7 @@ public struct CloudSyncFeature {
         // The append-collections reconcile (union) rather than restore-when-empty,
         // so a second device's appends merge in even when local already has data.
         case reconciledGalleryRecords([GalleryRecord])
+        case reconciledTankMemories([TankMemory])
         case delegate(Delegate)
     }
 
@@ -81,6 +86,7 @@ public struct CloudSyncFeature {
     }
 
     @Dependency(\.cloudSyncService) var cloudSyncService
+    @Dependency(\.memoryPhotoRepository) var memoryPhotoRepository
 
     public var body: some ReducerOf<Self> {
         Reduce { state, action in
@@ -95,7 +101,10 @@ public struct CloudSyncFeature {
                 let restoreDays = state.daysActive.isEmpty
                 let restoreTanksStarted = state.lifetimeTanksStarted == 0
                 let restorePlanStart = state.planStartedOn == nil
-                return .run { [cloudSyncService] send in
+                // The photos this device's memories point at: the ones whose files may still
+                // be waiting to go up.
+                let photoIDs = Set(state.tankMemories.compactMap(\.photoID))
+                return .run { [cloudSyncService, memoryPhotoRepository] send in
                     guard await cloudSyncService.accountStatus() == .available else {
                         // Nothing will come back, which is an answer too.
                         await send(.delegate(.launchRestoreFinished))
@@ -134,6 +143,16 @@ public struct CloudSyncFeature {
                         }
                         await send(.reconciledGalleryRecords(records))
                     }
+                    if let cloud = await cloudSyncService.fetchElements(collection: "tankMemories") {
+                        let memories = cloud.compactMap {
+                            try? JSONDecoder().decode(TankMemory.self, from: $0.data)
+                        }
+                        await send(.reconciledTankMemories(memories))
+                    }
+
+                    // Last, behind everything the launch shows: the photos that did not reach
+                    // iCloud before, and the deletes that could not be sent.
+                    await memoryPhotoRepository.sync(keeping: photoIDs)
                 }
 
             // The single-value `.restored*` cases re-check emptiness before
@@ -176,6 +195,20 @@ public struct CloudSyncFeature {
                 guard merged.count != state.galleryRecords.count else { return .none }
                 state.$galleryRecords.withLock { $0 = merged }
                 return .none
+
+            // Union by id, still one memory per tank per day: a later memory from another
+            // device takes the place of this one's for that day (it was replaced there), and
+            // the photo of the one it replaced is taken back, here and in iCloud.
+            case let .reconciledTankMemories(cloud):
+                let (merged, displacedPhotoIDs) = state.tankMemories.merging(cloud: cloud)
+                guard merged != state.tankMemories else { return .none }
+                state.$tankMemories.withLock { $0 = merged }
+                guard !displacedPhotoIDs.isEmpty else { return .none }
+                return .run { [memoryPhotoRepository] _ in
+                    for photoID in displacedPhotoIDs {
+                        await memoryPhotoRepository.remove(id: photoID)
+                    }
+                }
 
             case .delegate:
                 return .none

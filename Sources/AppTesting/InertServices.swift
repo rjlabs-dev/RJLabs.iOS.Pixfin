@@ -286,6 +286,12 @@ public struct InertMemoryPhotoRepository: MemoryPhotoRepository {
     public func loadPhoto(id: UUID) async throws -> Data {
         try await withCheckedThrowingContinuation { (_: CheckedContinuation<Data, Error>) in }
     }
+    public func remove(id: UUID) async {
+        await withCheckedContinuation { (_: CheckedContinuation<Void, Never>) in }
+    }
+    public func sync(keeping photoIDs: Set<UUID>) async {
+        await withCheckedContinuation { (_: CheckedContinuation<Void, Never>) in }
+    }
 }
 
 public struct InertCameraAccessService: CameraAccessService {

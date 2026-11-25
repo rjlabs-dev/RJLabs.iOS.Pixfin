@@ -302,9 +302,19 @@ public struct TankMemoryFeature {
             caption: TankMemory.normalizedCaption(state.caption),
             photoID: photoID
         )
+        let replacedPhotoID = state.existingMemory(on: now)?.photoID
         let replaced = state.$tankMemories.withLock { $0.upsert(memory) }
         state.captionSheet = nil
-        return .send(.delegate(.saved(memory, replaced: replaced)))
+        let saved = Effect<Action>.send(.delegate(.saved(memory, replaced: replaced)))
+        // The replaced memory's photo has nothing pointing at it now: its files go, here and
+        // in iCloud, rather than stay behind taking space.
+        guard let replacedPhotoID, replacedPhotoID != photoID else { return saved }
+        return .merge(
+            saved,
+            .run { [memoryPhotoRepository] _ in
+                await memoryPhotoRepository.remove(id: replacedPhotoID)
+            }
+        )
     }
 }
 

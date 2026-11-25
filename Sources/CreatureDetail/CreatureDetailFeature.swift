@@ -113,6 +113,10 @@ public struct CreatureDetailFeature {
         /// Photos whose full-size file could not be read, so the viewer stops waiting for them.
         var unreadablePhotos: Set<UUID> = []
 
+        /// Photos whose full-size file is only in iCloud, which could not be reached: the
+        /// viewer says so under the thumbnail, and asks again each time the photo is shown.
+        var offlinePhotos: Set<UUID> = []
+
         public init(
             tank: Tank,
             stageIndex: Int = 0,
@@ -285,12 +289,17 @@ public struct CreatureDetailFeature {
                 return .none
 
             case let .photoLoaded(photoID, .success(data)):
+                state.offlinePhotos.remove(photoID)
                 state.photos[photoID] = data
                 return .none
 
             // The viewer keeps drawing the thumbnail, or the placeholder.
-            case let .photoLoaded(photoID, .failure):
-                state.unreadablePhotos.insert(photoID)
+            case let .photoLoaded(photoID, .failure(error)):
+                if (error as? MemoryPhotoError) == .needsConnection {
+                    state.offlinePhotos.insert(photoID)
+                } else {
+                    state.unreadablePhotos.insert(photoID)
+                }
                 return .none
 
             case .morphRowTapped:
@@ -508,6 +517,7 @@ public struct CreatureDetailView: View {
                 photos: store.photos,
                 thumbnails: store.thumbnails,
                 unreadablePhotos: store.unreadablePhotos,
+                offlinePhotos: store.offlinePhotos,
                 onClose: { store.send(.memoryViewerCloseTapped) }
             )
         }

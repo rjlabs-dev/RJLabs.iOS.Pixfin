@@ -56,6 +56,10 @@ public struct GalleryEntryFeature {
         /// Photos whose full-size file could not be read, so the viewer stops waiting for them.
         var unreadablePhotos: Set<UUID> = []
 
+        /// Photos whose full-size file is only in iCloud, which could not be reached: the
+        /// viewer says so under the thumbnail, and asks again each time the photo is shown.
+        var offlinePhotos: Set<UUID> = []
+
         public init(record: GalleryRecord, memories: [TankMemory] = []) {
             self.record = record
             self.stagePreviewIndex = max(0, record.species.growthStages.count - 1)
@@ -209,12 +213,17 @@ public struct GalleryEntryFeature {
                 return .none
 
             case let .photoLoaded(photoID, .success(data)):
+                state.offlinePhotos.remove(photoID)
                 state.photos[photoID] = data
                 return .none
 
             // The viewer keeps drawing the thumbnail, or a photo glyph.
-            case let .photoLoaded(photoID, .failure):
-                state.unreadablePhotos.insert(photoID)
+            case let .photoLoaded(photoID, .failure(error)):
+                if (error as? MemoryPhotoError) == .needsConnection {
+                    state.offlinePhotos.insert(photoID)
+                } else {
+                    state.unreadablePhotos.insert(photoID)
+                }
                 return .none
 
             case .shareTapped:
@@ -354,6 +363,7 @@ public struct GalleryEntryView: View {
                 photos: store.photos,
                 thumbnails: store.thumbnails,
                 unreadablePhotos: store.unreadablePhotos,
+                offlinePhotos: store.offlinePhotos,
                 onClose: { store.send(.memoryViewerCloseTapped) }
             )
         }

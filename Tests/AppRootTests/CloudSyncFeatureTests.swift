@@ -93,9 +93,11 @@ struct CloudSyncFeatureTests {
 
     @Test("start: no iCloud account -> short-circuits, restores nothing, and says it has answered")
     func skipsRestoreWhenNoAccount() async {
+        let photos = InMemoryMemoryPhotoRepository()
         let store = Self.makeStore(
             account: .noAccount,
-            elements: ["galleryRecords": [Self.element(Self.record(id: Self.id1, completedAt: Self.morning))]]
+            elements: ["galleryRecords": [Self.element(Self.record(id: Self.id1, completedAt: Self.morning))]],
+            photos: photos
         )
 
         await store.send(.start)
@@ -103,6 +105,8 @@ struct CloudSyncFeatureTests {
         // is coming back, which is an answer: a tank waiting on the restore need not wait.
         await store.receive(\.delegate.launchRestoreFinished)
         await store.finish()
+        // Nor is any photo sent up.
+        #expect(photos.syncs == [])
     }
 
     @Test("start: available but the private DB has no records -> restores nothing")
@@ -193,6 +197,85 @@ struct CloudSyncFeatureTests {
         await store.finish()
     }
 
+    // MARK: Memories
+
+    fileprivate static func memory(
+        _ id: Int, day: Int, hour: Int = 10, photo: Int?
+    ) -> TankMemory {
+        TankMemory(
+            id: UUID(id),
+            tankID: tankID,
+            stageIndex: 1,
+            createdAt: tankStart.addingTimeInterval(TimeInterval(day * 86_400 + hour * 3_600)),
+            photoID: photo.map { UUID($0) }
+        )
+    }
+
+    @Test("start: cloud memories union into the local ones, then the local photos are synced")
+    func reconcilesTankMemoriesAndSyncsPhotos() async {
+        let local = Self.memory(1, day: 2, photo: 11)
+        let cloud = Self.memory(2, day: 1, photo: 12)
+        let photos = InMemoryMemoryPhotoRepository()
+        let store = Self.makeStore(
+            local: { $0.tankMemories = Shared(value: [local]) },
+            elements: ["tankMemories": [Self.element(cloud), Self.element(local)]],
+            photos: photos
+        )
+
+        await store.send(.start)
+        // Written by `reconciledTankMemories`; read by reference, already visible here.
+        await store.receive(\.delegate.launchRestoreFinished) {
+            $0.$tankMemories.withLock { $0 = [cloud, local] }
+        }
+        await store.receive(\.reconciledTankMemories)
+        await store.finish()
+        // The photos this device's memories pointed at as the launch began; nothing removed.
+        #expect(photos.syncs == [[UUID(11)]])
+        #expect(photos.removedIDs == [])
+    }
+
+    /// The other device replaced the day's memory after this one synced it: the later one is the
+    /// day's memory, and the photo of the one it replaced here is taken back.
+    @Test("start: a later cloud memory for the same day replaces the local one and removes its photo")
+    func laterCloudMemoryReplacesTheDay() async {
+        let local = Self.memory(1, day: 2, hour: 10, photo: 11)
+        let later = Self.memory(2, day: 2, hour: 11, photo: 12)
+        let photos = InMemoryMemoryPhotoRepository()
+        let store = Self.makeStore(
+            local: { $0.tankMemories = Shared(value: [local]) },
+            elements: ["tankMemories": [Self.element(later)]],
+            photos: photos
+        )
+
+        await store.send(.start)
+        await store.receive(\.delegate.launchRestoreFinished) {
+            $0.$tankMemories.withLock { $0 = [later] }
+        }
+        await store.receive(\.reconciledTankMemories)
+        await store.finish()
+        #expect(photos.removedIDs == [UUID(11)])
+    }
+
+    @Test("start: an earlier cloud memory for a day this device replaced is left out")
+    func earlierCloudMemoryIsLeftOut() async {
+        let local = Self.memory(1, day: 2, hour: 11, photo: 11)
+        let earlier = Self.memory(2, day: 2, hour: 10, photo: 12)
+        let photos = InMemoryMemoryPhotoRepository()
+        let store = Self.makeStore(
+            local: { $0.tankMemories = Shared(value: [local]) },
+            elements: ["tankMemories": [Self.element(earlier)]],
+            photos: photos
+        )
+
+        await store.send(.start)
+        await store.receive(\.delegate.launchRestoreFinished)
+        // Nothing new: no write, and no photo taken back.
+        await store.receive(\.reconciledTankMemories)
+        await store.finish()
+        #expect(store.state.tankMemories == [local])
+        #expect(photos.removedIDs == [])
+    }
+
     // MARK: Restore leaves the tank alone
 
     /// A restored tank is seated exactly as the cloud held it. Nothing derives its creature's
@@ -271,7 +354,8 @@ extension CloudSyncFeatureTests {
         account: CloudAccountStatus = .available,
         records: [String: Data] = [:],
         local: (inout SharedSlices) -> Void = { _ in },
-        elements: [String: [CloudElement]] = [:]
+        elements: [String: [CloudElement]] = [:],
+        photos: InMemoryMemoryPhotoRepository = InMemoryMemoryPhotoRepository()
     ) -> TestStoreOf<CloudSyncFeature> {
         var slices = SharedSlices()
         local(&slices)
@@ -279,6 +363,7 @@ extension CloudSyncFeatureTests {
             initialState: CloudSyncFeature.State(
                 currentTank: slices.currentTank,
                 galleryRecords: slices.galleryRecords,
+                tankMemories: slices.tankMemories,
                 daysActive: slices.daysActive,
                 lifetimeTanksStarted: slices.lifetimeTanksStarted,
                 planStartedOn: slices.planStartedOn
@@ -289,6 +374,7 @@ extension CloudSyncFeatureTests {
             $0.cloudSyncService = StubCloudSyncService(
                 account: account, records: records, elements: elements
             )
+            $0.memoryPhotoRepository = photos
         }
     }
 
@@ -297,6 +383,7 @@ extension CloudSyncFeatureTests {
     fileprivate struct SharedSlices {
         var currentTank = Shared<Tank?>(value: nil)
         var galleryRecords = Shared<[GalleryRecord]>(value: [])
+        var tankMemories = Shared<[TankMemory]>(value: [])
         var daysActive = Shared<Set<DayKey>>(value: [])
         var lifetimeTanksStarted = Shared<Int>(value: 0)
         var planStartedOn = Shared<DayKey?>(value: nil)

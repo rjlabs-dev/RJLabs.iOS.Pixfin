@@ -16,12 +16,12 @@ import Sharing
 //     `galleryRecords` is in-memory in DEBUG (seeded with a 54-creature dev
 //     roster, resets each launch) so the gallery always opens onto a full set.
 //   • RELEASE — the irreplaceable slices (`currentTank`, `galleryRecords`,
-//     `daysActive`, `lifetimeTanksStarted`, `planStartedOn`) mirror to the
+//     `tankMemories`, `daysActive`, `lifetimeTanksStarted`, `planStartedOn`) mirror to the
 //     user's private CloudKit DB on top of local App Group persistence, so a
 //     delete + reinstall recovers them. The single-value slices (`currentTank`,
 //     `daysActive`, `lifetimeTanksStarted`, `planStartedOn`) use
 //     `.cloudKitMirroredFileStorage` (one blob record, last-write-wins). The
-//     append-collection (`galleryRecords`) uses `.cloudKitElementMirroredFileStorage` (one record
+//     append-collections (`galleryRecords`, `tankMemories`) use `.cloudKitElementMirroredFileStorage` (one record
 //     per element) so two devices appending between syncs union instead of one
 //     clobbering the other's entries. `currentLifetimeSteps` re-derives from
 //     HealthKit and `iapEntitlements` from StoreKit, so those stay local.
@@ -458,14 +458,10 @@ extension SharedReaderKey where Self == FileStorageKey<NewTankDraft?>.Default {
     }
 }
 
-// Declared once for both configs (no DEBUG/#else split) for now: the memories stay on the
-// device that made them until their sync lands. Memories are progress the reader cannot make
-// again, so RELEASE will mirror this slice to CloudKit (one record per memory, like the
-// gallery) with the photos as assets; until then a reinstall loses them.
+#if DEBUG
 extension SharedReaderKey where Self == FileStorageKey<[TankMemory]>.Default {
 
-    /// Every memory kept from every tank, in the order they were made (`TankMemory`): one per
-    /// stage per tank, metadata only. The photos are files beside it (`MemoryPhotoRepository`).
+    /// DEBUG - local App Group persistence; never CloudKit.
     public static var tankMemories: Self {
         Self[
             .fileStorage(AppGroup.containerURL.appending(path: "tankMemories.json")),
@@ -473,6 +469,26 @@ extension SharedReaderKey where Self == FileStorageKey<[TankMemory]>.Default {
         ]
     }
 }
+#else
+extension SharedReaderKey where Self == CloudKitElementMirroredFileStorageKey<TankMemory>.Default {
+
+    /// Every memory kept from every tank, in the order they were made (`TankMemory`): one per
+    /// day per tank, metadata only. The photos are files beside it (`MemoryPhotoRepository`),
+    /// with their own copy in iCloud. Memories are progress the reader cannot make again, so
+    /// each one is mirrored to the private CloudKit DB as its own record, like the gallery: a
+    /// reinstall gets them back, and two devices' memories union instead of one overwriting
+    /// the other's.
+    public static var tankMemories: Self {
+        Self[
+            .cloudKitElementMirroredFileStorage(
+                AppGroup.containerURL.appending(path: "tankMemories.json"),
+                collection: "tankMemories"
+            ),
+            default: []
+        ]
+    }
+}
+#endif
 
 // `iapEntitlements` is a *cache of StoreKit's truth*, not primary progress: the
 // launch reconcile re-derives it from `Transaction.currentEntitlements` every

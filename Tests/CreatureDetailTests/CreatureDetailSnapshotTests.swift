@@ -177,8 +177,8 @@ struct CreatureDetailSnapshotTests {
     }
 
     /// A memory full screen: a photo with its line, a line kept without a photo (from before a
-    /// photo was required), and a photo
-    /// still being read with no thumbnail to stand in.
+    /// photo was required), a photo still being read with no thumbnail to stand in, and a
+    /// thumbnail standing in for a full-size photo only iCloud has, offline, with its line.
     @Test(arguments: SnapshotLanguage.allCases, ViewerVariant.allCases)
     func snapshotMemoryViewerPage(language: SnapshotLanguage, variant: ViewerVariant) {
         for device in language.devices(for: .light) {
@@ -187,7 +187,8 @@ struct CreatureDetailSnapshotTests {
                     tankStartedAt: Self.tank.startedAt,
                     memory: variant.memory,
                     photo: variant == .photo ? Self.thumbnail : nil,
-                    thumbnail: nil
+                    thumbnail: variant == .offline ? Self.thumbnail : nil,
+                    photoNeedsConnection: variant == .offline
                 )
                 .background(Color.black)
                 .environment(\.colorScheme, .dark)
@@ -203,11 +204,11 @@ struct CreatureDetailSnapshotTests {
     }
 
     enum ViewerVariant: String, CaseIterable, Sendable {
-        case photo, lineOnly, loading
+        case photo, lineOnly, loading, offline
 
         var memory: TankMemory {
             switch self {
-            case .photo: CreatureDetailSnapshotTests.memories[0]
+            case .photo, .offline: CreatureDetailSnapshotTests.memories[0]
             case .lineOnly: CreatureDetailSnapshotTests.memories[1]
             case .loading: CreatureDetailSnapshotTests.memories[2]
             }

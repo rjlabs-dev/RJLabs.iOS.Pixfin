@@ -111,4 +111,35 @@ extension Array where Element == TankMemory {
         append(memory)
         return false
     }
+
+    /// These memories with another device's (`cloud`, from iCloud) merged in, still one per
+    /// tank per day. A memory already here is kept as it is; a new one is added, or takes the
+    /// place of this device's memory for that day when it was kept later (the other device
+    /// replaced it). `displacedPhotoIDs` are the photos of the memories it replaced here,
+    /// which nothing points at any more. Unchanged, in its own order, when nothing came in.
+    public func merging(
+        cloud: [TankMemory],
+        calendar: Calendar = .current
+    ) -> (memories: [TankMemory], displacedPhotoIDs: [UUID]) {
+        var merged = self
+        var displaced: [UUID] = []
+        var changed = false
+        let known = Set(map(\.id))
+        for memory in cloud.sorted(by: TankMemory.chronological) where !known.contains(memory.id) {
+            if let index = merged.firstIndex(where: {
+                $0.tankID == memory.tankID && calendar.isDate($0.createdAt, inSameDayAs: memory.createdAt)
+            }) {
+                // The later of the two is the day's memory; an earlier one from the cloud is
+                // one this device has replaced already.
+                guard memory.createdAt > merged[index].createdAt else { continue }
+                if let photoID = merged[index].photoID { displaced.append(photoID) }
+                merged[index] = memory
+            } else {
+                merged.append(memory)
+            }
+            changed = true
+        }
+        guard changed else { return (self, []) }
+        return (merged.sorted(by: TankMemory.chronological), displaced)
+    }
 }

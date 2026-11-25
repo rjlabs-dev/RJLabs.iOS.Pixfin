@@ -15,7 +15,8 @@ import SwiftUI
 /// Memories segment, an archived creature's Gallery entry) keeps its own state: `selection` is
 /// the memory on screen, which a swipe moves; the presenter reads each full-size photo the first
 /// time its page shows (`photos`), the thumbnail standing in until then, and lists those that
-/// could not be read (`unreadablePhotos`) so their page stops waiting.
+/// could not be read (`unreadablePhotos`) so their page stops waiting, and those that are only
+/// in iCloud, out of reach for now (`offlinePhotos`), so their page says so under the thumbnail.
 public struct MemoryViewerView: View {
 
     let tankStartedAt: Date
@@ -24,6 +25,7 @@ public struct MemoryViewerView: View {
     let photos: [UUID: Data]
     let thumbnails: [UUID: Data]
     let unreadablePhotos: Set<UUID>
+    let offlinePhotos: Set<UUID>
     let onClose: () -> Void
 
     public init(
@@ -33,6 +35,7 @@ public struct MemoryViewerView: View {
         photos: [UUID: Data],
         thumbnails: [UUID: Data],
         unreadablePhotos: Set<UUID>,
+        offlinePhotos: Set<UUID> = [],
         onClose: @escaping () -> Void
     ) {
         self.tankStartedAt = tankStartedAt
@@ -41,6 +44,7 @@ public struct MemoryViewerView: View {
         self.photos = photos
         self.thumbnails = thumbnails
         self.unreadablePhotos = unreadablePhotos
+        self.offlinePhotos = offlinePhotos
         self.onClose = onClose
     }
 
@@ -53,7 +57,8 @@ public struct MemoryViewerView: View {
                         memory: memory,
                         photo: memory.photoID.flatMap { photos[$0] },
                         thumbnail: memory.photoID.flatMap { thumbnails[$0] },
-                        photoUnreadable: memory.photoID.map { unreadablePhotos.contains($0) } ?? false
+                        photoUnreadable: memory.photoID.map { unreadablePhotos.contains($0) } ?? false,
+                        photoNeedsConnection: memory.photoID.map { offlinePhotos.contains($0) } ?? false
                     )
                     .tag(Optional(memory.id))
                 }
@@ -84,19 +89,24 @@ public struct MemoryViewerPage: View {
     let thumbnail: Data?
     /// Whether the full-size photo could not be read: the page stops waiting for it.
     let photoUnreadable: Bool
+    /// Whether the full-size photo is only in iCloud, which could not be reached: the page
+    /// keeps the thumbnail and says the full photo comes back online.
+    let photoNeedsConnection: Bool
 
     public init(
         tankStartedAt: Date,
         memory: TankMemory,
         photo: Data?,
         thumbnail: Data?,
-        photoUnreadable: Bool = false
+        photoUnreadable: Bool = false,
+        photoNeedsConnection: Bool = false
     ) {
         self.tankStartedAt = tankStartedAt
         self.memory = memory
         self.photo = photo
         self.thumbnail = thumbnail
         self.photoUnreadable = photoUnreadable
+        self.photoNeedsConnection = photoNeedsConnection
     }
 
     public var body: some View {
@@ -119,7 +129,7 @@ public struct MemoryViewerPage: View {
                     .resizable()
                     .scaledToFit()
                     .accessibilityLabel(Text("Memories.Photo", bundle: .module))
-            } else if photoUnreadable {
+            } else if photoUnreadable || photoNeedsConnection {
                 Image(systemName: "photo")
                     .font(.system(size: 44, weight: .regular))
                     .foregroundStyle(.secondary)
@@ -160,6 +170,14 @@ public struct MemoryViewerPage: View {
             Text(memory.createdAt, format: .dateTime.day().month(.wide).year())
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
+            // Plain and quiet, never an error: the photo is safe, only the full size waits.
+            if memory.photoID != nil, photo == nil, photoNeedsConnection {
+                Text("Memories.Viewer.NeedsConnection", bundle: .module)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 8)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
