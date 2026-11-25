@@ -5733,16 +5733,19 @@ extension TankFeatureTests {
 
     /// The tour's step after the voice offer: once the answer's line has been read, the same
     /// visit says a single tap on the companion opens its details, reads that, and then shows it
-    /// with the diver off its perch, which ends the visit when the demo has played. Shown once.
+    /// with the diver off its perch, then the double tap, the long press and the camera, which
+    /// ends the visit when the demo has played. Shown once.
     @Test("after the voice answer the buddy shows that a tap opens the details, once")
     func creatureTapDemoFollowsTheVoiceAnswer() async throws {
         let recorder = RecordingAnalyticsProvider()
         let clock = TestClock()
+        let sfx = RecordingSoundEffectService()
         let store = Self.makeStore(
             currentTank: Self.activeTank(),
             diverVoiceOfferAnswered: false,
             diverCreatureTapDemoShown: false,
             healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 1_000)),
+            soundEffectService: sfx,
             continuousClock: clock,
             recorder: recorder,
             configureState: { state in
@@ -5827,11 +5830,38 @@ extension TankFeatureTests {
         await store.receive(\.simulation.demonstratedLongPressEnded)
         #expect(!store.state.simulation.isHoldingForBubbles, "and stop when it lets go")
 
+        // Then the camera: its line, then the tap on the button, the card and the flash, which
+        // sounds the shutter. The reader's own tap on the button opens nothing meanwhile.
         await clock.advance(by: .seconds(Choreography.longPressDuration - Choreography.longPressCue.upperBound))
+        await store.receive(\.diverTapDemoStepEnded)
+        #expect(store.state.diverVisit?.tapDemoStep == .memoryLine)
+        #expect(store.state.diverVisit?.line == .memoryDemo)
+        #expect(store.state.diverVisit?.showsLine == true, "it says the camera first")
+        await store.send(.memoryButtonTapped)
+        #expect(store.state.memory == nil, "the reader's tap on the camera waits for the demo")
+
+        await clock.advance(by: Self.diverReadingWait(.memoryDemo))
+        await store.receive(\.diverTapDemoStepEnded)
+        #expect(store.state.diverVisit?.tapDemoStep == .memory)
+        #expect(store.state.diverVisit?.showsLine == false)
+        #expect(store.state.diverVisit?.memoryCardScene != nil, "the card is on the tank's water")
+        await clock.advance(by: .seconds(Choreography.flashCue))
+        await store.receive(\.diverTapDemoTouched)
+        await clock.advance(by: .seconds(Choreography.memoryDuration - Choreography.flashCue))
         await store.receive(\.diverTapDemoFinished)
-        #expect(store.state.diverVisit == nil, "home on its perch, the visit is over")
         #expect(store.state.diverCreatureTapDemoShown)
         #expect(store.state.diverWidgetOfferWaitsForNextLook)
+        // Home on its perch, it says where the memories are kept, then the visit is over.
+        #expect(store.state.diverVisit?.id == visit.id, "the same visit")
+        #expect(store.state.diverVisit?.phase == .talking)
+        #expect(store.state.diverVisit?.line == .memoryGalleryTip)
+        #expect(store.state.diverVisit?.showsLine == true)
+        await clock.advance(by: Self.diverReadingWait(.memoryGalleryTip))
+        await store.receive(\.diverDepartureDue)
+        #expect(store.state.diverVisit?.phase == .leaving, "nothing follows it in place")
+        await clock.advance(by: TankFeature.diverDeparture)
+        await store.receive(\.diverLeft)
+        #expect(store.state.diverVisit == nil, "the visit is over")
         // The creature is the reader's again.
         await store.send(.simulation(.creatureDoubleTapped))
         #expect(store.state.simulation.activeReaction != nil, "the reader's double tap plays again")
@@ -5841,6 +5871,7 @@ extension TankFeatureTests {
         await store.skipInFlightEffects()
         await store.finish()
 
+        #expect(await sfx.calls.contains(.play(name: SoundEffectID.cameraShutter)), "the flash's shutter")
         #expect(await Self.tracked(.diverVisitShown, in: recorder) == [
             .track(.init(id: .diverVisitShown, properties: Self.diverPayload("voice_offer"))),
             .track(.init(id: .diverVisitShown, properties: Self.diverPayload("creature_tap_demo"))),
@@ -5942,6 +5973,46 @@ extension TankFeatureTests {
         await store.finish()
     }
 
+    /// The camera is shown only where the tank has its button: on a completed tank, which keeps
+    /// no new memories, the diver swims home straight after the long press, and the demo ends
+    /// there.
+    @Test("with no camera button the demo goes home after the long press")
+    func creatureTapDemoWithoutACameraGoesHome() async throws {
+        let clock = TestClock()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(completedAt: Self.fixedNow),
+            diverCreatureTapDemoShown: false,
+            continuousClock: clock,
+            configureState: { state in
+                state.isSceneVisible = true
+                Self.measureCreature(&state)
+                state.diverVisitCount = 1
+                var visit = TankFeature.DiverVisit(
+                    id: 1,
+                    tankID: Self.tankID,
+                    moment: .creatureTapDemo,
+                    line: .longPressDemo(name: "Goldie"),
+                    phase: .demonstrating,
+                    isDepartureScheduled: false
+                )
+                visit.tapDemoStep = .longPress
+                state.diverVisit = visit
+            }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+        #expect(!store.state.showsMemoryButton)
+
+        await store.send(.diverTapDemoStepEnded(visitID: 1))
+        #expect(store.state.diverVisit?.tapDemoStep == .swimHome)
+        #expect(store.state.diverVisit?.showsLine == false, "no camera line")
+        await clock.advance(by: .seconds(TankDiverTapDemo.Choreography.swimHomeDuration))
+        await store.receive(\.diverTapDemoFinished)
+        #expect(store.state.diverVisit == nil, "home on its perch, the visit is over")
+        #expect(store.state.diverCreatureTapDemoShown)
+        await store.skipInFlightEffects()
+        await store.finish()
+    }
+
     /// A reader with the voice already on is never asked about it, so the tour's next talk after the
     /// tip is the demo.
     @Test("with the voice already on the tour's next talk is the demo")
@@ -5963,6 +6034,90 @@ extension TankFeatureTests {
 
         await store.send(.diverTapped)
         #expect(store.state.diverVisit?.moment == .creatureTapDemo)
+        await store.skipInFlightEffects()
+        await store.finish()
+    }
+
+    /// With Pixfin's voice on, a line whose time is up stays until the voice has said it to the
+    /// end, and goes a breath after; the voice was cut off on the hello's last words before.
+    @Test("a line stays up until Pixfin's voice has finished it")
+    func diverLineWaitsForTheVoice() async throws {
+        let clock = TestClock()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            diverVoiceEnabled: true,
+            healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 1_000)),
+            continuousClock: clock,
+            configureState: { state in
+                _ = state.reduce(canReadSteps: true)
+                state.isSceneVisible = true
+            }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.diverTapped)
+        let visit = try #require(store.state.diverVisit)
+        #expect(visit.moment == .tapped)
+        await clock.advance(by: TankFeature.diverArrival)
+        await store.receive(\.diverArrived)
+        await store.send(.diverVoiceChanged(visitID: visit.id, visit.line, speaking: true))
+
+        await clock.advance(by: Self.diverReadingWait(visit.line))
+        await store.receive(\.diverDepartureDue)
+        #expect(store.state.diverVisit?.phase == .talking, "still being said: it stays")
+        #expect(store.state.diverVisit?.waitsForVoice == .departure)
+
+        await store.send(.diverVoiceChanged(visitID: visit.id, visit.line, speaking: false))
+        #expect(store.state.diverVisit?.phase == .talking, "a breath after the last word")
+        await clock.advance(by: TankFeature.diverVoiceTail)
+        await store.receive(\.diverVoiceWaitEnded)
+        await store.receive(\.diverDepartureDue)
+        #expect(store.state.diverVisit?.phase == .leaving, "said, it goes")
+        await store.skipInFlightEffects()
+        await store.finish()
+    }
+
+    /// A voice that never says it has finished never keeps the buddy up for good, and a line the
+    /// voice is not saying (an earlier one, or none) is not held at all.
+    @Test("the voice holds a line for a limited time, and only the line it is saying")
+    func diverVoiceHoldIsBounded() async throws {
+        let clock = TestClock()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            diverVoiceEnabled: true,
+            healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 1_000)),
+            continuousClock: clock,
+            configureState: { state in
+                _ = state.reduce(canReadSteps: true)
+                state.isSceneVisible = true
+            }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.diverTapped)
+        let visit = try #require(store.state.diverVisit)
+        await clock.advance(by: TankFeature.diverArrival)
+        await store.receive(\.diverArrived)
+        await store.send(.diverVoiceChanged(visitID: visit.id, visit.line, speaking: true))
+        await clock.advance(by: Self.diverReadingWait(visit.line))
+        await store.receive(\.diverDepartureDue)
+        #expect(store.state.diverVisit?.waitsForVoice == .departure)
+        await clock.advance(by: TankFeature.diverVoiceWaitLimit)
+        await store.receive(\.diverVoiceWaitEnded)
+        await store.receive(\.diverDepartureDue)
+        #expect(store.state.diverVisit?.phase == .leaving, "it goes at the limit")
+        await clock.advance(by: TankFeature.diverDeparture)
+        await store.receive(\.diverLeft)
+
+        // The voice still on a line the buddy no longer shows: nothing waits for it.
+        await store.send(.diverTapped)
+        let next = try #require(store.state.diverVisit)
+        await clock.advance(by: TankFeature.diverArrival)
+        await store.receive(\.diverArrived)
+        await store.send(.diverVoiceChanged(visitID: next.id, .voiceTurnedOn, speaking: true))
+        await clock.advance(by: Self.diverReadingWait(next.line))
+        await store.receive(\.diverDepartureDue)
+        #expect(store.state.diverVisit?.phase == .leaving, "not held for another line")
         await store.skipInFlightEffects()
         await store.finish()
     }
@@ -5998,11 +6153,12 @@ extension TankFeatureTests {
             perch: perch,
             creatureCentre: CGPoint(x: 200, y: 260),
             creatureHeight: 200,
+            camera: CGPoint(x: 352, y: 150),
             size: CGSize(width: 400, height: 900)
         )
         typealias C = TankDiverTapDemo.Choreography
         let first = choreography.frame(at: 0, step: .tap)
-        let last = choreography.frame(at: C.longPressDuration, step: .longPress)
+        let last = choreography.frame(at: C.memoryDuration, step: .memory)
         // Drawn fitted into the perch's height, centred in its width.
         let homeWidth = perch.height / DiverPeek.canvasHeight(canvasWidth: 1)
         func isHome(_ point: CGPoint) -> Bool {
@@ -6060,6 +6216,9 @@ extension TankFeatureTests {
         #expect(choreography.frame(at: 0, step: .doubleTap) == atSide)
         #expect(choreography.frame(at: 3, step: .longPressLine) == atSide)
         #expect(choreography.frame(at: 0, step: .longPress) == atSide)
+        #expect(choreography.frame(at: C.longPressDuration, step: .longPress) == atSide, "the long press ends beside it")
+        #expect(choreography.frame(at: 3, step: .memoryLine) == atSide)
+        #expect(choreography.frame(at: 0, step: .memory) == atSide, "the camera starts from there")
         #expect(atSide.pose == .reach)
         let sideWidth = perch.width * C.sideScale
         let touchesAt = { (frame: C.Frame) in frame.diverOrigin.x + DiverReach.leftHand(canvasWidth: sideWidth, pose: .reach).x }
@@ -6072,14 +6231,48 @@ extension TankFeatureTests {
         #expect(abs(touchesAt(held) - choreography.sideTouch.x) < 0.01, "held on its side")
         #expect(held.pressRing == 1)
 
-        for step in [C.Step.tap, .doubleTapLine, .doubleTap, .longPressLine, .longPress] {
+        // The camera: the hand on the button, then the card up, below the button and above the
+        // panel; the diver in its picture when the flash takes it, then out of it again; the
+        // card gone by the end.
+        let atCamera = choreography.frame(at: C.cameraPoke.lowerBound, step: .memory)
+        #expect(atCamera.diverOrigin == choreography.cameraOrigin && atCamera.pose == .highFive, "reaching for the button")
+        #expect(atCamera.cardOpacity == 0, "no card before the tap")
+        let card = choreography.cardRect
+        #expect(card.minY > 150 && card.maxY < perch.minY, "between the button and the panel")
+        #expect(card.minX >= 0 && card.maxX <= 400, "on screen")
+        let shot = choreography.frame(at: C.flashCue + 0.05, step: .memory)
+        #expect(shot.cardOpacity == 1 && shot.cardScale == 1)
+        #expect(shot.flash > 0, "the flash takes it")
+        #expect(choreography.frame(at: C.flashCue - 0.01, step: .memory).flash == 0)
+        let photo = choreography.photoRect
+        let inPicture = CGRect(
+            origin: shot.diverOrigin,
+            size: CGSize(width: shot.canvasWidth, height: DiverPeek.canvasHeight(canvasWidth: shot.canvasWidth))
+        )
+        #expect(photo.insetBy(dx: -0.01, dy: -0.01).contains(inPicture), "the whole diver in the picture")
+        #expect(card.contains(photo))
+        // Out of the picture straight home, never bigger than on its perch or in the picture.
+        for time in stride(from: C.jumpOut.lowerBound, through: C.jumpOut.upperBound, by: 0.05) {
+            let width = choreography.frame(at: time, step: .memory).canvasWidth
+            #expect(width <= max(homeWidth, shot.canvasWidth) + 0.001, "no bigger at \(time)")
+        }
+        #expect(last.cardOpacity == 0 && last.flash == 0, "the card is gone")
+
+        // Where the tank shows no camera, straight home from the companion's side.
+        let homeOnly = choreography.frame(at: C.swimHomeDuration, step: .swimHome)
+        #expect(isHome(homeOnly.diverOrigin) && abs(homeOnly.canvasWidth - homeWidth) < 0.001)
+        #expect(choreography.frame(at: 0, step: .swimHome) == atSide)
+
+        for step in [C.Step.tap, .doubleTapLine, .doubleTap, .longPressLine, .longPress, .memoryLine, .memory, .swimHome] {
             for time in stride(from: 0.0, through: C.duration(of: step) ?? 3, by: 0.25) {
                 let still = choreography.stillFrame(at: time, step: step)
                 #expect(still.diverOpacity >= 0 && still.diverOpacity <= 1)
             }
         }
-        #expect(choreography.stillFrame(at: C.longPressDuration, step: .longPress).diverOrigin == first.diverOrigin,
+        #expect(choreography.stillFrame(at: C.memoryDuration, step: .memory).diverOrigin == first.diverOrigin,
                 "home on its perch under Reduce Motion too")
+        #expect(choreography.stillFrame(at: C.memoryDuration, step: .memory).cardOpacity == 0)
+        #expect(choreography.stillFrame(at: C.swimHomeDuration, step: .swimHome).diverOrigin == first.diverOrigin)
     }
 
     /// The voice offer is the tour's step before the widget offer: an owed widget offer waits

@@ -98,6 +98,13 @@ public enum DiverLine: Hashable, Sendable {
     /// The same for a companion that inks rather than bubbles (the giant squid): "And hold your
     /// finger on {name} for ink!"
     case longPressInkDemo(name: String)
+    /// The creature-tap demo's closing line, once the long press has been shown, to the reader:
+    /// "Last one! Tap the camera to keep a memory of today." The diver then taps the tank's
+    /// camera button, jumps into a pretend memory card and has its picture taken.
+    case memoryDemo
+    /// The creature-tap demo's closing line, said from the perch once the diver is home from the
+    /// pretend memory card: "You’ll find all your memories in the Gallery."
+    case memoryGalleryTip
     /// After the onboarding tour, to a reader with the weather sky off: "Want the real weather in
     /// the sky? I can switch it on." The tank draws two buttons under it.
     case weatherOffer
@@ -239,6 +246,10 @@ public enum DiverLine: Hashable, Sendable {
             Self.localized("And **hold** your finger on \(Self.highlight(name)) for **bubbles**!", locale: locale)
         case let .longPressInkDemo(name):
             Self.localized("And **hold** your finger on \(Self.highlight(name)) for **ink**!", locale: locale)
+        case .memoryDemo:
+            Self.localized("Last one! Tap the **camera** to keep a **memory** of today.", locale: locale)
+        case .memoryGalleryTip:
+            Self.localized("You’ll find all your **memories** in the **Gallery**.", locale: locale)
         case .weatherOffer:
             Self.localized("Want the real **weather** in the sky? I can switch it on.", locale: locale)
         case .weatherTurnedOn:

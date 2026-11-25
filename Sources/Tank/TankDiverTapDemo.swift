@@ -1,22 +1,35 @@
 import ComposableArchitecture
 import Diver
+import Models
 import SharedUI
 import SwiftUI
 
-// MARK: - Where the perch is
+// MARK: - Where the perch and the camera are
 
-/// The resting diver's frame on the tank: the part of its canvas shown above the edge it peeks
-/// over, so the canvas's top-left is its origin and the edge its bottom. Reported by
-/// `TankDiverVisitView` and read by the creature-tap demo, which takes the diver from there and
-/// brings it back.
-struct DiverPerchAnchorKey: PreferenceKey {
+/// What the creature-tap demo reads off the tank: the resting diver's frame (the part of its
+/// canvas shown above the edge it peeks over, so the canvas's top-left is its origin and the edge
+/// its bottom), reported by `TankDiverVisitView`, which the demo takes the diver from and brings
+/// it back to; and the memory button's, reported by the tank's top chrome, which the diver taps.
+struct DiverTapDemoAnchors {
+    var perch: Anchor<CGRect>?
+    var camera: Anchor<CGRect>?
+
+    init(perch: Anchor<CGRect>? = nil, camera: Anchor<CGRect>? = nil) {
+        self.perch = perch
+        self.camera = camera
+    }
+}
+
+struct DiverTapDemoAnchorsKey: PreferenceKey {
 
     /// Computed rather than stored, so the key needs no `Sendable` storage.
-    static var defaultValue: Anchor<CGRect>? { nil }
+    static var defaultValue: DiverTapDemoAnchors { DiverTapDemoAnchors() }
 
-    /// One diver on a tank, so the first one reported is the one.
-    static func reduce(value: inout Anchor<CGRect>?, nextValue: () -> Anchor<CGRect>?) {
-        value = value ?? nextValue()
+    /// One diver and one memory button on a tank, so the first of each reported is the one.
+    static func reduce(value: inout DiverTapDemoAnchors, nextValue: () -> DiverTapDemoAnchors) {
+        let next = nextValue()
+        value.perch = value.perch ?? next.perch
+        value.camera = value.camera ?? next.camera
     }
 }
 
@@ -28,7 +41,7 @@ struct DiverPerchAnchorKey: PreferenceKey {
 struct TankDiverTapDemoHost: View {
 
     let store: StoreOf<TankFeature>
-    let perch: Anchor<CGRect>?
+    let anchors: DiverTapDemoAnchors
 
     @Environment(\.pixfinCreatureScenesEnabled) private var scenesEnabled
 
@@ -38,7 +51,7 @@ struct TankDiverTapDemoHost: View {
                 scenesEnabled,
                 let visit = store.diverVisit,
                 visit.phase == .demonstrating,
-                let perch,
+                let perch = anchors.perch,
                 let centreY = store.simulation.bandCenterY,
                 let tank = store.currentTank
             {
@@ -51,7 +64,13 @@ struct TankDiverTapDemoHost: View {
                         y: centreY - origin.y
                     ),
                     creatureHeight: store.simulation.creatureDisplayHeight,
+                    camera: anchors.camera.map { proxy[$0] }.map { CGPoint(x: $0.midX, y: $0.midY) },
                     companionName: tank.companionName,
+                    memoryCard: PretendMemoryCard.Content(
+                        scene: visit.memoryCardScene,
+                        theme: tank.companionSpecies.theme,
+                        steps: store.dailyWalk?.steps
+                    ),
                     size: proxy.size,
                     reduceMotion: store.reduceMotion
                 )
@@ -84,9 +103,14 @@ private struct DemoIdentity: Hashable {
 /// It swims to the companion's side and reaches for it with its own right hand (the left on
 /// screen), and, after saying so, double-taps it (two quick pokes, a ring from each), which the
 /// companion answers with one of its reactions; then, after saying so, presses and holds it (a
-/// ring held under the hand), which sets its bubbles streaming until the hand lets go; then it
-/// swims home to its perch. The reactions and the bubbles are the scene's own, cued by the tank
-/// at `doubleTapCue` and `longPressCue`.
+/// ring held under the hand), which sets its bubbles streaming until the hand lets go. Then,
+/// after saying so, it swims up to the tank's camera button and taps it: a pretend memory card -
+/// a sketch of a shared memory's card, a park in its picture - comes up, the diver jumps into the
+/// park and strikes a pose, a flash takes the picture with a shutter's click, the diver jumps
+/// back out straight home to its perch (leaving the park as it was), and the card fades away. The
+/// reactions and the bubbles are the scene's own, cued by the tank at `doubleTapCue` and
+/// `longPressCue`; the shutter is cued at `flashCue`. Where the tank shows no camera button the
+/// diver swims home after the long press (`swimHome`).
 ///
 /// It plays in steps (`Choreography.Step`) the tank moves it through, the diver's lines between
 /// them drawn where its lines always are while it waits beside the companion.
@@ -97,15 +121,19 @@ private struct DemoIdentity: Hashable {
 /// the body stays behind it. Both are cut off below the perch's edge, so the diver climbs out of
 /// and sinks back into the panel as it does at rest.
 ///
-/// **Reduce Motion:** no swim, lift or slide. The diver cross-fades from its perch to hanging
-/// on the sheet, to beside the companion with its hand on it, and back to its perch.
+/// **Reduce Motion:** no swim, lift, jump or slide. The diver cross-fades from its perch to
+/// hanging on the sheet, to beside the companion with its hand on it, to under the camera
+/// button, into the card's picture (the card fading in and out, the flash softer), and back to
+/// its perch.
 struct TankDiverTapDemo: View {
 
     let step: Choreography.Step
     let perch: CGRect
     let creatureCentre: CGPoint
     let creatureHeight: CGFloat
+    let camera: CGPoint?
     let companionName: String
+    let memoryCard: PretendMemoryCard.Content
     let size: CGSize
     let reduceMotion: Bool
 
@@ -117,6 +145,7 @@ struct TankDiverTapDemo: View {
             perch: perch,
             creatureCentre: creatureCentre,
             creatureHeight: creatureHeight,
+            camera: camera,
             size: size
         )
         TimelineView(.animation) { timeline in
@@ -131,8 +160,14 @@ struct TankDiverTapDemo: View {
 
     private func scene(_ frame: Choreography.Frame, choreography: Choreography) -> some View {
         let canvas = CGSize(width: frame.canvasWidth, height: DiverPeek.canvasHeight(canvasWidth: frame.canvasWidth))
-        // The single tap is from below; the double tap and the long press from the side.
-        let touch = step == .tap ? choreography.touch : choreography.sideTouch
+        // The single tap is from below; the double tap and the long press from the side; the
+        // camera's tap on the button.
+        let touch = switch step {
+        case .tap: choreography.touch
+        case .memory: choreography.cameraPoint
+        default: choreography.sideTouch
+        }
+        let card = choreography.cardRect
         return ZStack(alignment: .topLeading) {
             ForEach(Array(frame.rings.enumerated()), id: \.offset) { _, ring in
                 Circle()
@@ -147,6 +182,15 @@ struct TankDiverTapDemo: View {
                     .stroke(Color.white.opacity(0.8 * press), lineWidth: 3)
                     .frame(width: 12 + press * 36, height: 12 + press * 36)
                     .position(touch)
+            }
+
+            if frame.cardOpacity > 0 {
+                memoryCardLayer(frame, choreography: choreography)
+                    .scaleEffect(
+                        frame.cardScale,
+                        anchor: UnitPoint(x: card.midX / max(size.width, 1), y: card.midY / max(size.height, 1))
+                    )
+                    .opacity(frame.cardOpacity)
             }
 
             ZStack(alignment: .topLeading) {
@@ -172,7 +216,23 @@ struct TankDiverTapDemo: View {
                         .offset(y: frame.sheetTop)
                 }
                 .opacity(frame.diverOpacity * frame.sheetOpacity)
+
+            // The camera's flash, over everything.
+            if frame.flash > 0 {
+                Color.white
+                    .opacity(frame.flash)
+                    .frame(width: size.width, height: size.height)
+            }
         }
+    }
+
+    /// The pretend memory card, at its place on the tank.
+    private func memoryCardLayer(_ frame: Choreography.Frame, choreography: Choreography) -> some View {
+        let card = choreography.cardRect
+        return PretendMemoryCard(content: memoryCard, cardWidth: card.width)
+            .frame(width: card.width, height: card.height)
+            .offset(x: card.minX, y: card.minY)
+            .frame(width: size.width, height: size.height, alignment: .topLeading)
     }
 
     private func diver(_ frame: Choreography.Frame, parts: DiverView.Parts, canvas: CGSize) -> some View {
@@ -212,13 +272,31 @@ struct TankDiverTapDemo: View {
         /// When the second poke lands, and the companion reacts as to the reader's.
         static let doubleTapCue = (secondTap.lowerBound + secondTap.upperBound) / 2
 
-        /// The long press: in to the touch, held there, out again, and home to the perch.
-        static let longPressDuration = 3.35
+        /// The long press: in to the touch, held there, and out again, beside the companion.
+        static let longPressDuration = 2.15
         static let pressIn = 0.1...0.3
         static let pressOut = 1.8...2.0
-        static let swimHome = 2.15...longPressDuration
         /// While the hand holds the companion, its bubbles streaming as for the reader's.
         static let longPressCue = pressIn.upperBound...pressOut.lowerBound
+
+        /// The camera: up to the button and a tap on it, the card up, into its picture, the
+        /// flash, out again, the card away, and home to the perch.
+        static let memoryDuration = 6.6
+        static let toCamera = 0.0...1.3
+        static let cameraPoke = 1.3...1.6
+        static let cardIn = 1.65...2.15
+        static let jumpIn = 2.35...3.15
+        /// When the flash takes the picture, and the shutter sounds.
+        static let flashCue = 3.55
+        static let flash = flashCue...(flashCue + 0.5)
+        /// The diver holds its pose in the picture a while after the flash, so the card can be
+        /// looked at, then jumps straight out of it home to its perch.
+        static let jumpOut = 5.55...memoryDuration
+        static let cardOut = 6.05...memoryDuration
+
+        /// Home from the companion's side, where the tank shows no camera.
+        static let swimHomeDuration = 1.35
+        static let swimHomeTrip = 0.15...swimHomeDuration
 
         /// How long `step` plays before the tank moves the demo on; a step with a line takes
         /// as long as the line, which the tank times.
@@ -227,7 +305,9 @@ struct TankDiverTapDemo: View {
             case .tap: tapDuration
             case .doubleTap: doubleTapDuration
             case .longPress: longPressDuration
-            case .doubleTapLine, .longPressLine: nil
+            case .memory: memoryDuration
+            case .swimHome: swimHomeDuration
+            case .doubleTapLine, .longPressLine, .memoryLine: nil
             }
         }
 
@@ -253,7 +333,18 @@ struct TankDiverTapDemo: View {
         let perch: CGRect
         let creatureCentre: CGPoint
         let creatureHeight: CGFloat
+        /// The memory button's centre; `nil` where it was not measured, which stands it at the
+        /// top trailing corner of the water.
+        let camera: CGPoint?
         let size: CGSize
+
+        init(perch: CGRect, creatureCentre: CGPoint, creatureHeight: CGFloat, camera: CGPoint? = nil, size: CGSize) {
+            self.perch = perch
+            self.creatureCentre = creatureCentre
+            self.creatureHeight = creatureHeight
+            self.camera = camera
+            self.size = size
+        }
 
         /// What is drawn at one moment.
         struct Frame: Equatable {
@@ -270,6 +361,11 @@ struct TankDiverTapDemo: View {
             var rings: [Double] = []
             /// How far the long press's ring has grown, 0 to 1, while the hand holds the companion.
             var pressRing: Double?
+            /// The pretend memory card: how much of it shows, and its size around its centre.
+            var cardOpacity: Double = 0
+            var cardScale: CGFloat = 1
+            /// How bright the camera's flash is over everything, 0 to 1.
+            var flash: Double = 0
         }
 
         /// The diver's canvas width away from its perch, by the companion and on the sheet.
@@ -347,6 +443,77 @@ struct TankDiverTapDemo: View {
         /// Below the host, where the sheet waits and goes back to.
         var sheetAway: CGFloat { size.height + 20 }
 
+        // MARK: The camera and the card
+
+        /// The memory button's centre, or where it stands when it was not measured.
+        var cameraPoint: CGPoint { camera ?? CGPoint(x: size.width - 48, y: size.height * 0.2) }
+
+        /// The canvas's top-left under the memory button, its reaching hand just short of it,
+        /// kept on screen.
+        var cameraOrigin: CGPoint {
+            let width = sideCanvasWidth
+            let hand = DiverReach.rightHand(canvasWidth: width, pose: .highFive)
+            let x = cameraPoint.x - hand.x + Self.approach.width
+            let y = cameraPoint.y - hand.y + Self.approach.height
+            let canvasHeight = DiverPeek.canvasHeight(canvasWidth: width)
+            return CGPoint(
+                x: min(max(x, -width * 0.2), size.width - width * 0.8),
+                y: min(max(y, -canvasHeight * 0.1), perch.minY)
+            )
+        }
+
+        /// Under the memory button, reaching up to it.
+        var atCamera: Frame {
+            Frame(diverOrigin: cameraOrigin, canvasWidth: sideCanvasWidth, pose: .highFive, expression: .happy, sheetTop: sheetAway)
+        }
+
+        /// The card's frame: a shared memory's 4:5, as wide as a phone allows (at most 300 pt),
+        /// centred across the water between the memory button and the steps panel, smaller
+        /// where that is short.
+        var cardRect: CGRect {
+            let top = cameraPoint.y + 44
+            let available = max(160, perch.minY - 24 - top)
+            var width = min(size.width - 80, 300)
+            var height = width * 1.25
+            if height > available {
+                height = available
+                width = height / 1.25
+            }
+            return CGRect(x: (size.width - width) / 2, y: top + (available - height) / 2, width: width, height: height)
+        }
+
+        /// The picture's frame on the card (`PretendMemoryCard`'s layout).
+        var photoRect: CGRect { PretendMemoryCard.photoRect(in: cardRect) }
+
+        /// The diver's canvas width in the picture: as big as fits, standing in the park.
+        var photoDiverWidth: CGFloat {
+            let aspect = DiverPeek.canvasHeight(canvasWidth: 1)
+            return min(photoRect.width * 0.5, photoRect.height * 0.85 / aspect)
+        }
+
+        /// The canvas's top-left in the picture: a little right of its middle, on the grass.
+        var photoDiverOrigin: CGPoint {
+            let width = photoDiverWidth
+            let height = DiverPeek.canvasHeight(canvasWidth: width)
+            return CGPoint(
+                x: photoRect.midX - width / 2 + photoRect.width * 0.12,
+                y: photoRect.maxY - height - photoRect.height * 0.02
+            )
+        }
+
+        /// In the picture, arms up for it.
+        var inPhoto: Frame {
+            Frame(
+                diverOrigin: photoDiverOrigin,
+                canvasWidth: photoDiverWidth,
+                pose: .raised,
+                expression: .cheering,
+                sheetTop: sheetAway,
+                cardOpacity: 1
+            )
+        }
+
+
         /// What is drawn `time` seconds into `step`.
         func frame(at time: Double, step: Step) -> Frame {
             let t = max(time, 0)
@@ -355,6 +522,9 @@ struct TankDiverTapDemo: View {
             case .doubleTapLine, .longPressLine: return besideCompanion
             case .doubleTap: return doubleTapFrame(at: min(t, Self.doubleTapDuration))
             case .longPress: return longPressFrame(at: min(t, Self.longPressDuration))
+            case .memoryLine: return besideCompanion
+            case .memory: return memoryFrame(at: min(t, Self.memoryDuration))
+            case .swimHome: return swimHomeFrame(at: min(t, Self.swimHomeDuration))
             }
         }
 
@@ -447,23 +617,93 @@ struct TankDiverTapDemo: View {
         }
 
         /// The long press from the companion's side: in to the touch and held there, a ring held
-        /// under the hand while the bubbles stream, out again, and home in a gentle arc, sinking
-        /// back behind the panel's edge.
+        /// under the hand while the bubbles stream, and out again.
         private func longPressFrame(at t: Double) -> Frame {
             var frame = besideCompanion
             let pressed = Self.easeOut(Self.progress(t, Self.pressIn)) * (1 - Self.ease(Self.progress(t, Self.pressOut)))
             frame.diverOrigin.x -= Self.sideApproach * pressed
             if pressed > 0 { frame.pressRing = pressed }
             if Self.longPressCue.contains(t) { frame.expression = .cheering }
-            if t < Self.swimHome.lowerBound { return frame }
-
-            frame.pose = .rest
-            frame.expression = .happy
-            frame.pressRing = nil
-            let p = Self.ease(Self.progress(t, Self.swimHome))
-            frame.diverOrigin = Self.arc(from: sideOrigin, to: home, progress: p)
-            frame.canvasWidth = Self.lerp(sideCanvasWidth, homeWidth, p)
             return frame
+        }
+
+        /// Home from `from` (a canvas `width` wide) in a gentle arc, `p` of the way, shrinking
+        /// to its perch size and sinking back behind the panel's edge.
+        private func homeward(from: CGPoint, width: CGFloat, progress p: Double, height: CGFloat = 40) -> Frame {
+            let eased = Self.ease(p)
+            return Frame(
+                diverOrigin: Self.arc(from: from, to: home, progress: eased, height: height),
+                canvasWidth: Self.lerp(width, homeWidth, eased),
+                pose: .rest,
+                expression: .happy,
+                sheetTop: sheetAway
+            )
+        }
+
+        /// Home from the companion's side, where the tank shows no camera.
+        private func swimHomeFrame(at t: Double) -> Frame {
+            if t < Self.swimHomeTrip.lowerBound { return besideCompanion }
+            return homeward(from: sideOrigin, width: sideCanvasWidth, progress: Self.progress(t, Self.swimHomeTrip))
+        }
+
+        /// The camera: up to the memory button in an arc and a tap on it, a ring spreading from
+        /// it; the card comes up; the diver jumps into its picture, arms up; the flash takes it;
+        /// the diver jumps back out straight home to its perch, the card fading away.
+        private func memoryFrame(at t: Double) -> Frame {
+            var frame = besideCompanion
+            frame.pose = .rest
+
+            // Up to the button, reaching up for it as it nears.
+            if t < Self.cameraPoke.lowerBound {
+                let p = Self.ease(Self.progress(t, Self.toCamera))
+                frame.diverOrigin = Self.arc(from: sideOrigin, to: cameraOrigin, progress: p)
+                frame.pose = t > 0.9 ? .highFive : .rest
+                return frame
+            }
+
+            // The tap, and the card coming up behind it.
+            if t < Self.jumpIn.lowerBound {
+                frame = atCamera
+                let bump = sin(Self.progress(t, Self.cameraPoke) * .pi)
+                frame.diverOrigin.x -= Self.approach.width * bump
+                frame.diverOrigin.y -= Self.approach.height * bump
+                if t >= 1.43, t < 2.03 { frame.rings = [(t - 1.43) / 0.6] }
+                let p = Self.progress(t, Self.cardIn)
+                frame.cardOpacity = Self.easeOut(p)
+                frame.cardScale = Self.lerp(0.85, 1, Self.easeOutBack(p))
+                if t > Self.cardIn.lowerBound { frame.expression = .amazed }
+                return frame
+            }
+
+            // Into the picture, a high arc, shrinking to fit the park; arms up as it lands.
+            if t < Self.jumpOut.lowerBound {
+                if t >= Self.jumpIn.upperBound {
+                    frame = inPhoto
+                } else {
+                    let p = Self.ease(Self.progress(t, Self.jumpIn))
+                    frame = atCamera
+                    frame.cardOpacity = 1
+                    frame.diverOrigin = Self.arc(from: cameraOrigin, to: photoDiverOrigin, progress: p, height: 90)
+                    frame.canvasWidth = Self.lerp(sideCanvasWidth, photoDiverWidth, p)
+                    frame.pose = p > 0.8 ? .raised : .rest
+                }
+                frame.flash = Self.flashAmount(at: t)
+                if t >= Self.flash.upperBound { frame.expression = .happy }
+                return frame
+            }
+
+            // Out of the picture in one jump, straight home to its perch at its perch size, the
+            // card fading away behind it.
+            var homeFrame = homeward(from: photoDiverOrigin, width: photoDiverWidth, progress: Self.progress(t, Self.jumpOut), height: 70)
+            homeFrame.cardOpacity = 1 - Self.ease(Self.progress(t, Self.cardOut))
+            return homeFrame
+        }
+
+        /// The flash at `t`: up at once, then fading out.
+        static func flashAmount(at t: Double) -> Double {
+            guard flash.contains(t) else { return 0 }
+            let p = progress(t, flash)
+            return 0.9 * (p < 0.08 ? p / 0.08 : 1 - easeOut((p - 0.08) / 0.92))
         }
 
         /// Reduce Motion's demo, `time` seconds into `step`: the diver on its perch cross-fades
@@ -494,9 +734,27 @@ struct TankDiverTapDemo: View {
             case .doubleTap:
                 return touching
             case .longPress:
-                let end = Self.longPressDuration
-                if t < end - fade { return touching }
-                return Self.crossFade(touching, perch, min(1, (t - end + fade) / fade))
+                return touching
+            case .memoryLine:
+                return besideCompanion
+            case .swimHome:
+                return Self.crossFade(besideCompanion, perch, min(1, t / fade))
+            case .memory:
+                var frame: Frame
+                let pictured = inPhoto
+                if t < Self.jumpIn.lowerBound {
+                    frame = t < fade ? Self.crossFade(besideCompanion, atCamera, t / fade) : atCamera
+                } else if t < Self.jumpOut.lowerBound {
+                    let p = min(1, (t - Self.jumpIn.lowerBound) / fade)
+                    frame = Self.crossFade(atCamera, pictured, p)
+                } else {
+                    frame = Self.crossFade(pictured, perch, min(1, (t - Self.jumpOut.lowerBound) / fade))
+                }
+                // The card fades in and out on its own, at its size; the flash is softer.
+                frame.cardScale = 1
+                frame.cardOpacity = Self.progress(t, Self.cardIn) * (1 - Self.progress(t, Self.cardOut))
+                frame.flash = Self.flashAmount(at: t) * 0.5
+                return frame
             }
         }
 
@@ -529,8 +787,8 @@ struct TankDiverTapDemo: View {
         static func lerp(_ a: CGFloat, _ b: CGFloat, _ p: Double) -> CGFloat { a + (b - a) * p }
 
         /// From `a` to `b`, rising a little above the straight line on the way.
-        static func arc(from a: CGPoint, to b: CGPoint, progress p: Double) -> CGPoint {
-            CGPoint(x: lerp(a.x, b.x, p), y: lerp(a.y, b.y, p) - 40 * sin(p * .pi))
+        static func arc(from a: CGPoint, to b: CGPoint, progress p: Double, height: CGFloat = 40) -> CGPoint {
+            CGPoint(x: lerp(a.x, b.x, p), y: lerp(a.y, b.y, p) - height * sin(p * .pi))
         }
     }
 }
@@ -584,5 +842,178 @@ private struct PretendDetailSheet: View {
                 .fill(.background.secondary)
                 .shadow(color: .black.opacity(0.3), radius: 20, y: -4)
         )
+    }
+}
+
+// MARK: - The pretend memory card
+
+/// A sketch of a shared memory's card (`MemoryShareCard`) for the demo's camera: on the tank's
+/// water, the walking figure and today's steps where the card's headline is, a park in the
+/// picture, a soft bar where the reader's line would be, and today's date beside the wordmark.
+/// It says nothing else, so it needs no words of its own; the diver is drawn into its picture by
+/// the demo.
+struct PretendMemoryCard: View {
+
+    /// What the card is drawn from.
+    struct Content: Equatable {
+        /// The tank's journey at the creature's stage, as a shared memory's water; `nil` falls
+        /// back to the theme's.
+        var scene: JourneyScene?
+        var theme: SpeciesTheme
+        /// Today's steps, or `nil` while there are none to show, which leaves a soft bar.
+        var steps: Int?
+    }
+
+    let content: Content
+    let cardWidth: CGFloat
+
+    @Environment(\.colorScheme) private var colorScheme
+
+    // The layout, in shares of the card's width, which `photoRect(in:)` follows.
+    private nonisolated static let paddingShare: CGFloat = 0.06
+    private nonisolated static let headerShare: CGFloat = 0.1
+    private nonisolated static let gapShare: CGFloat = 0.035
+    private nonisolated static let footerShare: CGFloat = 0.14
+
+    /// The picture's frame in a card filling `card`. Nonisolated, like the constants it reads, so
+    /// the demo's choreography (not on the main actor) can lay the diver into it.
+    nonisolated static func photoRect(in card: CGRect) -> CGRect {
+        let w = card.width
+        let top = (paddingShare + headerShare + gapShare) * w
+        let bottom = (gapShare + footerShare + paddingShare) * w
+        return CGRect(
+            x: card.minX + paddingShare * w,
+            y: card.minY + top,
+            width: w * (1 - 2 * paddingShare),
+            height: max(0, card.height - top - bottom)
+        )
+    }
+
+    nonisolated static func photoCornerRadius(cardWidth: CGFloat) -> CGFloat { cardWidth * 0.06 }
+
+    private var ink: ShareCardInk {
+        ShareCardInk.resolve(scene: content.scene, theme: content.theme, colorScheme: colorScheme)
+    }
+
+    var body: some View {
+        let w = cardWidth
+        VStack(alignment: .leading, spacing: Self.gapShare * w) {
+            header
+                .frame(height: Self.headerShare * w, alignment: .leading)
+            PretendParkPicture()
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .clipShape(RoundedRectangle(cornerRadius: Self.photoCornerRadius(cardWidth: w), style: .continuous))
+            footer
+                .frame(height: Self.footerShare * w, alignment: .top)
+        }
+        .padding(Self.paddingShare * w)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(ShareWaterBackdrop(scene: content.scene, theme: content.theme, showsParticles: false))
+        .clipShape(RoundedRectangle(cornerRadius: w * 0.08, style: .continuous))
+        .shadow(color: .black.opacity(0.35), radius: 18, y: 6)
+    }
+
+    private var header: some View {
+        HStack(alignment: .center, spacing: cardWidth * 0.025) {
+            Image(systemName: "figure.walk")
+                .font(.system(size: cardWidth * 0.065, weight: .bold))
+            if let steps = content.steps, steps > 0 {
+                Text(steps, format: .number)
+                    .font(.system(size: cardWidth * 0.08, weight: .heavy, design: .rounded))
+                    .monospacedDigit()
+                    .lineLimit(1)
+            } else {
+                Capsule().fill(ink.tier(0.35)).frame(width: cardWidth * 0.3, height: cardWidth * 0.04)
+            }
+        }
+        .foregroundStyle(ink.tier())
+    }
+
+    private var footer: some View {
+        VStack(alignment: .leading, spacing: cardWidth * 0.025) {
+            Capsule().fill(ink.tier(0.35)).frame(width: cardWidth * 0.55, height: cardWidth * 0.035)
+            HStack(alignment: .firstTextBaseline) {
+                Text(Date.now, format: .dateTime.day().month(.wide).year())
+                    .font(.system(size: cardWidth * 0.045, weight: .semibold, design: .rounded))
+                    .foregroundStyle(ink.tier(0.85))
+                    .lineLimit(1)
+                Spacer(minLength: 8)
+                Text(verbatim: "Pixfin")
+                    .font(.system(size: cardWidth * 0.042, weight: .semibold, design: .rounded))
+                    .tracking(2)
+                    .foregroundStyle(ink.wordmark)
+            }
+        }
+    }
+}
+
+/// The pretend card's picture: a park on a sunny day - a sky with the sun and a cloud, a far
+/// hill, two trees, the grass and a path winding off into it. Drawn in the light appearance
+/// whatever the app's, as a photo would be.
+private struct PretendParkPicture: View {
+
+    var body: some View {
+        Canvas { context, size in
+            let w = size.width
+            let h = size.height
+            let rect = CGRect(origin: .zero, size: size)
+
+            context.fill(Path(rect), with: .color(.white))
+            context.fill(
+                Path(rect),
+                with: .linearGradient(
+                    Gradient(colors: [Color.cyan.opacity(0.75), Color.cyan.opacity(0.25)]),
+                    startPoint: .zero,
+                    endPoint: CGPoint(x: 0, y: h * 0.7)
+                )
+            )
+
+            // The sun and a cloud.
+            context.fill(
+                Path(ellipseIn: CGRect(x: w * 0.12, y: h * 0.1, width: w * 0.17, height: w * 0.17)),
+                with: .color(.yellow)
+            )
+            for (x, y, r) in [(0.58, 0.18, 0.07), (0.66, 0.15, 0.09), (0.75, 0.19, 0.065)] {
+                context.fill(
+                    Path(ellipseIn: CGRect(x: w * (x - r), y: h * y - w * r * 0.7, width: w * r * 2, height: w * r * 1.4)),
+                    with: .color(.white.opacity(0.95))
+                )
+            }
+
+            func hill(baseline: CGFloat, amplitude: CGFloat, phase: CGFloat) -> Path {
+                var path = Path()
+                path.move(to: CGPoint(x: 0, y: h))
+                for step in stride(from: 0, through: w, by: max(2, w / 40)) {
+                    path.addLine(to: CGPoint(x: step, y: baseline + amplitude * sin(step / w * .pi * 2 + phase)))
+                }
+                path.addLine(to: CGPoint(x: w, y: h))
+                path.closeSubpath()
+                return path
+            }
+            context.fill(hill(baseline: h * 0.58, amplitude: h * 0.04, phase: 1), with: .color(.green.mix(with: .white, by: 0.35)))
+
+            // Two trees on the far hill.
+            for (x, scale) in [(0.2, 1.0), (0.82, 0.8)] {
+                let trunk = CGRect(x: w * x - w * 0.015 * scale, y: h * 0.5, width: w * 0.03 * scale, height: h * 0.16 * scale)
+                context.fill(Path(trunk), with: .color(.brown))
+                let r = w * 0.09 * scale
+                context.fill(
+                    Path(ellipseIn: CGRect(x: w * x - r, y: h * 0.5 - r * 1.5, width: r * 2, height: r * 2)),
+                    with: .color(.green.mix(with: .black, by: 0.25))
+                )
+            }
+
+            context.fill(hill(baseline: h * 0.76, amplitude: h * 0.03, phase: 3), with: .color(.green))
+
+            // A path winding off into the park.
+            var path = Path()
+            path.move(to: CGPoint(x: w * 0.3, y: h))
+            path.addQuadCurve(to: CGPoint(x: w * 0.47, y: h * 0.74), control: CGPoint(x: w * 0.55, y: h * 0.9))
+            path.addLine(to: CGPoint(x: w * 0.5, y: h * 0.74))
+            path.addQuadCurve(to: CGPoint(x: w * 0.62, y: h), control: CGPoint(x: w * 0.72, y: h * 0.88))
+            path.closeSubpath()
+            context.fill(path, with: .color(.brown.mix(with: .white, by: 0.45)))
+        }
+        .environment(\.colorScheme, .light)
     }
 }

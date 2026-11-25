@@ -1,3 +1,4 @@
+import AudioServices
 import ComposableArchitecture
 import CreatureSimulation
 import Diver
@@ -51,8 +52,10 @@ extension TankFeature {
             /// read: the buddy says a single tap on the companion opens its details, then shows it
             /// - swims to the companion, taps it, and a pretend sheet rises, catches it under the
             /// arms, lifts it a little and is pushed back down - then, from the companion's side,
-            /// says and shows the double tap and then the long press (`TapDemoStep`), and swims
-            /// home. Shown once.
+            /// says and shows the double tap and then the long press (`TapDemoStep`); then says and
+            /// shows the camera (a tap on the tank's camera button, a pretend memory card it jumps
+            /// into and has its picture taken in), jumps home, and says from its perch that the
+            /// memories are in the Gallery. Shown once.
             case creatureTapDemo = "creature_tap_demo"
             /// After the onboarding tour, for a reader with the weather sky off: the buddy offers to
             /// switch it on, "Turn on weather" and "Not now" under the line, in place of its next
@@ -124,11 +127,23 @@ extension TankFeature {
             case doubleTap
             /// Beside the companion, saying the long press is next.
             case longPressLine
-            /// The long press, the companion's bubbles, and home to the perch.
+            /// The long press and the companion's bubbles, ending beside it again.
             case longPress
+            /// Beside the companion, saying the camera is next.
+            case memoryLine
+            /// Up to the tank's camera button and a tap on it; a pretend memory card comes up,
+            /// the diver jumps into its picture, a flash takes it, the diver jumps out, the card
+            /// fades, and home to the perch.
+            case memory
+            /// Home to the perch straight from the companion's side: after the long press where
+            /// the tank shows no camera button.
+            case swimHome
 
             /// Whether the diver is talking in this step rather than touching.
-            var isLine: Bool { self == .doubleTapLine || self == .longPressLine }
+            var isLine: Bool { self == .doubleTapLine || self == .longPressLine || self == .memoryLine }
+
+            /// Whether the demo ends with this step, the diver home on its perch.
+            var isLast: Bool { self == .memory || self == .swimHome }
         }
 
         /// Numbers the visit within the process, so a timer left from an earlier visit changes
@@ -149,9 +164,26 @@ extension TankFeature {
         var phase: Phase
         /// Where the creature-tap demo is while the visit is demonstrating.
         var tapDemoStep: TapDemoStep = .tap
+        /// The water the demo's pretend memory card is drawn on, as a shared memory card's is:
+        /// the tank's journey at the creature's stage. Resolved as the camera step starts.
+        var memoryCardScene: JourneyScene? = nil
         /// Whether the wait before it leaves is running: started once its line is in, and for a
         /// stage-up once the stage-ups are over; restarted by a tap's new line.
         var isDepartureScheduled: Bool
+        /// The line Pixfin's voice is saying, from when it starts until it has said it to the end
+        /// (`diverVoiceChanged`); `nil` while it says nothing.
+        var speakingLine: DiverLine? = nil
+        /// What is held until the voice has finished the line: the line's time is up, but it
+        /// stays until it has been said (`holdForDiverVoice`).
+        var waitsForVoice: VoiceWait? = nil
+
+        /// What a line held for Pixfin's voice goes on to once it has been said.
+        enum VoiceWait: Equatable, Sendable {
+            /// The visit's departure: the next line in place, or leaving.
+            case departure
+            /// The creature-tap demo's next step after a line step.
+            case demoStep
+        }
 
         var pose: DiverPose { moment.pose }
         var expression: DiverExpression { moment.expression }
@@ -227,6 +259,12 @@ extension TankFeature {
     /// How long a read line stays up before it goes, on top of the shared reveal's own reading
     /// time.
     static let diverHold = 2.0
+    /// How long a line held for Pixfin's voice stays up once the voice has finished it, so it
+    /// is not snatched away on the last syllable.
+    static let diverVoiceTail: Duration = .milliseconds(400)
+    /// The longest a line is held for the voice past its own time: a voice that never reports
+    /// finishing never keeps the buddy up.
+    static let diverVoiceWaitLimit: Duration = .seconds(10)
     /// How long after the tour's hand-off curtain has gone the diving buddy's first word comes:
     /// the reader takes in their tank first. Its visit starts `diverArrival` before that.
     static let diverFirstWordAfterHandOff: Duration = .seconds(2)
@@ -250,7 +288,9 @@ extension TankFeature {
                 (.seconds(Choreography.longPressCue.lowerBound), .longPress),
                 (.seconds(Choreography.longPressCue.upperBound), .longPressEnded),
             ]
-        case .tap, .doubleTapLine, .longPressLine:
+        case .memory:
+            return [(.seconds(Choreography.flashCue), .photoTaken)]
+        case .tap, .doubleTapLine, .longPressLine, .memoryLine, .swimHome:
             return []
         }
     }
@@ -263,6 +303,8 @@ extension TankFeature {
         case longPress
         /// The long press letting go: the bubbles stop.
         case longPressEnded
+        /// The pretend memory card's flash: the camera's shutter sounds.
+        case photoTaken
     }
 }
 
@@ -800,14 +842,19 @@ extension TankFeature {
             return .cancel(id: CancelID.diverDeparture)
         }
         visit.isDepartureScheduled = true
+        // A new wait: nothing is held for the voice on the last line any more.
+        visit.waitsForVoice = nil
         state.diverVisit = visit
         let wait = diverLineWait(visit.line, state: state)
         let id = visit.id
-        return .run { [clock] send in
-            try await clock.sleep(for: wait)
-            await send(.diverDepartureDue(visitID: id))
-        }
-        .cancellable(id: CancelID.diverDeparture, cancelInFlight: true)
+        return .merge(
+            .cancel(id: CancelID.diverVoiceWait),
+            .run { [clock] send in
+                try await clock.sleep(for: wait)
+                await send(.diverDepartureDue(visitID: id))
+            }
+            .cancellable(id: CancelID.diverDeparture, cancelInFlight: true)
+        )
     }
 
     /// How long `line` stays up: the shared word reveal's time to bring it in and read it, and a
@@ -822,6 +869,24 @@ extension TankFeature {
         return .seconds(reading + Self.diverHold)
     }
 
+    /// Holds what comes after the visit's line (`wait`) while Pixfin's voice is still saying
+    /// that line, so the line is never cut off mid-word; `nil` when nothing needs to wait (the
+    /// voice is off, silent, or has finished). The voice's finishing (`diverVoiceChanged`), or
+    /// `diverVoiceWaitLimit` at the latest, lets it go on (`diverVoiceWaitEnded`).
+    func holdForDiverVoice(_ wait: DiverVisit.VoiceWait, state: inout State) -> Effect<Action>? {
+        guard var visit = state.diverVisit, visit.speakingLine != nil, visit.speakingLine == visit.line else {
+            return nil
+        }
+        visit.waitsForVoice = wait
+        state.diverVisit = visit
+        let id = visit.id
+        return .run { [clock] send in
+            try await clock.sleep(for: Self.diverVoiceWaitLimit)
+            await send(.diverVoiceWaitEnded(visitID: id))
+        }
+        .cancellable(id: CancelID.diverVoiceWait, cancelInFlight: true)
+    }
+
     /// Plays `step` of the creature-tap demo: says the step's line, if it has one, or cues the
     /// creature as each of its touches lands, then moves the demo on (or, after the last step,
     /// ends the visit).
@@ -830,6 +895,7 @@ extension TankFeature {
         visit.phase = .demonstrating
         visit.tapDemoStep = step
         visit.isDepartureScheduled = false
+        visit.waitsForVoice = nil
         switch step {
         case .doubleTapLine: visit.line = .doubleTapDemo(name: tank.companionName)
         case .longPressLine:
@@ -837,16 +903,24 @@ extension TankFeature {
             visit.line = Reaction.releasesInk(speciesID: tank.companionSpecies.id)
                 ? .longPressInkDemo(name: tank.companionName)
                 : .longPressDemo(name: tank.companionName)
-        case .tap, .doubleTap, .longPress: break
+        case .memoryLine: visit.line = .memoryDemo
+        case .memory:
+            let species = tank.companionSpecies
+            visit.memoryCardScene = journeyRepository.scene(
+                journeyID: tank.journeyID,
+                theme: species.theme,
+                progress: MemoryShareData.journeyProgress(species: species, stageIndex: state.creatureStage?.index ?? 0)
+            )
+        case .tap, .doubleTap, .longPress, .swimHome: break
         }
         state.diverVisit = visit
         let id = visit.id
         let touches = Self.diverTapDemoTouches(in: step)
         let length = Self.diverTapDemoDuration(of: step) ?? diverLineWait(visit.line, state: state)
-        let next: Action = step == .longPress
+        let next: Action = step.isLast
             ? .diverTapDemoFinished(visitID: id)
             : .diverTapDemoStepEnded(visitID: id)
-        return .run { [clock] send in
+        let played: Effect<Action> = .run { [clock] send in
             var elapsed = Duration.zero
             for (at, touch) in touches {
                 try await clock.sleep(for: at - elapsed)
@@ -857,6 +931,7 @@ extension TankFeature {
             await send(next)
         }
         .cancellable(id: CancelID.diverDeparture, cancelInFlight: true)
+        return .merge(.cancel(id: CancelID.diverVoiceWait), played)
     }
 
     /// Fades the visit's line out, ending the visit once it is gone; the diver stays, at rest.
@@ -864,10 +939,12 @@ extension TankFeature {
         guard var visit = state.diverVisit else { return .none }
         visit.phase = .leaving
         visit.isDepartureScheduled = false
+        visit.waitsForVoice = nil
         state.diverVisit = visit
         let id = visit.id
         return .merge(
             .cancel(id: CancelID.diverArrival),
+            .cancel(id: CancelID.diverVoiceWait),
             .run { [clock] send in
                 try await clock.sleep(for: Self.diverDeparture)
                 await send(.diverLeft(visitID: id))
@@ -881,7 +958,11 @@ extension TankFeature {
         state.diverVisit = nil
         // Whatever the buddy says next is a new talk: the voice offer may take its place.
         state.diverVoiceOfferWaitsForNextTalk = false
-        return .merge(.cancel(id: CancelID.diverArrival), .cancel(id: CancelID.diverDeparture))
+        return .merge(
+            .cancel(id: CancelID.diverArrival),
+            .cancel(id: CancelID.diverDeparture),
+            .cancel(id: CancelID.diverVoiceWait)
+        )
     }
 
     /// The visit's own actions.
@@ -910,11 +991,17 @@ extension TankFeature {
                 visit.phase == .talking,
                 !visit.stays || visit.nextLine != nil
             else { return .none }
+            // Its time is up, but the voice is still saying it: it goes once the voice is done.
+            if let held = holdForDiverVoice(.departure, state: &state) { return held }
             // The demo's line read, the diver shows what it said: off its perch to the creature,
-            // then the double tap and the long press, each said first, and home again, which
-            // ends the visit.
+            // then the double tap, the long press and the camera, each said first, and home
+            // again. Once home from the camera it says where the memories are kept, and that line
+            // read, the visit is over: nothing follows the demo in place.
             if visit.moment == .creatureTapDemo {
-                return playDiverTapDemoStep(.tap, state: &state)
+                if case .creatureTapDemo = visit.line {
+                    return playDiverTapDemoStep(.tap, state: &state)
+                }
+                return leaveDiverVisit(state: &state)
             }
             // The last stage-up's line read, the completion held for it goes ahead, and the
             // buddy, still up, turns to congratulating the reader in place.
@@ -979,29 +1066,79 @@ extension TankFeature {
             case .doubleTap: return .send(.simulation(.demonstratedDoubleTap))
             case .longPress: return .send(.simulation(.demonstratedLongPress))
             case .longPressEnded: return .send(.simulation(.demonstratedLongPressEnded))
+            case .photoTaken:
+                // A sound of the scene's, like the creature's: heard only where they are.
+                guard state.isSceneVisible, state.isForeground, !state.isUnderFullScreenCover else { return .none }
+                return .run { [soundEffectService] _ in
+                    await soundEffectService.play(SoundEffectID.cameraShutter)
+                }
             }
 
         case let .diverTapDemoStepEnded(visitID):
             guard let visit = state.diverVisit, visit.id == visitID, visit.phase == .demonstrating else {
                 return .none
             }
+            // A line step read, but the voice is still saying it: the demo goes on once it is done.
+            if visit.tapDemoStep.isLine, let held = holdForDiverVoice(.demoStep, state: &state) { return held }
             let next: DiverVisit.TapDemoStep = switch visit.tapDemoStep {
             case .tap: .doubleTapLine
             case .doubleTapLine: .doubleTap
             case .doubleTap: .longPressLine
-            case .longPressLine, .longPress: .longPress
+            case .longPressLine: .longPress
+            // The camera, where the tank shows it; else straight home.
+            case .longPress: state.showsMemoryButton ? .memoryLine : .swimHome
+            case .memoryLine, .memory, .swimHome: .memory
             }
             return playDiverTapDemoStep(next, state: &state)
+
+        case let .diverVoiceChanged(visitID, line, speaking):
+            guard var visit = state.diverVisit, visit.id == visitID else { return .none }
+            if speaking {
+                visit.speakingLine = line
+                state.diverVisit = visit
+                return .none
+            }
+            guard visit.speakingLine == line else { return .none }
+            visit.speakingLine = nil
+            state.diverVisit = visit
+            // A line held for the voice goes on, after a breath.
+            guard visit.waitsForVoice != nil, visit.line == line else { return .none }
+            return .run { [clock] send in
+                try await clock.sleep(for: Self.diverVoiceTail)
+                await send(.diverVoiceWaitEnded(visitID: visitID))
+            }
+            .cancellable(id: CancelID.diverVoiceWait, cancelInFlight: true)
+
+        case let .diverVoiceWaitEnded(visitID):
+            guard var visit = state.diverVisit, visit.id == visitID, let wait = visit.waitsForVoice else {
+                return .none
+            }
+            // Said, or waited for long enough: what was held goes on, and holds no more.
+            visit.waitsForVoice = nil
+            visit.speakingLine = nil
+            state.diverVisit = visit
+            switch wait {
+            case .departure: return .send(.diverDepartureDue(visitID: visitID))
+            case .demoStep: return .send(.diverTapDemoStepEnded(visitID: visitID))
+            }
 
         case let .diverTapDemoFinished(visitID):
             guard let visit = state.diverVisit, visit.id == visitID, visit.phase == .demonstrating else {
                 return .none
             }
-            // Home on its perch: shown for good, and the visit is over. An owed widget offer
-            // waits for the next look rather than following straight on.
+            // Home on its perch: shown for good. An owed widget offer waits for the next look
+            // rather than following straight on.
             state.$diverCreatureTapDemoShown.withLock { $0 = true }
             state.diverWidgetOfferWaitsForNextLook = true
             state.diverVoiceOfferWaitsForNextTalk = false
+            // Home from the camera, it says from its perch where the memories are kept, a line
+            // read like any other before the visit leaves. Home from the companion's side the
+            // visit is over.
+            if visit.tapDemoStep == .memory {
+                state.diverVisit?.phase = .talking
+                state.diverVisit?.line = .memoryGalleryTip
+                return scheduleDiverDeparture(state: &state)
+            }
             state.diverVisit = nil
             return .none
 
@@ -1462,7 +1599,8 @@ struct TankDiverVisitAnchor: View {
                             onShare: { store.send(.diverShareTapped) },
                             onDeclineShare: { store.send(.diverShareDeclined) },
                             onRate: { store.send(.diverReviewAccepted) },
-                            onDeclineReview: { store.send(.diverReviewDeclined) }
+                            onDeclineReview: { store.send(.diverReviewDeclined) },
+                            onVoice: { store.send(.diverVoiceChanged(visitID: $0, $1, speaking: $2)) }
                         )
                         // Into the chrome's side margin: the canvas's empty trailing side
                         // reaches past the panel's edge, so the diver stands nearer the screen's.
@@ -1541,6 +1679,8 @@ struct TankDiverVisitView: View {
     var onRate: () -> Void = {}
     /// "Not now" under the rating request.
     var onDeclineReview: () -> Void = {}
+    /// Pixfin's voice starting a line of the visit (`true`), or finishing it (`false`).
+    var onVoice: (_ visitID: Int, DiverLine, _ speaking: Bool) -> Void = { _, _, _ in }
 
     @Environment(\.pixfinCreatureScenesEnabled) private var scenesEnabled
     @Environment(\.locale) private var locale
@@ -1672,7 +1812,7 @@ struct TankDiverVisitView: View {
                 }
                 .contentShape(Rectangle())
                 // Where the creature-tap demo takes the diver from and brings it back to.
-                .anchorPreference(key: DiverPerchAnchorKey.self, value: .bounds) { $0 }
+                .anchorPreference(key: DiverTapDemoAnchorsKey.self, value: .bounds) { DiverTapDemoAnchors(perch: $0) }
                 .opacity(demonstrating ? 0 : 1)
             }
             .buttonStyle(.plain)
@@ -1733,7 +1873,8 @@ struct TankDiverVisitView: View {
             DiverLineView(
                 visit.line,
                 reveals: animates,
-                revealDelay: animates ? TankFeature.diverArrival : .zero
+                revealDelay: animates ? TankFeature.diverArrival : .zero,
+                onVoice: { line, speaking in onVoice(visit.id, line, speaking) }
             )
             // A new line takes the old one's place at once and comes in a word at a time.
             // Never cross-faded: a line that changes as it comes into view (the

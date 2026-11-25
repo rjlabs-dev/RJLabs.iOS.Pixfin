@@ -34291,6 +34291,96 @@
         }
       }
     },
+    "Last one! Tap the **camera** to keep a **memory** of today." : {
+      "comment" : "The diving buddy, Pixfin, on the reader's tank, at the end of showing the reader how to touch their companion: after the long press, it tells them the camera button on the tank keeps a memory (a photo) of the day, then shows it (it taps the camera button, jumps into a pretend memory card and has its picture taken with a flash). Said to the reader, playful and short. 'camera' is the round camera button at the top of the tank. Pixfin is the diving buddy's own name: never translated, and nothing may agree with it. The words between ** are drawn in the accent colour, the line's key words: mark the words that say the same thing in the translation, the same number of them, and never inside a word.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last one! Tap the **camera** to keep a **memory** of today."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last one! Tap the **camera** to keep a **memory** of today."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last one! Tap the **camera** to keep a **memory** of today."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last one! Tap the **camera** to keep a **memory** of today."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last one! Tap the **camera** to keep a **memory** of today."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zum Schluss: Tippe auf die **Kamera** und halte eine **Erinnerung** an heute fest."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Por último! Toca la **cámara** para guardar un **recuerdo** de hoy."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dernier tour ! Touche l’**appareil photo** pour garder un **souvenir** d’aujourd’hui."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dernier tour! Touche l’**appareil photo** pour garder un **souvenir** d’aujourd’hui."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ultima cosa! Tocca la **fotocamera** per tenere un **ricordo** di oggi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最後に**カメラ**をタップすると、今日の**思い出**を残せるよ。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por último! Toque na **câmera** para guardar uma **lembrança** de hoje."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最后，点**相机**就能留下今天的**回忆**。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最後，點**相機**就能留下今天的**回憶**。"
+          }
+        }
+      }
+    },
     "Let’s grow %@ together. I’ll be here for every milestone." : {
       "comment" : "The diving buddy's first line on the onboarding page that builds the reader's tank: a cartoon diver says it, the words appearing one at a time beside it. %@ is the name the reader gave their companion creature (a proper noun), drawn in the accent colour; no adjective or article that agrees with it. 'Milestone' means each time the companion grows a stage as the reader walks.",
       "extractionState" : "manual",
@@ -36807,6 +36897,96 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的**圖鑑**越來越豐富了！已發現物種：%1$@/%2$@。"
+          }
+        }
+      }
+    },
+    "You’ll find all your **memories** in the **Gallery**." : {
+      "comment" : "The diving buddy, Pixfin, on the reader's tank, closing its demo of the camera button: back home after showing how a memory (a photo of the day) is kept, it tells the reader where all their memories are found. 'Gallery' is the app's Gallery tab, named as the tab bar names it (de Galerie, es Galería, fr Galerie, it Galleria, ja ギャラリー, pt Galeria, zh-Hans 图鉴, zh-Hant 圖鑑); 'memories' is its Memories section (de Erinnerungen, es Recuerdos, fr Souvenirs, it Ricordi, ja 思い出, pt Lembranças, zh-Hans 回忆, zh-Hant 回憶). Said to the reader, warm and short. Pixfin is the diving buddy's own name: never translated, and nothing may agree with it. The words between ** are drawn in the accent colour, the line's key words: mark the words that say the same thing in the translation, the same number of them, and never inside a word.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You’ll find all your **memories** in the **Gallery**."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You’ll find all your **memories** in the **Gallery**."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You’ll find all your **memories** in the **Gallery**."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You’ll find all your **memories** in the **Gallery**."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You’ll find all your **memories** in the **Gallery**."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle deine **Erinnerungen** findest du in der **Galerie**."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todos tus **recuerdos** están en la **Galería**."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tous tes **souvenirs** t’attendent dans la **Galerie**."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tous tes **souvenirs** t’attendent dans la **Galerie**."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutti i tuoi **ricordi** sono nella **Galleria**."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "撮った**思い出**は、ぜんぶ**ギャラリー**で見られるよ。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todas as suas **lembranças** ficam na **Galeria**."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所有**回忆**都在**图鉴**里。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所有**回憶**都在**圖鑑**裡。"
           }
         }
       }

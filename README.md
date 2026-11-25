@@ -153,7 +153,7 @@ when there is no tank), **Progress**, **Gallery**, **Settings**.
   line after the tip (tap, reveal or after a hello; Turn on voice / Not now, then where Settings
   keeps the switch, said aloud once on; asked once, `diverVoiceOfferAnswered`), then in place the creature-tap demo
   (a line, then the diver swims to the creature, taps it, rides a pretend sheet up by its
-  armpits and pushes it down, then from its side says and shows the double tap (a reaction) and the long press (bubbles), unreported; `TankDiverTapDemo`, shown once, `diverCreatureTapDemoShown`), and
+  armpits and pushes it down, then from its side says and shows the double tap (a reaction) and the long press (bubbles), then says and shows the camera: taps the memory button, jumps into a pretend memory card's park picture, a flash and shutter click take it, jumps home, the card fades, then from its perch says the memories are in the Gallery; nothing opens, unreported; `TankDiverTapDemo`, shown once, `diverCreatureTapDemoShown`), and
   the tour's widget offer after a hello (on the next look after the demo; Show me how / Not now buttons; the how-to never opens on its own),
   then once each, one a talk: the weather offer (switch off; Turn on weather / Not now, prompting for location
   if never asked, opening iOS Settings if refused before), the sound offer (sound off; Turn on sound / Not now,
@@ -163,7 +163,7 @@ when there is no tank), **Progress**, **Gallery**, **Settings**.
   `diver_*` events carry `moment`, never the line. **Pixfin's voice** (2026-11-23): with
   `@Shared(.diverVoiceEnabled)` on (off by default, device-local; the voice offer or Settings' Sound
   section), every revealed line is read aloud by `DiverVoiceService` (AVSpeechSynthesizer, best installed
-  male voice for the language, `.ambient` session), cut off when the line changes or leaves; silent under VoiceOver.
+  male voice for the language, `.ambient` session), cut off when the line changes or leaves; on the tank a line whose time is up stays until the voice has finished it (≤10 s more); silent under VoiceOver.
 - **§3.8 Themes:** order Freshwater · Amazon River · Tropical Reef · Satoyama · Deep Sea
   (`SpeciesTheme.allCases`, drives picker, Encyclopedia and Gallery). Nothing is
   preselected on theme, scene or species steps; Continue stays live and raises a

@@ -46,6 +46,9 @@ public enum SoundEffectID {
     /// leaves as it swims off above the paywall's prices, and the bubble curtain
     /// that hands the onboarding tour over to the companion's tank. Loudest about 0.3 s in.
     public static let bubbleCurtain = "bubble-curtain"
+    /// A camera's shutter, two quick mechanical clicks: the flash as the diving buddy's pretend
+    /// memory card takes its picture in the creature-tap demo.
+    public static let cameraShutter = "camera-shutter"
 }
 
 /// Follows a view interaction while keeping audio setup and playback off the main thread.

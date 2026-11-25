@@ -181,6 +181,10 @@ struct DiverAppearanceTests {
             == "And hold your finger on Pip for bubbles!")
         #expect(String(DiverLine.longPressInkDemo(name: "Pip").text(locale: english).characters)
             == "And hold your finger on Pip for ink!")
+        #expect(String(DiverLine.memoryDemo.text(locale: english).characters)
+            == "Last one! Tap the camera to keep a memory of today.")
+        #expect(String(DiverLine.memoryGalleryTip.text(locale: english).characters)
+            == "You’ll find all your memories in the Gallery.")
         #expect(String(DiverLine.weatherOffer.text(locale: english).characters)
             == "Want the real weather in the sky? I can switch it on.")
         #expect(String(DiverLine.weatherTurnedOn.text(locale: english).characters)
@@ -348,7 +352,7 @@ struct DiverAppearanceTests {
             .widgetSuggestionDeclined, .tapTip, .voiceOffer, .voiceTurnedOn, .voiceDeclined,
             .soundOffer, .soundTurnedOn, .soundDeclined,
             .creatureTapDemo(name: "Pip"), .doubleTapDemo(name: "Pip"), .longPressDemo(name: "Pip"),
-            .longPressInkDemo(name: "Pip"), .weatherOffer, .weatherTurnedOn, .weatherDeclined,
+            .longPressInkDemo(name: "Pip"), .memoryDemo, .memoryGalleryTip, .weatherOffer, .weatherTurnedOn, .weatherDeclined,
             .weatherNeedsLocation, .remindersTip,
         ]
         for line in lines {

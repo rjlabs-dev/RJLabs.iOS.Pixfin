@@ -18,12 +18,15 @@ import SwiftUI
 /// VoiceOver reads the whole line at once, as Pixfin, the diver, saying it ("Pixfin says: …").
 ///
 /// With Pixfin's voice on (`@Shared(.diverVoiceEnabled)`), a revealed line is also read aloud as
-/// its first word comes in (`DiverVoiceService`); VoiceOver keeps it silent.
+/// its first word comes in (`DiverVoiceService`); VoiceOver keeps it silent. The host hears when
+/// the voice starts saying a line and when it has said it to the end (`onVoice`), so it can keep
+/// the line up until the voice is done.
 public struct DiverLineView: View {
 
     let line: DiverLine
     let reveals: Bool
     let revealDelay: Duration
+    let onVoice: @MainActor (DiverLine, _ speaking: Bool) -> Void
 
     @Environment(\.locale) private var locale
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -41,10 +44,20 @@ public struct DiverLineView: View {
     ///   - revealDelay: How long a revealed line waits, drawn as nothing, before its first word
     ///     comes in: room for the host's own entrance, such as the diver rising into place, so the
     ///     line starts once the diver has arrived. Nothing waits where the line is drawn whole.
-    public init(_ line: DiverLine, reveals: Bool = true, revealDelay: Duration = .zero) {
+    ///   - onVoice: Called with the line and `true` as Pixfin's voice starts saying it, and with
+    ///     `false` once it has said it to the end (at once where VoiceOver keeps it silent). Never
+    ///     called for a line the voice does not read (the voice off, a line drawn whole); a line
+    ///     replaced or taken off the screen while being said gets no `false`.
+    public init(
+        _ line: DiverLine,
+        reveals: Bool = true,
+        revealDelay: Duration = .zero,
+        onVoice: @escaping @MainActor (DiverLine, _ speaking: Bool) -> Void = { _, _ in }
+    ) {
         self.line = line
         self.reveals = reveals
         self.revealDelay = revealDelay
+        self.onVoice = onVoice
     }
 
     public var body: some View {
@@ -83,8 +96,8 @@ public struct DiverLineView: View {
             // Read aloud alongside the reveal, where the reader has Pixfin's voice on. A child
             // task, so a line replaced or taken off the screen stops being said.
             // Decided here, on the main actor: an `async let`'s initializer runs off it.
-            let line = reveals && voiceEnabled ? String(text.characters) : nil
-            async let spoken: Void = say(line)
+            let spokenText = reveals && voiceEnabled ? String(text.characters) : nil
+            async let spoken: Void = say(spokenText)
             await reveal(words, animates: animates)
             await spoken
         }
@@ -151,11 +164,16 @@ public struct DiverLineView: View {
     /// Reads `line` aloud as its first word comes in, after the same wait, and returns once it
     /// has been said. Only a line that is revealed is said: one drawn whole (the snapshot suites,
     /// the room `DiverWithLine` reserves) never is.
-    private func say(_ line: String?) async {
-        guard let line else { return }
+    private func say(_ text: String?) async {
+        guard let text else { return }
         try? await Task.sleep(for: .milliseconds(32) + revealDelay)
         guard !Task.isCancelled else { return }
-        await voice.speak(line, locale: locale)
+        let line = line
+        onVoice(line, true)
+        await voice.speak(text, locale: locale)
+        // Said to its end, not cut off by a new line or the line going.
+        guard !Task.isCancelled else { return }
+        onVoice(line, false)
     }
 
     /// Puts the line back to nothing at once, then brings its words in at the reveal's pace.

@@ -1189,6 +1189,12 @@ public struct TankFeature {
         /// A step of the creature-tap demo has played (its touches, or its line read): the demo
         /// moves on to the next.
         case diverTapDemoStepEnded(visitID: Int)
+        /// Pixfin's voice started saying a line of the visit (`speaking`), or said it to the end:
+        /// a line whose time is up stays until it has been said.
+        case diverVoiceChanged(visitID: Int, DiverLine, speaking: Bool)
+        /// A line held for Pixfin's voice has been said (or waited for long enough): what was
+        /// held goes on.
+        case diverVoiceWaitEnded(visitID: Int)
         /// The creature-tap demo's diver touches the creature as the reader can: the creature
         /// answers as it would the reader, through `simulation`, unreported.
         case diverTapDemoTouched(visitID: Int, DiverTapDemoTouch)
@@ -1895,12 +1901,14 @@ extension TankFeature {
         // Only on a running tank, and not while the buddy's buttons have the button faded out
         // (`memoryButtonYields`): the same tap the view no longer takes, refused here too. The
         // stage is the live one, the stage every event names, so a memory and its
-        // `memory_added` agree.
+        // `memory_added` agree. Nor while the buddy's creature-tap demo plays, whose diver taps
+        // the button itself: nothing opens under the showing.
         case .memoryButtonTapped:
             guard
                 state.phase == .active,
                 state.memory == nil,
                 !state.memoryButtonYields,
+                state.diverVisit?.phase != .demonstrating,
                 let tank = state.currentTank,
                 let stage = state.creatureStage
             else { return .none }
@@ -2089,6 +2097,7 @@ extension TankFeature {
              .diverShareTapped, .diverShareDeclined, .diverStartNewTankNudgeShown,
              .diverReviewAccepted, .diverReviewDeclined,
              .diverTapDemoFinished, .diverTapDemoTouched, .diverTapDemoStepEnded,
+             .diverVoiceChanged, .diverVoiceWaitEnded,
              .handOffCurtainChanged, .diverHandOffQuietEnded:
             return reduceDiverVisit(state: &state, action: action)
 
@@ -3407,6 +3416,8 @@ extension TankFeature {
         /// The diving buddy's stay and its ducking back down: one wait at a time, replaced by a
         /// tap's new line, and cancelled when a stage-up keeps the visit on screen.
         case diverDeparture
+        /// A line held for Pixfin's voice: its limit, or the breath after the voice finished.
+        case diverVoiceWait
         /// The diving buddy's quiet after the tour's hand-off curtain.
         case diverHandOffQuiet
         /// A talked-through tank's last line coming in, which "Start a new tank" waits for.
@@ -3755,8 +3766,8 @@ public struct TankView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         // The diving buddy's creature-tap demo, over the whole tank: it takes the diver off its
         // perch to the creature and brings it back.
-        .overlayPreferenceValue(DiverPerchAnchorKey.self) { perch in
-            TankDiverTapDemoHost(store: store, perch: perch)
+        .overlayPreferenceValue(DiverTapDemoAnchorsKey.self) { anchors in
+            TankDiverTapDemoHost(store: store, anchors: anchors)
         }
         .environment(\.weatherSkyMetrics, WeatherSkyMetrics.current(hinge: hingePosture, size: screenSize))
         .onHingePostureChange { hingePosture = $0 }
@@ -4329,6 +4340,10 @@ struct ActiveTankScreenContent<Scene: View>: View {
             Spacer(minLength: 0)
             if store.showsMemoryButton {
                 TankMemoryButton { store.send(.memoryButtonTapped) }
+                    // What the creature-tap demo's diver swims up to and taps.
+                    .anchorPreference(key: DiverTapDemoAnchorsKey.self, value: .bounds) {
+                        DiverTapDemoAnchors(camera: $0)
+                    }
                     .modifier(StepsPanelYield(hidden: store.memoryButtonYields && diverSideLine == nil))
             }
         }
