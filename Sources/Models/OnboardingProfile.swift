@@ -187,9 +187,9 @@ extension OnboardingProfile {
         case appStore = "app_store"
         case webSearch = "web_search"
         case ai
+        case x
         case tiktok
         case instagram
-        case x
         case friend
         case other
     }

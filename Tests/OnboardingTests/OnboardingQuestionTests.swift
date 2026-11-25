@@ -516,14 +516,14 @@ struct OnboardingQuestionTests {
             "onboarding.source.option.app-store",
             "onboarding.source.option.web-search",
             "onboarding.source.option.ai",
+            "onboarding.source.option.x",
             "onboarding.source.option.tiktok",
             "onboarding.source.option.instagram",
-            "onboarding.source.option.x",
             "onboarding.source.option.friend",
             "onboarding.source.option.other",
         ])
         #expect(Source.allCases.map(\.symbol) == [
-            "magnifyingglass", "globe", "wand.and.sparkles", "music.note", "camera.fill", "at",
+            "magnifyingglass", "globe", "wand.and.sparkles", "at", "music.note", "camera.fill",
             "person.2.fill", "ellipsis.circle.fill",
         ])
     }

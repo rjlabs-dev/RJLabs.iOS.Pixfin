@@ -16,7 +16,7 @@ import SwiftUI
 /// **Neutral symbols, never the brands' logos.** The logos are trademarks, and SF Symbols
 /// carries none of them.
 ///
-/// **TikTok, Instagram and X are named verbatim.** The other rows are catalog strings,
+/// **X, TikTok and Instagram are named verbatim.** The other rows are catalog strings,
 /// with Google as an example of web search and ChatGPT and Gemini as examples of AI.
 extension OnboardingProfile.Source: OnboardingQuestion {
 
@@ -29,9 +29,9 @@ extension OnboardingProfile.Source: OnboardingQuestion {
         case .appStore:  "magnifyingglass"
         case .webSearch: "globe"
         case .ai:        "wand.and.sparkles"
+        case .x:         "at"
         case .tiktok:    "music.note"
         case .instagram: "camera.fill"
-        case .x:         "at"
         case .friend:    "person.2.fill"
         case .other:     "ellipsis.circle.fill"
         }
@@ -42,9 +42,9 @@ extension OnboardingProfile.Source: OnboardingQuestion {
         case .appStore:  Text("Onboarding.Source.Option.AppStore", bundle: .module)
         case .webSearch: Text("Onboarding.Source.Option.WebSearch", bundle: .module)
         case .ai:        Text("Onboarding.Source.Option.AI", bundle: .module)
+        case .x:         Text(verbatim: "X")
         case .tiktok:    Text(verbatim: "TikTok")
         case .instagram: Text(verbatim: "Instagram")
-        case .x:         Text(verbatim: "X")
         case .friend:    Text("Onboarding.Source.Option.Friend", bundle: .module)
         case .other:     Text("Onboarding.Source.Option.Other", bundle: .module)
         }
