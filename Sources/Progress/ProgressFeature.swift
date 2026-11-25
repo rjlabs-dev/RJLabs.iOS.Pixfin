@@ -12,8 +12,7 @@ import SwiftUI
 /// tank's creature at every stage it has reached ("Your companion"), a week's steps against each
 /// day's goal ("Your steps"), how the reader's walking has moved ("Changes") and where it sits on a
 /// scale of steps a day ("Activity level"), then the activity calendar, personal bests and tank
-/// records. The share button in its navigation bar posts the plan and how it is going as a card
-/// (`ProgressShareData`), packed from what those cards draw, through `SharingService`.
+/// records.
 ///
 /// **Every steps card slices one read.** The tab reads the reader's daily steps once, ten
 /// years of them (`State.stepHistory`), and cuts the weeks, the periods Changes compares, the
@@ -495,7 +494,6 @@ public struct ProgressFeature {
         /// screen as the cover goes up, and reports nothing: nothing behind the sheet is revealed.
         case hardGateShut
 
-        case shareTapped
         case connectAppleHealthTapped
         /// The Health access guide's Go to Settings: takes the guide down, and the view opens
         /// Settings.
@@ -520,7 +518,6 @@ public struct ProgressFeature {
     // MARK: Dependencies
 
     @Dependency(\.healthKitService)    var healthKitService
-    @Dependency(\.sharingService)      var sharingService
     @Dependency(\.date.now)            var now
 
     private enum CancelID: Hashable, Sendable {
@@ -729,18 +726,6 @@ public struct ProgressFeature {
                 state.today = DayKey(now, calendar: .current)
                 return readSteps(state)
 
-            case .shareTapped:
-                // Render the plan's card and present the share sheet, packed from what the cards
-                // above draw (`shareData(from:)`), so the card says what the screen does. Refused
-                // while there is no plan to post: the button is disabled then, so only a tap
-                // already on its way as the plan went - the Connect prompt going up under it - can
-                // land here. Fire-and-forget - no follow-up action; analytics is tracked in the
-                // `.analytics` modifier.
-                guard let data = state.shareData(from: state.planHistory) else { return .none }
-                return .run { [sharingService] _ in
-                    await sharingService.share(.progressSummary(data))
-                }
-
             case .connectAppleHealthTapped:
                 // Puts up the guide to the switch in iOS Settings; the analytics closure records
                 // the tap as `progress_connect_health_tapped`.
@@ -824,16 +809,6 @@ public struct ProgressFeature {
 
             case .healthAccessGuideGoToSettingsTapped:
                 return [Self.connectHealthCommand(.progressHealthGuideSettingsTapped, state: state)]
-
-            // A tap that shares, and nothing about what it shares: the card's numbers are Health
-            // measurements of the reader. A tap refused for want of a plan posts nothing, and
-            // reports nothing.
-            case .shareTapped:
-                guard state.canShare else { return [] }
-                return [.track(.init(
-                    id: .progressShareTapped,
-                    properties: [.isPremium: .bool(state.entitlement.isPremium)]
-                ))]
 
             // The week the menu lands on. The state here still holds the week being left, so a
             // choice of the week already on show - which moves nothing - reports nothing.
@@ -1237,8 +1212,7 @@ public struct ProgressTabView: View {
     }
 }
 
-/// The tab's chrome - the NavigationStack, the scrolling container, and the share button in
-/// the navigation bar. The scrollable body itself lives in `ProgressScreenContent` so
+/// The tab's chrome - the NavigationStack and the scrolling container. The scrollable body itself lives in `ProgressScreenContent` so
 /// snapshot tests can render the full height directly (a `ScrollView` clips to the viewport,
 /// hiding the below-the-fold cards). No `.onLoad` / reduce-motion observer here (those live
 /// on `ProgressTabView`), so it renders against any pre-set State. `internal` so
@@ -1259,20 +1233,6 @@ struct ProgressContent: View {
             .accessibilityIdentifier(AccessibilityID.Progress.root)
             .navigationTitle(Text("Progress.Title", bundle: .module))
             .navigationBarTitleDisplayMode(.large)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        store.send(.shareTapped)
-                    } label: {
-                        Image(systemName: "square.and.arrow.up")
-                    }
-                    // Nothing to post without a plan: with the Connect prompt up, and for the
-                    // moment the first read takes.
-                    .disabled(!store.canShare)
-                    .accessibilityLabel(Text("Progress.Share", bundle: .module))
-                    .accessibilityIdentifier(AccessibilityID.Progress.share)
-                }
-            }
         }
         // Activity level's bands, their ranges and the paper they come from.
         .sheet(isPresented: $store.showsActivityLevelInfo) {

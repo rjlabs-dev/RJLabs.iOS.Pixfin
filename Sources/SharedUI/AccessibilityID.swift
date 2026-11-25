@@ -488,8 +488,7 @@ public enum AccessibilityID {
         public static let openSettings = "walk-reminders.open-settings"
     }
 
-    /// `ProgressFeature` - the Progress tab: its root anchor, the share button in its
-    /// navigation bar, and the cards a test reads. The tab item itself is `Tab.progress`.
+    /// `ProgressFeature` - the Progress tab: its root anchor and the cards a test reads. The tab item itself is `Tab.progress`.
     ///
     /// These were `stats.*` while the screen was a sheet behind a pill on the tank. New
     /// values rather than kept ones: nothing outside this project's UI tests reads them.
@@ -549,8 +548,6 @@ public enum AccessibilityID {
         public static let activityLevelInfo = "progress.activity-level.info"
         /// The close button on Activity level's info sheet.
         public static let activityLevelInfoClose = "progress.activity-level.info.close"
-        /// Navigation-bar share button (presents the system share sheet).
-        public static let share = "progress.share"
         /// The "Connect Apple Health" CTA button, shown (in place of the steps chart) only when
         /// HealthKit authorization is denied - assert it visible to confirm the denied-steps state.
         public static let connectHealth = "progress.connect-health"

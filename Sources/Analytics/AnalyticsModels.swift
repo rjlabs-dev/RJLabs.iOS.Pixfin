@@ -854,8 +854,9 @@ public enum AnalyticsEventId: String, Sendable {
     /// announces for a tab coming back. So it counts visits, and the share of people with a
     /// `tank_viewed` who also have one of these is the tab's reach.
     case progressViewed                    = "progress_viewed"
-    /// The share button in the tab's navigation bar, with the standing tier.
-    case progressShareTapped               = "progress_share_tapped"
+    // `progress_share_tapped` is retired (2026-11-25), on the never-to-be-reused rule: the
+    // share button in the tab's navigation bar it counted was removed. Rows recorded before keep
+    // it, with its `is_premium`.
     /// A "Connect Apple Health" button on one of the tab's steps cards, which opens the
     /// Health app. Its denominator is `progress_connect_health_viewed`, and the two carry the
     /// same payload so they split the same way.
