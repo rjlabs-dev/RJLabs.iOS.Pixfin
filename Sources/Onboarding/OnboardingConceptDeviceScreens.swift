@@ -295,12 +295,18 @@ struct OnboardingConceptTankScreen: View {
 
     /// The tank's camera button, *Add a memory*: a round accent-tinted glass circle with the
     /// camera, top right. Not a control here.
+    ///
+    /// Drawn glass in a circle rather than the tank's `glassButtonStyle`: real Liquid Glass
+    /// stays upright and swells to the bounds as the phone turns on its wheel, which pulled the
+    /// circle out of shape. The accent wash sits behind the glass, as the style's does.
     private var memoryButton: some View {
-        Button {} label: {
-            Image(systemName: "camera")
-        }
-        .glassButtonStyle(tint: .accentColor)
-        .frame(width: TankChrome.memoryButtonDiameter)
+        let diameter = TankChrome.memoryButtonDiameter
+        return Image(systemName: "camera")
+            .font(.headline)
+            .sceneOverlayForegroundStyle()
+            .frame(width: diameter, height: diameter)
+            .onboardingConceptGlass(in: Circle(), .clear)
+            .background(Color.accentColor.opacity(0.5), in: Circle())
     }
 
     // MARK: Pixfin
