@@ -1,6 +1,9 @@
 import AppDependencies
 import Dependencies
 import Foundation
+#if os(iOS)
+import ImageIO
+#endif
 // `WaterShowcaseView`, the water behind an App Store screenshot, which the seeds decide.
 import GlanceShowcase
 import Models
@@ -796,21 +799,35 @@ public enum AppLaunch {
             }
         }
         #if os(iOS)
-        let photoIDs = MockGalleryRepository.memorySeedPhotoIDs.filter { id in
-            !FileManager.default.fileExists(
-                atPath: MemoryPhotoFiles.thumbnailURL(id: id).path(percentEncoded: false)
-            )
+        // Missing, or drawn before thumbnails grew to their present size: redrawn, both files.
+        // Each keeps its place in the seed as its picture's variant, so a redraw looks the same.
+        let photos = MockGalleryRepository.memorySeedPhotoIDs.enumerated().filter { _, id in
+            Self.thumbnailLongSide(MemoryPhotoFiles.thumbnailURL(id: id))
+                .map { $0 < MemoryPhotoRepositoryImpl.thumbnailLongSide } ?? true
         }
-        guard !photoIDs.isEmpty else { return }
+        guard !photos.isEmpty else { return }
         Task.detached(priority: .utility) {
             let repository = MemoryPhotoRepositoryImpl()
-            for (index, id) in photoIDs.enumerated() {
+            for (index, id) in photos {
                 let picture = MemoryStandInPicture.draw(variant: index)
                 try? await repository.save(CapturedPhoto(image: picture), id: id)
             }
         }
         #endif
     }
+
+    #if os(iOS)
+    /// The long side of the picture at `url`, in pixels, read from its header; `nil` when
+    /// there is no readable picture there.
+    private static func thumbnailLongSide(_ url: URL) -> CGFloat? {
+        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
+              let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+              let width = properties[kCGImagePropertyPixelWidth] as? Int,
+              let height = properties[kCGImagePropertyPixelHeight] as? Int
+        else { return nil }
+        return CGFloat(max(width, height))
+    }
+    #endif
 
     /// A fresh, active (un-completed) tank for the `seedActiveTank` UI-test hook —
     /// freshwater betta, day 1, no steps. Mirrors `TankFeature.beginNewTank`'s
