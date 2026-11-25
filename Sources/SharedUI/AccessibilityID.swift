@@ -455,7 +455,8 @@ public enum AccessibilityID {
         public static let diverReviewNotNow = "tank.diver-visit.review.not-now"
 
         /// The completed-tank celebration scene (root anchor), its "Start a new tank" CTA, and the
-        /// Share button (presents the system share sheet) — all shown once the steps bar fills and
+        /// Share button (presents the system share sheet, or the picker of the tank's memories and
+        /// its portrait when it kept some) — all shown once the steps bar fills and
         /// the tank archives.
         public static let completedRoot = "tank.completed"
         public static let startNewTank = "tank.start-new-tank"
@@ -705,6 +706,15 @@ public enum AccessibilityID {
         public static let viewerClose = "memories.viewer.close"
         /// The viewer's Share button: the memory on screen as a share card.
         public static let viewerShare = "memories.viewer.share"
+    }
+
+    /// `CompletionShareFeature` - the completed tank's share picker, opened by its Share when the
+    /// tank kept memories: the sheet, its close button, each card page, and Share under them.
+    public enum CompletionShare {
+        public static let root = "completion-share"
+        public static let close = "completion-share.close"
+        public static let card = "completion-share.card"
+        public static let share = "completion-share.share"
     }
 
     /// The changelog screen pushed from Settings. Read-only, so the root anchor

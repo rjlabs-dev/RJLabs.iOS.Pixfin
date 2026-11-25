@@ -662,7 +662,16 @@ public enum AnalyticsEventId: String, Sendable {
     // (2026-11-23), on the never-to-be-reused rule: Apple's rating dialog was asked for as a
     // first tank completed after three active days. The app asks for no rating now. Rows
     // recorded before keep it.
+    /// The completed tank's creature portrait handed to the share sheet: from the Share circle
+    /// or the buddy's share offer when the tank kept no memories, or picked as the last card of
+    /// the share picker when it kept some.
     case tankCompletionShareTapped         = "tank_completion_share_tapped"
+    /// The completed tank's Share (the circle, or the buddy's share offer) opening the picker of
+    /// its memories and the portrait, which it does only when the tank kept a memory. Carries
+    /// `tank_completion_share_tapped`'s payload plus `memory_count`; what was then shared
+    /// reports on its own (`memory_share_tapped` with `source` `completed_tank`, or
+    /// `tank_completion_share_tapped`).
+    case tankCompletionSharePickerOpened   = "tank_completion_share_picker_opened"
     /// The day's walking goal, first seen met - the moment the creature loops and the
     /// phone buzzes under the steps bar. Once a day at most, and only in front of
     /// somebody: a goal met while the app was away is reported on the first look at it
@@ -1336,6 +1345,9 @@ public enum AnalyticsParameterId: String, Sendable {
     /// quantities - and the question this answers is whether a choice converts
     /// better than a single take-it-or-leave-it, which needs the two apart.
     case morphChoiceCount      = "morph_choice_count"
+    /// How many memories a tank kept, on the completed tank's share picker: whether a tank
+    /// with more of them gets a memory shared rather than its portrait.
+    case memoryCount           = "memory_count"
     /// What a morph entry could offer to do when it was opened - `wearable`,
     /// `worn`, `other_species` or `no_tank`.
     ///
@@ -1421,6 +1433,8 @@ public enum MemoryViewSource: String, Hashable, Sendable {
     case galleryEntry   = "gallery_entry"
     /// The creature detail sheet, over the tank.
     case creatureDetail = "creature_detail"
+    /// The completed tank's share picker, where a memory is picked over the portrait.
+    case completedTank  = "completed_tank"
 }
 
 extension AnalyticsEvent {
@@ -1448,6 +1462,30 @@ extension AnalyticsEvent {
         source: MemoryViewSource
     ) -> AnalyticsEvent {
         memoryEvent(.memoryShareTapped, memory, species: species, journeyID: journeyID, source: source)
+    }
+
+    /// The completed tank's share events (`tank_completion_share_tapped`,
+    /// `tank_completion_share_picker_opened`), built in one place so the circle, the buddy's
+    /// offer and the picker describe one tank alike. Journey and days-to-complete come off the
+    /// archived record because they are what the trophy is OF: the scene it was raised in and
+    /// how long it took. No stage - an archived creature is terminal by definition.
+    public static func tankCompletionShare(
+        _ id: AnalyticsEventId,
+        record: GalleryRecord,
+        memoryCount: Int? = nil
+    ) -> AnalyticsEvent {
+        var properties: [AnalyticsParameterId: AnalyticsValue] = [
+            .tankId:         .string(record.tankID.uuidString),
+            .speciesId:      .string(record.species.id),
+            .theme:          .string(record.theme.analyticsName),
+            .tankOrdinal:    .int(record.tankOrdinal),
+            .journeyId:      .string(record.journeyID),
+            .daysToComplete: .int(record.daysToComplete),
+        ]
+        if let memoryCount {
+            properties[.memoryCount] = .int(memoryCount)
+        }
+        return AnalyticsEvent(id: id, properties: properties)
     }
 
     private static func memoryEvent(

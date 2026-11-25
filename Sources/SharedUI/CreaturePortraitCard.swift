@@ -8,9 +8,11 @@ import SwiftUI
 ///
 /// The stats carry text labels rather than bare icons: the card is seen by
 /// people who have never opened Pixfin, and "5 · 52K · 15" under three glyphs
-/// tells a stranger nothing. A soft radial bloom behind the creature and a
-/// stage banner above it give the card a claim to make — "fully grown" — so it
-/// reads as an achievement rather than a screenshot of a fish.
+/// tells a stranger nothing. A soft radial bloom behind the creature makes it
+/// read as an achievement rather than a screenshot of a fish. A grown creature
+/// carries no banner (its "Fully grown" pill went 2026-11-25: the name and the
+/// stats say it); a mid-stage share from the gallery scrubber names its stage
+/// above the creature, so the card is never a lie about a half-grown one.
 ///
 /// `internal`: only `SharingService` builds it, and `@testable import SharedUI`
 /// exposes it to snapshot tests.
@@ -54,8 +56,10 @@ struct CreaturePortraitCard: View {
 
     var body: some View {
         VStack(spacing: 14) {
-            stageBanner
-                .shareCardParticleExclusion()
+            if !isTerminalStage {
+                stageBanner
+                    .shareCardParticleExclusion()
+            }
 
             creatureSprite
                 .shareCardParticleExclusion(clearance: 12)
@@ -94,18 +98,10 @@ struct CreaturePortraitCard: View {
         .shareWaterBackground(scene: scene, theme: record.theme)
     }
 
-    /// A small capsule above the creature naming what it became. Reads
-    /// "Fully grown" at the terminal stage (the completion share) and the
-    /// stage's own name otherwise (the gallery scrubber's mid-stage share), so
-    /// the banner is never a lie about a half-grown creature.
+    /// A small capsule above a creature shared mid-growth (the gallery
+    /// scrubber), naming its stage. Not drawn at the terminal stage.
     private var stageBanner: some View {
-        Group {
-            if isTerminalStage {
-                Text("Share.Portrait.FullyGrown", bundle: .module)
-            } else {
-                stageText
-            }
-        }
+        stageText
         .font(.system(size: 13, weight: .bold, design: .rounded))
         .textCase(.uppercase)
         .tracking(1.5)

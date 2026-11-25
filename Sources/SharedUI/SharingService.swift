@@ -369,6 +369,57 @@ public protocol SharingService: Sendable {
     func shareURL(_ url: URL) async
 }
 
+/// The card a `ShareContent` posts as, drawn at its authored size (`format.size`): what
+/// `SharingService` renders to pixels, and what a screen offering a choice of cards shows the
+/// reader before the share, so the preview and the post cannot differ.
+public struct ShareCardView: View {
+
+    let content: ShareContent
+    let format: ShareCardFormat
+
+    public init(content: ShareContent, format: ShareCardFormat = .feed) {
+        self.content = content
+        self.format = format
+    }
+
+    public var body: some View {
+        switch content {
+        case let .creaturePortrait(record, stageIndex, scene):
+            CreaturePortraitCard(
+                record: record,
+                stageIndex: stageIndex,
+                scene: scene,
+                format: format
+            )
+        case let .tankProgress(data):
+            TankProgressCard(data: data, format: format)
+        case let .creatureRoster(creatures, total):
+            CreatureRosterCard(
+                creatures: creatures.map {
+                    CreatureRosterCard.RosterCreature(
+                        id: $0.id,
+                        name: $0.name,
+                        species: $0.species,
+                        variantID: $0.variantID
+                    )
+                },
+                total: total,
+                format: format
+            )
+        #if os(iOS)
+        case let .progressSummary(data):
+            ProgressSummaryCard(data: data, format: format)
+        case let .memory(data):
+            MemoryShareCard(data: data, format: format)
+        #else
+        // iOS-only cards; the watch never shares anything (`renderImage` returns nil for them).
+        case .progressSummary, .memory:
+            EmptyView()
+        #endif
+        }
+    }
+}
+
 public struct SharingServiceImpl: SharingService {
 
     public init() {}
@@ -470,47 +521,18 @@ public struct SharingServiceImpl: SharingService {
         format: ShareCardFormat = .feed,
         colorScheme: ColorScheme? = nil
     ) -> UIImage? {
-        let card: AnyView
+        #if !os(iOS)
+        // Drawn with the tank's ring and the plan's words, or a photo decoded through UIKit,
+        // which are iOS-only - and the watch never shares anything, so there is nothing to
+        // draw them for.
         switch content {
-        case let .creaturePortrait(record, stageIndex, scene):
-            card = AnyView(CreaturePortraitCard(
-                record: record,
-                stageIndex: stageIndex,
-                scene: scene,
-                format: format
-            ))
-        case let .tankProgress(data):
-            card = AnyView(TankProgressCard(data: data, format: format))
-        case let .creatureRoster(creatures, total):
-            card = AnyView(CreatureRosterCard(
-                creatures: creatures.map {
-                    CreatureRosterCard.RosterCreature(
-                        id: $0.id,
-                        name: $0.name,
-                        species: $0.species,
-                        variantID: $0.variantID
-                    )
-                },
-                total: total,
-                format: format
-            ))
-        #if os(iOS)
-        case let .progressSummary(data):
-            card = AnyView(ProgressSummaryCard(data: data, format: format))
-        case let .memory(data):
-            card = AnyView(MemoryShareCard(data: data, format: format))
-        #else
-        // Drawn with the tank's ring and the plan's words, which are iOS-only - and the watch never
-        // shares anything, so there is nothing to draw it for.
-        case .progressSummary:
-            return nil
-        // A photo decoded through UIKit; the watch never shares anything.
-        case .memory:
-            return nil
-        #endif
+        case .progressSummary, .memory: return nil
+        default: break
         }
+        #endif
+        let card = ShareCardView(content: content, format: format)
         let scheme = colorScheme ?? Self.interfaceColorScheme()
-        let renderer = ImageRenderer(content: AnyView(card.environment(\.colorScheme, scheme)))
+        let renderer = ImageRenderer(content: card.environment(\.colorScheme, scheme))
         // Cards are authored in points; scale 3 → 1080×1350 (feed) or
         // 1080×1920 (story) px.
         renderer.scale = 3

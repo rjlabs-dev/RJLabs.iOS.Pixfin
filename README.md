@@ -85,7 +85,8 @@ Instagram, creator seeding, ASO); no paid ads.
   says the days and steps after congratulating). Tanks 1-2 have no circle: Pixfin offers Share /
   Not now (tank 2 only), then points at "Start a new tank", which fades in once that line is in
   whole; no
-  auto-advance. A full bar found at launch is reconciled (`tankCompletedOnLaunch`).
+  auto-advance. Share (circle or Pixfin's offer) on a tank that kept memories opens a picker sheet
+  of their cards, the portrait card last (`CompletionShareFeature`). A full bar found at launch is reconciled (`tankCompletedOnLaunch`).
   Rating: Pixfin asks once per install on its own buttons (Rate Pixfin / Not now), on the 4th tap
   in a row on a first tank past 15,000 steps, else on that tank's celebration (Features §3.7.1).
 - **Mid-tank abandonment is forbidden**; theme and species are locked; name and colour

@@ -26,6 +26,7 @@ let package = Package(
         .library(name: "Feedback",            targets: ["Feedback"]),
         .library(name: "TankMemory",          targets: ["TankMemory"]),
         .library(name: "MemoryUI",            targets: ["MemoryUI"]),
+        .library(name: "CompletionShare",     targets: ["CompletionShare"]),
         .library(name: "WhatsNew",            targets: ["WhatsNew"]),
         .library(name: "WalkReminders",       targets: ["WalkReminders"]),
         .library(name: "Progress",            targets: ["Progress"]),
@@ -399,6 +400,22 @@ let package = Package(
             resources: [.process("Resources")]
         ),
 
+        // The completed tank's share picker: a card for each memory the tank kept, then the
+        // creature's portrait. A leaf the tank presents; it reads the photos itself through
+        // `MemoryPhotoRepository` and draws the cards through SharedUI's `ShareCardView`.
+        .target(
+            name: "CompletionShare",
+            dependencies: [
+                "Models",
+                "SharedUI",
+                "AppDependencies",
+                "Analytics",
+                .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+                .product(name: "Sharing",                package: "swift-sharing"),
+            ],
+            resources: [.process("Resources")]
+        ),
+
         .target(
             name: "WalkReminders",
             dependencies: [
@@ -545,6 +562,9 @@ let package = Package(
                 // A memory for the creature's current stage, from the camera button on the
                 // water. A leaf the tank presents.
                 "TankMemory",
+                // The completed tank's Share, when the tank kept memories: a picker of their
+                // cards and the portrait's. A leaf the tank presents.
+                "CompletionShare",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 .product(name: "Sharing",                package: "swift-sharing"),
             ],
@@ -1065,6 +1085,21 @@ let package = Package(
                 "CreatureDetail",
                 "Diver",
                 "TankMemory",
+                "CompletionShare",
+                .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+                .product(name: "Sharing",                package: "swift-sharing"),
+                .product(name: "SnapshotTesting",        package: "swift-snapshot-testing"),
+            ]
+        ),
+        .testTarget(
+            name: "CompletionShareTests",
+            dependencies: [
+                "CompletionShare",
+                "Models",
+                "SharedUI",
+                "AppDependencies",
+                "AppTesting",
+                "Analytics",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 .product(name: "Sharing",                package: "swift-sharing"),
                 .product(name: "SnapshotTesting",        package: "swift-snapshot-testing"),

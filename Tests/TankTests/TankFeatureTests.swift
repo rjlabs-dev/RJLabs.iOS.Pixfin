@@ -5,6 +5,7 @@ import AudioServices
 // For counting writes to today's walk: its publisher is the one place a write shows, since a
 // write of the same value leaves nothing different behind.
 import Combine
+import CompletionShare
 import ComposableArchitecture
 import CreatureSimulation
 // The diving buddy's lines and picker, for the visits the tank's moments bring.
@@ -2432,6 +2433,70 @@ struct TankFeatureTests {
                     .tankOrdinal:    .int(completed.tankOrdinal),
                     .journeyId:      .string(BundledJourneyRepository.JourneyID.freshwaterDrift),
                     .daysToComplete: .int(2),
+                ]
+            )),
+        ])
+    }
+
+    @Test("shareCompletionTapped on a completed tank that kept memories → opens the picker on them, oldest first, shares nothing; tracks tank_completion_share_picker_opened; its close takes it down")
+    func shareCompletionOpensPickerWhenTankKeptMemories() async {
+        let completed = Self.activeTank(
+            journeyID: BundledJourneyRepository.JourneyID.freshwaterDrift,
+            completedAt: Self.fixedNow
+        )
+        let record = Self.galleryRecord(for: completed, daysToComplete: 6)
+        let earlier = TankMemory(id: UUID(1), tankID: completed.id, stageIndex: 0,
+                                 createdAt: Self.fixedNow.addingTimeInterval(-86_400), photoID: UUID(11))
+        let later = TankMemory(id: UUID(2), tankID: completed.id, stageIndex: 1,
+                               createdAt: Self.fixedNow, photoID: UUID(12))
+        // Another tank's memory, which the picker leaves out.
+        let elsewhere = TankMemory(id: UUID(3), tankID: UUID(99), stageIndex: 0,
+                                   createdAt: Self.fixedNow, photoID: UUID(13))
+        @Shared(.tankMemories) var tankMemories
+        $tankMemories.withLock { $0 = [later, elsewhere, earlier] }
+        defer { $tankMemories.withLock { $0 = [] } }
+
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(
+            currentTank: completed,
+            lifetimeTanksStarted: 1,
+            galleryRecords: [record],
+            sharingService: UnimplementedSharingService(),
+            recorder: recorder
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.shareCompletionTapped)
+        let expectedScene = JourneyScene(
+            journey: BundledJourneyRepository().journey(
+                id: BundledJourneyRepository.JourneyID.freshwaterDrift
+            )!,
+            progress: 1
+        )
+        #expect(store.state.sharePicker == CompletionShareFeature.State(
+            record: record,
+            memories: [earlier, later],
+            portraitScene: expectedScene
+        ))
+        // A second tap while it is up opens nothing more.
+        await store.send(.shareCompletionTapped)
+
+        await store.send(.sharePicker(.presented(.closeTapped)))
+        await store.receive(\.sharePicker.presented.delegate.closed)
+        #expect(store.state.sharePicker == nil)
+        await store.finish()
+
+        #expect(await recorder.commands == [
+            .track(.init(
+                id: .tankCompletionSharePickerOpened,
+                properties: [
+                    .tankId:         .string(record.tankID.uuidString),
+                    .speciesId:      .string(record.species.id),
+                    .theme:          .string(record.theme.analyticsName),
+                    .tankOrdinal:    .int(record.tankOrdinal),
+                    .journeyId:      .string(BundledJourneyRepository.JourneyID.freshwaterDrift),
+                    .daysToComplete: .int(6),
+                    .memoryCount:    .int(2),
                 ]
             )),
         ])

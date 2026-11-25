@@ -1,6 +1,7 @@
 import Analytics
 import AppDependencies
 import AudioServices
+import CompletionShare
 import ComposableArchitecture
 import CreatureSimulation
 // The diving buddy's lines, its picker and its drawing, for its visits to the tank.
@@ -656,6 +657,11 @@ public struct TankFeature {
         /// shows.
         @Presents public var memory: TankMemoryFeature.State?
 
+        /// The completed tank's share picker: a card for each memory the tank kept, then the
+        /// creature's portrait (`CompletionShareFeature`). Its Share opens it only when the tank
+        /// kept a memory; with none the portrait goes straight to the share sheet.
+        @Presents public var sharePicker: CompletionShareFeature.State?
+
         /// Colour morphs the active tank's species offers, re-derived on load
         /// and on every new tank rather than stored, because the bundled
         /// catalog is the source of truth and the species can change.
@@ -916,6 +922,14 @@ public struct TankFeature {
         /// (and its Share button) are still on screen. The derived record is
         /// render-only, never persisted: `id`/`seed` key off the tank id and
         /// `dailyEffort` stays empty (the portrait card doesn't use it).
+        /// The completed tank's memories in the order they were kept, read off the shared
+        /// collection: what its Share offers besides the portrait. Empty for a running tank.
+        var completedTankMemories: [TankMemory] {
+            guard let tank = currentTank, tank.isCompleted else { return [] }
+            @Shared(.tankMemories) var tankMemories
+            return tankMemories.memories(ofTank: tank.id)
+        }
+
         public var shareableRecord: GalleryRecord? {
             if let completedRecord { return completedRecord }
             guard let tank = currentTank, tank.isCompleted else { return nil }
@@ -1239,6 +1253,7 @@ public struct TankFeature {
         case paywall(PresentationAction<PaywallFeature.Action>)
         case morphSheet(PresentationAction<MorphFeature.Action>)
         case memory(PresentationAction<TankMemoryFeature.Action>)
+        case sharePicker(PresentationAction<CompletionShareFeature.Action>)
 
         case delegate(Delegate)
     }
@@ -1382,6 +1397,7 @@ public struct TankFeature {
         .ifLet(\.$paywall,        action: \.paywall)        { PaywallFeature() }
         .ifLet(\.$morphSheet,     action: \.morphSheet)     { MorphFeature() }
         .ifLet(\.$memory,         action: \.memory)         { TankMemoryFeature() }
+        .ifLet(\.$sharePicker,    action: \.sharePicker)    { CompletionShareFeature() }
         // The soundscape goes quiet under a full-screen paywall and comes back when it goes
         // (`isUnderFullScreenCover`). Out here, after the `ifLet`s, so a cover this feature
         // seats or takes down - a paywall closing - is seen; one seated
@@ -1825,12 +1841,13 @@ extension TankFeature {
         // MARK: Completion celebration
 
         case .shareCompletionTapped:
-            // Share the matured creature portrait of the just-completed tank.
+            // Share the matured creature portrait of the just-completed tank, or, when the
+            // tank kept memories, open the picker of their cards with the portrait's last.
             // Fire-and-forget — no follow-up action; analytics is tracked in
             // `mapAnalytics`. `shareableRecord` (archived record, or a
             // tank-derived fallback) means Share works even when the archived
             // record isn't resolvable — see its doc comment.
-            guard let record = state.shareableRecord else { return .none }
+            guard let record = state.shareableRecord, state.sharePicker == nil else { return .none }
             // The scene is resolved here rather than in the card: a completed
             // tank's water is its journey's TERMINAL keyframe, and only this
             // side of the boundary can reach the journey catalog.
@@ -1839,6 +1856,15 @@ extension TankFeature {
                 theme: record.theme,
                 progress: 1
             )
+            let memories = state.completedTankMemories
+            guard memories.isEmpty else {
+                state.sharePicker = CompletionShareFeature.State(
+                    record: record,
+                    memories: memories,
+                    portraitScene: completionScene
+                )
+                return .none
+            }
             return .run { [sharingService, completionScene] _ in
                 let matureIndex = max(0, record.species.growthStages.count - 1)
                 await sharingService.share(
@@ -1926,6 +1952,13 @@ extension TankFeature {
             return .none
 
         case .memory:
+            return .none
+
+        case .sharePicker(.presented(.delegate(.closed))):
+            state.sharePicker = nil
+            return .none
+
+        case .sharePicker:
             return .none
 
         // MARK: Paywall
@@ -3218,24 +3251,19 @@ extension TankFeature {
             return [.track(.init(id: .tankArchivedToGallery, properties: archivedProperties))]
 
         case .shareCompletionTapped:
-            guard let record = state.shareableRecord else { return [] }
-            // Journey and days-to-complete come off the archived record because
-            // they are what the trophy is OF: the scene it was raised in and how
-            // long it took. Without them "do people share the fast tanks?" and
-            // "which scenes produce postable tanks?" have no column to group by.
-            // No stage - an archived creature is terminal by definition, so a
-            // stage here would be a constant.
-            return [.track(.init(
-                id: .tankCompletionShareTapped,
-                properties: [
-                    .tankId:         .string(record.tankID.uuidString),
-                    .speciesId:      .string(record.species.id),
-                    .theme:          .string(record.theme.analyticsName),
-                    .tankOrdinal:    .int(record.tankOrdinal),
-                    .journeyId:      .string(record.journeyID),
-                    .daysToComplete: .int(record.daysToComplete),
-                ]
-            ))]
+            // Mirrors the reducer's guards. Journey and days-to-complete come off the archived
+            // record because they are what the trophy is OF (`AnalyticsEvent.tankCompletionShare`).
+            // A tank that kept memories opens the picker, which reports what is then shared.
+            guard let record = state.shareableRecord, state.sharePicker == nil else { return [] }
+            let memoryCount = state.completedTankMemories.count
+            guard memoryCount == 0 else {
+                return [.track(.tankCompletionShare(
+                    .tankCompletionSharePickerOpened,
+                    record: record,
+                    memoryCount: memoryCount
+                ))]
+            }
+            return [.track(.tankCompletionShare(.tankCompletionShareTapped, record: record))]
 
         // The diving buddy's visit, as it begins or takes on a new moment: which moment, and the
         // creature it came for. Read off the visit the action names, already seated when this
@@ -3804,6 +3832,11 @@ public struct TankView: View {
             if let memoryStore = store.scope(state: \.memory, action: \.memory.presented) {
                 TankMemoryView(store: memoryStore)
             }
+        }
+        // The completed tank's Share, when the tank kept memories: their cards and the
+        // portrait's, to pick one from.
+        .sheet(item: $store.scope(state: \.sharePicker, action: \.sharePicker)) { pickerStore in
+            CompletionShareView(store: pickerStore)
         }
         // How to turn on Steps in iOS Settings, from the connect prompt under the bar.
         .sheet(isPresented: $store.showsHealthAccessGuide) {
