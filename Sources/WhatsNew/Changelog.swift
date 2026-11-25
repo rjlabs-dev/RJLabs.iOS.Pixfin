@@ -137,6 +137,18 @@ public enum Changelog {
     /// not reach the screen.
     public static let releases: [ChangelogRelease] = [
         ChangelogRelease(
+            version: "3.5.0",
+            entries: [
+                ChangelogEntry(id: "diving-buddy", kind: .feature, isIllustrated: true),
+                ChangelogEntry(id: "memories", kind: .feature, isIllustrated: true),
+                ChangelogEntry(id: "pixfin-voice", kind: .feature, settingsSwitchIcon: "waveform"),
+                ChangelogEntry(id: "creature-tap-details", kind: .improvement),
+                ChangelogEntry(id: "completion-celebration", kind: .improvement),
+                ChangelogEntry(id: "creature-sounds", kind: .improvement),
+                ChangelogEntry(id: "steadier-weather", kind: .fix),
+            ]
+        ),
+        ChangelogRelease(
             version: "3.4.0",
             entries: [
                 ChangelogEntry(id: "giant-squid-ink", kind: .feature, isIllustrated: true),

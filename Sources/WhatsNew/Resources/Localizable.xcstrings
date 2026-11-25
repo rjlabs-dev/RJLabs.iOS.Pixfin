@@ -724,6 +724,186 @@
         }
       }
     },
+    "Changelog.completion-celebration.Description" : {
+      "comment" : "Changelog entry description: when the creature is fully grown Pixfin celebrates, and the reader picks which of the tank's memories to share",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn dein Tier ausgewachsen ist, feiert Pixfin mit dir, und du kannst auswählen, welche Erinnerungen des Beckens du teilst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When your creature is fully grown, Pixfin celebrates with you, and you can pick which of the tank’s memories to share."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When your creature is fully grown, Pixfin celebrates with you, and you can pick which of the tank’s memories to share."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When your creature is fully grown, Pixfin celebrates with you, and you can pick which of the tank’s memories to share."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When your creature is fully grown, Pixfin celebrates with you, and you can pick which of the tank’s memories to share."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When your creature is fully grown, Pixfin celebrates with you, and you can pick which of the tank’s memories to share."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando tu criatura termina de crecer, Pixfin lo celebra contigo y puedes elegir qué recuerdos del acuario compartir."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quand votre créature a fini de grandir, Pixfin fête ça avec vous, et vous pouvez choisir quels souvenirs de l’aquarium partager."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quand votre créature a fini de grandir, Pixfin fête ça avec vous, et vous pouvez choisir quels souvenirs de l’aquarium partager."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando la tua creatura ha finito di crescere, Pixfin festeggia con te e puoi scegliere quali ricordi dell’acquario condividere."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "生き物が育ちきると、Pixfin が一緒にお祝いしてくれます。水槽の思い出から、共有するものを選ぶこともできます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando sua criatura termina de crescer, Pixfin comemora com você, e você pode escolher quais lembranças do aquário compartilhar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "伙伴完全长大后，Pixfin 会和你一起庆祝，你还可以挑选要分享鱼缸里的哪些回忆。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "夥伴完全長大後，Pixfin 會和你一起慶祝，你還可以挑選要分享魚缸裡的哪些回憶。"
+          }
+        }
+      }
+    },
+    "Changelog.completion-celebration.Title" : {
+      "comment" : "Changelog entry title: Pixfin celebrates a finished tank with the reader. Nothing gendered may agree with Pixfin",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein fertiges Becken mit Pixfin feiern"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Celebrate a finished tank with Pixfin"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Celebrate a finished tank with Pixfin"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Celebrate a finished tank with Pixfin"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Celebrate a finished tank with Pixfin"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Celebrate a finished tank with Pixfin"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Celebra con Pixfin cada acuario completado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fêtez chaque aquarium terminé avec Pixfin"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fêtez chaque aquarium terminé avec Pixfin"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Festeggia con Pixfin ogni acquario completato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成した水槽を Pixfin とお祝い"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comemore com Pixfin cada aquário completo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "和 Pixfin 一起庆祝完成的鱼缸"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "和 Pixfin 一起慶祝完成的魚缸"
+          }
+        }
+      }
+    },
     "Changelog.completion-glide.Description" : {
       "comment" : "Changelog entry description: when a tank completes, the creature glides into the centre of the celebration glow instead of hovering above it and then dropping into place",
       "extractionState" : "manual",
@@ -1444,6 +1624,366 @@
         }
       }
     },
+    "Changelog.creature-sounds.Description" : {
+      "comment" : "Changelog entry description: the creature's reactions, bubbles and stage-ups sound even with ambient sounds turned off",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Reaktionen, Blasen und Phasenwechsel deines Tiers sind jetzt auch zu hören, wenn die Umgebungsklänge aus sind."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your creature’s reactions, bubbles and stage-ups now make their sounds even with ambient sounds turned off."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your creature’s reactions, bubbles and stage-ups now make their sounds even with ambient sounds turned off."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your creature’s reactions, bubbles and stage-ups now make their sounds even with ambient sounds turned off."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your creature’s reactions, bubbles and stage-ups now make their sounds even with ambient sounds turned off."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your creature’s reactions, bubbles and stage-ups now make their sounds even with ambient sounds turned off."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las reacciones, las burbujas y los cambios de etapa de tu criatura ahora suenan aunque los sonidos de ambiente estén desactivados."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les réactions, les bulles et les changements de stade de votre créature s’entendent désormais même lorsque les sons d’ambiance sont désactivés."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les réactions, les bulles et les changements de stade de votre créature s’entendent désormais même lorsque les sons d’ambiance sont désactivés."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le reazioni, le bolle e i passaggi di fase della tua creatura ora si sentono anche con i suoni ambientali disattivati."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "環境音をオフにしていても、生き物のリアクションや泡、ステージアップの音が鳴るようになりました。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As reações, as bolhas e as mudanças de fase da sua criatura agora soam mesmo com os sons ambientes desligados."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "即使关闭了环境音效，伙伴的反应、泡泡和升阶现在也会发出声音。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "即使關閉了環境音效，夥伴的反應、泡泡和升階現在也會發出聲音。"
+          }
+        }
+      }
+    },
+    "Changelog.creature-sounds.Title" : {
+      "comment" : "Changelog entry title: the creature's own sounds play with the ambient sounds switch off; match Settings.Sound.Row.Title's words for ambient sounds",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiergeräusche auch ohne Umgebungsklänge"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your creature’s sounds, even with ambient sounds off"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your creature’s sounds, even with ambient sounds off"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your creature’s sounds, even with ambient sounds off"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your creature’s sounds, even with ambient sounds off"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your creature’s sounds, even with ambient sounds off"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu criatura suena aunque no haya sonidos de ambiente"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les sons de votre créature, même sans sons d’ambiance"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les sons de votre créature, même sans sons d’ambiance"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suoni della creatura anche senza suoni ambientali"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "環境音がオフでも生き物の音"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sua criatura soa mesmo sem sons ambientes"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭环境音效也能听到伙伴的声音"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關閉環境音效也能聽到夥伴的聲音"
+          }
+        }
+      }
+    },
+    "Changelog.creature-tap-details.Description" : {
+      "comment" : "Changelog entry description: one tap on the creature opens its stage, days, steps and memories; the tank's pills are gone, leaving the water and the steps bar",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Tippen auf dein Tier öffnet jetzt seine Details: Phase, Tage, Schritte und Erinnerungen. Im Becken selbst bleiben nur noch das Wasser und dein Schrittbalken."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One tap on your creature now opens its details: stage, days, steps and memories. The tank itself shows just the water and your steps bar."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One tap on your creature now opens its details: stage, days, steps and memories. The tank itself shows just the water and your steps bar."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One tap on your creature now opens its details: stage, days, steps and memories. The tank itself shows just the water and your steps bar."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One tap on your creature now opens its details: stage, days, steps and memories. The tank itself shows just the water and your steps bar."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One tap on your creature now opens its details: stage, days, steps and memories. The tank itself shows just the water and your steps bar."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un toque en tu criatura abre ahora sus detalles: etapa, días, pasos y recuerdos. En el acuario quedan solo el agua y tu barra de pasos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un toucher sur votre créature ouvre désormais ses détails : stade, jours, pas et souvenirs. L’aquarium ne garde plus que l’eau et votre barre de pas."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un toucher sur votre créature ouvre désormais ses détails : stade, jours, pas et souvenirs. L’aquarium ne garde plus que l’eau et votre barre de pas."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un tocco sulla tua creatura ora ne apre i dettagli: fase, giorni, passi e ricordi. Nell’acquario restano solo l’acqua e la tua barra dei passi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "生き物を1回タップすると、ステージ、日数、歩数、思い出などの詳細が表示されるようになりました。水槽には水と歩数バーだけが残ります。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um toque na sua criatura agora abre os detalhes dela: fase, dias, passos e lembranças. No aquário ficam só a água e a sua barra de passos."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "现在轻点一下伙伴，就能查看它的详情：阶段、天数、步数和回忆。鱼缸里只留下水和你的步数进度条。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "現在點一下夥伴，就能查看牠的詳情：階段、天數、步數和回憶。魚缸裡只留下水和你的步數進度條。"
+          }
+        }
+      }
+    },
+    "Changelog.creature-tap-details.Title" : {
+      "comment" : "Changelog entry title: a single tap on the creature opens its details",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Details mit einem Tippen auf dein Tier"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap your creature for its details"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap your creature for its details"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap your creature for its details"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap your creature for its details"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap your creature for its details"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca tu criatura para ver sus detalles"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touchez votre créature pour voir ses détails"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touchez votre créature pour voir ses détails"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tocca la tua creatura per vederne i dettagli"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "生き物をタップして詳細を表示"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toque na sua criatura para ver os detalhes"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轻点伙伴查看详情"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "點一下夥伴查看詳情"
+          }
+        }
+      }
+    },
     "Changelog.daily-walk-ring.Description" : {
       "comment" : "Changelog entry description: the ring on the home-screen widget, the Lock Screen and the Apple Watch now shows today's walk and closes when the day's goal is met, where it used to show the whole tank's progress, which took days. Close the ring the way Apple's own Activity rings say it in this language",
       "extractionState" : "manual",
@@ -1800,6 +2340,186 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "今天的目標"
+          }
+        }
+      }
+    },
+    "Changelog.diving-buddy.Description" : {
+      "comment" : "Changelog entry description: Pixfin greets the reader, cheers goals and stage-ups, shows what the app can do, and talks when tapped. Nothing gendered may agree with Pixfin",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin wohnt jetzt in deinem Becken, sagt Hallo, wenn du die App öffnest, jubelt, wenn du dein Ziel erreichst oder dein Tier wächst, und zeigt dir alles, was du tun kannst. Tippe jederzeit auf Pixfin, und du bekommst etwas zu hören."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin now lives on your tank. It says hello when you open the app, cheers when you meet your goal or your creature grows, and shows you everything you can do. Tap Pixfin any time to hear what it has to say."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin now lives on your tank. It says hello when you open the app, cheers when you meet your goal or your creature grows, and shows you everything you can do. Tap Pixfin any time to hear what it has to say."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin now lives on your tank. It says hello when you open the app, cheers when you meet your goal or your creature grows, and shows you everything you can do. Tap Pixfin any time to hear what it has to say."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin now lives on your tank. It says hello when you open the app, cheers when you meet your goal or your creature grows, and shows you everything you can do. Tap Pixfin any time to hear what it has to say."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin now lives on your tank. It says hello when you open the app, cheers when you meet your goal or your creature grows, and shows you everything you can do. Tap Pixfin any time to hear what it has to say."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin vive ahora en tu acuario: te saluda al abrir la app, celebra contigo cuando cumples tu objetivo o tu criatura crece, y te enseña todo lo que puedes hacer. Toca a Pixfin cuando quieras para escuchar qué tiene que contarte."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin vit désormais dans votre aquarium : un bonjour à l’ouverture de l’app, des encouragements quand vous atteignez votre objectif ou que votre créature grandit, et une visite guidée de tout ce que vous pouvez faire. Touchez Pixfin à tout moment pour l’entendre."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin vit désormais dans votre aquarium : un bonjour à l’ouverture de l’app, des encouragements quand vous atteignez votre objectif ou que votre créature grandit, et une visite guidée de tout ce que vous pouvez faire. Touchez Pixfin à tout moment pour l’entendre."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin ora vive nel tuo acquario: ti saluta quando apri l’app, festeggia quando raggiungi il tuo obiettivo o la tua creatura cresce, e ti mostra tutto quello che puoi fare. Tocca Pixfin quando vuoi per sentire cosa ha da dirti."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin が水槽に住むようになりました。アプリを開くとあいさつし、目標を達成したときや生き物が成長したときには一緒に喜び、できることをひととおり案内してくれます。いつでも Pixfin をタップすると話しかけてくれます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin agora mora no seu aquário: dá um oi quando você abre o app, comemora quando você bate a meta ou sua criatura cresce e mostra tudo o que você pode fazer. Toque em Pixfin quando quiser para ouvir o que tem a dizer."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin 现在住进了你的鱼缸：打开 App 时会跟你打招呼，达成目标或你的伙伴成长时会为你欢呼，还会带你了解能做的所有事情。随时轻点 Pixfin，听听它想说什么。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin 現在住進了你的魚缸：打開 App 時會跟你打招呼，達成目標或你的夥伴成長時會為你歡呼，還會帶你瞭解能做的所有事情。隨時點一下 Pixfin，聽聽它想說什麼。"
+          }
+        }
+      }
+    },
+    "Changelog.diving-buddy.Title" : {
+      "comment" : "Changelog entry title: introduces Pixfin, the diving buddy who now lives on the tank. Pixfin is never translated and nothing gendered may agree with it",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das ist Pixfin, deine Tauchbegleitung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meet Pixfin, your diving buddy"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meet Pixfin, your diving buddy"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meet Pixfin, your diving buddy"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meet Pixfin, your diving buddy"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meet Pixfin, your diving buddy"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te presentamos a Pixfin, tu pareja de buceo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voici Pixfin, votre binôme de plongée"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voici Pixfin, votre binôme de plongée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ecco Pixfin, che si immerge con te"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ダイビング仲間の Pixfin が登場"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conheça Pixfin, sua dupla de mergulho"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "认识你的潜水伙伴 Pixfin"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "認識你的潛水夥伴 Pixfin"
           }
         }
       }
@@ -4864,6 +5584,186 @@
         }
       }
     },
+    "Changelog.memories.Description" : {
+      "comment" : "Changelog entry description: one photo a day from the tank's camera button, an optional caption, backed up to iCloud, gathered in the Gallery's new Memories view (use the Gallery tab's and the segment's own words), shareable as a card with that day's steps",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippe auf die Kamerataste deines Beckens, um ein Foto pro Tag festzuhalten, auf Wunsch mit einer Zeile dazu. Deine Erinnerungen werden in iCloud gesichert und in der Galerie unter „Erinnerungen“ gesammelt, und du kannst jede als Karte mit den Schritten des Tages teilen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap the camera on your tank to keep one photo a day, with a caption if you like. Your memories are backed up to iCloud and gathered in the Gallery’s new Memories view, and you can share one as a card showing that day’s steps."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap the camera on your tank to keep one photo a day, with a caption if you like. Your memories are backed up to iCloud and gathered in the Gallery’s new Memories view, and you can share one as a card showing that day’s steps."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap the camera on your tank to keep one photo a day, with a caption if you like. Your memories are backed up to iCloud and gathered in the Gallery’s new Memories view, and you can share one as a card showing that day’s steps."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap the camera on your tank to keep one photo a day, with a caption if you like. Your memories are backed up to iCloud and gathered in the Gallery’s new Memories view, and you can share one as a card showing that day’s steps."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap the camera on your tank to keep one photo a day, with a caption if you like. Your memories are backed up to iCloud and gathered in the Gallery’s new Memories view, and you can share one as a card showing that day’s steps."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca la cámara de tu acuario para guardar una foto al día, con una línea si quieres. Tus recuerdos se guardan en iCloud y se reúnen en la nueva vista Recuerdos de la Galería, y puedes compartir cualquiera como una tarjeta con los pasos de ese día."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touchez l’appareil photo de votre aquarium pour garder une photo par jour, avec une ligne si vous le souhaitez. Vos souvenirs sont sauvegardés dans iCloud et réunis dans la nouvelle vue Souvenirs de la Galerie, et vous pouvez en partager un sous forme de carte avec les pas de ce jour-là."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touchez l’appareil photo de votre aquarium pour garder une photo par jour, avec une ligne si vous le souhaitez. Vos souvenirs sont sauvegardés dans iCloud et réunis dans la nouvelle vue Souvenirs de la Galerie, et vous pouvez en partager un sous forme de carte avec les pas de ce jour-là."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tocca la fotocamera del tuo acquario per conservare una foto al giorno, con una riga se vuoi. I tuoi ricordi vengono salvati su iCloud e raccolti nella nuova vista Ricordi della Galleria, e puoi condividerne uno come scheda con i passi di quel giorno."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水槽のカメラをタップすると、1日1枚の写真を残せます。ひとこと添えることもできます。思い出は iCloud にバックアップされ、ギャラリーの新しい「思い出」にまとまります。その日の歩数を載せたカードとして共有することもできます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toque na câmera do seu aquário para guardar uma foto por dia, com uma linha se quiser. Suas lembranças ficam salvas no iCloud e reunidas na nova aba Lembranças da Galeria, e você pode compartilhar qualquer uma como um cartão com os passos daquele dia."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轻点鱼缸上的相机，每天可以留下一张照片，还能写上一句话。回忆会备份到 iCloud，并汇集在图鉴新增的「回忆」中；你也可以把任意一条分享成卡片，附上当天的步数。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "點一下魚缸上的相機，每天可以留下一張照片，還能寫上一句話。回憶會備份到 iCloud，並彙集在圖鑑新增的「回憶」中；你也可以把任何一則分享成卡片，附上當天的步數。"
+          }
+        }
+      }
+    },
+    "Changelog.memories.Title" : {
+      "comment" : "Changelog entry title: the tank's new camera button keeps one photo memory a day",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeden Tag eine Erinnerung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A memory for every day"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A memory for every day"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A memory for every day"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A memory for every day"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A memory for every day"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un recuerdo cada día"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un souvenir chaque jour"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un souvenir chaque jour"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un ricordo ogni giorno"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "毎日ひとつ、思い出を"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma lembrança por dia"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每天留下一段回忆"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每天留下一段回憶"
+          }
+        }
+      }
+    },
     "Changelog.morph-encyclopedia.Description" : {
       "comment" : "Changelog entry description: every color variety gained an encyclopedia entry of its own",
       "extractionState" : "manual",
@@ -5760,6 +6660,276 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "列表不再跳回頂端"
+          }
+        }
+      }
+    },
+    "Changelog.pixfin-voice.Description" : {
+      "comment" : "Changelog entry description: Pixfin reads its lines aloud once the reader turns on the Pixfin's voice switch in Settings; the switch's name must match Settings.Voice.Row.Title in the Settings catalog",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfins Sätze lassen sich jetzt vorlesen. Schalte dafür in den Einstellungen „Pixfins Stimme“ ein."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin can now read its lines aloud. To hear it, turn on “Pixfin’s voice” in Settings."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin can now read its lines aloud. To hear it, turn on “Pixfin’s voice” in Settings."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin can now read its lines aloud. To hear it, turn on “Pixfin’s voice” in Settings."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin can now read its lines aloud. To hear it, turn on “Pixfin’s voice” in Settings."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin can now read its lines aloud. To hear it, turn on “Pixfin’s voice” in Settings."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora Pixfin puede leer sus frases en voz alta. Para oírlas, activa «Voz de Pixfin» en Ajustes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin peut désormais lire ses répliques à voix haute. Pour les entendre, activez « Voix de Pixfin » dans Réglages."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin peut désormais lire ses répliques à voix haute. Pour les entendre, activez « Voix de Pixfin » dans Réglages."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ora Pixfin può leggere ad alta voce le sue frasi. Per sentirle, attiva «Voce di Pixfin» in Impostazioni."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin のセリフを読み上げられるようになりました。聞くには、設定で「Pixfinの声」をオンにしてください。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agora Pixfin pode ler as falas em voz alta. Para ouvir, ative “Voz de Pixfin” em Ajustes."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin 现在可以把自己说的话读出来。要收听，请在「设置」中打开「Pixfin 的语音」。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin 現在可以把自己說的話唸出來。要收聽，請在「設定」中打開「Pixfin 的語音」。"
+          }
+        }
+      }
+    },
+    "Changelog.pixfin-voice.SettingsSwitch" : {
+      "comment" : "The title of the Settings switch drawn under the Pixfin's voice entry. Must match Settings.Voice.Row.Title in the Settings catalog word for word, since the reader looks for it there",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfins Stimme"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin’s voice"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin’s voice"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin’s voice"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin’s voice"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin’s voice"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voz de Pixfin"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voix de Pixfin"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voix de Pixfin"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voce di Pixfin"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfinの声"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voz de Pixfin"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin 的语音"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin 的語音"
+          }
+        }
+      }
+    },
+    "Changelog.pixfin-voice.Title" : {
+      "comment" : "Changelog entry title: Pixfin can now read its lines aloud. Pixfin is never translated and nothing gendered may agree with it",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin spricht"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hear Pixfin speak"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hear Pixfin speak"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hear Pixfin speak"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hear Pixfin speak"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hear Pixfin speak"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escucha a Pixfin"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Écoutez Pixfin"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Écoutez Pixfin"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ascolta Pixfin"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin がしゃべる"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouça Pixfin"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "听 Pixfin 说话"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "聽 Pixfin 說話"
           }
         }
       }
@@ -7740,6 +8910,186 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "分享你魚缸裡的那片水"
+          }
+        }
+      }
+    },
+    "Changelog.steadier-weather.Description" : {
+      "comment" : "Changelog entry description: after a failed update the tank's sky keeps its last forecast while it retries, and the widget keeps showing weather until a new forecast arrives",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scheitert eine Aktualisierung, behält der Himmel über deinem Becken die letzte Vorhersage, bis der nächste Versuch klappt, und das Widget zeigt das Wetter weiter, bis eine neue Vorhersage da ist."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After a failed update, the sky over your tank keeps its last forecast while it tries again, and the widget keeps showing the weather until it gets a new forecast."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After a failed update, the sky over your tank keeps its last forecast while it tries again, and the widget keeps showing the weather until it gets a new forecast."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After a failed update, the sky over your tank keeps its last forecast while it tries again, and the widget keeps showing the weather until it gets a new forecast."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After a failed update, the sky over your tank keeps its last forecast while it tries again, and the widget keeps showing the weather until it gets a new forecast."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After a failed update, the sky over your tank keeps its last forecast while it tries again, and the widget keeps showing the weather until it gets a new forecast."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si falla una actualización, el cielo de tu acuario conserva el último pronóstico mientras lo vuelve a intentar, y el widget sigue mostrando el tiempo hasta recibir uno nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si une mise à jour échoue, le ciel de votre aquarium garde les dernières prévisions le temps de réessayer, et le widget continue d’afficher la météo jusqu’à en recevoir de nouvelles."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si une mise à jour échoue, le ciel de votre aquarium garde les dernières prévisions le temps de réessayer, et le widget continue d’afficher la météo jusqu’à en recevoir de nouvelles."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se un aggiornamento non riesce, il cielo del tuo acquario mantiene l’ultima previsione mentre riprova, e il widget continua a mostrare il meteo finché non ne riceve una nuova."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更新に失敗しても、水槽の空は再試行のあいだ前回の予報を表示し続けます。ウィジェットも、新しい予報が届くまで天気を表示し続けるようになりました。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se uma atualização falhar, o céu do seu aquário mantém a última previsão enquanto tenta de novo, e o widget continua mostrando o clima até receber uma nova."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更新失败时，鱼缸上方的天空会在重试期间保留上一次的预报；小组件也会一直显示天气，直到收到新的预报。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更新失敗時，魚缸上方的天空會在重試期間保留上一次的預報；小工具也會一直顯示天氣，直到收到新的預報。"
+          }
+        }
+      }
+    },
+    "Changelog.steadier-weather.Title" : {
+      "comment" : "Changelog entry title: the tank's sky and the widget lose their weather less often",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beständigeres Wetter in Becken und Widget"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steadier weather on the tank and widget"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steadier weather on the tank and widget"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steadier weather on the tank and widget"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steadier weather on the tank and widget"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steadier weather on the tank and widget"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un tiempo más estable en el acuario y el widget"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une météo plus fiable sur l’aquarium et le widget"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une météo plus fiable sur l’aquarium et le widget"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meteo più stabile nell’acquario e nel widget"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水槽とウィジェットの天気がより安定"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clima mais estável no aquário e no widget"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鱼缸和小组件的天气更稳定"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "魚缸和小工具的天氣更穩定"
           }
         }
       }
