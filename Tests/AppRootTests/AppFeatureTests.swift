@@ -214,6 +214,11 @@ struct AppFeatureTests {
         await store.send(.scenePhaseChanged(.background)) {
             $0.backgroundedSinceActive = true
         }
+        // The tank hears the phase from here, not from its own view.
+        await store.receive(\.tank.tank.foregroundChanged) {
+            $0.tank.tank.isForeground = false
+            $0.tank.tank.simulation.isVisible = false
+        }
         await store.receive(\.tank.tank.appBackgrounded)
 
         await store.finish()
@@ -1096,6 +1101,38 @@ struct AppFeatureTests {
         #expect(await recorder.commands == [])
     }
 
+    /// The defect: `TankView` watched `scenePhase` itself, beside the app screen's own watcher,
+    /// and SwiftUI delivered its send while the root store was still processing the app
+    /// screen's, which TCA reports as a re-entrant action. The tank now hears every phase,
+    /// the one the screen appears in included, from `AppFeature`.
+    @Test("the tank hears the scene phase from the app screen, away and back")
+    func scenePhaseReachesTheTank() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(recorder: recorder, configure: { state in
+            // Tankless, so the return's re-probes arm no step observer.
+            state.tank.tank.$currentTank.withLock { $0 = nil }
+            state.hasBeenActive = true
+        }, dependencies: {
+            $0.healthKitService = StubHealthKitService(stepsInWindow: 5_000)
+            $0.notificationsService = StubNotificationsService(authorized: true)
+        })
+
+        await store.send(.scenePhaseChanged(.background))
+        await store.receive(\.tank.tank.foregroundChanged) {
+            $0.tank.tank.isForeground = false
+        }
+        #expect(store.state.tank.tank.isForeground == false)
+
+        await store.send(.scenePhaseChanged(.active))
+        await store.receive(\.tank.tank.foregroundChanged) {
+            $0.tank.tank.isForeground = true
+        }
+        #expect(store.state.tank.tank.isForeground == true)
+
+        await store.finish()
+        await store.skipReceivedActions()
+    }
+
     /// A normal launch passes through `.inactive` only, and its launch probe has just run,
     /// so a re-probe on its activation would only double it. The activation still asks for
     /// widget adoption, once - it is the first moment anyone is looking.
@@ -1114,10 +1151,17 @@ struct AppFeatureTests {
         })
         store.exhaustivity = .on
 
-        // The phase the view appears in, then the activation.
+        // The phase the view appears in, then the activation. The tank hears both.
         await store.send(.scenePhaseChanged(.inactive))
+        await store.receive(\.tank.tank.foregroundChanged) {
+            $0.tank.tank.isForeground = false
+            $0.tank.tank.simulation.isVisible = false
+        }
         await store.send(.scenePhaseChanged(.active)) {
             $0.hasBeenActive = true
+        }
+        await store.receive(\.tank.tank.foregroundChanged) {
+            $0.tank.tank.isForeground = true
         }
         await store.receive(\.widgetConfigsLoaded)
 
@@ -1145,7 +1189,14 @@ struct AppFeatureTests {
         store.exhaustivity = .on
 
         await store.send(.scenePhaseChanged(.inactive))
+        await store.receive(\.tank.tank.foregroundChanged) {
+            $0.tank.tank.isForeground = false
+            $0.tank.tank.simulation.isVisible = false
+        }
         await store.send(.scenePhaseChanged(.active))
+        await store.receive(\.tank.tank.foregroundChanged) {
+            $0.tank.tank.isForeground = true
+        }
 
         await store.finish()
         #expect(await recorder.commands == [])
@@ -2434,6 +2485,10 @@ struct AppFeatureTests {
         store.exhaustivity = .on
 
         await store.send(.scenePhaseChanged(.inactive))
+        await store.receive(\.tank.tank.foregroundChanged) {
+            $0.tank.tank.isForeground = false
+            $0.tank.tank.simulation.isVisible = false
+        }
         // Exhaustive, so this closure is also the assertion that nothing was decided,
         // recorded or presented.
         await store.send(.appScreenAppeared) {
@@ -2445,6 +2500,9 @@ struct AppFeatureTests {
             $0.whatsNewSeenUpTo = "1.0.0"
             $0.$lastSeenChangelogVersion.withLock { $0 = Changelog.latestVersion }
             $0.whatsNewPresented = true
+        }
+        await store.receive(\.tank.tank.foregroundChanged) {
+            $0.tank.tank.isForeground = true
         }
         await store.receive(\.whatsNewAutoPresented)
         await store.receive(\.widgetConfigsLoaded)
@@ -2473,6 +2531,11 @@ struct AppFeatureTests {
 
         await store.send(.scenePhaseChanged(.background)) {
             $0.backgroundedSinceActive = true
+        }
+        // The tank hears the phase from here, not from its own view.
+        await store.receive(\.tank.tank.foregroundChanged) {
+            $0.tank.tank.isForeground = false
+            $0.tank.tank.simulation.isVisible = false
         }
         await store.receive(\.tank.tank.appBackgrounded)
         await store.send(.appScreenAppeared) {

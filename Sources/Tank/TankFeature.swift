@@ -1099,7 +1099,8 @@ public struct TankFeature {
         /// The Home tab became / stopped being the on-screen tab (view
         /// `onAppear` / `onDisappear`). Gated against `isForeground`.
         case sceneVisibilityChanged(Bool)
-        /// The app entered / left the foreground (`scenePhase == .active`). Besides
+        /// The app entered / left the foreground (`scenePhase == .active`), forwarded by
+        /// `AppFeature` from the app screen's phase rather than watched here. Besides
         /// the audio lifecycle, a return asks a presented reminders sheet to re-read
         /// notification permission: it sends the user out to iOS Settings to fix it, and
         /// they come straight back to a sheet that loaded once. The first activation also
@@ -2907,12 +2908,12 @@ extension TankFeature {
             // Owed rather than dropped: the reducer marks the report and the
             // first activation delivers it (`foregroundChanged(true)` below), so
             // a relaunch the user then opens is still counted once. Reading
-            // `isForeground` here is sound because the view's
-            // `onChange(of: scenePhase, initial: true)` hands over the phase as
-            // it appears, while `.onLoad` runs from a `.task` that cannot start
-            // until that appearance is done. A launch that never builds the view
-            // never loads the tab either, so the flag's `true` default is never
-            // what this reads.
+            // `isForeground` here is sound because `AppFeature` forwards the phase
+            // the app screen appears in (its view's `onChange(of: scenePhase,
+            // initial: true)`), and this tab is built inside that screen, so its
+            // `.task`-backed `.onLoad` cannot start before the phase has landed. A
+            // launch that never builds the view never loads the tab either, so the
+            // flag's `true` default is never what this reads.
             //
             // An ordinary launch can take the owed path too, when the tab loads a
             // moment before the scene finishes activating - in production this
@@ -3716,10 +3717,6 @@ public struct TankView: View {
     @Environment(\.pixfinTankExternallyCovered) private var externallyCovered
     @Environment(\.pixfinHandOffCurtainUp) private var handOffCurtainUp
 
-    /// Foreground/background observed at the Tank level so the ambient loops
-    /// stop when the app backgrounds and resume when it returns.
-    @Environment(\.scenePhase) private var scenePhase
-
     /// Opens Pixfin's page in iOS Settings from the Health access guide.
     @Environment(\.openURL) private var openURL
 
@@ -3855,9 +3852,6 @@ public struct TankView: View {
         }
         .onChange(of: reduceMotion, initial: true) { _, new in
             store.send(.reduceMotionChanged(new))
-        }
-        .onChange(of: scenePhase, initial: true) { _, phase in
-            store.send(.foregroundChanged(phase == .active))
         }
         .onChange(of: store.currentTank?.journeyID) { _, _ in
             store.send(.ambientAudioReevaluate)

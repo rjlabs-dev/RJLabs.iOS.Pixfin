@@ -613,17 +613,25 @@ public struct AppFeature {
                 )
 
             case let .scenePhaseChanged(phase):
+                // The tank hears the phase from here, every change and the one the view
+                // appears in, rather than watching `scenePhase` itself. With two views each
+                // sending on the same phase change, SwiftUI delivered the tank's while the
+                // root store was still processing this one, a re-entrant send TCA warns
+                // about. Its state is always there, so a tank seated mid-session already
+                // knows the phase when its view is built, and the `.onLoad` that reads it
+                // still runs after this has been delivered.
+                let tankForeground: Effect<Action> = .send(.tank(.tank(.foregroundChanged(phase == .active))))
                 switch phase {
                 case .inactive:
                     // A launch on its way to active, or Control Center over the app.
                     // Neither leaves the app, so neither is a return.
-                    return .none
+                    return tankForeground
 
                 case .background:
                     state.backgroundedSinceActive = true
                     // A weather request suspended here would time out on the return and
                     // fail a fetch that was fine; the return re-probes and starts a fresh one.
-                    return .send(.tank(.tank(.appBackgrounded)))
+                    return .merge(tankForeground, .send(.tank(.tank(.appBackgrounded))))
 
                 case .active:
                     let returned = state.backgroundedSinceActive
@@ -655,12 +663,13 @@ public struct AppFeature {
                             .send(.healthSync(.refreshSteps))
                         )
                         : .none
-                    guard isFirstActivation else { return onReturn }
+                    guard isFirstActivation else { return .merge(tankForeground, onReturn) }
 
                     // Once per process, now that someone is looking. Sequenced ahead of
                     // the merge: it takes `&state`, which the merge must not overlap.
                     let whatsNew = Self.decideWhatsNew(state: &state)
                     return .merge(
+                        tankForeground,
                         onReturn,
                         whatsNew,
                         // Widget adoption, asked at the first activation rather than at
