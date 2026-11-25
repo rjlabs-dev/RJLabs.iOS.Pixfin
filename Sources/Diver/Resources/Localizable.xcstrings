@@ -22321,6 +22321,2706 @@
         }
       }
     },
+    "Diver.Line.Joke.61" : {
+      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader's companion creature (or says 'we'): warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. An ocean or diving pun, said when the reader taps the diver. Adapt the pun freely so it works as a joke in the language; keep it family-safe.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welcher Hai bringt die Geschenke? Der Nikolhai!"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What do you call a shark that delivers presents? Santa Jaws!"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What do you call a shark that delivers presents? Santa Jaws!"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What do you call a shark that delivers presents? Santa Jaws!"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What do you call a shark that delivers presents? Santa Jaws!"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What do you call a shark that delivers presents? Santa Jaws!"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cómo se llama el tiburón que reparte regalos? ¡Tiburón Noel!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comment s’appelle le requin qui distribue les cadeaux ? Requin Noël !"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comment s’appelle le requin qui distribue les cadeaux? Requin Noël!"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Come si chiama lo squalo che porta i regali? Babbo Squalo!"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プレゼントを配るサメは？サメタクロース！"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como se chama o tubarão que entrega presentes? Tubarão Noel!"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "会送礼物的鲨鱼叫什么？圣诞鲨公公！"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "會送禮物的鯊魚叫什麼？聖誕鯊公公！"
+          }
+        }
+      }
+    },
+    "Diver.Line.Joke.62" : {
+      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader's companion creature (or says 'we'): warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. An ocean or diving pun, said when the reader taps the diver. Adapt the pun freely so it works as a joke in the language; keep it family-safe.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was macht ein trauriger Wal? Er bläst Trübsal!"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What does a whale do when it’s sad? It blubbers!"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What does a whale do when it’s sad? It blubbers!"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What does a whale do when it’s sad? It blubbers!"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What does a whale do when it’s sad? It blubbers!"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What does a whale do when it’s sad? It blubbers!"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué hace una ballena triste? ¡Llora a chorros!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Que fait une baleine triste ? Elle pleure à gros jets !"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Que fait une baleine triste? Elle pleure à gros jets!"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cosa fa una balena triste? Piange a fontana!"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サワラにさわらないで！"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que a baleia faz quando está triste? Chora um oceano inteiro!"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鲸鱼伤心时会怎样？哭得像喷泉一样！"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鯨魚傷心時會怎樣？哭得像噴泉一樣！"
+          }
+        }
+      }
+    },
+    "Diver.Line.Joke.63" : {
+      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader's companion creature (or says 'we'): warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. An ocean or diving pun, said when the reader taps the diver. Adapt the pun freely so it works as a joke in the language; keep it family-safe.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welche Frisur hat das Meer? Wellen, natürlich!"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What kind of hair does the ocean have? Wavy!"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What kind of hair does the ocean have? Wavy!"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What kind of hair does the ocean have? Wavy!"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What kind of hair does the ocean have? Wavy!"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What kind of hair does the ocean have? Wavy!"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué peinado tiene el mar? ¡Ondulado!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quelle coiffure a la mer ? Ondulée, bien sûr !"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quelle coiffure a la mer? Ondulée, bien sûr!"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Che capelli ha il mare? Mossi, ovviamente!"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タチウオが立ち上がった！"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Que cabelo o mar tem? Ondulado, claro!"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大海是什么发型？大波浪！"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大海是什麼髮型？大波浪！"
+          }
+        }
+      }
+    },
+    "Diver.Line.Joke.64" : {
+      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader's companion creature (or says 'we'): warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. An ocean or diving pun, said when the reader taps the diver. Adapt the pun freely so it works as a joke in the language; keep it family-safe.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was bekommt man von einem schlecht gelaunten Hai? Möglichst viel Abstand!"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What do you get from a grumpy shark? Far away, fast!"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What do you get from a grumpy shark? Far away, fast!"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What do you get from a grumpy shark? Far away, fast!"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What do you get from a grumpy shark? Far away, fast!"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What do you get from a grumpy shark? Far away, fast!"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué haces ante un tiburón enfadado? ¡Te vas a alta mar!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Que faire face à un requin grognon ? Prendre le large !"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Que faire face à un requin grognon? Prendre le large!"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cosa fare davanti a uno squalo arrabbiato? Prendere il largo!"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ハゼがはぜた！"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que fazer diante de um tubarão mal-humorado? Nadar para bem longe!"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "惹毛一条鲨鱼能得到什么？离它越远越好！"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "惹毛一條鯊魚能得到什麼？離牠越遠越好！"
+          }
+        }
+      }
+    },
+    "Diver.Line.Joke.65" : {
+      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader's companion creature (or says 'we'): warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. An ocean or diving pun, said when the reader taps the diver. Adapt the pun freely so it works as a joke in the language; keep it family-safe.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warum sind Fische immer so sauber? Sie baden den ganzen Tag!"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where do fish wash up? In a river basin!"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where do fish wash up? In a river basin!"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where do fish wash up? In a river basin!"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where do fish wash up? In a river basin!"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where do fish wash up? In a river basin!"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Por qué los peces están siempre limpios? ¡Se pasan el día en remojo!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pourquoi les poissons sont-ils si propres ? Ils sont toujours dans le bain !"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pourquoi les poissons sont-ils si propres? Ils sont toujours dans le bain!"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perché i pesci sono sempre puliti? Fanno il bagno tutto il giorno!"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メダカが目立ってる！"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por que os peixes estão sempre limpos? Tomam banho o dia todo!"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鱼为什么总是干干净净？它们整天都在洗澡！"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "魚為什麼總是乾乾淨淨？牠們整天都在洗澡！"
+          }
+        }
+      }
+    },
+    "Diver.Line.Joke.66" : {
+      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader's companion creature (or says 'we'): warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. An ocean or diving pun, said when the reader taps the diver. Adapt the pun freely so it works as a joke in the language; keep it family-safe.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was braucht ein Krake im Winter? Einen Pulli mit acht Ärmeln!"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What does an octopus wear on cold days? A coat of arms!"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What does an octopus wear on cold days? A coat of arms!"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What does an octopus wear on cold days? A coat of arms!"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What does an octopus wear on cold days? A coat of arms!"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What does an octopus wear on cold days? A coat of arms!"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué se pone un pulpo en invierno? ¡Un abrigo de ocho mangas!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Que porte une pieuvre en hiver ? Un pull à huit manches !"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Que porte une pieuvre en hiver? Un pull à huit manches!"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cosa indossa un polpo d’inverno? Un maglione a otto maniche!"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ハモがハモってる！"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que o polvo veste no inverno? Um suéter de oito mangas!"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "虾为什么总是弯着腰？它太有礼貌了！"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "蝦為什麼總是彎著腰？牠太有禮貌了！"
+          }
+        }
+      }
+    },
+    "Diver.Line.Joke.67" : {
+      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader's companion creature (or says 'we'): warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. An ocean or diving pun, said when the reader taps the diver. Adapt the pun freely so it works as a joke in the language; keep it family-safe.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welcher Fisch kann nicht schwimmen? Der Backfisch!"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Which fish loves chasing mice? The catfish!"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Which fish loves chasing mice? The catfish!"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Which fish loves chasing mice? The catfish!"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Which fish loves chasing mice? The catfish!"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Which fish loves chasing mice? The catfish!"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué pez siempre llega tarde? ¡El pez-rezoso!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pourquoi le saumon est-il toujours fatigué ? Il nage à contre-courant !"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pourquoi le saumon est-il toujours fatigué? Il nage à contre-courant!"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perché il salmone è sempre stanco? Nuota sempre controcorrente!"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "シジミがしみじみ。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por que o salmão vive cansado? Nada sempre contra a corrente!"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "三文鱼为什么总是很累？它老是逆流而上！"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鮭魚為什麼總是很累？牠老是逆流而上！"
+          }
+        }
+      }
+    },
+    "Diver.Line.Joke.68" : {
+      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader's companion creature (or says 'we'): warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. An ocean or diving pun, said when the reader taps the diver. Adapt the pun freely so it works as a joke in the language; keep it family-safe.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welcher Hai hat immer Kopfweh? Der Hammerhai!"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Which shark always has a headache? The hammerhead!"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Which shark always has a headache? The hammerhead!"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Which shark always has a headache? The hammerhead!"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Which shark always has a headache? The hammerhead!"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Which shark always has a headache? The hammerhead!"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué tiburón siempre tiene dolor de cabeza? ¡El tiburón martillo!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quel requin a toujours mal à la tête ? Le requin-marteau !"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quel requin a toujours mal à la tête? Le requin-marteau!"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quale squalo ha sempre mal di testa? Lo squalo martello!"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ブダイが舞台に立った！"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qual tubarão vive com dor de cabeça? O tubarão-martelo!"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "哪种鲨鱼总是头疼？锤头鲨！"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "哪種鯊魚總是頭疼？錘頭鯊！"
+          }
+        }
+      }
+    },
+    "Diver.Line.Joke.69" : {
+      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader's companion creature (or says 'we'): warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. An ocean or diving pun, said when the reader taps the diver. Adapt the pun freely so it works as a joke in the language; keep it family-safe.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warum ist der Lachs immer gut drauf? Er hat gut lachen!"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What do you call a fish that builds houses? A carp-enter!"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What do you call a fish that builds houses? A carp-enter!"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What do you call a fish that builds houses? A carp-enter!"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What do you call a fish that builds houses? A carp-enter!"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What do you call a fish that builds houses? A carp-enter!"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué le dijo el pez al anzuelo? ¡A mí no me pescas!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pourquoi le thon est-il riche ? Il a plein de thunes !"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pourquoi le thon est-il riche? Il a plein de thunes!"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qual è il pesce più importante del mare? Il pesce grosso!"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ホヤがほやほや！"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qual é o peixe mais importante do mar? O peixe graúdo!"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "哪种鱼最有钱？金鱼，名字里就有金！"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "哪種魚最有錢？金魚，名字裡就有金！"
+          }
+        }
+      }
+    },
+    "Diver.Line.Joke.70" : {
+      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader's companion creature (or says 'we'): warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. An ocean or diving pun, said when the reader taps the diver. Adapt the pun freely so it works as a joke in the language; keep it family-safe.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was ist das Lieblingsessen von Piraten? Kapern!"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What does a pirate say on turning eighty? Aye, matey!"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What does a pirate say on turning eighty? Aye, matey!"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What does a pirate say on turning eighty? Aye, matey!"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What does a pirate say on turning eighty? Aye, matey!"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What does a pirate say on turning eighty? Aye, matey!"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cuál es el colmo de un pirata? ¡Marearse en su propio barco!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comment appelle-t-on un pirate qui a le mal de mer ? Un marin d’eau douce !"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comment appelle-t-on un pirate qui a le mal de mer? Un marin d’eau douce!"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Come si chiama un pirata che soffre il mal di mare? Un marinaio d’acqua dolce!"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アナゴが穴ごもり中！"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como se chama um pirata que enjoa no mar? Marinheiro de primeira viagem!"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "晕船的海盗叫什么？旱鸭子海盗！"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暈船的海盜叫什麼？旱鴨子海盜！"
+          }
+        }
+      }
+    },
+    "Diver.Line.Joke.71" : {
+      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader's companion creature (or says 'we'): warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. An ocean or diving pun, said when the reader taps the diver. Adapt the pun freely so it works as a joke in the language; keep it family-safe.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wo machen Fische ein Nickerchen? Im Wasserbett!"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where do fish take a nap? On a waterbed!"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where do fish take a nap? On a waterbed!"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where do fish take a nap? On a waterbed!"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where do fish take a nap? On a waterbed!"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where do fish take a nap? On a waterbed!"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Dónde duermen la siesta los peces? ¡En un colchón de agua!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Où les poissons font-ils la sieste ? Sur un matelas à eau !"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Où les poissons font-ils la sieste? Sur un matelas à eau!"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dove fanno il pisolino i pesci? Su un materasso ad acqua!"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ドジョウに同情しちゃう。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onde os peixes tiram uma soneca? Num colchão d’água!"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鱼在哪儿午睡？水床上！"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "魚在哪裡午睡？水床上！"
+          }
+        }
+      }
+    },
+    "Diver.Line.Joke.72" : {
+      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader's companion creature (or says 'we'): warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. An ocean or diving pun, said when the reader taps the diver. Adapt the pun freely so it works as a joke in the language; keep it family-safe.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warum spielen Seepferdchen so gern Schach? Sie sind immer das Pferd!"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Why do seahorses love chess? They always play the knight!"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Why do seahorses love chess? They always play the knight!"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Why do seahorses love chess? They always play the knight!"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Why do seahorses love chess? They always play the knight!"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Why do seahorses love chess? They always play the knight!"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué pieza de ajedrez prefiere el caballito de mar? ¡El caballo!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pourquoi les hippocampes adorent les échecs ? Ils jouent toujours le cavalier !"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pourquoi les hippocampes adorent les échecs? Ils jouent toujours le cavalier!"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perché i cavallucci marini amano gli scacchi? Giocano sempre col cavallo!"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ヤドカリが宿を借りた！"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por que os cavalos-marinhos adoram xadrez? Sempre jogam com o cavalo!"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "海马为什么爱下象棋？因为它最会走「马」！"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "海馬為什麼愛下象棋？因為牠最會走「馬」！"
+          }
+        }
+      }
+    },
+    "Diver.Line.Joke.73" : {
+      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader's companion creature (or says 'we'): warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. An ocean or diving pun, said when the reader taps the diver. Adapt the pun freely so it works as a joke in the language; keep it family-safe.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was macht ein wütender Kugelfisch? Er bläst sich auf!"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What does a pufferfish do when it’s upset? It blows up!"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What does a pufferfish do when it’s upset? It blows up!"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What does a pufferfish do when it’s upset? It blows up!"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What does a pufferfish do when it’s upset? It blows up!"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What does a pufferfish do when it’s upset? It blows up!"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué hace un pez globo enfadado? ¡Se infla de rabia!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Que fait un poisson-globe en colère ? Il se gonfle d’importance !"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Que fait un poisson-globe en colère? Il se gonfle d’importance!"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cosa fa un pesce palla arrabbiato? Si gonfia come un pallone!"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オットセイが「おっとっと！」"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que o baiacu faz quando fica bravo? Ele se infla todo!"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "河豚生气了会怎样？气得鼓鼓的！"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "河豚生氣了會怎樣？氣得鼓鼓的！"
+          }
+        }
+      }
+    },
+    "Diver.Line.Joke.74" : {
+      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader's companion creature (or says 'we'): warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. An ocean or diving pun, said when the reader taps the diver. Adapt the pun freely so it works as a joke in the language; keep it family-safe.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zitteraale erzählen die besten Witze. Die sind echt elektrisierend!"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Electric eels tell the best jokes. They’re shockingly funny!"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Electric eels tell the best jokes. They’re shockingly funny!"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Electric eels tell the best jokes. They’re shockingly funny!"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Electric eels tell the best jokes. They’re shockingly funny!"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Electric eels tell the best jokes. They’re shockingly funny!"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las anguilas eléctricas cuentan los mejores chistes. ¡Son electrizantes!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les anguilles électriques racontent les meilleures blagues. Elles sont électrisantes !"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les anguilles électriques racontent les meilleures blagues. Elles sont électrisantes!"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le anguille elettriche raccontano le barzellette migliori. Sono elettrizzanti!"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ワカメが若めに見える！"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enguias-elétricas contam as melhores piadas. São eletrizantes!"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "电鳗讲的笑话最好笑，简直让人触电！"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "電鰻講的笑話最好笑，簡直讓人觸電！"
+          }
+        }
+      }
+    },
+    "Diver.Line.Joke.75" : {
+      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader's companion creature (or says 'we'): warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. An ocean or diving pun, said when the reader taps the diver. Adapt the pun freely so it works as a joke in the language; keep it family-safe.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ich bin mit einem Fächerfisch geschwommen. Er gewann um eine Flossenlänge!"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I raced a sailfish yesterday. It won by a fin!"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I raced a sailfish yesterday. It won by a fin!"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I raced a sailfish yesterday. It won by a fin!"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I raced a sailfish yesterday. It won by a fin!"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I raced a sailfish yesterday. It won by a fin!"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hice una carrera con un pez vela. ¡Me ganó por una aleta!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "J’ai fait la course avec un marlin. Il a gagné d’une nageoire !"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "J’ai fait la course avec un marlin. Il a gagné d’une nageoire!"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ho fatto una gara con un marlin. Ha vinto per una pinna!"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ノリがノリノリ！"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apostei corrida com um marlim. Ele ganhou por uma nadadeira!"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我和旗鱼比赛游泳，它赢了我一个鱼鳍！"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我和旗魚比賽游泳，牠贏了我一個魚鰭！"
+          }
+        }
+      }
+    },
+    "Diver.Line.Joke.76" : {
+      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader's companion creature (or says 'we'): warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. An ocean or diving pun, said when the reader taps the diver. Adapt the pun freely so it works as a joke in the language; keep it family-safe.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ich wollte meine Blasen zählen. Beim dritten Plopp war Schluss!"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I tried counting my bubbles. I lost count at pop!"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I tried counting my bubbles. I lost count at pop!"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I tried counting my bubbles. I lost count at pop!"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I tried counting my bubbles. I lost count at pop!"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I tried counting my bubbles. I lost count at pop!"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intenté contar mis burbujas. ¡Al tercer plop perdí la cuenta!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "J’ai voulu compter mes bulles. J’ai perdu le compte au troisième plop !"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "J’ai voulu compter mes bulles. J’ai perdu le compte au troisième plop!"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ho provato a contare le mie bolle. Al terzo plop ho perso il conto!"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スズキがすずしい顔してる！"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tentei contar minhas bolhas. No terceiro plop, perdi a conta!"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我想数数我的泡泡，数到第三个「啪」就忘了！"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我想數數我的泡泡，數到第三個「啪」就忘了！"
+          }
+        }
+      }
+    },
+    "Diver.Line.Joke.77" : {
+      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader's companion creature (or says 'we'): warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. An ocean or diving pun, said when the reader taps the diver. Adapt the pun freely so it works as a joke in the language; keep it family-safe.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mein Helm beschlägt ständig. Ich glaube, er ist schüchtern!"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My helmet keeps fogging up. I think it’s shy!"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My helmet keeps fogging up. I think it’s shy!"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My helmet keeps fogging up. I think it’s shy!"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My helmet keeps fogging up. I think it’s shy!"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My helmet keeps fogging up. I think it’s shy!"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mi casco se empaña todo el rato. ¡Creo que le da vergüenza!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mon casque s’embue tout le temps. Je crois qu’il est timide !"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mon casque s’embue tout le temps. Je crois qu’il est timide!"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il mio casco si appanna sempre. Secondo me è timido!"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カンパチが「かんぱーい！」"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meu capacete vive embaçando. Acho que ele é tímido!"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我的头盔老是起雾。我猜它是害羞了！"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我的頭盔老是起霧。我猜它是害羞了！"
+          }
+        }
+      }
+    },
+    "Diver.Line.Joke.78" : {
+      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader's companion creature (or says 'we'): warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. An ocean or diving pun, said when the reader taps the diver. Adapt the pun freely so it works as a joke in the language; keep it family-safe.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ich hab mal eine Flosse verloren. Den ganzen Tag im Kreis geschwommen!"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I lost a flipper once. I swam in circles all day!"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I lost a flipper once. I swam in circles all day!"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I lost a flipper once. I swam in circles all day!"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I lost a flipper once. I swam in circles all day!"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I lost a flipper once. I swam in circles all day!"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una vez perdí una aleta. ¡Nadé en círculos todo el día!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un jour, j’ai perdu une palme. J’ai tourné en rond toute la journée !"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un jour, j’ai perdu une palme. J’ai tourné en rond toute la journée!"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una volta ho perso una pinna. Ho nuotato in tondo tutto il giorno!"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "デンキウナギのジョークは、しびれるほど面白い！"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma vez perdi um pé de pato. Nadei em círculos o dia todo!"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有一次我丢了一只脚蹼，整天都在原地转圈！"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有一次我丟了一隻腳蹼，整天都在原地轉圈！"
+          }
+        }
+      }
+    },
+    "Diver.Line.Joke.79" : {
+      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader's companion creature (or says 'we'): warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. An ocean or diving pun, said when the reader taps the diver. Adapt the pun freely so it works as a joke in the language; keep it family-safe.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ich hab einen Seestern nach dem Weg gefragt. Er zeigte in fünf Richtungen!"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I asked a starfish for directions. It pointed five ways!"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I asked a starfish for directions. It pointed five ways!"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I asked a starfish for directions. It pointed five ways!"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I asked a starfish for directions. It pointed five ways!"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I asked a starfish for directions. It pointed five ways!"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le pregunté el camino a una estrella de mar. ¡Señaló cinco direcciones!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "J’ai demandé mon chemin à une étoile de mer. Elle m’a indiqué cinq directions !"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "J’ai demandé mon chemin à une étoile de mer. Elle m’a indiqué cinq directions!"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ho chiesto la strada a una stella marina. Mi ha indicato cinque direzioni!"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カジキと競争したら、ヒレの差で負けた！"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pedi informação para uma estrela-do-mar. Ela apontou cinco direções!"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我向海星问路，它指了五个方向！"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我向海星問路，牠指了五個方向！"
+          }
+        }
+      }
+    },
+    "Diver.Line.Joke.80" : {
+      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader's companion creature (or says 'we'): warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. An ocean or diving pun, said when the reader taps the diver. Adapt the pun freely so it works as a joke in the language; keep it family-safe.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie nennt man einen eitlen Fisch? Einen tollen Hecht!"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What does a seal say after a trip? Long time no sea!"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What does a seal say after a trip? Long time no sea!"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What does a seal say after a trip? Long time no sea!"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What does a seal say after a trip? Long time no sea!"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What does a seal say after a trip? Long time no sea!"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Por qué el mar nunca se seca? ¡Porque no tiene toalla!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pourquoi la mer est-elle toujours mouillée ? Elle n’a pas de serviette !"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pourquoi la mer est-elle toujours mouillée? Elle n’a pas de serviette!"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perché il mare è sempre bagnato? Non ha un asciugamano!"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "泡を数えてたら、3回目のパチンで分からなくなった！"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por que o mar está sempre molhado? Não tem toalha!"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大海为什么总是湿的？它没有毛巾！"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大海為什麼總是濕的？它沒有毛巾！"
+          }
+        }
+      }
+    },
+    "Diver.Line.Joke.81" : {
+      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader's companion creature (or says 'we'): warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. An ocean or diving pun, said when the reader taps the diver. Adapt the pun freely so it works as a joke in the language; keep it family-safe.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie nennt man eine Qualle im Kühlschrank? Wackelpudding!"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Which sandwich do sharks love? Peanut butter and jellyfish!"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Which sandwich do sharks love? Peanut butter and jellyfish!"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Which sandwich do sharks love? Peanut butter and jellyfish!"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Which sandwich do sharks love? Peanut butter and jellyfish!"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Which sandwich do sharks love? Peanut butter and jellyfish!"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué postre comen los tiburones? ¡Gelatina de medusa!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quel dessert préfèrent les requins ? La gelée de méduse !"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quel dessert préfèrent les requins? La gelée de méduse!"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qual è il dolce preferito degli squali? La gelatina di medusa!"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ヘルメットがすぐくもる。きっと照れ屋なんだ！"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qual é a sobremesa favorita dos tubarões? Gelatina de água-viva!"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鲨鱼最爱什么甜点？水母果冻！"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鯊魚最愛什麼甜點？水母果凍！"
+          }
+        }
+      }
+    },
+    "Diver.Line.Joke.82" : {
+      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader's companion creature (or says 'we'): warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. An ocean or diving pun, said when the reader taps the diver. Adapt the pun freely so it works as a joke in the language; keep it family-safe.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warum ziehen Seepocken nie um? Sie hängen zu sehr an ihrem Stein!"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Why do barnacles never move house? They’re too attached!"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Why do barnacles never move house? They’re too attached!"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Why do barnacles never move house? They’re too attached!"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Why do barnacles never move house? They’re too attached!"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Why do barnacles never move house? They’re too attached!"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué le dijo una ostra a otra? ¡Eres una perla!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Que dit une huître à son amie ? Tu es une perle !"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Que dit une huître à son amie? Tu es une perle!"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cosa dice un’ostrica alla sua amica? Sei una perla!"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フィンを片方なくしたら、一日中ぐるぐる回ってた！"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que uma ostra disse para a amiga? Você é uma pérola!"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "牡蛎对朋友说什么？「你真是颗珍珠！」"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "牡蠣對朋友說什麼？「你真是顆珍珠！」"
+          }
+        }
+      }
+    },
+    "Diver.Line.Joke.83" : {
+      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader's companion creature (or says 'we'): warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. An ocean or diving pun, said when the reader taps the diver. Adapt the pun freely so it works as a joke in the language; keep it family-safe.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Womit bezahlen Muscheln? Mit Perlen natürlich!"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How do crabs pay for things? With sand dollars!"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How do crabs pay for things? With sand dollars!"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How do crabs pay for things? With sand dollars!"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How do crabs pay for things? With sand dollars!"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How do crabs pay for things? With sand dollars!"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué usa un cangrejo para el pelo? ¡Sus propias pinzas!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pourquoi le crabe est-il toujours bien coiffé ? Il a ses pinces sur lui !"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pourquoi le crabe est-il toujours bien coiffé? Il a ses pinces sur lui!"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perché il granchio è sempre pettinato? Ha sempre le pinze con sé!"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ヒトデに道を聞いたら、5方向を指された！"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por que o caranguejo vive bem penteado? Usa as próprias pinças!"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "螃蟹为什么从不怕头发乱？它自带发夹！"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "螃蟹為什麼從不怕頭髮亂？牠自帶髮夾！"
+          }
+        }
+      }
+    },
+    "Diver.Line.Joke.84" : {
+      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader's companion creature (or says 'we'): warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. An ocean or diving pun, said when the reader taps the diver. Adapt the pun freely so it works as a joke in the language; keep it family-safe.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warum singen Fische nicht unter der Dusche? Sie sind doch schon nass!"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How do fish sing in tune? Auto-tuna!"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How do fish sing in tune? Auto-tuna!"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How do fish sing in tune? Auto-tuna!"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How do fish sing in tune? Auto-tuna!"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How do fish sing in tune? Auto-tuna!"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Por qué los peces no cantan en la ducha? ¡Ya están mojados!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pourquoi les poissons ne chantent pas sous la douche ? Ils sont déjà mouillés !"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pourquoi les poissons ne chantent pas sous la douche? Ils sont déjà mouillés!"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perché i pesci non cantano sotto la doccia? Sono già bagnati!"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "魚がシャワーで歌わないのは？もうぬれてるから！"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por que os peixes não cantam no chuveiro? Já estão molhados!"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鱼为什么不在淋浴时唱歌？反正已经湿了！"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "魚為什麼不在淋浴時唱歌？反正已經濕了！"
+          }
+        }
+      }
+    },
+    "Diver.Line.Joke.85" : {
+      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader's companion creature (or says 'we'): warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. An ocean or diving pun, said when the reader taps the diver. Adapt the pun freely so it works as a joke in the language; keep it family-safe.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warum kommen Piraten im Alphabet nie weiter? Sie bleiben immer beim C!"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Why do pirates never finish the alphabet? They get lost at C!"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Why do pirates never finish the alphabet? They get lost at C!"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Why do pirates never finish the alphabet? They get lost at C!"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Why do pirates never finish the alphabet? They get lost at C!"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Why do pirates never finish the alphabet? They get lost at C!"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué le dijo una ola a la arena? ¡Tranquila, que ahora vuelvo!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Que dit la vague au sable ? Ne bouge pas, je reviens !"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Que dit la vague au sable? Ne bouge pas, je reviens!"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cosa dice l’onda alla sabbia? Non muoverti, torno subito!"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "波が砂に言った。「ちょっと待ってて、すぐ戻る！」"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que a onda disse para a areia? Fica aí, que eu já volto!"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "海浪对沙滩说什么？「别动，我马上回来！」"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "海浪對沙灘說什麼？「別動，我馬上回來！」"
+          }
+        }
+      }
+    },
+    "Diver.Line.Joke.86" : {
+      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader's companion creature (or says 'we'): warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. An ocean or diving pun, said when the reader taps the diver. Adapt the pun freely so it works as a joke in the language; keep it family-safe.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wohin fahren Haie in den Urlaub? Nach Finnland!"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where do sharks go on a trip? Finland!"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where do sharks go on a trip? Finland!"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where do sharks go on a trip? Finland!"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where do sharks go on a trip? Finland!"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where do sharks go on a trip? Finland!"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Por qué el pez espada nunca llega tarde? ¡Lleva la aguja en la nariz!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pourquoi l’espadon est-il toujours à l’heure ? Il a une aiguille sur le nez !"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pourquoi l’espadon est-il toujours à l’heure? Il a une aiguille sur le nez!"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perché il pesce spada è sempre puntuale? Ha la lancetta sul naso!"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "マダイがまだいる？"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por que o peixe-espada nunca se atrasa? Tem um ponteiro no nariz!"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "剑鱼为什么从不迟到？它鼻子上就有指针！"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "劍魚為什麼從不遲到？牠鼻子上就有指針！"
+          }
+        }
+      }
+    },
+    "Diver.Line.Joke.87" : {
+      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader's companion creature (or says 'we'): warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. An ocean or diving pun, said when the reader taps the diver. Adapt the pun freely so it works as a joke in the language; keep it family-safe.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was macht ein Fisch als Geheimagent? Er taucht unter!"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What do you call an underwater spy? James Pond!"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What do you call an underwater spy? James Pond!"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What do you call an underwater spy? James Pond!"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What do you call an underwater spy? James Pond!"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What do you call an underwater spy? James Pond!"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué hace un pez espía? ¡Se sumerge en la misión!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comment se cache un poisson espion ? Il se fond dans le banc !"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comment se cache un poisson espion? Il se fond dans le banc!"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Come si nasconde un pesce spia? Si confonde nel banco!"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "魚のスパイはどう隠れる？群れにまぎれる！"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como um peixe espião se esconde? Se mistura no cardume!"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鱼间谍怎么藏起来？混进鱼群里！"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "魚間諜怎麼藏起來？混進魚群裡！"
+          }
+        }
+      }
+    },
+    "Diver.Line.Joke.88" : {
+      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader's companion creature (or says 'we'): warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. An ocean or diving pun, said when the reader taps the diver. Adapt the pun freely so it works as a joke in the language; keep it family-safe.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warum erzählen Fische keine Geschichten? Sie sind stumm wie ein Fisch!"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What do you call a chatty fish? A bigmouth bass!"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What do you call a chatty fish? A bigmouth bass!"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What do you call a chatty fish? A bigmouth bass!"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What do you call a chatty fish? A bigmouth bass!"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What do you call a chatty fish? A bigmouth bass!"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Por qué los peces son tan callados? ¡Tienen la boca llena de agua!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pourquoi le homard est-il tout rouge ? Il a pris un coup de soleil !"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pourquoi le homard est-il tout rouge? Il a pris un coup de soleil!"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perché i pesci non chiacchierano mai? Sono muti come pesci!"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ペンギンが寒くないのは？いつも燕尾服を着てるから！"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por que os peixes não falam? Estão com a boca cheia d’água!"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鱼为什么不爱聊天？一张嘴就灌水！"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "魚為什麼不愛聊天？一張嘴就灌水！"
+          }
+        }
+      }
+    },
+    "Diver.Line.Joke.89" : {
+      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader's companion creature (or says 'we'): warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. An ocean or diving pun, said when the reader taps the diver. Adapt the pun freely so it works as a joke in the language; keep it family-safe.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warum frieren Pinguine nie? Sie haben ihren Frack an!"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How does a penguin build its house? Igloos it together!"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How does a penguin build its house? Igloos it together!"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How does a penguin build its house? Igloos it together!"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How does a penguin build its house? Igloos it together!"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How does a penguin build its house? Igloos it together!"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Por qué los pingüinos no pasan frío? ¡Van siempre de frac!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pourquoi les manchots n’ont jamais froid ? Ils sont toujours en smoking !"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pourquoi les manchots n’ont jamais froid? Ils sont toujours en smoking!"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perché i pinguini non hanno mai freddo? Sono sempre in frac!"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "金魚がぐるぐる泳ぐのは？出口をさがしてるから！"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por que os pinguins nunca sentem frio? Andam sempre de fraque!"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "企鹅为什么不怕冷？它天天穿燕尾服！"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "企鵝為什麼不怕冷？牠天天穿燕尾服！"
+          }
+        }
+      }
+    },
+    "Diver.Line.Joke.90" : {
+      "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader's companion creature (or says 'we'): warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. An ocean or diving pun, said when the reader taps the diver. Adapt the pun freely so it works as a joke in the language; keep it family-safe.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warum sagt die Scholle nichts mehr? Sie ist völlig platt!"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Which fish runs the whole reef? The Codfather!"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Which fish runs the whole reef? The Codfather!"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Which fish runs the whole reef? The Codfather!"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Which fish runs the whole reef? The Codfather!"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Which fish runs the whole reef? The Codfather!"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué pez manda en el arrecife? ¡El pez gordo!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pourquoi le poisson rouge tourne en rond ? Il cherche la sortie du bocal !"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pourquoi le poisson rouge tourne en rond? Il cherche la sortie du bocal!"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perché il pesce rosso gira in tondo? Cerca l’uscita della boccia!"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タツノオトシゴがチェスで選ぶのは？もちろんナイト！"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por que o peixinho-dourado nada em círculos? Procura a saída do aquário!"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "金鱼为什么一直转圈？它在找鱼缸的出口！"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "金魚為什麼一直轉圈？牠在找魚缸的出口！"
+          }
+        }
+      }
+    },
     "Diver.Line.Progress.JustStarted.01 %@" : {
       "comment" : "A line the cartoon diving buddy says beside it in the tank, the words appearing one at a time. It speaks to the reader (as 'you'), naming their companion creature in the third person, or says 'we' for the diver and the companion together: warm, playful, a little goofy, never coaching or negative; family-safe; one short sentence or two, at most 12 words. Said when the reader taps the diver while the tank's steps bar has only just begun to fill: a new tank, every walk ahead. %@ is the name the reader gave their companion creature (a proper noun), drawn in the accent colour; no adjective or article that agrees with it, and nothing that gives the reader or Pixfin a gender.",
       "extractionState" : "manual",

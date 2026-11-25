@@ -36,7 +36,7 @@ public struct DiverPick: Equatable, Sendable {
 ///   asks for.
 /// - A draw from several pools takes only from pools with lines still unused, so no line comes
 ///   back until every line those pools have for the moment has been said once: a pool of two
-///   weather lines waits for the sixty jokes instead of taking turns with itself. A new round
+///   weather lines waits for the ninety jokes instead of taking turns with itself. A new round
 ///   never opens a pool with the line it last closed on.
 public enum DiverLinePicker {
 

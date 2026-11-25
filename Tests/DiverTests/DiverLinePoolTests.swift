@@ -55,7 +55,7 @@ struct DiverLinePoolTests {
         #expect(count(.goalMet) == 20)
         #expect(count(.stageUp) == 18)
         #expect(count(.completed) == 6)
-        #expect(count(.joke) == 60)
+        #expect(count(.joke) == 90)
         #expect(count(.tease) == 12)
         #expect(count(.species) == 12)
         for habitat in SpeciesTheme.allCases {
