@@ -194,7 +194,7 @@ struct CompletionShareFeatureTests {
         let recorder = RecordingAnalyticsProvider()
         let sharer = RecordingSharingService()
         let health = DayStepsHealthKitService(steps: 5_000)
-        var state = Self.loadedState(steps: [UUID(1): .some(nil)])
+        var state = Self.loadedState(steps: [UUID(1): Int?.none])
         state.selection = .memory(UUID(2))
         let store = Self.makeStore(state: state, photos: PhotoStub(), sharer: sharer, health: health,
                                    recorder: recorder)

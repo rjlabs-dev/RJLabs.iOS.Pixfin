@@ -696,8 +696,8 @@ struct OnboardingConceptCarouselTests {
         typealias Screen = OnboardingConceptTankScreen
         // A phone's panel, 402 - 2 x 20 pt wide.
         #expect(abs(Screen.diverWidth(forPanelWidth: 362, waterHeight: 600) - 362 * 0.58) < 0.000_1)
-        // Never over 320 pt on a phone-sized page.
-        #expect(Screen.diverWidth(forPanelWidth: 580, waterHeight: 2_000) == 320)
+        // On a phone-sized page the panel counts up to 520 pt, so the diver stops at 58% of that.
+        #expect(abs(Screen.diverWidth(forPanelWidth: 580, waterHeight: 2_000) - 520 * 0.58) < 0.000_1)
         // A tall iPad: 55% of the panel, held to 540 pt.
         #expect(Screen.diverWidth(forPanelWidth: 984, waterHeight: 10_000) == 540)
         // A short, wide page: held to a quarter of the water, never under the phone size.

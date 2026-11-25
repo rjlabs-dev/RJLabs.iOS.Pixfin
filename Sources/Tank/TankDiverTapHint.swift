@@ -70,6 +70,9 @@ struct TankDiverTapHint: View {
             LinearKeyframe(0, duration: touch)
             CubicKeyframe(1, duration: 0.07)
             SpringKeyframe(0, duration: 0.45, spring: .bouncy)
+            // The bounce is still going when its keyframe ends: brought to rest by the time the
+            // finger is gone, so the diver does not snap back when the hint is taken down.
+            LinearKeyframe(0, duration: duration - touch - 0.07 - 0.45)
         }
     }
 

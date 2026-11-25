@@ -568,7 +568,12 @@ public struct CreatureSimulationFeature {
                 return .none
 
             case .creatureDoubleTapped:
-                guard !state.touchesLocked else { return .none }
+                // `play` drops it too; checked here first so a dropped tap draws no reaction.
+                guard
+                    !state.touchesLocked,
+                    state.activeReaction == nil,
+                    state.activeStageTransition == nil
+                else { return .none }
                 let reaction = withRandomNumberGenerator {
                     Reaction.doubleTapReactions.randomElement(using: &$0) ?? .wiggle
                 }

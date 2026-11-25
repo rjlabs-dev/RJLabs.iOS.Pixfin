@@ -82,12 +82,12 @@ struct TankMemoryFeatureSnapshotTests {
             state.captionSheet = .init(id: UUID(1))
             switch self {
             case .photo:
-                state.capturedPhoto = Self.photo
+                state.capturedPhoto = Self.drawnPhoto
             case .typed:
-                state.capturedPhoto = Self.photo
+                state.capturedPhoto = Self.drawnPhoto
                 state.caption = "Took the long way home by the river"
             case .saving:
-                state.capturedPhoto = Self.photo
+                state.capturedPhoto = Self.drawnPhoto
                 state.caption = "Took the long way home by the river"
                 state.isSaving = true
             }
@@ -95,7 +95,7 @@ struct TankMemoryFeatureSnapshotTests {
         }
 
         /// A drawn stand-in for a camera photo, so the baselines never depend on a real one.
-        static let photo: CapturedPhoto = {
+        static let drawnPhoto: CapturedPhoto = {
             let size = CGSize(width: 1200, height: 900)
             let format = UIGraphicsImageRendererFormat()
             format.scale = 1

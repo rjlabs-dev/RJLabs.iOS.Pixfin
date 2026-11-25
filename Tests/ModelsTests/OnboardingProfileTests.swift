@@ -124,7 +124,7 @@ struct OnboardingProfileTests {
         #expect(OnboardingProfile.OtherAppsReason.allCases.map(\.rawValue)
             == ["streak", "meaning", "forgot", "effort", "boring"])
         #expect(OnboardingProfile.Source.allCases.map(\.rawValue)
-            == ["app_store", "web_search", "ai", "tiktok", "instagram", "x", "friend", "other"])
+            == ["app_store", "web_search", "ai", "x", "tiktok", "instagram", "friend", "other"])
         #expect(OnboardingProfile.Placement.allCases.map(\.rawValue)
             == ["home_screen", "lock_screen", "watch", "app_only"])
         #expect(OnboardingProfile.WalkTime.Option.allCases.map(\.rawValue)

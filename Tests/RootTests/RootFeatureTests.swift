@@ -12,6 +12,7 @@ import Testing
 @testable import AppRoot
 @testable import Paywall
 @testable import Root
+@testable import Tank
 
 @MainActor
 struct RootFeatureTests {
@@ -407,7 +408,8 @@ struct RootFeatureTests {
             // Settling again changes nothing once it has let go.
             await store.send(.handOffTankSettled)
 
-            await clock.advance(by: .seconds(BubbleCurtain.clearTime))
+            // The wait is worked out from dates, which carry rounding: a moment past the clear time.
+            await clock.advance(by: .seconds(BubbleCurtain.clearTime) + .milliseconds(1))
             await store.receive(\.handOffCurtainCleared) {
                 $0.handOffCurtain = nil
             }

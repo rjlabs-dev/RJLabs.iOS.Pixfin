@@ -9,6 +9,7 @@ import Testing
 /// How big Pixfin is drawn on the commit page (`OnboardingCommitScreen.diverWidth`): its phone
 /// size on a phone, grown on a wide page by the diver's wide-page rule, but never taller than the
 /// room the companion leaves at its full size, so the companion keeps its size.
+@MainActor
 struct OnboardingCommitDiverSizeTests {
 
     typealias Screen = OnboardingCommitScreen
@@ -68,8 +69,8 @@ struct OnboardingCommitDiverSizeTests {
         let square = CGSize(width: 300, height: 300)
         let room = Screen.plumeRoom(square: square, pageWidth: 951)
         let own = OnboardingMeetLayout.motionRoom(forCreature: square)
-        #expect(room.leading == (951 - 300) / 2)
-        #expect(room.trailing == (951 - 300) / 2)
+        #expect(room.leading == CGFloat(951 - 300) / 2)
+        #expect(room.trailing == CGFloat(951 - 300) / 2)
         #expect(room.top == own.top)
         #expect(room.bottom == own.bottom)
         // A narrow page keeps the canvas's own room where it is the larger.

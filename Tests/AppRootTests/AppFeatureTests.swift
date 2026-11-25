@@ -85,6 +85,8 @@ struct AppFeatureTests {
                 $0.locationService = DeniedLocationService()
                 // Let the denied location response cancel the weather timeout without firing it.
                 $0.continuousClock = TestClock()
+                // The diving buddy times each line by its words, read in the app's language.
+                $0.locale = Locale(identifier: "en_US")
                 dependencies(&$0)
             }
             store.exhaustivity = .off(showSkippedAssertions: false)
@@ -939,7 +941,7 @@ struct AppFeatureTests {
         await store.send(.tabAppeared(.tank))
         // The tank coming back into view also brings the diving buddy's line for it, which is
         // the tank's own business, pinned in `TankFeatureTests`: left out of the count here.
-        await store.skipInFlightEffects()
+        await store.skipInFlightEffects(strict: false)
         await store.finish()
         let commands = await recorder.commands.filter { command in
             guard case let .track(event) = command else { return true }
@@ -979,7 +981,9 @@ struct AppFeatureTests {
         await store.receive(\.tank.tank.stepsAccessAnswered)
         let visit = try #require(store.state.tank.tank.diverVisit)
         #expect(visit.moment == .hello)
-        #expect(visit.line == .stepsAccessNeeded(name: "Goldie"))
+        // It opens on the day and the stage, then points at the connect note.
+        if case .dayAndStage = visit.line {} else { Issue.record("the hello should open on the day and the stage") }
+        #expect(visit.nextLine == .stepsAccessNeeded(name: "Goldie"))
         await store.receive(\.tank.tank.stepsConnectPromptAppeared)
 
         // Out of view, the visit ends and its rise with it.
@@ -1007,7 +1011,9 @@ struct AppFeatureTests {
         await store.receive(\.tank.tank.stepsAccessAnswered)
         let visit = try #require(store.state.tank.tank.diverVisit)
         #expect(visit.moment == .hello)
-        #expect(visit.line == .stepsAccessNeeded(name: "Goldie"))
+        // It opens on the day and the stage, then points at the connect note.
+        if case .dayAndStage = visit.line {} else { Issue.record("the hello should open on the day and the stage") }
+        #expect(visit.nextLine == .stepsAccessNeeded(name: "Goldie"))
 
         await store.send(.tank(.tank(.sceneVisibilityChanged(false))))
         await store.finish()

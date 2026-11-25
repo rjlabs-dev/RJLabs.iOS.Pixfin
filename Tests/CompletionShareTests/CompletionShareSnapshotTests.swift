@@ -28,6 +28,12 @@ struct CompletionShareSnapshotTests {
                     $0.journeyRepository = BundledJourneyRepository()
                     $0.sharingService = InertSharingService()
                     $0.analyticsService = InertAnalyticsService()
+                    // Loading reads each memory's steps for its day, which needs a calendar.
+                    $0.calendar = {
+                        var calendar = Calendar(identifier: .gregorian)
+                        calendar.timeZone = TimeZone(identifier: "UTC")!
+                        return calendar
+                    }()
                 } operation: {
                     Store(initialState: variant.state) { CompletionShareFeature() }
                 }

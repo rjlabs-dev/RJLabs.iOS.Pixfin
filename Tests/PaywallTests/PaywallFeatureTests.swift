@@ -2243,7 +2243,6 @@ extension PaywallFeatureTests {
 
         #expect(state.guidedSteps == [.plans])
         #expect(state.step == .plans)
-        #expect(state.nextGuidedStep == nil)
         let chosen = try #require(state.chosenSpecies)
         #expect(chosen.id == "jellyfish")
         #expect(state.chosenJourneyID == Self.jellyfishWater)

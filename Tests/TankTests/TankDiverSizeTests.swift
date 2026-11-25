@@ -7,6 +7,7 @@ import Testing
 /// How big the diver stands on the tank (`TankDiverVisitView.diverWidth`): its phone size on a
 /// phone, grown on a wide screen by the tank's share of the width, but with the part showing over
 /// the panel held to a quarter of the water above it, and never below the phone size.
+@MainActor
 struct TankDiverSizeTests {
 
     typealias Buddy = TankDiverVisitView

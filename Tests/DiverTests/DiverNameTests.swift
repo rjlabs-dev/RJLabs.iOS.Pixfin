@@ -142,7 +142,7 @@ struct DiverNameTests {
             "Hold again! %@ was just getting started.",
             "%@ loves walking with you! Your first walk starts today.",
             "You wanted %@ outside the app too. Want me to show you how?",
-            "No problem! The how-to is in Settings whenever you want it.",
+            "No problem! The **how-to** is in **Settings** whenever you want it.",
             "Look how far we came! %@ grew all the way up.",
             "Your **Gallery** keeps growing! Species found: %@ of %@.",
             "Next up: %@! Let’s keep walking together.",

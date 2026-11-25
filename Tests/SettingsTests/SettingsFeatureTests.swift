@@ -1042,7 +1042,7 @@ struct SettingsFeatureTests {
         let recorder = RecordingAnalyticsProvider()
         let tank = Self.goldfishTank
         let walk = DailyWalk(day: DayKey(Self.reminderNow), steps: 2_000, goal: 4_800)
-        var state = SettingsFeature.State(reminderSchedule: SharedReader(value: [
+        let state = SettingsFeature.State(reminderSchedule: SharedReader(value: [
             WalkReminder(hour: 8, minute: 0, isEnabled: true),
             WalkReminder(hour: 12, minute: 30, isEnabled: true),
             WalkReminder(hour: 18, minute: 0, isEnabled: false),
@@ -1072,7 +1072,7 @@ struct SettingsFeatureTests {
     func walkRemindersRowDropsStaleWalkAndFinishedTank() async {
         var tank = Self.goldfishTank
         tank.completedAt = Self.reminderNow
-        var state = SettingsFeature.State(reminderSchedule: SharedReader(value: []))
+        let state = SettingsFeature.State(reminderSchedule: SharedReader(value: []))
         state.$currentTank = SharedReader(value: tank)
         state.$dailyWalk = SharedReader(value: DailyWalk(
             day: DayKey(Self.reminderNow.addingTimeInterval(-86_400)), steps: 6_000, goal: 4_800
@@ -1162,6 +1162,8 @@ struct SettingsFeatureTests {
             $0.healthKitService = StubHealthKitService(lifetimeSteps: 5_000)
             $0.notificationsService = StubNotificationsService(authorized: true)
             $0.analyticsService = AnalyticsServiceImpl(providers: [])
+            // The reminders sheet's re-read reschedules from today.
+            $0.date = .constant(Date(timeIntervalSince1970: 1_790_000_000))
         }
         store.exhaustivity = .off(showSkippedAssertions: false)
 

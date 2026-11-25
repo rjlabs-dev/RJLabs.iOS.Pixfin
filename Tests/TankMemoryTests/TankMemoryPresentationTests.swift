@@ -55,7 +55,7 @@ struct TankMemoryPresentationTests {
             $0.cameraAccessService = UnimplementedCameraAccessService()
             $0.analyticsService = InertAnalyticsService()
         }
-        let child = try #require(store.scope(state: \.memory, action: \.memory.presented))
+        let child: StoreOf<TankMemoryFeature> = try #require(store.scope(state: \.memory, action: \.memory.presented))
         // Read once, as the alert modifier does while the alert is up.
         #expect(child.alert != nil)
 

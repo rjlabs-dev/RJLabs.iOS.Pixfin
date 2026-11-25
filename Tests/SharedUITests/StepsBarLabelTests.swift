@@ -5,6 +5,7 @@ import Testing
 /// The steps bar's label: the fill's count while the bar fills, and every step actually walked
 /// once it is full, past the budget too ("200,000 / 40,000"), where it used to stop at the
 /// budget.
+@MainActor
 struct StepsBarLabelTests {
 
     @Test("while the bar fills, the label prints the fill's count")

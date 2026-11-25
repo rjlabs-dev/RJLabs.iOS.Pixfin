@@ -109,6 +109,7 @@ public struct CompletionShareFeature {
         case closeTapped
         case delegate(Delegate)
 
+        @CasePathable
         public enum Delegate: Equatable, Sendable {
             /// The close button: the tank takes the sheet down.
             case closed

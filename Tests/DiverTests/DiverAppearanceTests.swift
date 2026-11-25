@@ -307,7 +307,7 @@ struct DiverAppearanceTests {
         }
         #expect(accented == ["3,200", "Bubbles", "5,400", "68%"])
         #expect(String(line.text(locale: Locale(identifier: "de_DE")).characters)
-            == "Bevor wir uns kannten: 3.200 Schritte am Tag. Mit Bubbles: 5.400. Das sind 68 % mehr Schritte!")
+            == "Bevor wir uns kannten: 3.200 Schritte am Tag. Mit Bubbles: 5.400. Das sind 68\u{00A0}% mehr Schritte!")
     }
 
     /// The day's announcement makes the companion's name and its stage the heroes, in the

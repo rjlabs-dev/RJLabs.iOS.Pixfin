@@ -8,6 +8,7 @@ import Testing
 /// The buddy's key words under white ink: yellow on blue water and the blue accent on warm water,
 /// since the blue accent blurred into the legibility shadow, while the hero words the reveal
 /// reads stay the same.
+@MainActor
 struct DiverLineKeyWordColourTests {
 
     private static let line = DiverLine.dayAndStage(day: 3, name: "Pip", stage: "Juvenile")

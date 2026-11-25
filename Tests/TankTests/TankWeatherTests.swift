@@ -377,6 +377,8 @@ struct TankWeatherTests {
             $0.weatherUnavailable = true
             $0.showsForecast = false
             $0.weatherRequestID = nil
+            // The readout closing uncovers the tank.
+            $0.diverTankWasInView = true
         }
         await store.send(.forecastLoaded(.success(Self.forecast), requestID: 1))
         await store.send(.weatherRequestTimedOut(requestID: 1))
@@ -613,9 +615,9 @@ struct TankWeatherTests {
         let state = Self.skyState()
         let recorder = RecordingAnalyticsProvider()
         let store = Self.store(state: state, recorder: recorder)
-        await store.send(.forecastTapped) { $0.showsForecast = true }
+        await store.send(.forecastTapped) { $0.showsForecast = true; $0.diverTankWasInView = false }
         await store.send(.forecastTapped)
-        await store.send(.forecastClosed) { $0.showsForecast = false }
+        await store.send(.forecastClosed) { $0.showsForecast = false; $0.diverTankWasInView = true }
         await store.finish()
         #expect(await recorder.commands == [.track(.init(id: .tankForecastOpened, properties: state.creatureContext))])
         let legacy = Self.store(recorder: recorder)
@@ -642,11 +644,11 @@ struct TankWeatherTests {
         let recorder = RecordingAnalyticsProvider()
         let state = Self.skyState()
         let store = Self.store(state: state, clock: clock, recorder: recorder)
-        await store.send(.forecastTapped) { $0.showsForecast = true }
-        await store.send(.forecastClosed) { $0.showsForecast = false }
+        await store.send(.forecastTapped) { $0.showsForecast = true; $0.diverTankWasInView = false }
+        await store.send(.forecastClosed) { $0.showsForecast = false; $0.diverTankWasInView = true }
         await clock.advance(by: .seconds(30))
-        await store.send(.externalPresentationChanged(true)) { $0.externallyCovered = true }
-        await store.send(.externalPresentationChanged(false)) { $0.externallyCovered = false }
+        await store.send(.externalPresentationChanged(true)) { $0.externallyCovered = true; $0.diverTankWasInView = false }
+        await store.send(.externalPresentationChanged(false)) { $0.externallyCovered = false; $0.diverTankWasInView = true }
         await clock.advance(by: .seconds(30))
         await store.finish()
         #expect(await recorder.commands == [.track(.init(id: .tankForecastOpened, properties: state.creatureContext))])
@@ -806,6 +808,7 @@ struct TankWeatherTests {
         await store.finish()
         await store.send(.sceneVisibilityChanged(false)) {
             $0.isSceneVisible = false
+            $0.diverTankWasInView = false
             $0.simulation.reduce(visible: false)
             $0.weatherAudioLoop = nil
             $0.weatherAudioSequence = 2
@@ -835,7 +838,11 @@ struct TankWeatherTests {
                       clock: any Clock<Duration> = ImmediateClock(),
                       recorder: RecordingAnalyticsProvider = RecordingAnalyticsProvider(),
                       audio: RecordingAmbientAudioService = RecordingAmbientAudioService()) -> TestStoreOf<TankFeature> {
-        TestStore(initialState: state ?? Self.state()) { TankFeature() } withDependencies: {
+        // Settled as the tank would have it: the diving buddy's note of whether the tank is in
+        // view is caught up, so a test's first action does not record the view it started in.
+        var initial = state ?? Self.state()
+        initial.diverTankWasInView = initial.canAnimateScene && initial.isTankUncovered
+        return TestStore(initialState: initial) { TankFeature() } withDependencies: {
             $0.locationService = location; $0.weatherService = weather
             $0.continuousClock = clock; $0.date.now = now
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])

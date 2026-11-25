@@ -25,7 +25,7 @@ struct CreatureDetailSnapshotTests {
         // The snapshot view takes `stepsSoFar` and the stage directly (see
         // below), so the tank carries no progress of its own.
         return Tank(
-            id: UUID(uuidString: "11111111-1111-1111-1111-111111111111")!,
+            id: tankID,
             // A few days before the memories below, so their cards read "Day 3 with Goldie"
             // and on rather than counting from 1970. Every other view here is handed its day
             // count and steps, so nothing else reads it.
@@ -212,25 +212,27 @@ struct CreatureDetailSnapshotTests {
         }
     }
 
-    private static let photoID = UUID(uuidString: "44444444-4444-4444-4444-444444444444")!
+    nonisolated private static let tankID = UUID(uuidString: "11111111-1111-1111-1111-111111111111")!
 
-    private static let memories: [TankMemory] = [
+    nonisolated private static let photoID = UUID(uuidString: "44444444-4444-4444-4444-444444444444")!
+
+    nonisolated private static let memories: [TankMemory] = [
         TankMemory(
             id: UUID(uuidString: "55555555-5555-5555-5555-555555555551")!,
-            tankID: tank.id, stageIndex: 0,
+            tankID: tankID, stageIndex: 0,
             createdAt: Date(timeIntervalSince1970: 1_790_000_000),
             caption: "Walked to the park after work", photoID: photoID
         ),
         TankMemory(
             id: UUID(uuidString: "55555555-5555-5555-5555-555555555552")!,
-            tankID: tank.id, stageIndex: 1,
+            tankID: tankID, stageIndex: 1,
             createdAt: Date(timeIntervalSince1970: 1_790_172_800),
             caption: "Rainy morning, still went out",
             photoID: UUID(uuidString: "66666666-6666-6666-6666-666666666665")!
         ),
         TankMemory(
             id: UUID(uuidString: "55555555-5555-5555-5555-555555555553")!,
-            tankID: tank.id, stageIndex: 2,
+            tankID: tankID, stageIndex: 2,
             createdAt: Date(timeIntervalSince1970: 1_790_345_600),
             photoID: UUID(uuidString: "66666666-6666-6666-6666-666666666666")!
         ),

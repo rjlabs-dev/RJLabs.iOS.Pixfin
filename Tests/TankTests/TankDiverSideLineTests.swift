@@ -24,7 +24,7 @@ struct TankDiverSideLineTests {
         ))
         // From the panel's leading edge to a gap short of the creature's leading edge.
         #expect(line.width == 430 - 60 - SideLine.creatureGap - 20)
-        #expect(line.centreAbove == 540 - 380)
+        #expect(line.centreAbove == CGFloat(540 - 380))
     }
 
     @Test("the line is held to a line's measure in a lot of room")

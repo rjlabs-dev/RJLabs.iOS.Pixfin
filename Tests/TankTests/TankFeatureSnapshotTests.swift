@@ -54,6 +54,8 @@ struct TankFeatureSnapshotTests {
                 .preferredColorScheme(theme.colorScheme)
                 .environment(\.colorScheme, theme.colorScheme)
                 .snapshotGlassDisabled()
+                // Pixfin rests on the panel; still here, or its idle sway differs on every run.
+                .snapshotCreatureScenesDisabled()
                 .snapshotTankParticlesDisabled()
                 assertSnapshot(of: view,
                     as: .image(layout: .fixed(width: device.width, height: height),
@@ -92,6 +94,8 @@ struct TankFeatureSnapshotTests {
                 .preferredColorScheme(theme.colorScheme)
                 .environment(\.colorScheme, theme.colorScheme)
                 .snapshotGlassDisabled()
+                // Pixfin rests on the panel; still here, or its idle sway differs on every run.
+                .snapshotCreatureScenesDisabled()
                 .snapshotTankParticlesDisabled()
                 assertSnapshot(of: view,
                     as: .image(layout: .fixed(width: device.width, height: height),
@@ -150,6 +154,8 @@ struct TankFeatureSnapshotTests {
                 .background(.background)
                 .snapshotLanguage(language)
                 .preferredColorScheme(theme.colorScheme).snapshotGlassDisabled()
+                // Pixfin rests on the panel; still here, or its idle sway differs on every run.
+                .snapshotCreatureScenesDisabled()
                 .environment(\.colorScheme, theme.colorScheme)
 
                 assertSnapshot(
@@ -183,6 +189,8 @@ struct TankFeatureSnapshotTests {
             .background(.background)
             .environment(\.dynamicTypeSize, .accessibility5)
             .preferredColorScheme(theme.colorScheme).snapshotGlassDisabled()
+            // Pixfin rests on the panel; still here, or its idle sway differs on every run.
+            .snapshotCreatureScenesDisabled()
             .environment(\.colorScheme, theme.colorScheme)
             assertSnapshot(
                 of: view,
@@ -228,6 +236,8 @@ struct TankFeatureSnapshotTests {
                 .background(.background)
                 .snapshotLanguage(language)
                 .preferredColorScheme(theme.colorScheme).snapshotGlassDisabled()
+                // Pixfin rests on the panel; still here, or its idle sway differs on every run.
+                .snapshotCreatureScenesDisabled()
                 .environment(\.colorScheme, theme.colorScheme)
 
                 assertSnapshot(
@@ -279,6 +289,8 @@ struct TankFeatureSnapshotTests {
                 .background(.background)
                 .snapshotLanguage(language)
                 .preferredColorScheme(theme.colorScheme).snapshotGlassDisabled()
+                // Pixfin rests on the panel; still here, or its idle sway differs on every run.
+                .snapshotCreatureScenesDisabled()
                 .environment(\.colorScheme, theme.colorScheme)
 
                 assertSnapshot(
@@ -323,6 +335,8 @@ struct TankFeatureSnapshotTests {
             .background(.background)
             .snapshotLanguage(language)
             .preferredColorScheme(theme.colorScheme).snapshotGlassDisabled()
+            // Pixfin rests on the panel; still here, or its idle sway differs on every run.
+            .snapshotCreatureScenesDisabled()
             .environment(\.colorScheme, theme.colorScheme)
 
             assertSnapshot(
@@ -365,6 +379,8 @@ struct TankFeatureSnapshotTests {
                 .background(.background)
                 .snapshotLanguage(language)
                 .preferredColorScheme(theme.colorScheme).snapshotGlassDisabled()
+                // Pixfin rests on the panel; still here, or its idle sway differs on every run.
+                .snapshotCreatureScenesDisabled()
                 .environment(\.colorScheme, theme.colorScheme)
 
                 assertSnapshot(
@@ -397,15 +413,16 @@ extension TankFeatureSnapshotTests {
         case .stageUp: lineMoment = .stageUp
         case .completed: lineMoment = .completed
         case .tapped: lineMoment = .tapped
-        case .widgetSuggestion:
-            return TankFeature.DiverVisit(
-                id: 1,
-                tankID: tankID,
-                moment: moment,
-                line: .widgetSuggestion(name: "Goldie"),
-                phase: .talking,
-                isDepartureScheduled: false
-            )
+        case .revealed: lineMoment = .called
+        // The offers and tips say a line of their own rather than a pooled one, and stay
+        // until they are answered.
+        case .widgetSuggestion: return offerVisit(moment, line: .widgetSuggestion(name: "Goldie"))
+        case .voiceOffer: return offerVisit(moment, line: .voiceOffer)
+        case .soundOffer: return offerVisit(moment, line: .soundOffer)
+        case .creatureTapDemo: return offerVisit(moment, line: .creatureTapDemo(name: "Goldie"))
+        case .weatherOffer: return offerVisit(moment, line: .weatherOffer)
+        case .remindersTip: return offerVisit(moment, line: .remindersTip)
+        case .reviewOffer: return offerVisit(moment, line: .reviewOffer)
         }
         let pick = DiverLinePicker.pick(
             lineMoment,
@@ -420,6 +437,19 @@ extension TankFeatureSnapshotTests {
             line: pick.line,
             phase: .talking,
             isDepartureScheduled: moment != .completed
+        )
+    }
+
+    private static func offerVisit(
+        _ moment: TankFeature.DiverVisit.Moment, line: DiverLine
+    ) -> TankFeature.DiverVisit {
+        TankFeature.DiverVisit(
+            id: 1,
+            tankID: tankID,
+            moment: moment,
+            line: line,
+            phase: .talking,
+            isDepartureScheduled: false
         )
     }
 

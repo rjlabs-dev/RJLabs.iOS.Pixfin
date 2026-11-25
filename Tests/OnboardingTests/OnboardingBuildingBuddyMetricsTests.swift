@@ -7,6 +7,7 @@ import Testing
 /// How big the building page's diving buddy is drawn (`OnboardingBuildingBuddy`): on a phone the
 /// diver takes its share of a phone-sized block and the line the rest; on a wider page the diver
 /// grows by the diver's wide-page rule (`DiverSizing`), while its line keeps its phone width.
+@MainActor
 struct OnboardingBuildingBuddyMetricsTests {
 
     typealias Buddy = OnboardingBuildingBuddy

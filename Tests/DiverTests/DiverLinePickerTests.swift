@@ -40,7 +40,7 @@ struct DiverLinePickerTests {
     @Test("the story plays in order, one part per hello, across days apart")
     func storyInOrder() {
         var run = Run()
-        let told = (0..<14).map { run.pick(.hello) }
+        let told = (0..<14).map { _ in run.pick(.hello) }
         #expect(told == DiverLineEntry.story.map(\.key))
         #expect(run.history.storyPartsTold == 14)
     }
@@ -59,7 +59,7 @@ struct DiverLinePickerTests {
     func greetingsAfterStory() {
         var run = Run(history: DiverLineHistory(storyPartsTold: 14))
         let greetings = Self.keys(in: .greeting)
-        for index in 0..<30 {
+        for _ in 0..<30 {
             #expect(greetings.contains(run.pick(.hello)))
         }
     }
@@ -108,7 +108,7 @@ struct DiverLinePickerTests {
         for seed in [UInt64(3), 11] {
             var run = Run(seeds: LCRNG(seed: seed))
             // Without weather, time or a tease every tap is a joke.
-            let told = (0..<jokes.count).map { run.pick(.tapped) }
+            let told = (0..<jokes.count).map { _ in run.pick(.tapped) }
             #expect(Set(told) == jokes, "seed \(seed)")
             let next = run.pick(.tapped)
             #expect(next != told.last, "seed \(seed)")
@@ -166,7 +166,7 @@ struct DiverLinePickerTests {
     func tapsWithoutContext() {
         var run = Run()
         let jokes = Self.keys(in: .joke)
-        for index in 0..<60 {
+        for _ in 0..<60 {
             #expect(jokes.contains(run.pick(.tapped)))
         }
     }
@@ -179,7 +179,7 @@ struct DiverLinePickerTests {
             .union(Self.keys(in: .weather(weather)))
             .union(Self.keys(in: .timeOfDay(.earlyMorning)))
         var reacted = false
-        for index in 0..<80 {
+        for _ in 0..<80 {
             let key = run.pick(.tapped, context)
             #expect(allowed.contains(key), "\(key)")
             reacted = reacted || !Self.keys(in: .joke).contains(key)
@@ -191,12 +191,12 @@ struct DiverLinePickerTests {
     func teasesOnlyWhenClose() {
         let teases = Self.keys(in: .tease)
         var far = Run()
-        for index in 0..<60 {
+        for _ in 0..<60 {
             #expect(!teases.contains(far.pick(.tapped)))
         }
         var close = Run()
         let context = DiverLineContext(name: "Pip", stageUpIsClose: true)
-        let drawn = (0..<60).map { close.pick(.tapped, context) }
+        let drawn = (0..<60).map { _ in close.pick(.tapped, context) }
         #expect(drawn.contains(where: teases.contains))
     }
 
@@ -208,7 +208,7 @@ struct DiverLinePickerTests {
         let species = Self.keys(in: .species)
         let progress = Self.keys(in: .progress(.pastHalfway))
         let allowed = Self.keys(in: .joke).union(home).union(species).union(progress)
-        let drawn = (0..<120).map { run.pick(.tapped, context) }
+        let drawn = (0..<120).map { _ in run.pick(.tapped, context) }
         for key in drawn {
             #expect(allowed.contains(key), "\(key)")
         }
@@ -222,7 +222,7 @@ struct DiverLinePickerTests {
         var run = Run()
         let context = DiverLineContext(name: "Pip", habitat: .freshwater, speciesName: "")
         let species = Self.keys(in: .species)
-        for index in 0..<80 {
+        for _ in 0..<80 {
             #expect(!species.contains(run.pick(.tapped, context)))
         }
     }
@@ -235,7 +235,7 @@ struct DiverLinePickerTests {
         let otherFacts = DiverLineEntry.all.filter {
             if case let .fact(species) = $0.pool { species != "goldfish" } else { false }
         }.map(\.key)
-        let drawn = (0..<120).map { run.pick(.tapped, context) }
+        let drawn = (0..<120).map { _ in run.pick(.tapped, context) }
         #expect(drawn.contains(where: facts.contains))
         #expect(!drawn.contains(where: otherFacts.contains))
         for key in drawn {
@@ -249,7 +249,7 @@ struct DiverLinePickerTests {
             var run = Run()
             let context = DiverLineContext(name: "Pip", speciesID: speciesID)
             let jokes = Self.keys(in: .joke)
-            for index in 0..<80 {
+            for _ in 0..<80 {
                 let key = run.pick(.tapped, context)
                 #expect(jokes.contains(key), "\(key) for \(String(describing: speciesID))")
             }

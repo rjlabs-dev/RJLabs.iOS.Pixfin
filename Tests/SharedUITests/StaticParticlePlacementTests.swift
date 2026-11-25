@@ -142,12 +142,13 @@ struct StaticParticlePlacementTests {
     func openAreaLeavesOutTheExclusions() {
         let size = CGSize(width: 100, height: 200)
         #expect(abs(Spec.openArea(of: size, excluding: []) - 20_000) < 0.001)
-        // The top quarter, clearance spilling past the canvas edges.
-        let sky = CGRect(x: -10, y: -10, width: 120, height: 60)
-        #expect(abs(Spec.openArea(of: size, excluding: [sky]) - 15_000) < 1)
+        // The top 48 pt, clearance spilling past the canvas edges. The area is sampled on a
+        // 4 pt grid, so the band ends on a grid line, where the sampling is exact.
+        let sky = CGRect(x: -10, y: -10, width: 120, height: 58)
+        #expect(abs(Spec.openArea(of: size, excluding: [sky]) - 15_200) < 1)
         // A word inside the sky's band costs nothing more.
         let word = CGRect(x: 20, y: 10, width: 40, height: 20)
-        #expect(abs(Spec.openArea(of: size, excluding: [sky, word]) - 15_000) < 1)
+        #expect(abs(Spec.openArea(of: size, excluding: [sky, word]) - 15_200) < 1)
         // Everything covered leaves nothing to price.
         let everything = CGRect(x: 0, y: 0, width: 100, height: 200)
         #expect(Spec.openArea(of: size, excluding: [everything]) < 0.001)

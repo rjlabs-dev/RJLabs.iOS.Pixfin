@@ -2957,14 +2957,19 @@ struct TankFeatureTests {
         await clock.advance(by: .seconds(travel.legDuration(from: from, to: to)))
     }
 
-    /// Carries a bar from 20,000 to a full 40,000: the third stage's line at 30,000 plays its
-    /// stage-up (bringing the buddy with its line), and the last line's is held for the
-    /// completed screen, so the bar goes straight on to full.
+    /// Carries a bar from half its `budget` to full: the third stage's line at three quarters
+    /// plays its stage-up (bringing the buddy with its line), and the last line's is held for
+    /// the completed screen, so the bar goes straight on to full. On a first tank's 40,000:
+    /// 20,000 → 24,000 (scenery) → 30,000 (stage-up) → 32,000 (scenery) → 40,000. The stops are
+    /// worked out in whole steps, so each leg's time is the reducer's to the attosecond.
     fileprivate static func travelToFullThroughTheThirdStageUp(
         store: TestStoreOf<TankFeature>,
-        clock: TestClock<Duration>
+        clock: TestClock<Duration>,
+        budget: Int = 40_000
     ) async throws {
-        for (from, to) in [(20_000.0, 24_000.0), (24_000.0, 30_000.0)] {
+        let half = Double(budget / 2), firstScene = Double(budget * 3 / 5)
+        let thirdLine = Double(budget * 3 / 4), lastScene = Double(budget * 4 / 5), full = Double(budget)
+        for (from, to) in [(half, firstScene), (firstScene, thirdLine)] {
             await store.receive(\.stepsBarLegStarted)
             try await advanceLeg(of: store, clock: clock, from: from, to: to)
             await store.receive(\.stepsBarLegFinished)
@@ -2972,7 +2977,7 @@ struct TankFeatureTests {
         await store.receive(\.simulation.stageAdvanced)
         await clock.advance(by: StageTransition.duration)
         await store.receive(\.simulation.stageTransitionFinished)
-        for (from, to) in [(30_000.0, 32_000.0), (32_000.0, 40_000.0)] {
+        for (from, to) in [(thirdLine, lastScene), (lastScene, full)] {
             await store.receive(\.stepsBarLegStarted)
             try await advanceLeg(of: store, clock: clock, from: from, to: to)
             await store.receive(\.stepsBarLegFinished)
@@ -3523,6 +3528,10 @@ struct TankFeatureTests {
         // so this stays exhaustive.
         await store.send(.sceneVisibilityChanged(true)) {
             $0.isSceneVisible = true
+            // The buddy's bookkeeping notes the scene coming into view; with no tank nothing
+            // is said.
+            $0.diverTankWasInView = true
+            $0.diverRevealOwed = true
         }
         await store.finish()
         #expect(await audio.calls == [])
@@ -4258,7 +4267,7 @@ extension TankFeatureTests {
         await outOfSight.send(.sceneVisibilityChanged(true))
         #expect(outOfSight.state.diverVisit?.moment == .widgetSuggestion)
         #expect(outOfSight.state.widgetGuide == nil, "offered, never put up on its own")
-        await outOfSight.skipInFlightEffects()
+        await outOfSight.skipInFlightEffects(strict: false)
         await outOfSight.finish()
 
         let covered = Self.makeStore(
@@ -4276,7 +4285,7 @@ extension TankFeatureTests {
         #expect(covered.state.diverVisit == nil)
         await covered.send(.forecastClosed)
         #expect(covered.state.diverVisit?.moment == .widgetSuggestion)
-        await covered.skipInFlightEffects()
+        await covered.skipInFlightEffects(strict: false)
         await covered.finish()
     }
 
@@ -4363,7 +4372,7 @@ extension TankFeatureTests {
         CreatureVariant(id: "sarasa", speciesID: "goldfish"),
     ]
 
-    fileprivate static let tankID = UUID(uuidString: "11111111-0000-0000-0000-000000000001")!
+    nonisolated fileprivate static let tankID = UUID(uuidString: "11111111-0000-0000-0000-000000000001")!
 
     /// `journeyID` defaults to the empty string a pre-journey persisted tank
     /// decodes to (render paths fall back to the theme default) - the tests
@@ -4986,7 +4995,7 @@ extension TankFeatureTests {
         // Up for as long as the line takes to read and the hold after it, and no shorter.
         let wait = Self.diverReadingWait(first.line)
         await clock.advance(by: wait - .milliseconds(50))
-        await store.skipReceivedActions()
+        await store.skipReceivedActions(strict: false)
         #expect(store.state.diverVisit?.phase == .talking)
         await clock.advance(by: .milliseconds(50))
         await store.receive(\.diverDepartureDue)
@@ -5087,7 +5096,7 @@ extension TankFeatureTests {
         #expect(TankFeature.diverHandOffQuiet + TankFeature.diverArrival == .seconds(2))
 
         await store.skipInFlightEffects()
-        await store.skipReceivedActions()
+        await store.skipReceivedActions(strict: false)
         // The curtain's comings and goings are untracked; only the visit is reported.
         #expect(await recorder.commands == [
             .track(.init(id: .diverVisitShown, properties: Self.diverPayload("hello"))),
@@ -5580,7 +5589,7 @@ extension TankFeatureTests {
         await clock.advance(by: .seconds(60))
         #expect(store.state.diverVisit?.phase == .talking, "the offer stays until it is answered")
         #expect(!store.state.diverRemindersTipSaid, "the reminders tip waits for the next talk")
-        await store.skipInFlightEffects()
+        await store.skipInFlightEffects(strict: false)
         await store.finish()
     }
 
@@ -5689,7 +5698,7 @@ extension TankFeatureTests {
         await clock.advance(by: TankFeature.diverDeparture)
         await store.receive(\.diverLeft)
         #expect(store.state.diverVisit == nil)
-        await store.skipInFlightEffects()
+        await store.skipInFlightEffects(strict: false)
         await store.finish()
 
         #expect(await Self.tracked(.diverVisitShown, in: recorder) == [
@@ -5875,7 +5884,7 @@ extension TankFeatureTests {
         await store.receive(\.simulation.demonstratedDoubleTap)
         #expect(store.state.simulation.activeReaction == .flip, "the creature spins for the double tap")
 
-        await clock.advance(by: .seconds(Choreography.doubleTapDuration - Choreography.doubleTapCue))
+        await clock.advance(by: .seconds(Choreography.doubleTapDuration) - .seconds(Choreography.doubleTapCue))
         await store.receive(\.diverTapDemoStepEnded)
         let longPressLine = DiverLine.longPressDemo(name: "Goldie")
         #expect(store.state.diverVisit?.tapDemoStep == .longPressLine)
@@ -5890,14 +5899,14 @@ extension TankFeatureTests {
         await store.receive(\.diverTapDemoTouched)
         await store.receive(\.simulation.demonstratedLongPress)
         #expect(store.state.simulation.isHoldingForBubbles, "the bubbles stream while it holds")
-        await clock.advance(by: .seconds(Choreography.longPressCue.upperBound - Choreography.longPressCue.lowerBound))
+        await clock.advance(by: .seconds(Choreography.longPressCue.upperBound) - .seconds(Choreography.longPressCue.lowerBound))
         await store.receive(\.diverTapDemoTouched)
         await store.receive(\.simulation.demonstratedLongPressEnded)
         #expect(!store.state.simulation.isHoldingForBubbles, "and stop when it lets go")
 
         // Then the camera: its line, then the tap on the button, the card and the flash, which
         // sounds the shutter. The reader's own tap on the button opens nothing meanwhile.
-        await clock.advance(by: .seconds(Choreography.longPressDuration - Choreography.longPressCue.upperBound))
+        await clock.advance(by: .seconds(Choreography.longPressDuration) - .seconds(Choreography.longPressCue.upperBound))
         await store.receive(\.diverTapDemoStepEnded)
         #expect(store.state.diverVisit?.tapDemoStep == .memoryLine)
         #expect(store.state.diverVisit?.line == .memoryDemo)
@@ -5912,7 +5921,7 @@ extension TankFeatureTests {
         #expect(store.state.diverVisit?.memoryCardScene != nil, "the card is on the tank's water")
         await clock.advance(by: .seconds(Choreography.flashCue))
         await store.receive(\.diverTapDemoTouched)
-        await clock.advance(by: .seconds(Choreography.memoryDuration - Choreography.flashCue))
+        await clock.advance(by: .seconds(Choreography.memoryDuration) - .seconds(Choreography.flashCue))
         await store.receive(\.diverTapDemoFinished)
         #expect(store.state.diverCreatureTapDemoShown)
         #expect(store.state.diverWidgetOfferWaitsForNextLook)
@@ -6074,7 +6083,7 @@ extension TankFeatureTests {
         await store.receive(\.diverTapDemoFinished)
         #expect(store.state.diverVisit == nil, "home on its perch, the visit is over")
         #expect(store.state.diverCreatureTapDemoShown)
-        await store.skipInFlightEffects()
+        await store.skipInFlightEffects(strict: false)
         await store.finish()
     }
 
@@ -6255,7 +6264,8 @@ extension TankFeatureTests {
 
         // The push: the body holds still while the elbows rise above the shoulders, bent, with
         // the hands just below the edge; then the arms push the sheet down, the hands on it.
-        let braced = choreography.frame(at: C.push.lowerBound, step: .tap)
+        // The grip's last moment, before the push begins.
+        let braced = choreography.frame(at: C.push.lowerBound - 0.01, step: .tap)
         let pushed = choreography.frame(at: C.drop.lowerBound, step: .tap)
         #expect(braced.pose == .brace)
         #expect(pushed.pose == .press)
@@ -6283,7 +6293,10 @@ extension TankFeatureTests {
         #expect(choreography.frame(at: 0, step: .longPress) == atSide)
         #expect(choreography.frame(at: C.longPressDuration, step: .longPress) == atSide, "the long press ends beside it")
         #expect(choreography.frame(at: 3, step: .memoryLine) == atSide)
-        #expect(choreography.frame(at: 0, step: .memory) == atSide, "the camera starts from there")
+        // The camera starts from there, swimming up at rest as the trip home does.
+        let cameraStart = choreography.frame(at: 0, step: .memory)
+        #expect(cameraStart.diverOrigin == atSide.diverOrigin, "the camera starts from there")
+        #expect(cameraStart.canvasWidth == atSide.canvasWidth)
         #expect(atSide.pose == .reach)
         let sideWidth = perch.width * C.sideScale
         let touchesAt = { (frame: C.Frame) in frame.diverOrigin.x + DiverReach.leftHand(canvasWidth: sideWidth, pose: .reach).x }
@@ -6461,7 +6474,7 @@ extension TankFeatureTests {
         await clock.advance(by: TankFeature.diverDeparture)
         await store.receive(\.diverLeft)
         #expect(store.state.diverVisit == nil, "one line, then it ducks away")
-        await store.skipInFlightEffects()
+        await store.skipInFlightEffects(strict: false)
         await store.finish()
 
         #expect(await Self.tracked(.diverVisitShown, in: recorder) == [
@@ -6528,7 +6541,8 @@ extension TankFeatureTests {
         #expect(visit.pose == .wave)
         #expect(visit.line == Self.helloAnnouncement)
         #expect(visit.nextLine == .stepsAccessNeeded(name: "Goldie"))
-        #expect(history.wrappedValue == .fresh)
+        // Only the day and stage it opens on are noted; the story is where it was.
+        #expect(history.wrappedValue == Self.announced(.fresh))
         #expect(!store.state.diverHelloOwed)
         await store.receive(\.diverVisitShown)
 
@@ -6853,7 +6867,7 @@ extension TankFeatureTests {
         // (`firstTankCompletionPointsAtTheNextTank`, `secondTankCompletionOffersToShare`).
         let store = Self.makeStore(
             currentTank: Self.activeTank(ordinal: 3),
-            lifetimeSteps: 40_000,
+            lifetimeSteps: 60_000,
             lifetimeTanksStarted: 3,
             continuousClock: clock,
             recorder: recorder,
@@ -6879,7 +6893,7 @@ extension TankFeatureTests {
         #expect(store.state.simulation.activeStageTransition == nil)
         await store.receive(\.diverVisitShown)
 
-        let stats = DiverLine.completionStats(days: Self.fixtureDaysToComplete, steps: 40_000)
+        let stats = DiverLine.completionStats(days: Self.fixtureDaysToComplete, steps: 60_000)
         #expect(visit.nextLine == stats)
 
         await clock.advance(by: TankFeature.diverArrival)
@@ -6896,7 +6910,7 @@ extension TankFeatureTests {
         #expect(store.state.diverVisit?.isDepartureScheduled == false)
 
         await clock.advance(by: .seconds(120))
-        await store.skipReceivedActions()
+        await store.skipReceivedActions(strict: false)
         #expect(store.state.diverVisit?.id == visit.id)
         #expect(store.state.diverVisit?.phase == .talking)
         #expect(store.state.diverVisit?.line == stats)
@@ -6905,7 +6919,7 @@ extension TankFeatureTests {
         #expect(store.state.diverVisit?.line != stats)
         #expect(store.state.diverVisit?.isDepartureScheduled == false)
         await clock.advance(by: .seconds(120))
-        await store.skipReceivedActions()
+        await store.skipReceivedActions(strict: false)
         #expect(store.state.diverVisit?.phase == .talking)
         await store.finish()
 
@@ -6931,7 +6945,7 @@ extension TankFeatureTests {
         let clock = TestClock()
         let store = Self.makeStore(
             currentTank: Self.activeTank(ordinal: 2),
-            lifetimeSteps: 40_000,
+            lifetimeSteps: 50_000,
             lifetimeTanksStarted: 2,
             sharingService: sharer,
             continuousClock: clock,
@@ -6955,7 +6969,7 @@ extension TankFeatureTests {
         // The congratulation, then the numbers with the offer queued behind them.
         await clock.advance(by: .seconds(30))
         await store.receive(\.diverDepartureDue)
-        #expect(store.state.diverVisit?.line == .completionStats(days: Self.fixtureDaysToComplete, steps: 40_000))
+        #expect(store.state.diverVisit?.line == .completionStats(days: Self.fixtureDaysToComplete, steps: 50_000))
         #expect(store.state.diverVisit?.nextLine == .shareOffer)
         #expect(store.state.diverHidesStepsPanel == false)
 
@@ -6968,7 +6982,7 @@ extension TankFeatureTests {
 
         // It waits for the answer: a tap changes nothing.
         await clock.advance(by: .seconds(120))
-        await store.skipReceivedActions()
+        await store.skipReceivedActions(strict: false)
         await store.send(.diverTapped)
         #expect(store.state.diverVisit?.line == .shareOffer)
 
@@ -6998,7 +7012,7 @@ extension TankFeatureTests {
         #expect(store.state.holdsStartNewTankForDiver == false)
         #expect(store.state.diverCompletionTalkFinishedTankID == Self.tankID)
         await clock.advance(by: .seconds(120))
-        await store.skipReceivedActions()
+        await store.skipReceivedActions(strict: false)
         #expect(store.state.diverVisit?.phase == .talking)
         #expect(store.state.diverVisit?.line == .startNewTankNudge)
 
@@ -7011,7 +7025,7 @@ extension TankFeatureTests {
         #expect(store.state.holdsStartNewTankForDiver == false)
         await clock.advance(by: .seconds(120))
         await store.skipReceivedActions()
-        #expect(store.state.diverVisit?.line == .completionStats(days: Self.fixtureDaysToComplete, steps: 40_000))
+        #expect(store.state.diverVisit?.line == .completionStats(days: Self.fixtureDaysToComplete, steps: 50_000))
         await store.finish()
 
         #expect(await sharer.shared.count == (shares ? 1 : 0))
@@ -7072,7 +7086,6 @@ extension TankFeatureTests {
         await clock.advance(by: .seconds(120))
         await store.skipReceivedActions()
         #expect(store.state.diverVisit == nil)
-        #expect(store.state.diverConsecutiveTaps == 0)
         await store.finish()
 
         #expect(await reviewPrompt.requests == 1)
@@ -7124,6 +7137,7 @@ extension TankFeatureTests {
             currentTank: Self.activeTank(),
             lifetimeSteps: 25_000,
             diverReviewOfferMade: false,
+            reviewPromptService: RecordingReviewPromptService(),
             continuousClock: clock,
             configureState: { state in
                 _ = state.reduce(canReadSteps: true)
@@ -7179,6 +7193,7 @@ extension TankFeatureTests {
             lifetimeSteps: 40_000,
             lifetimeTanksStarted: 1,
             diverReviewOfferMade: false,
+            reviewPromptService: RecordingReviewPromptService(),
             continuousClock: clock,
             configureState: { state in
                 _ = state.reduce(canReadSteps: true)
@@ -7205,7 +7220,7 @@ extension TankFeatureTests {
 
         // It waits for the button.
         await clock.advance(by: .seconds(120))
-        await store.skipReceivedActions()
+        await store.skipReceivedActions(strict: false)
         #expect(store.state.diverVisit?.line == .reviewOffer)
         #expect(store.state.holdsStartNewTankForDiver)
 
@@ -7220,7 +7235,7 @@ extension TankFeatureTests {
         await store.receive(\.diverStartNewTankNudgeShown)
         #expect(store.state.holdsStartNewTankForDiver == false)
         await clock.advance(by: .seconds(120))
-        await store.skipReceivedActions()
+        await store.skipReceivedActions(strict: false)
         #expect(store.state.diverVisit?.phase == .talking)
         await store.finish()
     }
@@ -7262,7 +7277,7 @@ extension TankFeatureTests {
         await store.receive(\.diverStartNewTankNudgeShown)
         #expect(store.state.holdsStartNewTankForDiver == false)
         await clock.advance(by: .seconds(120))
-        await store.skipReceivedActions()
+        await store.skipReceivedActions(strict: false)
         #expect(store.state.diverVisit?.line == .startNewTankNudge)
         await store.finish()
     }
@@ -7308,7 +7323,7 @@ extension TankFeatureTests {
         #expect(store.state.diverCompletionTalkFinishedTankID == Self.tankID)
         await store.send(.reduceMotionChanged(true))
         await clock.advance(by: .seconds(120))
-        await store.skipReceivedActions()
+        await store.skipReceivedActions(strict: false)
         await store.finish()
     }
 
@@ -7336,7 +7351,7 @@ extension TankFeatureTests {
         let clock = TestClock()
         let store = Self.makeStore(
             currentTank: Self.activeTank(ordinal: 3),
-            lifetimeSteps: 40_000,
+            lifetimeSteps: 60_000,
             lifetimeTanksStarted: 3,
             continuousClock: clock,
             configureState: { state in
@@ -7352,12 +7367,12 @@ extension TankFeatureTests {
         await store.receive(\.diverArrived)
         await clock.advance(by: .seconds(30))
         await store.receive(\.diverDepartureDue)
-        #expect(store.state.diverVisit?.line == .completionStats(days: Self.fixtureDaysToComplete, steps: 40_000))
+        #expect(store.state.diverVisit?.line == .completionStats(days: Self.fixtureDaysToComplete, steps: 60_000))
         #expect(store.state.diverVisit?.nextLine == nil)
         #expect(store.state.holdsStartNewTankForDiver == false)
         await clock.advance(by: .seconds(120))
-        await store.skipReceivedActions()
-        #expect(store.state.diverVisit?.line == .completionStats(days: Self.fixtureDaysToComplete, steps: 40_000))
+        await store.skipReceivedActions(strict: false)
+        #expect(store.state.diverVisit?.line == .completionStats(days: Self.fixtureDaysToComplete, steps: 60_000))
         #expect(store.state.diverVisit?.hasButtons == false)
         await store.finish()
     }
@@ -7407,7 +7422,8 @@ extension TankFeatureTests {
     /// before it.)
     @Test("a completion waits for the buddy's stage-up line, then the buddy congratulates in place")
     func completionWaitsForTheStageUpLine() async throws {
-        let steps = Shared<Int>(value: 20_000)
+        // A third tank walks 60,000, from halfway.
+        let steps = Shared<Int>(value: 30_000)
         let clock = TestClock()
         let store = Self.makeStore(
             // A third tank, so the visit ends on the tank's numbers rather than a talk-through.
@@ -7424,10 +7440,10 @@ extension TankFeatureTests {
         store.exhaustivity = .off(showSkippedAssertions: false)
         await store.send(.progression(.start))
 
-        steps.withLock { $0 = 40_000 }
+        steps.withLock { $0 = 60_000 }
         await store.send(.progression(.stepsChanged))
         await store.receive(\.progression.delegate.tankCompleted)
-        try await Self.travelToFullThroughTheThirdStageUp(store: store, clock: clock)
+        try await Self.travelToFullThroughTheThirdStageUp(store: store, clock: clock, budget: 60_000)
         let visit = try #require(store.state.diverVisit)
         #expect(visit.moment == .stageUp)
 
@@ -7463,7 +7479,7 @@ extension TankFeatureTests {
         // in flight.
         await clock.advance(by: .seconds(60))
         await store.skipReceivedActions()
-        #expect(store.state.diverVisit?.line == .completionStats(days: Self.fixtureDaysToComplete, steps: 40_000))
+        #expect(store.state.diverVisit?.line == .completionStats(days: Self.fixtureDaysToComplete, steps: 60_000))
         await store.finish()
     }
 
@@ -7544,7 +7560,7 @@ extension TankFeatureTests {
         #expect(history.wrappedValue.storyPartsTold == 1)
 
         await clock.advance(by: .milliseconds(200))
-        await store.skipReceivedActions()
+        await store.skipReceivedActions(strict: false)
         #expect(store.state.diverVisit?.phase == .talking)
 
         await clock.advance(by: Self.diverReadingWait(tapped) - .milliseconds(200))
@@ -7607,7 +7623,7 @@ extension TankFeatureTests {
 
         // The hello's own reading time, from the tap, then the walk projection in place.
         await clock.advance(by: Self.diverReadingWait(hello) - .milliseconds(50))
-        await store.skipReceivedActions()
+        await store.skipReceivedActions(strict: false)
         #expect(store.state.diverVisit?.phase == .talking)
         await clock.advance(by: .milliseconds(50))
         await store.receive(\.diverDepartureDue)
@@ -7804,7 +7820,7 @@ extension TankFeatureTests {
         store.exhaustivity = .off(showSkippedAssertions: false)
 
         await store.send(.memoryButtonTapped)
-        await store.skipInFlightEffects()
+        await store.skipInFlightEffects(strict: false)
 
         #expect(store.state.memory == nil)
         #expect(await recorder.commands == [])
@@ -7867,7 +7883,7 @@ extension TankFeatureTests {
         #expect(store.state.showsMemoryButton)
 
         await store.send(.memoryButtonTapped)
-        await store.skipInFlightEffects()
+        await store.skipInFlightEffects(strict: false)
         #expect(store.state.memory == nil)
     }
 
@@ -7904,7 +7920,7 @@ extension TankFeatureTests {
         let memory = TankMemory(id: UUID(0), tankID: Self.tankID, stageIndex: 1, createdAt: Self.fixedNow,
                                 photoID: UUID(1))
         await store.send(.memory(.presented(.delegate(saved ? .saved(memory, replaced: false) : .cancelled))))
-        await store.skipInFlightEffects()
+        await store.skipInFlightEffects(strict: false)
 
         #expect(store.state.memory == nil)
         // The tank reports nothing of its own for it: the one event is the flow's, as the

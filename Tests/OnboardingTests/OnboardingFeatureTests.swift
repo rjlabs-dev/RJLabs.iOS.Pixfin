@@ -2984,7 +2984,8 @@ struct OnboardingFeatureTests {
             $0.companionName = Self.betta.defaultCompanionName
             $0.step = .naming
         }
-        await store.send(.binding(.set(\.companionName, "Lucky"))) { $0.companionName = "Lucky" }
+        // Not any species' suggested name: a suggestion is swapped for the next creature's.
+        await store.send(.binding(.set(\.companionName, "Bramble"))) { $0.companionName = "Bramble" }
         await store.send(.backTapped) {
             $0.step = .companion
             $0.moveDirection = .back
@@ -2998,7 +2999,7 @@ struct OnboardingFeatureTests {
             $0.step = .naming
             $0.moveDirection = .forward
         }
-        #expect(store.state.companionName == "Lucky")
+        #expect(store.state.companionName == "Bramble")
 
         await store.finish()
     }
@@ -3585,7 +3586,7 @@ struct OnboardingFeatureTests {
         }
         if byLetsGo {
             await store.send(.nextTapped) {
-                $0.step = .goal
+                $0.step = .diver
                 $0.watchPairing = .asking
             }
             await store.receive(\.watchPairingResolved) { $0.watchPairing = .notPaired }
@@ -5335,6 +5336,7 @@ struct OnboardingFeatureTests {
     @Test("the tour's completion carries where the reader heard about Pixfin, a replay's included, and nothing when the page never asked")
     func completionCarriesTheSource() async {
         let recorder = RecordingAnalyticsProvider()
+        let clock = TestClock()
         // Value-backed, so the answers written here reach no other test. A new reader's tour
         // ends on the commit page, its tank filled, the Settings replay's on the plan page.
         var answered = OnboardingFeature.State(startingOn: .commit)
@@ -5344,9 +5346,10 @@ struct OnboardingFeatureTests {
             OnboardingFeature()
         } withDependencies: {
             $0.healthKitService = UnimplementedHealthKitService()
+            $0.continuousClock = clock
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
-        await newReader.send(.nextTapped)
+        await Self.letsGo(newReader, on: clock)
         await newReader.receive(\.delegate.completed, OnboardingFeature.OnboardingResult(healthKitGranted: false))
         await newReader.finish()
 
@@ -5370,9 +5373,10 @@ struct OnboardingFeatureTests {
             OnboardingFeature()
         } withDependencies: {
             $0.healthKitService = UnimplementedHealthKitService()
+            $0.continuousClock = clock
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
-        await neverAsked.send(.nextTapped)
+        await Self.letsGo(neverAsked, on: clock)
         await neverAsked.receive(\.delegate.completed, OnboardingFeature.OnboardingResult(healthKitGranted: false))
         await neverAsked.finish()
 
@@ -6641,6 +6645,7 @@ struct OnboardingFeatureTests {
     @Test("the completion carries location_granted where the weather page was left")
     func completionCarriesTheLocationAnswer() async {
         let recorder = RecordingAnalyticsProvider()
+        let clock = TestClock()
         var initial = OnboardingFeature.State(startingOn: .commit)
         initial.$profile = Shared(value: OnboardingProfile())
         initial.commitHold.isFull = true
@@ -6649,10 +6654,11 @@ struct OnboardingFeatureTests {
             OnboardingFeature()
         } withDependencies: {
             $0.healthKitService = UnimplementedHealthKitService()
+            $0.continuousClock = clock
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.nextTapped)
+        await Self.letsGo(store, on: clock)
         await store.receive(\.delegate.completed, OnboardingFeature.OnboardingResult(healthKitGranted: false, locationGranted: false))
 
         await store.finish()

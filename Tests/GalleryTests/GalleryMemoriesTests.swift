@@ -203,7 +203,7 @@ struct GalleryMemoriesTests {
         MemoryTankGroup(
             id: UUID(), species: goldfish, variantID: nil, name: "Finn", journeyID: "",
             startedAt: startedAt, completedAt: completedAt, days: days, steps: steps,
-            memories: [memory(1, tank: olderTankID, stage: 0)]
+            memories: [memory(1, tank: olderTankID, stage: 0, photo: 101)]
         )
     }
 
