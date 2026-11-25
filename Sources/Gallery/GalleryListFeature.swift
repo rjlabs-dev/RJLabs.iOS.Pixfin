@@ -641,14 +641,17 @@ public struct GalleryListView: View {
                 .ignoresSafeArea()
         }
         // The title stays for what it names elsewhere (the back button of a pushed
-        // roster, the tab's accessibility), but the bar shows the segmented control in
-        // its place, inline: a large "Gallery" above the control would stack two rows of
-        // chrome over the water before any content, and the segment names already say
-        // what the screen is showing.
+        // roster, the tab's accessibility), but the bar shows the segmented control on
+        // its leading edge instead, inline and with no title drawn: a large "Gallery"
+        // above the control would stack two rows of chrome over the water before any
+        // content, and the segment names already say what the screen is showing.
         .navigationTitle(Text("Gallery.Title", bundle: .module))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .principal) {
+            // Leading, not principal: a centred control re-centres whenever the trailing
+            // group changes width, and Share leaves it on Memories, so the control jumped
+            // sideways on every switch. Pinned to the leading edge it never moves.
+            ToolbarItem(placement: .topBarLeading) {
                 Picker(
                     selection: $store.segment.sending(\.segmentSelected)
                 ) {
@@ -663,34 +666,26 @@ public struct GalleryListView: View {
                 .fixedSize()
                 .accessibilityIdentifier(AccessibilityID.Gallery.segmentPicker)
             }
+            // A bar item on an edge gets its own glass capsule, and the segmented control
+            // draws its own glass track, so the two stacked into a doubled outline. The
+            // control's track is the only background it needs.
+            .sharedBackgroundVisibility(.hidden)
 
-            // The encyclopedia. It used to be a row beneath the grid, which put
-            // it under 32 cells and five section headers - a destination the
-            // user had to scroll past everything to find, on a screen whose
-            // whole job is browsing. Declared before the share button so share
-            // keeps the trailing edge it has always had.
-            ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    store.send(.browseSpeciesTapped)
-                } label: {
-                    Image(systemName: "books.vertical")
-                }
-                .accessibilityLabel(Text("Gallery.BrowseAllSpecies.Title", bundle: .module))
-                .accessibilityIdentifier(AccessibilityID.Gallery.browseAllSpecies)
+            // An empty principal item, so the inline title is not drawn in the middle of
+            // the bar beside the control (see the title's note above).
+            ToolbarItem(placement: .principal) {
+                Color.clear
+                    .frame(width: 0, height: 0)
+                    .accessibilityHidden(true)
             }
 
-            // Share the whole roster as one card. Hidden on an empty gallery -
+            // Share the whole roster as one card, leading the trailing group so the
+            // encyclopedia holds the edge on both segments. Hidden on an empty gallery -
             // "0 creatures raised" is not a post, and an affordance that renders
-            // nothing is worse than no affordance.
-            if !store.sortedRecords.isEmpty {
-                // Adjacent toolbar items share one glass background, which drew
-                // these two as a single capsule with two glyphs in it - they read
-                // as one control. The spacer splits the group so each gets its
-                // own, which is what says they go to different places. It lives
-                // inside this branch so an empty gallery doesn't leave a gap
-                // trailing off a lone button.
-                ToolbarSpacer(.fixed, placement: .topBarTrailing)
-
+            // nothing is worse than no affordance - and on the Memories segment, where
+            // the roster card is not what the screen shows (a memory is shared from its
+            // viewer).
+            if store.segment == .collection, !store.sortedRecords.isEmpty {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         store.send(.shareRosterTapped)
@@ -700,6 +695,28 @@ public struct GalleryListView: View {
                     .accessibilityLabel(Text("Gallery.CTA.ShareRoster", bundle: .module))
                     .accessibilityIdentifier(AccessibilityID.Gallery.shareRoster)
                 }
+
+                // Adjacent toolbar items share one glass background, which drew
+                // these two as a single capsule with two glyphs in it - they read
+                // as one control. The spacer splits the group so each gets its
+                // own, which is what says they go to different places. It lives
+                // inside this branch so a hidden share button doesn't leave a gap
+                // before the lone encyclopedia button.
+                ToolbarSpacer(.fixed, placement: .topBarTrailing)
+            }
+
+            // The encyclopedia, on the trailing edge. It used to be a row beneath the
+            // grid, which put it under 32 cells and five section headers - a
+            // destination the user had to scroll past everything to find, on a screen
+            // whose whole job is browsing.
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    store.send(.browseSpeciesTapped)
+                } label: {
+                    Image(systemName: "books.vertical")
+                }
+                .accessibilityLabel(Text("Gallery.BrowseAllSpecies.Title", bundle: .module))
+                .accessibilityIdentifier(AccessibilityID.Gallery.browseAllSpecies)
             }
         }
         .sceneOverlayNavigationBarStyle()
