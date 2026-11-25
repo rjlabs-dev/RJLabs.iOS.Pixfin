@@ -122,8 +122,8 @@ public struct InertHapticsService: HapticsService {
 
 public struct InertDiverVoiceService: DiverVoiceService {
     public init() {}
-    public func speak(_ text: String, locale: Locale) async {
-        await withCheckedContinuation { (_: CheckedContinuation<Void, Never>) in }
+    public func speak(_ text: String, locale: Locale) async -> Bool {
+        await withCheckedContinuation { (_: CheckedContinuation<Bool, Never>) in }
     }
 }
 

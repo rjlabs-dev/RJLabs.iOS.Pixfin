@@ -146,8 +146,9 @@ public struct UnimplementedHapticsService: HapticsService {
 
 public struct UnimplementedDiverVoiceService: DiverVoiceService {
     public init() {}
-    public func speak(_ text: String, locale: Locale) async {
+    public func speak(_ text: String, locale: Locale) async -> Bool {
         Issue.record("DiverVoiceService.speak should not be called in this test")
+        return false
     }
 }
 

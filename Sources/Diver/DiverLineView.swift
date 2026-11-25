@@ -170,9 +170,10 @@ public struct DiverLineView: View {
         guard !Task.isCancelled else { return }
         let line = line
         onVoice(line, true)
-        await voice.speak(text, locale: locale)
-        // Said to its end, not cut off by a new line or the line going.
-        guard !Task.isCancelled else { return }
+        // Only a line said to its end is reported done: one cut off by another line, or left
+        // by this view while another copy of it still waits on the voice, is not, so the host
+        // keeps the line up for whoever is still saying it.
+        guard await voice.speak(text, locale: locale), !Task.isCancelled else { return }
         onVoice(line, false)
     }
 
