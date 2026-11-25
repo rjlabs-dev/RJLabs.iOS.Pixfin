@@ -262,7 +262,7 @@ when there is no tank), **Progress**, **Gallery**, **Settings**.
   `home_screen_gift` (`resubscribe_banner` retired). No ✕; only purchase, restore, redeemed code
   or grace dismiss it. Decided on StoreKit's answer, never the entitlement default.
 - **Pages:** P2 prices (Pixfin above two plan cards, Yearly preselected: it recaps the last
-  finished tank (grown creature, days and steps, then steps a day before Pixfin vs. during
+  finished tank (grown creature, days and steps, its memories when it kept any, then steps a day before Pixfin vs. during
   that tank when it rose, else species found) then introduces the chosen creature,
   `PaywallDiverRecap`; numbers never reported), the only page → P2b gift → P3 special offer → P4 hand-off (purchase starts
   the kept or chosen tank). P0 carousel removed 2026-11-24, P1 showcase and P1b reminder

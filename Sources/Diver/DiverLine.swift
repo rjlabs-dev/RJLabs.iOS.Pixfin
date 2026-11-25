@@ -159,6 +159,10 @@ public enum DiverLine: Hashable, Sendable {
     /// the way up.", `name` being that creature's. The buddy says it rather than the creature: the
     /// reader knows the buddy from the tank, and the creature is the one they grew.
     case paywallGrewUp(name: String)
+    /// The paywall's prices, after the finished tank's numbers (`completionStats`), when that tank
+    /// kept any memories: "Memories we kept: {count}, safe in your **Gallery**." A label rather
+    /// than a sentence, so no word agrees with the count.
+    case paywallMemories(count: Int)
     /// The paywall's prices, after the finished tank's numbers (`completionStats`): how much of
     /// the catalog the reader's Gallery holds. "Your **Gallery** keeps growing! Species found:
     /// {found} of {total}." Labels rather than a sentence, so no word agrees with either count.
@@ -290,6 +294,11 @@ public enum DiverLine: Hashable, Sendable {
             Self.localized("No problem! You can rate **Pixfin** any time in **Settings**.", locale: locale)
         case let .paywallGrewUp(name):
             Self.localized("Look how far we came! \(Self.highlight(name)) grew all the way up.", locale: locale)
+        case let .paywallMemories(count):
+            Self.localized(
+                "Memories we kept: \(Self.highlight(count.formatted(.number.locale(locale)))), safe in your **Gallery**.",
+                locale: locale
+            )
         case let .paywallGallery(found, total):
             Self.localized(
                 "Your **Gallery** keeps growing! Species found: \(Self.highlight(found.formatted(.number.locale(locale)))) of \(Self.highlight(total.formatted(.number.locale(locale)))).",

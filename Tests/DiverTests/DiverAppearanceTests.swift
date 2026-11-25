@@ -245,6 +245,23 @@ struct DiverAppearanceTests {
             == "Deine Galerie wächst! Entdeckte Arten: 3 von 32.")
     }
 
+    /// The paywall's memories line: the count and the Gallery are its key words, the count
+    /// formatted in the line's language.
+    @Test("the paywall's memories line picks out the count and the Gallery")
+    func paywallMemoriesPicksOutTheCount() {
+        let line = DiverLine.paywallMemories(count: 1_204)
+        let text = line.text(locale: Locale(identifier: "en_US"))
+        #expect(String(text.characters) == "Memories we kept: 1,204, safe in your Gallery.")
+        var accented: [String] = []
+        for (color, range) in text.runs[AttributeScopes.SwiftUIAttributes.ForegroundColorAttribute.self]
+        where color == Color.accentColor {
+            accented.append(String(text[range].characters))
+        }
+        #expect(accented == ["1,204", "Gallery"])
+        #expect(String(DiverLine.paywallMemories(count: 3).text(locale: Locale(identifier: "de_DE")).characters)
+            == "Gesammelte Erinnerungen: 3, sicher in deiner Galerie.")
+    }
+
     /// The paywall's walking line: both averages, the creature's name and the gain are its key
     /// words, each formatted in the line's language and kept in its place.
     @Test("the paywall's walking line picks out before, the name, during and the gain")

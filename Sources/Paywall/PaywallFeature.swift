@@ -660,8 +660,8 @@ public struct PaywallFeature {
     }
 
     /// What Pixfin recaps above the prices (`State.recap`): the creature the reader finished
-    /// last, the days and steps its tank took, and how many of the catalog's species their
-    /// Gallery holds.
+    /// last, the days and steps its tank took, the memories that tank kept, and how many of the
+    /// catalog's species their Gallery holds.
     struct Recap: Hashable, Sendable {
         let name: String
         let species: Species
@@ -670,6 +670,9 @@ public struct PaywallFeature {
         let steps: Int
         let speciesFound: Int
         let speciesTotal: Int
+        /// How many memories the finished creature's tank kept. Pixfin says it only when there
+        /// is at least one.
+        var memories: Int = 0
         /// When the finished creature's tank started and was completed: the days its walking is
         /// read over (`walkingWindows`).
         var tankStartedAt: Date = .distantPast
@@ -740,15 +743,23 @@ public struct PaywallFeature {
     static func recap() -> Recap? {
         @Shared(.galleryRecords) var records: [GalleryRecord]
         @Shared(.planStartedOn) var planStartedOn: DayKey?
-        return recap(records: records, catalog: BundledSpeciesRepository().allSpecies(), planStartedOn: planStartedOn)
+        @Shared(.tankMemories) var tankMemories: [TankMemory]
+        return recap(
+            records: records,
+            catalog: BundledSpeciesRepository().allSpecies(),
+            planStartedOn: planStartedOn,
+            memories: tankMemories
+        )
     }
 
     /// The recap `records` give against `catalog`, or `nil` for no records. The day the reader
-    /// met Pixfin is the earlier of `planStartedOn` and the first tank's start.
+    /// met Pixfin is the earlier of `planStartedOn` and the first tank's start; the memories are
+    /// those of `memories` the finished creature's tank kept.
     static func recap(
         records: [GalleryRecord],
         catalog: [Species],
         planStartedOn: DayKey? = nil,
+        memories: [TankMemory] = [],
         calendar: Calendar = .current
     ) -> Recap? {
         guard let last = records.max(by: { $0.completedAt < $1.completedAt }) else { return nil }
@@ -763,6 +774,7 @@ public struct PaywallFeature {
             steps: last.totalSteps,
             speciesFound: collection.speciesCollected,
             speciesTotal: collection.speciesTotal,
+            memories: memories.memories(ofTank: last.tankID).count,
             tankStartedAt: last.startedAt,
             tankCompletedAt: last.completedAt,
             firstDay: firstDay

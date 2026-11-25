@@ -1773,6 +1773,26 @@ extension PaywallFeatureTests {
         #expect(PaywallFeature.recap(records: [], catalog: catalog) == nil)
     }
 
+    @Test("the recap counts the memories the finished creature's tank kept, and no other tank's")
+    func recapCountsTheFinishedTanksMemories() {
+        let bubbles = Self.record("Bubbles", species: Self.octopus, completedAt: Self.fixedNow)
+        let inky = Self.record("Inky", species: Self.octopus, completedAt: Self.fixedNow.addingTimeInterval(-86_400 * 30))
+        func memory(_ tankID: UUID, daysAgo: Double) -> TankMemory {
+            TankMemory(
+                id: UUID(), tankID: tankID, stageIndex: 0,
+                createdAt: Self.fixedNow.addingTimeInterval(-86_400 * daysAgo), photoID: UUID()
+            )
+        }
+        let memories = [
+            memory(bubbles.tankID, daysAgo: 2),
+            memory(inky.tankID, daysAgo: 31),
+            memory(bubbles.tankID, daysAgo: 1),
+        ]
+
+        #expect(PaywallFeature.recap(records: [bubbles, inky], catalog: [Self.octopus], memories: memories)?.memories == 2)
+        #expect(PaywallFeature.recap(records: [bubbles, inky], catalog: [Self.octopus])?.memories == 0)
+    }
+
     @Test("the day the reader met Pixfin is the earlier of the plan's start and the first tank's")
     func recapFirstDayIsTheEarlierStart() {
         let records = [Self.record("Bubbles", species: Self.octopus, completedAt: Self.fixedNow, days: 9)]
@@ -1981,6 +2001,30 @@ extension PaywallFeatureTests {
             .paywallNextUp(name: "Ruby"),
         ])
         #expect(PaywallDiverRecap.lines(companionName: "Ruby", recap: nil) == [.growTogether(name: "Ruby")])
+    }
+
+    @Test("a tank that kept memories adds their count after its numbers")
+    func recapLinesWithMemories() {
+        var recap = PaywallFeature.Recap(
+            name: "Bubbles", species: Self.octopus, variantID: nil,
+            days: 12, steps: 41_203, speciesFound: 3, speciesTotal: 32
+        )
+        recap.memories = 4
+        #expect(PaywallDiverRecap.lines(companionName: "Ruby", recap: recap) == [
+            .paywallGrewUp(name: "Bubbles"),
+            .completionStats(days: 12, steps: 41_203),
+            .paywallMemories(count: 4),
+            .paywallGallery(found: 3, total: 32),
+            .paywallNextUp(name: "Ruby"),
+        ])
+        let change = PaywallFeature.WalkingChange(before: 3_200, during: 5_400)
+        #expect(PaywallDiverRecap.lines(companionName: "Ruby", recap: recap, walkingChange: change) == [
+            .paywallGrewUp(name: "Bubbles"),
+            .completionStats(days: 12, steps: 41_203),
+            .paywallMemories(count: 4),
+            .paywallWalkingChange(before: 3_200, during: 5_400, name: "Bubbles", gain: Decimal(string: "0.68")!),
+            .paywallNextUp(name: "Ruby"),
+        ])
     }
 
     @Test("a rise in walking takes the Gallery line's place, before and during, named for the finished creature")

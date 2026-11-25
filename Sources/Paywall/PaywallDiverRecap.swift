@@ -19,7 +19,7 @@ public enum PaywallSound: Hashable, Sendable {
 ///
 /// **With a finished tank** (`PaywallFeature.Recap`), the creature finished last swims above the
 /// buddy at its last stage while Pixfin says it grew all the way up, the days and steps its tank
-/// took, and then the reader's walking before they met against their walking while raising it
+/// took, how many memories it kept when it kept any, and then the reader's walking before they met against their walking while raising it
 /// (`PaywallFeature.WalkingChange`), or, when that did not rise or could not be read, how many of
 /// the catalog's species the Gallery holds. Then it swims off with its
 /// bubbles, the chosen creature arrives at its first stage with a flip, and Pixfin's last line,
@@ -79,9 +79,9 @@ struct PaywallDiverRecap: View {
         static let maxCreatureSide: CGFloat = 240
     }
 
-    /// What Pixfin says, in order: the recap's four lines, or the one introduction. The third is
-    /// the walking before and while the reader raised the finished creature when it rose, and the
-    /// Gallery's count otherwise.
+    /// What Pixfin says, in order: the recap's lines, or the one introduction. After the finished
+    /// tank's numbers come its memories when it kept any, then the walking before and while the
+    /// reader raised the finished creature when it rose, and the Gallery's count otherwise.
     static func lines(
         companionName: String,
         recap: PaywallFeature.Recap?,
@@ -91,6 +91,7 @@ struct PaywallDiverRecap: View {
         return [
             .paywallGrewUp(name: recap.name),
             .completionStats(days: recap.days, steps: recap.steps),
+        ] + (recap.memories > 0 ? [.paywallMemories(count: recap.memories)] : []) + [
             walkingChange.map {
                 .paywallWalkingChange(before: $0.before, during: $0.during, name: recap.name, gain: $0.gain)
             } ?? .paywallGallery(found: recap.speciesFound, total: recap.speciesTotal),
@@ -98,8 +99,11 @@ struct PaywallDiverRecap: View {
         ]
     }
 
-    /// The beat of the walking line, past which `saidWalkingChange` stays as it is.
-    static let walkingBeat = 2
+    /// The beat of the walking line, past which `saidWalkingChange` stays as it is: the one before
+    /// the last.
+    private var walkingBeat: Int {
+        lines.count - 2
+    }
 
     private var lines: [DiverLine] {
         Self.lines(companionName: companionName, recap: recap, walkingChange: saidWalkingChange)
@@ -122,7 +126,7 @@ struct PaywallDiverRecap: View {
         let margin = PaywallPlansPage.Metrics.horizontalMargin * scale
         let contentWidth = min(max(0, pageWidth - 2 * margin), PaywallPlansPage.Metrics.maxContentWidth * scale)
         let diverWidth = min(contentWidth * Metrics.diverShare, Metrics.maxDiverWidth * scale)
-        let line = lines[min(beat, lines.count - 1)]
+        let line = currentLine
         VStack(spacing: 8 * scale) {
             Color.clear
                 .frame(width: contentWidth)
@@ -143,7 +147,7 @@ struct PaywallDiverRecap: View {
         .contentShape(Rectangle())
         .onTapGesture { skip() }
         .onChange(of: walkingChange, initial: true) { _, change in
-            guard beat < Self.walkingBeat else { return }
+            guard beat < walkingBeat else { return }
             saidWalkingChange = change
         }
         .task(id: Playback(beat: beat, isActive: isVisible && scenePhase == .active)) {
@@ -161,22 +165,26 @@ struct PaywallDiverRecap: View {
         lines.map { String($0.text(locale: locale).characters) }.joined(separator: " ")
     }
 
+    /// The line being said, which the pose and expression follow.
+    private var currentLine: DiverLine {
+        lines[min(beat, lines.count - 1)]
+    }
+
     private var pose: DiverPose {
-        guard recap != nil else { return .wave }
-        switch beat {
-        case 0: return .wave
-        case 1: return .rest
-        case 2: return .raised
-        default: return .highFive
+        switch currentLine {
+        case .paywallGrewUp: .wave
+        case .completionStats, .paywallMemories: .rest
+        case .paywallWalkingChange, .paywallGallery: .raised
+        case .paywallNextUp: .highFive
+        default: .wave
         }
     }
 
     private var expression: DiverExpression {
-        guard recap != nil else { return .happy }
-        switch beat {
-        case 0: return .cheering
-        case 2: return .amazed
-        default: return .happy
+        switch currentLine {
+        case .paywallGrewUp: .cheering
+        case .paywallWalkingChange, .paywallGallery: .amazed
+        default: .happy
         }
     }
 

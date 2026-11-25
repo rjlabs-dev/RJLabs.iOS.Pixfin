@@ -34651,6 +34651,96 @@
         }
       }
     },
+    "Memories we kept: %@, safe in your **Gallery**." : {
+      "comment" : "The diving buddy's line at the top of the subscription screen, after the numbers of the tank the reader just finished, shown only when that tank kept any memories (photos the reader took of it, kept in the Gallery): how many it kept. Use the Gallery tab's name and the app's word for memories. %1$@ is how many memories, already formatted for the language and drawn in the accent colour; it can be 1. A label rather than a sentence, so no word has to agree with the number. The words between ** are drawn in the accent colour, the line's key words: mark the words that say the same thing in the translation, the same number of them, and never inside a word. Said to the reader. Pixfin is the diving buddy's own name: never translated, and nothing may agree with it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gesammelte Erinnerungen: %1$@, sicher in deiner **Galerie**."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Memories we kept: %1$@, safe in your **Gallery**."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Memories we kept: %1$@, safe in your **Gallery**."
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Memories we kept: %1$@, safe in your **Gallery**."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Memories we kept: %1$@, safe in your **Gallery**."
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Memories we kept: %1$@, safe in your **Gallery**."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recuerdos guardados: %1$@, a salvo en tu **Galería**."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Souvenirs gardés : %1$@, à l’abri dans ta **Galerie**."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Souvenirs gardés : %1$@, à l’abri dans ta **Galerie**."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ricordi conservati: %1$@, al sicuro nella tua **Galleria**."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "いっしょに残した思い出：%1$@。**ギャラリー**に大切にしまってあるよ。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lembranças guardadas: %1$@, a salvo na sua **Galeria**."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一起留下的回忆：%1$@，好好地收在你的**图鉴**里。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一起留下的回憶：%1$@，好好地收在你的**圖鑑**裡。"
+          }
+        }
+      }
+    },
     "My best deal ever: %@ off! Let’s keep the journey going together." : {
       "comment" : "The diving buddy, Pixfin, on the special-offer screen (a discounted yearly subscription shown after the reader opened a gift), above the purchase button: a cartoon diver says it, the words appearing one at a time beside it. It says how good the deal is, then encourages the reader to carry on raising their creature. Excited and warm, never pushy, never a reproach. Used when no creature has been chosen. %@ is the saving, already formatted as a percentage for the language ('80%'), drawn in the accent colour; it matches the big card on the same screen. Said to the reader. Pixfin is the diving buddy's own name: never translated, and nothing may agree with it.",
       "extractionState" : "manual",
