@@ -1959,6 +1959,10 @@ struct TankDiverVisitView: View {
             .opacity(buttonsShown ? 1 : 0)
             .allowsHitTesting(buttonsShown)
             .accessibilityHidden(!buttonsShown)
+            // Disabled as well: the glass buttons stay in the accessibility tree through
+            // `accessibilityHidden`, so without it VoiceOver could press an answer nobody can see,
+            // and UI automation finds them tappable while every touch still falls through.
+            .disabled(!buttonsShown)
             .transition(.opacity)
         }
     }
@@ -2155,6 +2159,10 @@ struct StepsPanelYield: ViewModifier {
             .opacity(hidden ? 0 : 1)
             .allowsHitTesting(!hidden)
             .accessibilityHidden(hidden)
+            // Disabled as well: glass buttons stay in the accessibility tree through
+            // `accessibilityHidden`, so without it VoiceOver could press a faded "Start a new
+            // tank" mid-talk, and UI automation finds it tappable while every touch falls through.
+            .disabled(hidden)
             .animation(.easeInOut(duration: 0.25), value: hidden)
     }
 }

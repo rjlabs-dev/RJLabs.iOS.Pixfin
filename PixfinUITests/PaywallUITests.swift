@@ -71,13 +71,13 @@ final class PaywallUITests: PixfinUITestCase {
         }
     }
 
-    func testRestorePurchasesSuccessUnlocksPremiumTheme() {
+    func testRestorePurchasesSuccessStartsTheKeptTank() {
         forEachPresentation { presentation in
             let paywall = reachPaywall(presentation, scenario: .restorePremium)
             tapPaywallButton(AccessibilityID.Paywall.restore)
             XCTAssertTrue(paywall.waitForNonExistence(timeout: 10),
                           "Paywall did not dismiss after a successful restore")
-            assertPremiumThemeUnlocked(presentation)
+            assertKeptTankStarted(presentation)
         }
     }
 
@@ -131,7 +131,7 @@ final class PaywallUITests: PixfinUITestCase {
 
     /// A cancel at Apple's sheet opens the special offer over the whole paywall. Claiming it
     /// must actually buy the discounted yearly plan: this mock completes that purchase alone.
-    func testCancellationOpensTheSpecialOfferAndClaimingItUnlocksPremium() {
+    func testCancellationOpensTheSpecialOfferAndClaimingItStartsTheKeptTank() {
         forEachPresentation { presentation in
             let paywall = reachPaywall(presentation, scenario: .specialOfferPurchase)
             assertCancellationOpensSpecialOffer()
@@ -140,7 +140,7 @@ final class PaywallUITests: PixfinUITestCase {
                           "Claiming the offer should buy it and take the paywall down")
             XCTAssertTrue(paywall.waitForNonExistence(timeout: 10),
                           "Claiming the offer should buy it and take the paywall down")
-            assertPremiumThemeUnlocked(presentation)
+            assertKeptTankStarted(presentation)
         }
     }
 
@@ -421,17 +421,17 @@ final class PaywallUITests: PixfinUITestCase {
                        "\(plan) should be selected", file: file, line: line)
     }
 
-    private func assertPremiumThemeUnlocked(_ presentation: Presentation,
-                                            file: StaticString = #filePath, line: UInt = #line) {
-        // The gate is down, so the app is reachable - and with no tank that means the Tank tab
-        // is already rooted on the flow's theme step, with nothing left to tap to open it.
-        XCTAssertTrue(element(AccessibilityID.CreateTank.themeRoot).waitForExistence(timeout: 5),
-                      "The gate came down on nothing - the new-tank flow should be showing",
-                      file: file, line: line)
-        tapButton(AccessibilityID.CreateTank.theme(.tropicalReef), file: file, line: line)
-        tapButton(AccessibilityID.CreateTank.themeContinue, file: file, line: line)
-        XCTAssertTrue(app.buttons[AccessibilityID.CreateTank.journeyContinue].waitForExistence(timeout: 5),
-                      "Purchase or restore should unlock the premium theme", file: file, line: line)
+    /// The gate shut on a tank named and kept at the naming confirm (`newTankKept`: Pip the
+    /// betta), so the purchase or restore that takes it down starts that tank: the cover comes
+    /// down on the creature already swimming, not on a theme step asking for it again.
+    private func assertKeptTankStarted(_ presentation: Presentation,
+                                       file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(element(AccessibilityID.Tank.root).waitForExistence(timeout: 5),
+                      "The gate came down without starting the kept tank", file: file, line: line)
+        assertLabel(element(AccessibilityID.Tank.creatureScene), contains: "Pip", file: file, line: line)
+        XCTAssertFalse(element(AccessibilityID.CreateTank.themeRoot).exists,
+                       "The new-tank flow must not ask again for the creature that was kept",
+                       file: file, line: line)
     }
 
     /// The legal links are in the small print under the prices' button: each opens its

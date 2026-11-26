@@ -319,6 +319,26 @@ class PixfinUITestCase: XCTestCase {
         return XCTWaiter().wait(for: [expectation], timeout: timeout) == .completed
     }
 
+    /// Waits until `element` takes a tap: there and enabled. For controls the app fades in
+    /// (Pixfin's offer buttons, "Start a new tank" after its talk), which it disables while faded.
+    /// `hittable` says nothing either way over the tank: a faded glass button stays in the
+    /// accessibility tree and reads as hittable, while a shown answer button standing over one
+    /// reads as not hittable although a tap on its middle lands (`tapCentre`).
+    func waitUntilTappable(_ element: XCUIElement, timeout: TimeInterval = 5) -> Bool {
+        let predicate = NSPredicate(format: "exists == true AND enabled == true")
+        let expectation = XCTNSPredicateExpectation(predicate: predicate, object: element)
+        return XCTWaiter().wait(for: [expectation], timeout: timeout) == .completed
+    }
+
+    /// Taps the middle of `element`, whatever XCUITest thinks covers it there. Pixfin's answer
+    /// buttons stand over the steps panel or the "Start a new tank" row, which fade out for them
+    /// but stay in the accessibility tree, so XCUITest calls the button's middle covered and
+    /// `tap()` falls back to a corner outside its capsule, where the touch misses. A real touch
+    /// in the middle reaches the button.
+    func tapCentre(_ element: XCUIElement) {
+        element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+    }
+
     /// Waits until `query` matches exactly `count` elements — for List-row assertions where the
     /// rows load (or change) asynchronously.
     func assertCount(_ query: XCUIElementQuery, equals count: Int, timeout: TimeInterval = 5,

@@ -1030,7 +1030,8 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertTrue(showMeHow.waitForExistence(timeout: 20),
                       "On the look after its voice offer Pixfin should offer the how-to for the place the tour asked about")
         XCTAssertFalse(guide.exists, "The how-to must wait for the reader's answer")
-        showMeHow.tap()
+        XCTAssertTrue(waitUntilTappable(showMeHow), "Show me how should come in")
+        tapCentre(showMeHow)
         XCTAssertTrue(guide.waitForExistence(timeout: 5), "Show me how should put the how-to up")
         XCTAssertTrue(element(AccessibilityID.Settings.widgetGuideSection(WidgetGuide.Place.homeScreen.accessibilityName)).exists,
                       "The how-to should explain the Home Screen the reader ticked")
@@ -1073,7 +1074,8 @@ final class OnboardingUITests: PixfinUITestCase {
         let showMeHow = app.buttons[AccessibilityID.Tank.diverWidgetGuideShow]
         XCTAssertTrue(showMeHow.waitForExistence(timeout: 20),
                       "On the look after its voice offer Pixfin should offer the how-to for the place the tour asked about")
-        showMeHow.tap()
+        XCTAssertTrue(waitUntilTappable(showMeHow), "Show me how should come in")
+        tapCentre(showMeHow)
         XCTAssertTrue(guide.waitForExistence(timeout: 5), "Show me how should put the how-to up")
         XCTAssertTrue(element(AccessibilityID.Settings.widgetGuideSection(WidgetGuide.Place.homeScreen.accessibilityName)).exists,
                       "The how-to should explain the Home Screen the reader ticked")
@@ -1962,7 +1964,10 @@ final class OnboardingUITests: PixfinUITestCase {
                       "The voice offer should offer to turn the voice on", file: file, line: line)
         XCTAssertFalse(app.buttons[AccessibilityID.Tank.diverWidgetGuideShow].exists,
                        "The widget offer must wait for the voice offer", file: file, line: line)
-        notNow.tap()
+        // The answers fade in after the line, and a faded one is there but takes no tap.
+        XCTAssertTrue(waitUntilTappable(notNow),
+                      "The voice offer's Not now should come in", file: file, line: line)
+        tapCentre(notNow)
         let settingsLine = app.descendants(matching: .any).matching(NSPredicate(
             format: "identifier == %@ AND value CONTAINS %@",
             AccessibilityID.Tank.diverVisit,
@@ -1973,8 +1978,9 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertFalse(app.buttons[AccessibilityID.Tank.diverWidgetGuideShow].exists,
                        "The widget offer must not follow the voice offer on the same look", file: file, line: line)
         // Then, in the same visit, the tour's next step: Pixfin says a tap on the companion opens
-        // its details and acts it out, then says and shows the double tap and the long press.
-        // Looking away before it has played would leave it owed.
+        // its details and acts it out, says and shows the double tap and the long press, then the
+        // camera, and says where the memories are kept. Looking away before it has played would
+        // leave it owed.
         func pixfinSays(_ words: String) -> XCUIElement {
             app.descendants(matching: .any).matching(NSPredicate(
                 format: "identifier == %@ AND value CONTAINS %@",
@@ -1986,11 +1992,23 @@ final class OnboardingUITests: PixfinUITestCase {
                       "After the voice answer Pixfin should show that a tap opens the details", file: file, line: line)
         XCTAssertTrue(pixfinSays("twice for a trick").waitForExistence(timeout: 25),
                       "After the tap Pixfin should say the double tap is next", file: file, line: line)
-        let longPressLine = pixfinSays("for bubbles")
+        // Bubbles, or ink for the giant squid, the tour's companion here.
+        let longPressLine = app.descendants(matching: .any).matching(NSPredicate(
+            format: "identifier == %@ AND (value CONTAINS %@ OR value CONTAINS %@)",
+            AccessibilityID.Tank.diverVisit,
+            "for bubbles",
+            "for ink"
+        )).firstMatch
         XCTAssertTrue(longPressLine.waitForExistence(timeout: 15),
                       "After the double tap Pixfin should say the long press is next", file: file, line: line)
-        // The long press and the swim home end the visit, and the line with it.
-        XCTAssertTrue(longPressLine.waitForNonExistence(timeout: 15),
+        XCTAssertTrue(pixfinSays("Tap the camera").waitForExistence(timeout: 20),
+                      "After the long press Pixfin should say the camera is next", file: file, line: line)
+        // Home from the pretend memory, Pixfin says where the memories are kept, and the visit
+        // ends with that line.
+        let galleryLine = pixfinSays("memories in the Gallery")
+        XCTAssertTrue(galleryLine.waitForExistence(timeout: 25),
+                      "After the camera Pixfin should say the memories are in the Gallery", file: file, line: line)
+        XCTAssertTrue(galleryLine.waitForNonExistence(timeout: 20),
                       "Pixfin should finish the demo and end its visit", file: file, line: line)
         openTab(AccessibilityID.Tab.progress, label: "Progress", fallbackIndex: 1, file: file, line: line)
         openTab(AccessibilityID.Tab.tank, label: "Tank", fallbackIndex: 0, file: file, line: line)

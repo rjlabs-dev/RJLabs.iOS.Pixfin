@@ -79,8 +79,7 @@ final class TankCompletionUITests: PixfinUITestCase {
                        "A second tank's completion screen must not draw its own Share button")
         XCTAssertTrue(element(AccessibilityID.Tank.diverShareNotNow).exists,
                       "The share offer is missing its Not now")
-        let startNewTank = app.buttons[AccessibilityID.Tank.startNewTank]
-        XCTAssertFalse(startNewTank.exists && startNewTank.isHittable,
+        XCTAssertFalse(Self.takesTap(app.buttons[AccessibilityID.Tank.startNewTank]),
                        "Start a new tank waits for the buddy's talk to end")
     }
 
@@ -232,7 +231,7 @@ final class TankCompletionUITests: PixfinUITestCase {
 
     /// The same walk, on the free tier: grace carries the user through the tank they were already
     /// running - bar travel, stage-ups and celebration included - and the gate is what they meet
-    /// when they ask for the next one.
+    /// when they name the next one (the naming confirm is the door, not "Start a new tank").
     func testWholeWalkOnTheFreeTierStillCelebratesBeforeTheGate() {
         launch(onboardingSeen: true, premium: false, seedWholeWalkOnOpen: true)
 
@@ -243,8 +242,11 @@ final class TankCompletionUITests: PixfinUITestCase {
 
         finishFirstTankTalk()
         tapButton(AccessibilityID.Tank.startNewTank)
+        XCTAssertTrue(element(AccessibilityID.CreateTank.themeRoot).waitForExistence(timeout: 5),
+                      "Start a new tank opens the new-tank flow, paying or not")
+        nameANewTank()
         XCTAssertTrue(element(AccessibilityID.Paywall.guided).waitForExistence(timeout: 5),
-                      "Asking for another tank without a subscription must open the gate")
+                      "Naming another tank without a subscription must open the gate")
     }
 
     // MARK: - Helpers
@@ -318,21 +320,28 @@ final class TankCompletionUITests: PixfinUITestCase {
         let startNewTank = app.buttons[AccessibilityID.Tank.startNewTank]
         let rate = app.buttons[AccessibilityID.Tank.diverReviewRate]
         // Whichever comes first: the request (asked once per install, so a talk begun again
-        // after it was asked goes straight on) or the button.
+        // after it was asked goes straight on) or the button. Both are faded in and disabled
+        // while faded, so `enabled` is what says either takes a tap.
         let deadline = Date().addingTimeInterval(40)
-        while Date() < deadline, !(startNewTank.exists && startNewTank.isHittable) {
-            if rate.exists, rate.isHittable {
-                rate.tap()
+        while Date() < deadline, !Self.takesTap(startNewTank) {
+            if Self.takesTap(rate) {
+                tapCentre(rate)
                 break
             }
             _ = startNewTank.waitForExistence(timeout: 0.5)
         }
-        XCTAssertTrue(waitUntilHittable(startNewTank, timeout: 40),
+        XCTAssertTrue(waitUntilTappable(startNewTank, timeout: 40),
                       "Start a new tank never came in after the buddy's last line", file: file, line: line)
         XCTAssertFalse(element(AccessibilityID.Tank.diverShare).exists,
                        "A first tank's completion offers no share", file: file, line: line)
         XCTAssertFalse(element(AccessibilityID.Tank.shareCompletion).exists,
                        "A first tank's completion screen draws no Share button", file: file, line: line)
+    }
+
+    /// Whether `element` takes a tap right now: there and enabled (`waitUntilTappable` says why
+    /// not hittable).
+    private static func takesTap(_ element: XCUIElement) -> Bool {
+        element.exists && element.isEnabled
     }
 
     /// Complete the first tank, then exercise the payoff.
