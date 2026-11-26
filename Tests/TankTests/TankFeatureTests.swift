@@ -6220,6 +6220,37 @@ extension TankFeatureTests {
     /// The demo's choreography starts and ends on the perch at its size with the sheet away,
     /// grows the diver away from it, catches it under the arms, and keeps it there as the sheet
     /// lifts it.
+    @Test("the demo's memory card is centred on the steps panel")
+    func creatureTapDemoCardCentredOnPanel() {
+        let perch = CGRect(x: 160, y: 600, width: 200, height: 110)
+        // A phone: the button over the water, so the card stays under it and above the perch.
+        let phone = TankDiverTapDemo.Choreography(
+            perch: perch,
+            creatureCentre: CGPoint(x: 200, y: 260),
+            creatureHeight: 200,
+            camera: CGPoint(x: 352, y: 150),
+            panelCentreX: 190,
+            size: CGSize(width: 400, height: 900)
+        )
+        #expect(abs(phone.cardRect.midX - 190) < 0.001)
+        #expect(phone.cardRect.minY > 150 + 27 && phone.cardRect.maxY <= perch.minY - 24 + 0.001)
+        // A folded iPhone Duo: the tank 382 pt wide, the button beside it in the tab bar's
+        // column, so the card starts level with the button and reaches down to the panel.
+        let folded = TankDiverTapDemo.Choreography(
+            perch: CGRect(x: 230, y: 420, width: 140, height: 110),
+            creatureCentre: CGPoint(x: 190, y: 330),
+            creatureHeight: 200,
+            camera: CGPoint(x: 418, y: 190),
+            panelCentreX: 190,
+            size: CGSize(width: 382, height: 644)
+        )
+        let card = folded.cardRect
+        #expect(abs(card.midX - 190) < 0.001)
+        #expect(abs(card.minY - (190 - 27)) < 0.001 || card.minY > 190 - 27)
+        #expect(card.maxY <= 530 - 24 + 0.001 && card.maxY > 420, "into the empty perch, short of the panel")
+        #expect(card.width > 250, "far bigger than the phone rules allowed there")
+    }
+
     @Test("the demo starts and ends on the perch and hangs the diver by its armpits")
     func creatureTapDemoChoreography() {
         let perch = CGRect(x: 160, y: 600, width: 200, height: 110)

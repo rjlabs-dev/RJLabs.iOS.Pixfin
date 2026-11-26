@@ -65,6 +65,7 @@ struct TankDiverTapDemoHost: View {
                     ),
                     creatureHeight: store.simulation.creatureDisplayHeight,
                     camera: anchors.camera.map { proxy[$0] }.map { CGPoint(x: $0.midX, y: $0.midY) },
+                    panelCentreX: store.simulation.panelCenterX.map { $0 - origin.x },
                     companionName: tank.companionName,
                     memoryCard: PretendMemoryCard.Content(
                         scene: visit.memoryCardScene,
@@ -132,6 +133,7 @@ struct TankDiverTapDemo: View {
     let creatureCentre: CGPoint
     let creatureHeight: CGFloat
     let camera: CGPoint?
+    let panelCentreX: CGFloat?
     let companionName: String
     let memoryCard: PretendMemoryCard.Content
     let size: CGSize
@@ -146,6 +148,7 @@ struct TankDiverTapDemo: View {
             creatureCentre: creatureCentre,
             creatureHeight: creatureHeight,
             camera: camera,
+            panelCentreX: panelCentreX,
             size: size
         )
         TimelineView(.animation) { timeline in
@@ -336,13 +339,24 @@ struct TankDiverTapDemo: View {
         /// The memory button's centre; `nil` where it was not measured, which stands it at the
         /// top trailing corner of the water.
         let camera: CGPoint?
+        /// The steps panel's middle, across: where the memory card is centred. `nil` where it was
+        /// not measured, which centres the card on the host.
+        let panelCentreX: CGFloat?
         let size: CGSize
 
-        init(perch: CGRect, creatureCentre: CGPoint, creatureHeight: CGFloat, camera: CGPoint? = nil, size: CGSize) {
+        init(
+            perch: CGRect,
+            creatureCentre: CGPoint,
+            creatureHeight: CGFloat,
+            camera: CGPoint? = nil,
+            panelCentreX: CGFloat? = nil,
+            size: CGSize
+        ) {
             self.perch = perch
             self.creatureCentre = creatureCentre
             self.creatureHeight = creatureHeight
             self.camera = camera
+            self.panelCentreX = panelCentreX
             self.size = size
         }
 
@@ -468,13 +482,15 @@ struct TankDiverTapDemo: View {
         }
 
         /// The card's frame: a shared memory's 4:5, as wide as a phone allows (at most 300 pt),
-        /// centred across the water between the memory button and the steps panel, smaller
+        /// centred over the steps panel, in the water between the memory button and it, smaller
         /// where that is short.
         ///
         /// On a wide screen (an iPad, an open iPhone Duo) it grows as the tank's diver does
-        /// (`DiverSizing`, the tank's share and cap), and when it clears the button sideways it
-        /// starts level with the button's top rather than under it, and reaches down half way into
-        /// the empty perch, so the card has the height to grow into.
+        /// (`DiverSizing`, the tank's share and cap). Wherever it clears the button sideways (a
+        /// wide screen, a folded Duo) it starts level with the button's top rather than under it
+        /// and reaches down to the panel's edge through the empty perch, so the card has the height
+        /// to grow into; so does a wide screen's card that does not clear it. Centred on the steps
+        /// panel, kept on screen.
         var cardRect: CGRect {
             let phoneWidth = min(size.width - 80, 300)
             let wantedWidth = DiverSizing.canvasWidth(
@@ -484,12 +500,16 @@ struct TankDiverTapDemo: View {
                 maxWidth: DiverSizing.tankMaxWidth
             )
             let wide = wantedWidth > phoneWidth
-            let clearsCamera = (size.width + wantedWidth) / 2 + 12 < cameraPoint.x - 27
-            let top = wide && clearsCamera ? cameraPoint.y - 27 : cameraPoint.y + 44
+            let centreX = panelCentreX ?? size.width / 2
+            // A folded iPhone Duo stands the button in the tab bar's column, beside the tank
+            // rather than over it, so the card clears it sideways there too.
+            let clearsCamera = centreX + wantedWidth / 2 + 12 < cameraPoint.x - 27
+            let top = clearsCamera ? cameraPoint.y - 27 : cameraPoint.y + 44
             // The perch is empty while the card is up (the diver is at the button or in the
-            // picture), and a wide tank's diver is drawn big, so there the card may reach half way
-            // down its frame; it is fading by the time the diver lands home.
-            let bottom = wide ? perch.midY : perch.minY
+            // picture), so where the card needs the room (a wide tank, whose diver is drawn big,
+            // or a button standing low beside the tank) it may reach down to the panel's edge,
+            // the perch's foot; it is fading by the time the diver lands home.
+            let bottom = wide || clearsCamera ? perch.maxY : perch.minY
             let available = max(160, bottom - 24 - top)
             var width = wantedWidth
             var height = width * 1.25
@@ -497,7 +517,8 @@ struct TankDiverTapDemo: View {
                 height = available
                 width = height / 1.25
             }
-            return CGRect(x: (size.width - width) / 2, y: top + (available - height) / 2, width: width, height: height)
+            let x = min(max(centreX - width / 2, 16), size.width - 16 - width)
+            return CGRect(x: x, y: top + (available - height) / 2, width: width, height: height)
         }
 
         /// The picture's frame on the card (`PretendMemoryCard`'s layout).
