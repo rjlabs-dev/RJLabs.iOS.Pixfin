@@ -96,21 +96,6 @@ public enum AccessibilityID {
         public static let differentMostApps = "onboarding.different.most-apps"
         public static let differentPixfin = "onboarding.different.pixfin"
 
-        #if DEBUG
-        /// One line on a different-page card, by the card's id and the kebab-case id of the
-        /// reason it answers (`onboarding.different.pixfin.streak`), and the card's title
-        /// (`onboarding.different.pixfin.title`): invisible elements over their frames, there
-        /// only while the 05_NoStreaks screenshot is captured (`screenshotNoStreaks`). A card is
-        /// one element to VoiceOver otherwise, so nothing inside it has a frame of its own for the
-        /// capture to record a line's place from.
-        public static func differentLine(card: String, reason: String) -> String {
-            "\(card).\(reason)"
-        }
-        public static func differentTitle(card: String) -> String {
-            "\(card).title"
-        }
-        #endif
-
         /// The first page's forward CTA, "Get started". A distinct id from when a paged
         /// `TabView` kept off-screen pages in the hierarchy, where a shared id was ambiguous;
         /// the shell shows one page at a time now, and shipped ids stay frozen - it keeps
@@ -435,6 +420,12 @@ public enum AccessibilityID {
         /// The diving buddy on a visit, peeking over the steps panel or the completed tank's
         /// stats: a button whose value is its line, and which says another line when tapped.
         public static let diverVisit = "tank.diver-visit"
+        #if DEBUG
+        /// Pixfin's line on a visit, there only while 02_Grow's App Store screenshot is captured
+        /// (`screenshotDiverHello`): the line is hidden from VoiceOver, so it has no element of
+        /// its own for the capture to record where it sits.
+        public static let diverLine = "tank.diver-visit.line"
+        #endif
         /// The diving buddy's offer of the widget how-to, after its hello on the tank the tour
         /// handed over to: "Show me how" opens the how-to, "Not now" turns it down.
         public static let diverWidgetGuideShow = "tank.diver-visit.widget-guide.show"
@@ -864,12 +855,11 @@ public enum AccessibilityID {
         public static let root = "watch-showcase"
     }
 
-    /// `WaterShowcaseView` - the DEBUG-only water behind an App Store screenshot, drawn full
-    /// screen with nothing over it so the capture is the water alone.
-    ///
-    /// One id for the whole screen, for the reason the two showcases above have one: the
-    /// view collapses to a single element, with no descendants for the id to leak onto.
-    public enum WaterShowcase {
-        public static let root = "water-showcase"
+    /// `MemoryShowcaseView` - the DEBUG-only memory share card 05_Memories draws, one card alone
+    /// on the screen. The screen's id on the field behind it, the card's on the card, so the
+    /// capture records where the card sits for the studio to cut it out.
+    public enum MemoryShowcase {
+        public static let root = "memory-showcase"
+        public static let card = "memory-showcase.card"
     }
 }

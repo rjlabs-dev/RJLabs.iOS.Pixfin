@@ -1,18 +1,14 @@
 {
-  "_comment": "Store copy for zh-Hans, in the shape en-US.json describes. The app's words: 生物, 伙伴, 养大, and 它 for an animal. No full-width mark (，。！？) at a line's end, as in subtitles and display type: its em box leaves blank after its ink, so it pulls a centred line off centre, and the line break already says it.",
+  "_comment": "Store copy for zh-Hans, in the shape en-US.json describes. The app's words: 生物, 伙伴, 养大. Apple's words: 主屏幕, “健康”App. No full-width mark (，。！？) at a line's end, as in subtitles and display type: its em box leaves blank after its ink, so it pulls a centred line off centre, and the line break already says it.",
   "screenshots": {
-    "_walkProgress": ["第 1 天", "今日步数", "第 4 天"],
-    "01_Walk": "每走一步\n**鱼就长大一点**",
-    "02_Plan": "多走一点点\n**每周都进步**",
-    "03_Collect": "养育并收集\n**32 种真实生物**",
-    "04_GrowUp": "从刚孵化\n**到完全长大**",
-    "05_NoStreaks": "就算哪天没走\n**也毫无损失**",
-    "06_Glance": "你的鱼\n**时刻陪着你**",
-    "07_Facts": "真实的生物\n**真实的知识**"
+    "01_Walk": "**多**走走\n*和* Pixfin 一起",
+    "02_Grow": "每次散步\n都让你的鱼**长大**",
+    "03_Plan": "**每周**都比上周\n多走一点",
+    "04_Collect": "养大并收集\n**32** 种真实生物",
+    "05_Memories": "每次散步\n都留下一段**回忆**",
+    "06_Glance": "在主屏幕上\n也在**手腕**上",
+    "07_Health": "无需记录\n只要**走路**就好",
+    "_healthCaption": "Pixfin 从“健康”App\n读取你的步数"
   },
-  "creative": {
-    "headline": "每走一步\n**鱼就长大一点**",
-    "caption": "记录每天的步数\n**养大水族箱里的伙伴**",
-    "showGrowth": true
-  }
+  "header": "一个养着宠物鱼的计步器"
 }

@@ -1,0 +1,44 @@
+{
+  "iphone": {
+    "image": "walker-iphone.png",
+    "size": [
+      2062,
+      2048
+    ],
+    "window": {
+      "x": 1180,
+      "y": 356,
+      "width": 620,
+      "height": 1347,
+      "radius": 76
+    }
+  },
+  "duo": {
+    "image": "walker-duo.png",
+    "size": [
+      2368,
+      2048
+    ],
+    "window": {
+      "x": 1180,
+      "y": 356,
+      "width": 926,
+      "height": 1347,
+      "radius": 76
+    }
+  },
+  "ipad": {
+    "image": "walker-ipad.png",
+    "size": [
+      2452,
+      2048
+    ],
+    "window": {
+      "x": 1180,
+      "y": 356,
+      "width": 1010,
+      "height": 1347,
+      "radius": 76
+    }
+  }
+}

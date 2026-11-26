@@ -101,7 +101,7 @@ marketing/screenshots/
 # The studio (marketing/studio) that makes the App Store screenshots and creative assets: its
 # sources, package.json and lockfile are tracked; its dependencies (and the headless browser
 # Remotion keeps beside them) and its staging folders are regenerable. It renders the screenshots
-# into marketing/screenshots/ (ignored above) and the search asset and the header into
+# into marketing/screenshots/ (ignored above) and the product page header into
 # marketing/creative/: the set `fastlane metadata` uploads, regenerable by `fastlane screenshots`.
 marketing/studio/node_modules/
 marketing/studio/.stage/

@@ -1,4 +1,4 @@
-// A capture's regions file: where the elements a zoom-out is cut from sit, read by the
+// A capture's regions file: where the elements a piece is cut from or placed by sit, read by the
 // screenshot suite from the accessibility tree after the capture and filed beside it
 // (fastlane/screenshots/<locale>/<deck>/NN_Name.json). Points from the screen's top left,
 // with the screen's own size in points, so the studio scales by the PNG's own width:

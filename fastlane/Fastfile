@@ -229,9 +229,8 @@ ENV["FASTLANE_XCODEBUILD_SETTINGS_RETRIES"] ||= "2"
 STUDIO_DIR = File.join("marketing", "studio").freeze
 # Where the studio renders the screenshots `metadata` uploads: <locale>/<deck>/NN_Name.png.
 STORE_SCREENSHOTS_DIR = File.join("marketing", "screenshots").freeze
-# Where it renders the App Store creative assets: <locale>/search-results.png and
-# <locale>/header.png, the goldfish companion and localized creative copy over deep teal water.
-# The creative upload reads them from here.
+# Where it renders the App Store creative asset, the product page header: <locale>/header.png,
+# drawn from real captures and the localized `header` copy. The creative upload reads it from here.
 STORE_CREATIVE_DIR = File.join("marketing", "creative").freeze
 # The regional listings that can show another locale's assets, and whose. A regional language
 # differs from its parent in spelling or typography, and on the screens the decks show that
@@ -330,22 +329,25 @@ platform :ios do
     #      organize_screenshots! files each frame into its deck with its regions, its second screens
     #      and the water behind it (fastlane/screenshots/<locale>/<deck>/, fastlane/water/<deck>/);
     #   2. render them through the studio into marketing/screenshots/<locale>/{iPhone,iPad,iPhoneDuo,watch}/NN_Name.png:
-    #      the set `fastlane metadata` uploads. With 01_Walk, the creative assets into
-    #      marketing/creative/<locale>/: the goldfish companion search asset and product page header, both
-    #      stills drawn from the app's goldfish artwork and localized copy.
+    #      the set `fastlane metadata` uploads, and the product page header into
+    #      marketing/creative/<locale>/header.png, cut from the captures it draws from.
     #
     #   fastlane screenshots                                    # everything: every frame, every device, every language
     #   fastlane screenshots lang:en-US                         # one language, end to end
     #   fastlane screenshots test:02 lang:en-US device:iPhone   # one frame captured and rendered
     #   fastlane screenshots skip_capture:true lang:en-US       # render from what is on disk
     #   fastlane screenshots borrow:false                       # every locale makes its own, regional ones included
-    #   fastlane screenshots creative_only:true lang:en-US      # the creative assets alone, no capture
-    #   fastlane screenshots creative:false                     # everything but the creative assets
+    #   fastlane screenshots creative_only:true lang:en-US      # the header alone, from the captures on disk
+    #   fastlane screenshots creative:false                     # everything but the header
     #
-    # **The creative assets** (the search asset and the product page header, docs/Marketing.md §3)
-    # ride with 01_Walk by default, using dedicated copy and the goldfish sprite. `creative:false` leaves them out.
-    # `kind:search` or `kind:header` narrows them to one. `creative_only:true` makes them alone:
-    # no capture or simulator is needed. It honours lang:, kind: and borrow:.
+    # **The product page header** (docs/Marketing.md §3) rides with any run that renders a frame
+    # it is cut from (studio_header_captures), or the whole set. `creative:false` leaves it out.
+    # `creative_only:true` renders it alone from the captures on disk: no capture pass or
+    # simulator. It honours lang: and borrow:.
+    #
+    # Frames 01 and 07 are the studio's alone, with no test behind them: `test:01` or `test:07`
+    # captures nothing and renders that frame. A frame of the shared canvas (01-03) renders all
+    # three, since each is a slice of one picture.
     #
     # `test:` names frames, `device:` and `lang:` narrow everything, and `skip_capture:true` leaves
     # out the capture and renders from what is on disk. Each takes a comma-separated list and
@@ -361,10 +363,6 @@ platform :ios do
     # organize_screenshots! does that itself, by the whole suite rather than by this run's
     # selection (prune_retired_screenshots!).
     #
-    # Each frame's test also captures the water behind it, once per device in the run (it skips the
-    # capture when an earlier language's pass has it), so a narrowed run refreshes the water of the
-    # frames it re-captures and leaves the rest of fastlane/water/ standing.
-    #
     # fastlane needs a UTF-8 locale: from a shell without one it stops before capturing on
     # "invalid byte sequence in US-ASCII" (LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 fixes it).
     root = project_root(BUILD_NUMBER_XCCONFIG)
@@ -372,8 +370,7 @@ platform :ios do
 
     creative = options[:creative].to_s != "false"
     creative_only = options[:creative_only].to_s == "true"
-    kinds = resolve_creative_kinds(options[:kind])
-    UI.user_error!("kind: narrows the creative assets, which creative:false leaves out.") if options[:kind] && !creative
+    UI.user_error!("kind: is gone: the header is the only creative asset.") if options[:kind]
     if creative_only
       UI.user_error!("creative_only:true makes the creative assets, which creative:false leaves out.") unless creative
       if options[:test] || options[:device]
@@ -382,27 +379,27 @@ platform :ios do
       make_creative_assets!(
         root,
         languages: resolve_screenshot_languages(options[:lang]),
-        kinds: kinds,
         borrow: options[:borrow].to_s != "false"
       )
       next
     end
 
     selection = resolve_screenshot_selection(options[:test])
-    makes_search = creative && kinds.include?("search")
-    makes_header = creative && kinds.include?("header")
+    makes_header = creative
 
     devices = resolve_screenshot_devices(options[:device])
     languages = resolve_screenshot_languages(options[:lang])
-    frames = (selection || screenshot_test_index).map { |entry| entry[:frame] }
+    frames = (selection || screenshot_index).map { |entry| entry[:frame] }
+    # Only the frames with a test behind them are captured; 01 and 07 are the studio's alone.
+    captured = (selection || screenshot_index).select { |entry| entry[:method] }
 
     # A regional locale whose copy matches its parent's shows the parent's screenshots
     # (REGIONAL_ASSET_PARENTS), so it is left out: nothing captured or rendered for it.
     # `metadata` stages the parent's in its place. `borrow:false` turns this off, so every locale
     # captures and renders its own.
     borrow = options[:borrow].to_s != "false"
-    # Both creative placements borrow on their dedicated creative copy, independently of screenshots.
-    borrowed = { "screenshots" => {}, "search" => {}, "header" => {} }
+    # The header borrows on its own copy, independently of the screenshots.
+    borrowed = { "screenshots" => {}, "header" => {} }
     (borrow ? languages : []).each do |language|
       borrowed.each_key do |section|
         parent = borrowed_asset_locale(root, language, section)
@@ -410,18 +407,18 @@ platform :ios do
       end
     end
     still_languages = languages - borrowed["screenshots"].keys
-    search_languages = languages - borrowed["search"].keys
     header_languages = languages - borrowed["header"].keys
-    { "screenshots" => "screenshots", "search" => "search asset", "header" => "header" }.each do |section, noun|
+    { "screenshots" => "screenshots", "header" => "header" }.each do |section, noun|
       borrowed[section].each do |language, parent|
         UI.message("#{language} shows #{parent}'s #{noun}: its copy matches. " \
                    "Run lang:#{parent} to refresh #{section == 'screenshots' ? 'them' : 'it'}.")
       end
     end
+    # The header is cut from these captures, so it is made whenever a run renders any of them.
+    header_frame = selection.nil? || (frames & studio_header_captures(root)).any?
     if still_languages.empty?
-      kinds = [("search" if makes_search), ("header" if makes_header)].compact
-      if frames.include?("01_Walk") && kinds.any?
-        make_creative_assets!(root, languages: languages, kinds: kinds, borrow: borrow)
+      if makes_header && header_frame
+        make_creative_assets!(root, languages: languages, borrow: borrow)
       else
         UI.success("Nothing to make: #{languages.join(', ')} show#{languages.length == 1 ? 's' : ''} another locale's assets.")
       end
@@ -433,15 +430,17 @@ platform :ios do
     decks = devices.include?(WATCH_SOURCE_DEVICE) ? device_decks + ["watch"] : device_decks
 
     plan = []
-    plan << "capture #{frames.length} frame(s) - #{frames.join(', ')} - in #{devices.length * still_languages.length} xcodebuild pass(es)" unless skip_capture
+    unless skip_capture || captured.empty?
+      plan << "capture #{captured.length} frame(s) - #{captured.map { |entry| entry[:frame] }.join(', ')} - " \
+              "in #{devices.length * still_languages.length} xcodebuild pass(es)"
+    end
     rendered = ["the screenshots"]
-    rendered << "the header" if makes_header && frames.include?("01_Walk")
-    rendered << "the search asset" if makes_search && frames.include?("01_Walk")
+    rendered << "the header" if makes_header && header_frame
     plan << "render #{rendered.join(', ')} through the studio"
     UI.message("For #{still_languages.join(', ')} on #{devices.join(' and ')}: #{plan.join(', then ')}.")
 
     begin
-      unless skip_capture
+      unless skip_capture || captured.empty?
         # snapshot runs the suite once per device PER LANGUAGE, so passes are devices × languages,
         # and number_of_retries(0) means the first failure ends the lane - though every frame
         # collected before it is already on disk, so a late failure costs the remaining locales
@@ -460,14 +459,14 @@ platform :ios do
         # suite-wide value stands.
         capture_arguments = { devices: devices, languages: still_languages }
         if selection
-          capture_arguments[:only_testing] = selection.map { |entry| "#{SCREENSHOT_TEST_SUITE}/#{entry[:method]}" }
+          capture_arguments[:only_testing] = captured.map { |entry| "#{SCREENSHOT_TEST_SUITE}/#{entry[:method]}" }
         end
         capture_with_snapshot!(capture_arguments)
 
         # snapshot leaves everything flat and device-prefixed
         # (`en-US/iPhone 18 Pro Max-01_Walk.png`). File it into per-device decks, cut the
         # watch frame down to the watch's own pixel size, and file what the suite wrote
-        # beside it: each capture's regions, any second screens, and the water.
+        # beside it: each capture's regions and any second screens.
         #
         # A run that selected no watch frame (or dropped the device they are cropped from) is
         # *expected* to produce none, so don't let it warn about a deck that isn't missing anything.
@@ -480,20 +479,17 @@ platform :ios do
       end
 
       # The render's own selection: the frames the run names - each watch frame under its name in
-      # the watch deck - and everything when nothing is narrowed. The creative assets ride with the
-      # stills whenever 01_Walk is in the run, unless the locale borrows them. Both use the goldfish
-      # companion and dedicated creative copy. Group languages by the assets they make:
-      # one studio run each, usually just the one.
-      header_frame = frames.include?("01_Walk")
+      # the watch deck - and everything when nothing is narrowed. The header rides with the stills
+      # whenever a frame it is cut from is in the run, unless the locale borrows it. Group languages
+      # by whether they make it: one studio run each, usually just the one.
       groups = still_languages.group_by do |language|
-        [makes_search && header_frame && search_languages.include?(language),
-         makes_header && header_frame && header_languages.include?(language)]
+        makes_header && header_frame && header_languages.include?(language)
       end
-      groups.each do |(group_search, group_header), group_languages|
+      groups.each do |group_header, group_languages|
         render_arguments = ["render", "--lang", group_languages.join(","), "--device", decks.join(","),
                             "--out", File.join(root, STORE_SCREENSHOTS_DIR),
                             "--creative-out", File.join(root, STORE_CREATIVE_DIR)]
-        unless selection.nil? && group_search && group_header
+        unless selection.nil? && group_header
           # A watch frame only by its watch-deck name, and only when the run makes the watch deck:
           # without the iPad there is none, and the studio refuses a frame it has nothing for.
           queries = frames.filter_map do |frame|
@@ -501,16 +497,14 @@ platform :ios do
             WATCH_FRAMES[frame] if decks.include?("watch")
           end
           queries << "header" if group_header
-          queries << "search" if group_search
           render_arguments += ["--frame", queries.join(",")]
         end
         studio!(root, *render_arguments)
       end
-      # A regional locale can share its parent's screenshots while having distinct creative copy.
-      remaining = (search_languages | header_languages) - still_languages
-      kinds = [("search" if makes_search), ("header" if makes_header)].compact
-      if header_frame && remaining.any? && kinds.any?
-        make_creative_assets!(root, languages: remaining, kinds: kinds, borrow: borrow)
+      # A regional locale can share its parent's screenshots while having a header line of its own.
+      remaining = header_languages - still_languages
+      if makes_header && header_frame && remaining.any?
+        make_creative_assets!(root, languages: remaining, borrow: borrow)
       end
     ensure
       # snapshot leaves its last pass's simulator booted.
@@ -526,12 +520,11 @@ platform :ios do
     # Renders iPhone captures from `screenshots` for the nine localized landing pages at
     # rjlabs.app/apps/pixfin/ through the studio's web render (`npm run web` in marketing/studio).
     #
-    #   in   fastlane/screenshots/<locale>/iPhone/NN_Name.png (or NN_Name/web.png for active tanks)
+    #   in   fastlane/screenshots/<locale>/iPhone/NN_Name.png (02_Grow, 03_Plan, 04_Collect)
     #   out  <web repo>/public/apps/pixfin/img/<webLocale>/nn_name.webp
     #
-    # The active tank variants center the fish in the visible water. The phone uses the store
-    # deck's gold bezel. The web render draws it on transparency with no headline or zoom-outs
-    # and writes WebP at the size the pages draw it. The studio
+    # The phone is the store deck's plain white body. The web render draws it on transparency
+    # with no headline or pieces and writes WebP at the size the pages draw it. The studio
     # reads which pages there are, and the locale each shows, from the web repo's own
     # tools/pixfin/storefronts.mjs, and checks the size it renders against the one the pages
     # declare (SHOT_W and SHOT_H in tools/pixfin/build-pages.mjs).
@@ -545,6 +538,9 @@ platform :ios do
     # A page whose own screenshots aren't made yet shows another locale's: its `screenshotsFrom`
     # in the web repo's tools/pixfin/content.json. The lane's check below is what keeps that
     # honest - it refuses to commit while a committed page names an image that isn't there.
+    #
+    # The social cards (tools/pixfin/build-cards.mjs in the web repo) draw the hero's phones from
+    # these screenshots, so the lane rebuilds them and commits them with the screenshots.
     #
     # PUSH IS OFF BY DEFAULT, deliberately. The web repo's main branch is the Netlify
     # deploy source, so a push here republishes rjlabs.app. Refreshing screenshots
@@ -608,7 +604,7 @@ platform :ios do
           "the pages at files that exist - a tour frame's `img` or a locale's `screenshotsFrom` in " \
           "tools/pixfin/content.json, or a guide figure's `img` in tools/pixfin/guides.json - rebuild them " \
           "with `node tools/pixfin/build-pages.mjs`, commit that, and re-run this lane. (The social cards' " \
-          "pair is `heroShots` in tools/pixfin/content.mjs; re-run build-cards.mjs if a frame it names moved.)"
+          "pair is `heroShots` in tools/pixfin/content.mjs; this lane rebuilds them once the pages are right.)"
         end
       UI.user_error!(
         "The committed landing pages in #{web_repo} reference screenshots that no longer exist: " \
@@ -625,6 +621,18 @@ platform :ios do
 
       UI.important("public/apps/pixfin/img/#{folder}/ holds screenshots no page shows yet: its page shows " \
                    "another locale's until its `screenshotsFrom` leaves tools/pixfin/content.json.")
+    end
+
+    # The social cards - the image a shared link previews, one a page - draw the hero's two phones
+    # from the screenshots just rendered, so they are rebuilt here, after the check above has made
+    # sure every page's images exist, and go in the same commit (they live under img/social/).
+    # The site's own script renders them with the installed Chrome and sips.
+    cards = File.join(web_repo, "tools", "pixfin", "build-cards.mjs")
+    if File.exist?(cards)
+      UI.message("Rebuilding the social cards from the new screenshots")
+      sh("node", cards)
+    else
+      UI.important("No #{cards} - the social cards were not rebuilt.")
     end
 
     rel = "public/apps/pixfin/img"
@@ -650,7 +658,7 @@ platform :ios do
     end
   end
 
-  desc "Upload App Store metadata and screenshots for the MARKETING_VERSION in Shared.xcconfig, then the creative assets (stage_only:true stages them and stops)"
+  desc "Upload App Store metadata and screenshots for the MARKETING_VERSION in Shared.xcconfig, then the product page header (stage_only:true stages them and stops)"
   lane :metadata do |options|
     # The version to edit is read from the same xcconfig every target builds
     # against, so this lane can never target a version the binary isn't. `beta`
@@ -666,25 +674,23 @@ platform :ios do
     #   fastlane metadata force:false              # confirm deliver's HTML preview first
     #   fastlane metadata sync:false               # deliver's delete-then-upload path
     #   fastlane metadata borrow:false             # every locale uploads its own assets, regional ones included
-    #   fastlane metadata creative_only:true       # the creative assets alone: no version, no copy, no screenshots
-    #   fastlane metadata creative:false           # everything but the creative assets
-    #   fastlane metadata creative_only:true place:false submit:true   # ...left off the versions, submitted on their own
+    #   fastlane metadata creative_only:true       # the header alone: no version, no copy, no screenshots
+    #   fastlane metadata creative:false           # everything but the header
+    #   fastlane metadata creative_only:true place:false submit:true   # ...left off the versions, submitted on its own
     #
-    # **The creative assets** (the search asset and the product page header) are uploaded by
-    # default, after deliver has finished: checked against Apple's specifications before deliver
-    # touches anything, uploaded to the app's Asset Library once deliver is done, and a failure
-    # there reported beside deliver's success rather than in place of it. They belong to no app
-    # version, so `creative_only:true` reads no MARKETING_VERSION and needs no editable version.
-    # `kind:search` or `kind:header` narrows to one; a file not on disk is skipped with a note.
-    # A default run uploads them and places them into their slot in each localization of the
-    # editable version, whatever their review state: they are reviewed with that version, as the
-    # version page's own Header and Search Results slots are. The live version takes only approved
-    # ones. Once placed, the lane's older assets of the same kind that are left placed nowhere and
-    # unreviewed are deleted from the library (creative_prune_unplaced!). `place:false` leaves them
-    # off the versions, and deletes nothing; `submit:true` (with place:false, since an asset on a
-    # version can't be submitted on its own) submits them for review by themselves.
-    # skip_screenshots and screenshots_only leave the creative assets alone. The helpers are under
-    # "Creative assets" below.
+    # **The product page header**, the one creative asset, is uploaded by default, after deliver
+    # has finished: checked against Apple's specifications before deliver touches anything,
+    # uploaded to the app's Asset Library once deliver is done, and a failure there reported
+    # beside deliver's success rather than in place of it. It belongs to no app version, so
+    # `creative_only:true` reads no MARKETING_VERSION and needs no editable version. A file not
+    # on disk is skipped with a note. A default run uploads it and places it into its slot in each
+    # localization of the editable version, whatever its review state: it is reviewed with that
+    # version, as the version page's own Header slot is. The live version takes only approved
+    # ones. Once placed, the lane's older headers that are left placed nowhere and unreviewed are
+    # deleted from the library (creative_prune_unplaced!). `place:false` leaves it off the
+    # versions, and deletes nothing; `submit:true` (with place:false, since an asset on a version
+    # can't be submitted on its own) submits it for review by itself. skip_screenshots and
+    # screenshots_only leave the header alone. The helpers are under "Creative assets" below.
     #
     # Re-runnable and self-healing: every run clears the version's existing screenshots
     # for the locales it targets and re-uploads the local decks, so the result is always
@@ -706,7 +712,8 @@ platform :ios do
     screenshots_only = options[:screenshots_only].to_s == "true"
     creative_only = options[:creative_only].to_s == "true"
     creative = options[:creative].to_s != "false"
-    kinds = resolve_creative_kinds(options[:kind])
+    UI.user_error!("kind: is gone: the header is the only creative asset.") if options[:kind]
+    kinds = CREATIVE_KINDS.keys
     submit = options[:submit].to_s == "true"
     place = options[:place].to_s != "false"
     if submit && place
@@ -728,8 +735,8 @@ platform :ios do
     # The creative assets ride with the full upload, after deliver: never with skip_screenshots,
     # which keeps meaning what it meant before there were any, nor with screenshots_only.
     uploads_creative = creative && !skip_screenshots && !screenshots_only
-    if (submit || !options[:place].nil? || options[:kind]) && !uploads_creative
-      UI.user_error!("submit:, place: and kind: act on the creative assets, which creative:false, skip_screenshots:true and screenshots_only:true leave out.")
+    if (submit || !options[:place].nil?) && !uploads_creative
+      UI.user_error!("submit: and place: act on the header, which creative:false, skip_screenshots:true and screenshots_only:true leave out.")
     end
     if screenshots_only && (skip_screenshots || options[:fields] || options[:sync] || options[:force])
       UI.user_error!("screenshots_only:true uploads the screenshots alone, so skip_screenshots, fields, sync and force have nothing to act on.")
@@ -1031,22 +1038,23 @@ platform :ios do
     #
     #   fastlane listing borrow:false     # every locale makes its own, end to end
     #
-    # **The creative assets** ride along: `screenshots` renders them and `metadata` uploads them.
-    # `creative:false` leaves them out of both. `creative_only:true` makes and uploads them alone
+    # **The product page header** rides along: `screenshots` renders it and `metadata` uploads it.
+    # `creative:false` leaves it out of both. `creative_only:true` makes and uploads it alone
     # (screenshots creative_only:true, then metadata creative_only:true, with no landing pages).
-    # `kind:` narrows them, and `submit:` and `place:` go to the upload.
+    # `submit:` and `place:` go to the upload.
     #
     # `stage_only:true` makes nothing and uploads nothing: it skips the capture, the render and the landing pages (whose lane commits), and runs only `metadata stage_only:true`,
     # which says what would be uploaded from what is already on disk.
     #
-    #   fastlane listing creative_only:true lang:en-US             # the creative assets alone, made and uploaded
+    #   fastlane listing creative_only:true lang:en-US             # the header alone, made and uploaded
     #   fastlane listing lang:en-US stage_only:true                # what the upload would send, from disk
     forwarded = options[:lang] ? { lang: options[:lang] } : {}
     own = options[:borrow].nil? ? {} : { borrow: options[:borrow] }
     creative_only = options[:creative_only].to_s == "true"
     stage_only = options[:stage_only].to_s == "true"
     creative = {}
-    %i[creative kind].each { |key| creative[key] = options[key] unless options[key].nil? }
+    UI.user_error!("kind: is gone: the header is the only creative asset.") if options[:kind]
+    %i[creative].each { |key| creative[key] = options[key] unless options[key].nil? }
     creative[:creative_only] = true if creative_only
     upload_only = {}
     %i[submit place].each { |key| upload_only[key] = options[key] unless options[key].nil? }
@@ -1102,6 +1110,42 @@ def screenshot_test_index
   index
 end
 
+# The frames the studio ships, in order, read out of its designs (marketing/studio/src/designs.ts)
+# rather than restated: every `frame: "NN_Name"` there. The suite captures only some of them -
+# 01_Walk and 07_Health are the studio's alone - so this, not the suite, is what a deck is
+# measured against on upload.
+def studio_frames(root = project_root(BUILD_NUMBER_XCCONFIG))
+  path = File.join(root, STUDIO_DIR, "src", "designs.ts")
+  frames = File.read(path, encoding: "UTF-8").scan(/\bframe:\s*"(\d{2}_\w+)"/).flatten.uniq
+  UI.user_error!("Couldn't read any frames from #{path}.") if frames.empty?
+  frames
+end
+
+# The captures the product page header is cut from, read out of the studio's header.ts
+# (HEADER_CAPTURES), so a run that renders any of them makes the header too.
+def studio_header_captures(root = project_root(BUILD_NUMBER_XCCONFIG))
+  path = File.join(root, STUDIO_DIR, "src", "header.ts")
+  list = File.read(path, encoding: "UTF-8")[/^export const HEADER_CAPTURES\s*=\s*\[([^\]]*)\]/, 1]
+  UI.user_error!("Couldn't read HEADER_CAPTURES from #{path}.") if list.nil?
+  list.scan(/"([^"]+)"/).flatten
+end
+
+# Every frame a `test:` can name: the suite's, each with its test method, and the studio's frames
+# the suite doesn't capture, with none (they render, and capture nothing).
+def screenshot_index
+  index = screenshot_test_index
+  index + (studio_frames - index.map { |entry| entry[:frame] }).map { |frame| { method: nil, frame: frame } }
+end
+
+# The frames each uploaded deck holds, from the studio's designs: every shipped frame in each
+# device deck, and the watch frames in `watch/`.
+def expected_upload_frames
+  captured = screenshot_test_index.map { |entry| entry[:frame] }
+  decks = SCREENSHOT_DEVICES.values.to_h { |meta| [meta[:folder], studio_frames] }
+  decks["watch"] = WATCH_FRAMES.select { |capture, _| captured.include?(capture) }.values
+  decks
+end
+
 # The frames each deck folder holds when it is complete, derived from the suite:
 #
 #   { "iPhone" => ["01_Walk", "03_Collect"], "iPad" => [...], "watch" => ["01_Glance"] }
@@ -1148,7 +1192,7 @@ end
 def resolve_screenshot_selection(selector)
   return nil if selector.nil?
 
-  index = screenshot_test_index
+  index = screenshot_index
   split_selector(selector).map do |query|
     key = normalize_selector(query)
     match = index.find do |entry|
@@ -1746,8 +1790,7 @@ def studio_decks
   decks
 end
 
-# The locale whose screenshots (`section` "screenshots"), search asset ("search") or header
-# ("header") `locale` shows: its
+# The locale whose screenshots (`section` "screenshots") or header ("header") `locale` shows: its
 # parent in REGIONAL_ASSET_PARENTS when the two say the same thing in the store copy
 # (marketing/studio/copy/<locale>.json), and nil when it makes its own. Anything that can't be
 # read counts as different: making a locale's own assets is never wrong, only slower.
@@ -1766,8 +1809,10 @@ def resolved_store_copy(root, locale, section)
   return nil unless File.exist?(path)
 
   parsed = JSON.parse(File.read(path, encoding: "UTF-8"))
-  copy = %w[search header].include?(section) ? parsed["creative"] : parsed["screenshots"]
-  copy.is_a?(Hash) && !copy.empty? ? copy : nil
+  copy = section == "header" ? parsed["header"] : parsed["screenshots"]
+  return nil if copy.nil? || (copy.respond_to?(:empty?) && copy.empty?)
+
+  copy
 end
 
 # The size the watch frame is cut to: the watch deck's store size.
@@ -1824,7 +1869,7 @@ def stage_app_store_upload!(root, languages, screenshots: true, fields: nil, bor
     require "deliver"
     decks = studio_decks
     sizes = store_screenshot_sizes
-    expected = expected_deck_frames
+    expected = expected_upload_frames
   end
 
   staged = Dir.mktmpdir("pixfin-appstore-")
@@ -2032,14 +2077,13 @@ end
 
 # --- Creative assets ----------------------------------------------------------
 #
-# The App Store creative assets (docs/Marketing.md §3): the search asset App Store search shows in
-# place of the screenshots, and the product page header. They are not part of an app version:
-# they live in the app's Asset Library, are reviewed on their own, and are placed into a slot per
-# localization once approved. fastlane has no support for them, so these helpers talk to the App
+# The App Store creative asset (docs/Marketing.md §3): the product page header, the only one Pixfin
+# makes since the search results asset was removed (2026-11-25). It is not part of an app version:
+# it lives in the app's Asset Library, is reviewed on its own, and is placed into a slot per
+# localization once approved. The helpers stay keyed by kind (CREATIVE_KINDS), one kind long. fastlane has no support for them, so these helpers talk to the App
 # Store Connect API directly (the Asset Library resources) through Spaceship's ConnectAPI client,
 # on the API key the other lanes use, and are kept apart from the deliver path.
 #
-#   marketing/creative/<locale>/search-results.png   -> an Asset Library image, APP_STORE_SEARCH_RESULTS_ASSET
 #   marketing/creative/<locale>/header.png           -> an Asset Library image, PRODUCT_PAGE_HEADER_ASSET
 #
 # **A file is uploaded once, whatever locales show it.** Each asset's reference name carries a
@@ -2048,8 +2092,6 @@ end
 # parent's asset, and any two locales whose renders came out identical, share one asset, placed
 # once per localization.
 CREATIVE_KINDS = {
-  "search" => { studio_source: "search.ts", file_constant: "SEARCH_FILE", placement_type: "APP_STORE_SEARCH_RESULTS_ASSET",
-                media: :image, noun: "search asset", reference: "search results" },
   "header" => { studio_source: "header.ts", file_constant: "HEADER_FILE", placement_type: "PRODUCT_PAGE_HEADER_ASSET",
                 media: :image, noun: "header", reference: "header" },
 }.freeze
@@ -2064,20 +2106,6 @@ CREATIVE_PROCESSING_STATES = %w[UPLOAD_COMPLETE COMPLETE].freeze
 CREATIVE_UNREVIEWED_STATES = %w[PREPARE_FOR_SUBMISSION].freeze
 CREATIVE_REVIEW_STATES = %w[READY_FOR_REVIEW WAITING_FOR_REVIEW IN_REVIEW ACCEPTED].freeze
 
-# The kinds a `kind:` names, matched loosely: `search` (or `search_results`) and `header` (or
-# `product_page_header`). Both when it isn't given.
-def resolve_creative_kinds(selector)
-  return CREATIVE_KINDS.keys if selector.nil?
-
-  aliases = { "search" => %w[search searchresults searchresultsasset], "header" => %w[header productpageheader productpageheaderasset] }
-  split_selector(selector).map do |query|
-    key = normalize_selector(query)
-    match = aliases.find { |_, names| names.include?(key) }&.first
-    UI.user_error!("Unknown kind '#{query}'. Available: #{CREATIVE_KINDS.keys.join(', ')}") unless match
-    match
-  end.uniq
-end
-
 # A creative asset's file name in each locale's folder, read from the studio, which writes it.
 def creative_file_name(root, kind)
   meta = CREATIVE_KINDS.fetch(kind)
@@ -2087,33 +2115,23 @@ def creative_file_name(root, kind)
   name
 end
 
-# `fastlane screenshots creative_only:true`: render the creative assets alone, without captures,
-# builds or a simulator. Both use the app's original goldfish sprite and dedicated copy. A regional
-# locale that borrows an asset makes nothing of its own for it.
-def make_creative_assets!(root, languages:, kinds:, borrow:)
-  own = kinds.to_h do |kind|
-    made = languages.reject do |language|
-      parent = borrow && borrowed_asset_locale(root, language, kind)
-      UI.message("#{language} shows #{parent}'s #{CREATIVE_KINDS[kind][:noun]}. Run lang:#{parent} to refresh it.") if parent
-      parent
-    end
-    [kind, made]
+# `fastlane screenshots creative_only:true`: render the header alone from the captures on disk, with
+# no capture pass. A regional locale that borrows it makes nothing of its own.
+def make_creative_assets!(root, languages:, borrow:)
+  made = languages.reject do |language|
+    parent = borrow && borrowed_asset_locale(root, language, "header")
+    UI.message("#{language} shows #{parent}'s header. Run lang:#{parent} to refresh it.") if parent
+    parent
   end
-  search_languages = own.fetch("search", [])
-  header_languages = own.fetch("header", [])
-  if search_languages.empty? && header_languages.empty?
-    UI.success("Nothing to make: #{languages.join(', ')} show#{languages.length == 1 ? 's' : ''} another locale's creative assets.")
+  if made.empty?
+    UI.success("Nothing to make: #{languages.join(', ')} show#{languages.length == 1 ? 's' : ''} another locale's header.")
     return
   end
 
-  UI.message("Rendering creative assets for #{(search_languages | header_languages).join(', ')} from the goldfish artwork and localized copy.")
-  (search_languages | header_languages).group_by { |language| [search_languages.include?(language), header_languages.include?(language)] }
-                                       .each do |(search, header), group|
-    frames = [("search" if search), ("header" if header)].compact
-    studio!(root, "render", "--lang", group.join(","), "--frame", frames.join(","),
-            "--creative-out", File.join(root, STORE_CREATIVE_DIR))
-  end
-  UI.success("🎨 The creative assets for #{(search_languages | header_languages).join(', ')} are in #{STORE_CREATIVE_DIR}/")
+  UI.message("Rendering the header for #{made.join(', ')} from the captures on disk and the localized copy.")
+  studio!(root, "render", "--lang", made.join(","), "--frame", "header",
+          "--creative-out", File.join(root, STORE_CREATIVE_DIR))
+  UI.success("🎨 The header for #{made.join(', ')} is in #{STORE_CREATIVE_DIR}/")
 end
 
 # What the creative upload would send, read from disk: one entry per locale and kind whose file
@@ -2128,7 +2146,7 @@ def stage_creative_upload!(root, languages, kinds:, borrow:)
       path = File.join(root, STORE_CREATIVE_DIR, source, creative_file_name(root, kind))
       unless File.file?(path)
         notes << "#{language}: no #{CREATIVE_KINDS[kind][:noun]} at #{path.delete_prefix("#{root}/")}, so none is uploaded. " \
-                 "`fastlane screenshots creative_only:true lang:#{source}` makes it."
+                 "`fastlane screenshots creative_only:true lang:#{source}` makes it from the captures on disk."
         next
       end
       require "digest"
@@ -2632,10 +2650,10 @@ end
 
 # Deletes the creative assets of `kinds` this lane uploaded that nothing uses any more.
 #
-# **Taking an asset out of its slot does not delete it**: placing a new search asset or header
+# **Taking an asset out of its slot does not delete it**: placing a new header
 # removes the old one's placement and leaves it in the library. Deleted here only when all four hold, so nothing anybody
 # placed, reviewed or uploaded by other means goes: its reference name is one this lane gives
-# ("Pixfin search results <md5>" / "Pixfin header <md5>"), for a kind this run uploaded; it is not
+# ("Pixfin header <md5>"), for a kind this run uploaded; it is not
 # an asset this run uploaded or found (`keep_ids`); it is in PREPARE_FOR_SUBMISSION (the one state
 # Apple lets an asset be deleted in; an approved or reviewed one is history); and it has no
 # placement anywhere, on either version. Runs only after placing, since with place:false this

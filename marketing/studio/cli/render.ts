@@ -1,5 +1,5 @@
 // Rendering: stage the selection, bundle once, open one browser, render every still through
-// it several at a time, check every output against what App Store Connect takes (its pixel size),
+// it several at a time (a frame of a wide scene is its own still, the scene shifted to its slice), check every output against what App Store Connect takes (its pixel size),
 // delete the frames no capture produces any more, and copy the decks without a frame through
 // untouched.
 
@@ -10,10 +10,9 @@ import { bundle } from "@remotion/bundler";
 import { type EmittedArtifact, ensureBrowser, getCompositions, openBrowser, renderStill } from "@remotion/renderer";
 import { FIT_ARTIFACT, type FitReport } from "../src/fit.ts";
 import { HEADER_FILE, HEADER_SIZE } from "../src/header.ts";
-import { SEARCH_FILE, SEARCH_SIZE } from "../src/search.ts";
 import { ENTRY, REPO, STAGE } from "./paths.ts";
 import { FRAME_FILE, pngSize, StudioError, type Deck } from "./repo.ts";
-import { requireNoProblems, stage, type OwnedDeck, type Stage } from "./stage.ts";
+import { requireNoProblems, stage, type OwnedDeck } from "./stage.ts";
 import { stageAlias } from "./webpack.ts";
 
 export type RenderOptions = {
@@ -23,7 +22,7 @@ export type RenderOptions = {
   readonly captures: string;
   /** The screenshots' root: <locale>/<deck>/NN_Name.png. */
   readonly out: string;
-  /** The creative assets' root: <locale>/search-results.png and <locale>/header.png. */
+  /** The header's root: <locale>/header.png. */
   readonly creativeOut: string;
   readonly jobs: number;
 };
@@ -31,15 +30,12 @@ export type RenderOptions = {
 export async function render(options: RenderOptions) {
   const { out, creativeOut, jobs } = options;
   const shown = (file: string) => path.relative(REPO, file);
-  const staged = stage({ ...options, mode: "render", dir: path.join(STAGE, "render") });
+  // A stage of its own per process, so two renders can run side by side; removed when done.
+  const staged = stage({ ...options, mode: "render", dir: path.join(STAGE, `render-${process.pid}`) });
+  process.once("exit", () => rmSync(staged.dir, { recursive: true, force: true }));
   for (const note of staged.notes) console.log(`  ! ${note}`);
   requireNoProblems(staged);
-  if (
-    staged.screenshots.length === 0 &&
-    staged.search.length === 0 &&
-    staged.header.length === 0 &&
-    staged.passthrough.length === 0
-  ) {
+  if (staged.screenshots.length === 0 && staged.header.length === 0 && staged.passthrough.length === 0) {
     throw new StudioError("Nothing to render for that selection.");
   }
 
@@ -53,7 +49,7 @@ export async function render(options: RenderOptions) {
   /** How far each asset's type had to shrink, as the bundle reports it. */
   const fits: Fit[] = [];
 
-  if (staged.screenshots.length > 0 || staged.search.length > 0 || staged.header.length > 0) {
+  if (staged.screenshots.length > 0 || staged.header.length > 0) {
     console.log(`Bundling the studio...`);
     const started = Date.now();
     const serveUrl = await bundle({
@@ -75,8 +71,9 @@ export async function render(options: RenderOptions) {
       const worker = async () => {
         for (let next = queue.shift(); next !== undefined; next = queue.shift()) {
           const { still, deck } = next;
-          const label = `${still.props.locale}/${deck.name}/${still.props.frame}`;
-          const output = path.join(out, still.props.locale, deck.name, `${still.props.frame}.png`);
+          const frame = still.props.frames[still.props.index]!.name;
+          const label = `${still.props.locale}/${deck.name}/${frame}`;
+          const output = path.join(out, still.props.locale, deck.name, `${frame}.png`);
           try {
             const composition = compositions.find((candidate) => candidate.id === still.id);
             if (!composition) throw new StudioError(`the bundle has no composition "${still.id}"`);
@@ -91,7 +88,7 @@ export async function render(options: RenderOptions) {
               logLevel: "warn",
               onArtifact: (artifact) => {
                 const report = fitReport(artifact);
-                if (report) fits.push({ locale: still.props.locale, deck: deck.name, asset: still.props.frame, report });
+                if (report) fits.push({ locale: still.props.locale, deck: deck.name, asset: frame, report });
               },
             });
             checkSize(output, deck);
@@ -108,12 +105,9 @@ export async function render(options: RenderOptions) {
         await Promise.all(Array.from({ length: Math.max(1, Math.min(jobs, queue.length)) }, worker));
       }
 
-      // The creative assets, the product page header and the search asset, one of each a locale:
-      // stills, flattened to opaque RGB and checked against what App Store Connect takes for them.
-      const creative = [
-        ...staged.header.map(({ still, locale }) => ({ still, locale, file: HEADER_FILE, size: HEADER_SIZE, asset: "header" })),
-        ...staged.search.map(({ still, locale }) => ({ still, locale, file: SEARCH_FILE, size: SEARCH_SIZE, asset: "search" })),
-      ];
+      // The product page header, one a locale: a still, flattened to opaque RGB and checked
+      // against what App Store Connect takes for it.
+      const creative = staged.header.map(({ still, locale }) => ({ still, locale, file: HEADER_FILE, size: HEADER_SIZE, asset: "header" }));
       for (const { still, locale, file, size, asset } of creative) {
         const label = `${locale}/${file}`;
         const output = path.join(creativeOut, locale, file);
@@ -168,11 +162,9 @@ export async function render(options: RenderOptions) {
     throw new StudioError([`${failures.length} failed:`, ...failures.map((failure) => `  x ${failure}`)].join("\n"));
   }
   const copied = staged.passthrough.length;
-  const search = staged.search.length;
   const header = staged.header.length;
   console.log(
-    `\nOK - ${written.length - copied - search - header} rendered + ${copied} copied through -> ${shown(out)}/` +
-      (search > 0 ? `, ${search} search asset(s) -> ${shown(creativeOut)}/` : "") +
+    `\nOK - ${written.length - copied - header} rendered + ${copied} copied through -> ${shown(out)}/` +
       (header > 0 ? `, ${header} header(s) -> ${shown(creativeOut)}/` : ""),
   );
 }

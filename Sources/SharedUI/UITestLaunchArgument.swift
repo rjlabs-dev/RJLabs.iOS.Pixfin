@@ -173,94 +173,61 @@ public enum UITestLaunchArgument: String {
 
     // MARK: - Screenshot capture (fastlane snapshot)
 
-    /// Seed 01_Walk, the first App Store screenshot: **Goldie the goldfish** on Day 4 of a first
-    /// tank in Freshwater, a sub-adult a day's walk from growing up, today's walk under the bar.
-    /// The capture pins clear daytime weather so the sunny sky is visible above the tank.
-    /// Today's walk reads the curated week the Progress frame reads, so it is a met goal with a
-    /// line under it saying Goldie finishes growing tomorrow. Captured by
-    /// `ScreenshotUITests.testScreenshot01Walk`, paired with `screenshotPose`, which holds the
-    /// creature still where the capture can record its frame, and `premiumEntitlement`.
-    case screenshotWalk = "uitest-screenshot-walk"
+    /// Seed 02_Grow, the second App Store screenshot: **Goldie the goldfish** on Day 4 of a first
+    /// tank in Still Water, a sub-adult a day's walk from its next stage, today's walk under the
+    /// bar. The capture pins clear daytime weather. Captured by
+    /// `ScreenshotUITests.testScreenshot02Grow`, paired with `screenshotPose`, which holds the
+    /// creature still where the capture can record its frame, `screenshotDiverHello`, which puts
+    /// Pixfin's line up and raises the creature for it, and `premiumEntitlement`.
+    case screenshotGrow = "uitest-screenshot-grow"
 
-    /// Seed 03_Collect, the third App Store screenshot: the Gallery with 12 of the 32 species
-    /// collected - every biome represented, Bubbles the betta among them - and no tank running.
-    /// The preview video's Gallery take scrolls the same collection. Captured by
-    /// `ScreenshotUITests.testScreenshot03Collect`, paired with `premiumEntitlement`.
-    ///
-    /// 07_Facts, the seventh, opens the moon jellyfish's encyclopedia entry over the same
-    /// collection (`testScreenshot07Facts`), so the entry's line about the species' place in the
-    /// reader's collection agrees with the Gallery the deck shows: raised once, as Luna.
+    /// Seed 04_Collect, the fourth App Store screenshot: the Gallery with 12 of the 32 species
+    /// collected - every biome represented, Goldie's goldfish raised twice - and no tank running.
+    /// Captured by `ScreenshotUITests.testScreenshot04Collect`, paired with `premiumEntitlement`.
+    /// Also read (DEBUG) by the Gallery's header, which leaves its "Closest ... to go" nudge out.
     case screenshotCollect = "uitest-screenshot-collect"
 
-    /// Seed 04_GrowUp, the fourth App Store screenshot: **Goldie the goldfish grown up**, the first
-    /// tank finished on Day 5 at 40,000 steps, with its archived record, and the five days of
-    /// walking behind it in the HealthKit mock - a stage reached on each of them, so the Progress
-    /// tab's Your companion card, which the screenshot lifts out beside the finished tank, dates
-    /// every stage on a day of its own. Captured by `ScreenshotUITests.testScreenshot04GrowUp`,
-    /// paired with `screenshotPose`, which holds the grown goldfish still and skips the bloom
-    /// replay, and `premiumEntitlement`, since a finished tank is no running tank to the
-    /// launch gate.
-    case screenshotGrowUp = "uitest-screenshot-grow-up"
-
-    /// Seed 05_NoStreaks, the fifth App Store screenshot: the onboarding tour's answers up to its
-    /// page on how Pixfin works differently - a **genji firefly named Hotaru** chosen in the
-    /// firefly-dusk tank the carousel draws it in, and *"I broke my streak and gave up"* as the
-    /// reason another app was dropped, so the streak pair leads both of that page's cards. Opened
-    /// on that page with `UITestLaunchValue.onboardingPage`. Captured by
-    /// `ScreenshotUITests.testScreenshot05NoStreaks`.
-    ///
-    /// Also read (DEBUG) by the page's cards, which while it is set expose each of their lines as
-    /// an element of its own, so the capture can record where the streak line sits: VoiceOver
-    /// reads a card as one element, and nothing inside it has a frame of its own otherwise.
-    case screenshotNoStreaks = "uitest-screenshot-no-streaks"
-
-    /// Seed 06_Glance, the sixth App Store screenshot: **Sunny the clownfish** on Day 10 of a
-    /// fifteenth tank, a sub-adult a day's walk from growing up, with today's walk three
-    /// quarters of the way to its goal - the tank the frame's widget and watch show too, from
-    /// one definition (`GlanceShowcaseFixture`). The HealthKit mock holds the walking behind it,
-    /// dated, so that the tank reads that walk for today. Captured by
-    /// `ScreenshotUITests.testScreenshot06Glance`, paired with `screenshotPose` and
-    /// `premiumEntitlement`; the test then relaunches with `screenshotGlances` for the widget
-    /// and the watch.
-    case screenshotGlance = "uitest-screenshot-glance"
-
-    /// Seed 02_Plan, the second App Store screenshot, which is the Progress tab: a plan started six
+    /// Seed 03_Plan, the third App Store screenshot, which is the Progress tab: a plan started six
     /// weeks ago and a running tank behind it, **Bubbles the betta** a week in, whose steps are the
     /// steps the curated history holds since it started. Also read by `MockHealthKitService` (via
     /// its raw key, since `AppDependencies` can't import this enum), which then reads that curated
     /// history: walking that rose over those six weeks, so the plan's goal went from 4,800 a day to
     /// 6,400, half the way to 8,000. Every card on the tab is a slice of it, and so is today's walk
-    /// under the tank. Captured by `ScreenshotUITests.testScreenshot02Plan`, and passed by the
-    /// onboarding and Progress UI tests that want readable steps.
+    /// under the tank. Captured by `ScreenshotUITests.testScreenshot03Plan` with
+    /// `screenshotTodayPartWalked`, and passed by the onboarding and Progress UI tests that want
+    /// readable steps.
     case screenshotProgress = "uitest-screenshot-progress"
 
-    /// Freeze the tank creature in a resting hero pose — centered, upright, resting scale — so a
-    /// grabbed frame lands the creature deterministically instead of a random swim phase.
-    /// On the completed scene it also suppresses the on-appearance bloom replay, which would
-    /// otherwise set `activeStageTransition` and block the freeze. Read (DEBUG) by `TankScene`
-    /// (the pose) + `TankFeature` (the bloom skip); passed by the tank frames' tests, 01, 03 and 06.
+    /// With `screenshotProgress`, today in the curated history is part walked rather than met:
+    /// three quarters of its 6,400-step goal, so the Goals met card 03_Plan lifts out catches
+    /// today's ring mid-walk. Read by `MockHealthKitService` by its raw key.
+    case screenshotTodayPartWalked = "uitest-screenshot-today-part-walked"
+
+    /// Freeze the tank creature in a resting hero pose - centered, upright, resting scale - so a
+    /// grabbed frame lands the creature deterministically instead of a random swim phase. Read
+    /// (DEBUG) by `TankScene` (the pose) and `TankFeature` (no bloom replay, no diver visit unless
+    /// `screenshotDiverHello` asks for one).
     ///
     /// While posed, the scene also reports where it draws the creature, and the wrapper view lays
     /// an invisible accessibility element over it (`AccessibilityID.Tank.creature`): SpriteKit
-    /// draws the creature, the accessibility tree cannot see into the scene, and the capture
-    /// records the creature's frame for the studio to draw it swimming out of the phone.
+    /// draws the creature, and the accessibility tree cannot see into the scene.
     case screenshotPose = "uitest-screenshot-pose"
 
-    /// With `screenshotPose`, center the creature in the active tank's visible water band
-    /// for the web capture. The App Store capture uses the scene-centered pose.
-    case screenshotWebTank = "uitest-screenshot-web-tank"
+    /// With `screenshotPose`, Pixfin's line is up and stays: the first visit the tank begins says
+    /// the walk projection ("Keep it up and Goldie reaches the next stage tomorrow.") and never
+    /// leaves, and the posed creature is drawn where the layout raises it for a line, at the top
+    /// of the water. 02_Grow's capture, which the studio draws Pixfin's whole hello over.
+    case screenshotDiverHello = "uitest-screenshot-diver-hello"
 
-    /// The second screen of 06_Glance: the home-screen widget and an Apple Watch on black, both
-    /// starring the tank the frame's phone shows (`GlanceShowcaseFixture`), for the studio to cut
-    /// out and lay over that phone. The widget takes the family the device actually offers -
-    /// medium on a phone, extra-large on iPad.
+    /// 06_Glance, and the header's widget: the home-screen widget and an Apple Watch on black,
+    /// both starring the fixture's tank (`GlanceShowcaseFixture`, its subject by
+    /// `UITestLaunchValue.screenshotGlanceSubject`), for the studio to cut out. The widget takes
+    /// the family the device actually offers - medium on a phone, extra-large on iPad.
     ///
-    /// Unlike every other `screenshot*` flag this seeds no state and navigates nowhere. It swaps
-    /// the whole root screen for `GlanceShowcaseView` (DEBUG, in `RootView`), because neither
-    /// surface is reachable from the app: the widget is a separate extension process and the watch
-    /// is a separate device. The screen renders the real `TankWidgetView` and the real
-    /// `TankGlancePage` rather than mock-ups of them, so it can't advertise a widget the app
-    /// doesn't ship. `testScreenshot06Glance` relaunches with it after capturing the tank.
+    /// Unlike the seeds this navigates nowhere. It swaps the whole root screen for
+    /// `GlanceShowcaseView` (DEBUG, in `RootView`), because neither surface is reachable from the
+    /// app: the widget is a separate extension process and the watch is a separate device. The
+    /// screen renders the real `TankWidgetView` and the real `TankGlancePage` rather than mock-ups.
     case screenshotGlances = "uitest-screenshot-glances"
 
     /// The `-<key> YES` pair to append to `XCUIApplication.launchArguments` (test side).
@@ -322,19 +289,23 @@ public enum UITestLaunchValue: String {
     /// - see `WatchShowcaseView` for the geometry.
     case screenshotWatchPage = "uitest-screenshot-watch-page"
 
-    /// Which screenshot's water to draw - a `ScreenshotWater` raw value. Its presence swaps the
-    /// whole app for `WaterShowcaseView`: the water alone, full screen, with no chrome and no
-    /// status bar, for the studio to draw that screenshot over. Like `screenshotWatchPage` it
-    /// seeds no state and navigates nowhere.
-    case screenshotWater = "uitest-screenshot-water"
+    /// Which memory share card 05_Memories draws, `1` to `3` (`MemoryShowcaseView.Card`). Its
+    /// presence swaps the whole app for `MemoryShowcaseView`: that card alone, the app's own
+    /// `ShareCardView(.memory)` drawn from a seeded memory and its photo. Like
+    /// `screenshotWatchPage` it seeds no state and navigates nowhere.
+    case screenshotMemory = "uitest-screenshot-memory"
+
+    /// Whose tank the glances showcase draws (`GlanceShowcaseFixture.Subject`): `sunny`, the
+    /// clownfish 06_Glance shows (the default), or `bubbles`, the moon jellyfish the product page
+    /// header's widget shows.
+    case screenshotGlanceSubject = "uitest-screenshot-glance-subject"
 
     /// The onboarding tour's page to open on, by the page's name in accessibility ids
-    /// (`different`, `other-apps-reason`), for an App Store screenshot of a page deep in the
-    /// tour that walking there would make slow and fragile: the companion page's carousel drifts
-    /// under the tap that chooses a creature. Read by `RootFeature` (DEBUG) on a launch that shows
-    /// the tour, and only under `uiTestRun`. The page reads its answers from the profile, so the
-    /// screenshot's seed writes them first (`screenshotNoStreaks`); a name no page has opens the
-    /// tour on its first page as usual.
+    /// (`different`, `other-apps-reason`), for a test of a page deep in the tour that walking
+    /// there would make slow and fragile: the companion page's carousel drifts under the tap that
+    /// chooses a creature. Read by `RootFeature` (DEBUG) on a launch that shows the tour, and only
+    /// under `uiTestRun`. The page reads its answers from the profile; a name no page has opens
+    /// the tour on its first page as usual.
     case onboardingPage = "uitest-onboarding-page"
 
     /// The `-<key> <value>` pair to append to `XCUIApplication.launchArguments` (test side).
@@ -342,44 +313,4 @@ public enum UITestLaunchValue: String {
 
     /// The value set for the current process, or `nil` (app side, DEBUG).
     public var stringValue: String? { UserDefaults.standard.string(forKey: rawValue) }
-}
-
-/// The water behind each App Store screenshot: the vocabulary of
-/// `UITestLaunchValue.screenshotWater`, shared by the screenshot suite and the app.
-///
-/// **A background belongs to its screenshot**, so each raw value is the name of the frame
-/// it sits behind, and the capture is filed under it (`fastlane/water/<deck>/01_Walk.png`):
-/// the studio finds a frame's water by the frame's own name. The water is the water of the
-/// screen in that frame's phone, which is why the app decides what each one draws next to
-/// the seed that frame launches with (`AppLaunch.screenshotWater(_:)`).
-///
-/// Captured once per device in a run rather than once per language, since water has no
-/// words: the frame's test skips it when an earlier pass has it already.
-public enum ScreenshotWater: String, CaseIterable, Sendable {
-
-    /// Behind 01_Walk: Goldie's Freshwater journey, at the keyframe the seeded tank draws.
-    case walk = "01_Walk"
-
-    /// Behind 03_Collect: the Gallery's Open Water.
-    case collect = "03_Collect"
-
-    /// Behind 04_GrowUp: Goldie's Freshwater journey at its last keyframe, the water a
-    /// finished tank draws.
-    case growUp = "04_GrowUp"
-
-    /// Behind 02_Plan: Quiet Pond, Freshwater's calm scene, at its first keyframe - the calm
-    /// teal of the set.
-    case plan = "02_Plan"
-
-    /// Behind 05_NoStreaks: firefly dusk, the water of the tour's chosen companion, which the
-    /// tour draws behind its pages.
-    case noStreaks = "05_NoStreaks"
-
-    /// Behind 06_Glance: Still Water, the app's own water for a screen that belongs to no
-    /// biome - the frame's three surfaces each draw the tank's.
-    case glance = "06_Glance"
-
-    /// Behind 07_Facts: the Encyclopedia's Kelp Garden, the water behind the shelf the
-    /// species entry in the phone is pushed from.
-    case facts = "07_Facts"
 }

@@ -1,413 +1,307 @@
-// What the studio knows how to make. Read by the command line (to stage the captures each
-// design draws and to check the copy) and by the bundle (to lay the designs out), so this
-// file imports nothing: Node runs it with its types stripped, and webpack bundles it.
+// What the studio knows how to make: every screenshot's layout, per deck. Read by the command line
+// (to stage the captures each design draws, check the copy and tell the lanes which frames ship)
+// and by the bundle, so this file imports only types: Node runs it with its types stripped.
+//
+// A scene is one frame or several side by side, drawn as one picture and rendered a frame at a
+// time, each frame its slice of it: frames 1 to 3 are one scene, so the walker's arm and Pixfin's
+// line up across the seams to the pixel. Every number is in the deck's own pixels, x measured
+// across the whole scene. The numbers come from the approved mocks (`Pixfin mockup/` beside the
+// reference deck), whose iPhone canvas is this deck's; the iPad's and the folded iPhone Duo's are
+// laid out by the same rules for their own canvases, and each says why where it departs.
+
+import type { DeviceFrameKind, InkMarkKind, PixfinFace } from "./types.ts";
+
+/** A frame of a scene: its name (the file it becomes), its ground and its headline's mark. */
+export type FrameDesign = {
+  readonly frame: string;
+  readonly ground: "water" | "paper";
+  /** The mark round the headline's highlight; null for a headline with none. */
+  readonly mark: InkMarkKind | null;
+};
+
+/** A capture in the plain white device, its top left and width. */
+export type PhoneDesign = {
+  readonly kind: "phone";
+  /** The frame whose capture it shows (`NN_Name`). */
+  readonly capture: string;
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+};
+
+/** The ink walker (`art/walker-<art>.png`) holding a capture in its device's window. */
+export type WalkerDesign = {
+  readonly kind: "walker";
+  readonly art: DeviceFrameKind;
+  readonly capture: string;
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+};
 
 /**
- * A piece of a capture drawn out of the phone, larger: a zoom-out. Cut from the elements a
- * regions file names, by their accessibility ids: the frame's own capture's, drawn over the spot
- * it was cut from so it reads as that piece of the screen lifted toward the viewer, or a second
- * screen's the suite captured in the same test (a part), drawn over a spot it names on the
- * frame's screen.
+ * A piece of a capture lifted toward the viewer: the union of named regions (from the capture's
+ * regions file, or a second screen's, `part`), grown by points, on the element's own corners or
+ * cut by app artwork's alpha (`mask`), tilted, with the deck's soft shadow.
  */
-export type Cutout = {
-  /**
-   * The second screen it is cut from, by the name the suite gave it (`NN_Name/<part>.png`), or
-   * absent for the frame's own capture.
-   */
+export type PieceDesign = {
+  readonly kind: "piece";
+  readonly capture: string;
   readonly part?: string;
-  /** The regions, by name in its capture's regions file, whose union is cut out. */
   readonly regions: readonly string[];
-  /**
-   * Points the union grows by on every side - the padding of the panel around them, say - or
-   * across and down apiece, for a row whose neighbours sit closer above and below than beside it.
-   */
+  /** Points the union grows by on every side, or across and down apiece. */
   readonly grow?: number | readonly [number, number];
-  /** The mask's corner radius in points: the element's own, so the cut follows its edge. */
+  /** Its corner radius in points: the element's own. */
   readonly cornerRadius: number;
   /**
-   * Its size as a share of its capture's own pixels: 1 draws it pixel for pixel, the sharpest it
-   * can be, and larger is refused, but on the folded iPhone Duo up to 1.12. The phone draws the screen smaller than that, so even a piece
-   * drawn at 1 is enlarged against the phone.
+   * The widest it is drawn, in scene pixels. Never past its own pixels (the folded Duo's to 1.12
+   * of them), so a design asking for more gets its own size and the render says so.
    */
-  readonly scale: number;
-  /** Degrees it is turned by, clockwise. */
+  readonly width: number;
   readonly rotate?: number;
-  /**
-   * The regions of the frame's own capture it is centred over. A piece cut from the frame's
-   * capture is centred over the spot it came from when this is absent; a piece cut from a part
-   * has no spot on this screen, so it names one.
-   */
-  readonly over?: readonly string[];
-  /**
-   * Which edge of the piece stays on the same edge of its spot as it is enlarged: its top, so it
-   * grows down over what sits under the spot, or its bottom, so it grows up over what sits above.
-   * Absent, it grows from its centre both ways - and covers what sits on either side.
-   *
-   * Or where it sits against its spot: `above` it, its bottom edge on the spot's top, or `below`
-   * it, its top edge on the spot's bottom - for a piece laid beside a spot it must leave whole,
-   * however tall the piece comes out in a language.
-   */
-  readonly pin?: "top" | "bottom" | "above" | "below";
-  /**
-   * A region of the frame's own capture whose words a piece pinned by its bottom must leave
-   * whole above it, and how far into that region the piece may reach, in points: its top stays
-   * at or below the region's bottom edge, less `reach`. A piece that would reach further - its
-   * words wrapped onto another line in a language - is drawn smaller instead, as large as the
-   * room allows, so it never cuts into the words above.
-   */
-  readonly under?: CutoutCeiling;
-  /**
-   * What it is centred on across: its spot, or the screen, for a spot whose width says nothing
-   * about where the piece belongs - a left-aligned line of text, which is as wide as its words
-   * are in each language. Its spot still decides where it sits down the screen.
-   */
-  readonly across?: "spot" | "screen";
-  /** How far it is moved off that spot, in the frame capture's points. */
-  readonly offset?: readonly [number, number];
-  /**
-   * The app's own artwork whose alpha cuts the piece, in place of its rounded corners: for a
-   * piece whose outline isn't a rounded rectangle - the watch, cut by its bezel.
-   */
-  readonly mask?: CutoutMask;
+  /** Where it goes: centred on a point, or lifted off its own spot on the phone showing its capture. */
+  readonly place:
+    | { readonly center: readonly [number, number] }
+    | { readonly lift: readonly [number, number]; readonly slot?: boolean };
+  readonly mask?: { readonly target: string; readonly image: string; readonly region: string };
 };
 
-/** The region a piece stays under (`Cutout.under`), and how far into it, in points, it may reach. */
-export type CutoutCeiling = {
-  readonly region: string;
-  readonly reach: number;
+/** Pixfin, posed (`POSES` in look.ts), its body `width` wide, centred at `centerX`, its top at `top`. */
+export type PixfinDesign = {
+  readonly kind: "pixfin";
+  readonly pose: "raised" | "waveAndReach";
+  readonly face: PixfinFace;
+  readonly centerX: number;
+  readonly top: number;
+  readonly width: number;
 };
 
 /**
- * Artwork the app drew a surface with, which a piece of that surface is cut by. Read from the
- * app's own asset catalog - never a copy - and laid over the region it names, at that region's
- * size: where and how big the app drew it on the capture, so its alpha is the surface's outline.
+ * Pixfin's line in a speech bubble, read from the app's Diver catalog (cli/diver.ts), over the
+ * region of a capture where the app draws the same line, so the bubble covers it.
  */
-export type CutoutMask = {
-  /** The Swift package target whose asset catalog holds the artwork (`Sources/<target>`). */
-  readonly target: string;
-  /** The imageset's name in that catalog. */
-  readonly image: string;
-  /** The region of the piece's capture the app drew the artwork over, whole. */
-  readonly region: string;
+export type BubbleDesign = {
+  readonly kind: "bubble";
+  readonly over: { readonly capture: string; readonly region: string };
+  readonly x: number;
+  readonly width: number;
+  readonly fontSize: number;
+  readonly rotate: number;
+  readonly tail: "left" | "right";
+  /** How far below the app's own line it is set, in scene pixels: lower in the water, nearer Pixfin. */
+  readonly below?: number;
 };
 
-/**
- * The creature drawn again over the phone from the app's own sprite, larger than the phone
- * draws it and centred on it, so it covers the creature in the phone and swims out past the
- * phone's edges.
- */
-export type CreatureBreakout = {
-  /** The species and growth stage the phone shows: the sprite is `<species>-<stage>`. */
+/** The Works with Apple Health badge, `height` tall, and the caption a quarter of its height under it. */
+export type BadgeDesign = {
+  readonly kind: "badge";
+  readonly centerX: number;
+  readonly top: number;
+  readonly height: number;
+  readonly captionSize: number;
+};
+
+/** A creature from the app's own art (`<species>-<stage>`), at or under its own pixels. */
+export type SpriteDesign = {
+  readonly kind: "sprite";
   readonly species: string;
   readonly stage: string;
-  /** The region the phone draws the creature in, which the sprite is centred on. */
-  readonly region: string;
-  /** The sprite's width as a share of the canvas width. Never more than its own pixels. */
+  readonly centerX: number;
+  readonly centerY: number;
   readonly width: number;
-  /**
-   * How far it is moved off the creature in the phone, in the capture's points: the way it faces,
-   * so it swims out past one edge of a device wider than the sprite can overhang on both. Keep it
-   * short enough that the sprite still covers the creature in the phone.
-   */
-  readonly offset?: readonly [number, number];
+  readonly rotate?: number;
 };
 
-/** What a screenshot draws over its device: its zoom-outs and its creature. */
-export type FrameLayout = {
-  /** The zoom-outs, drawn in this order over the device and the creature. */
-  readonly cutouts: readonly Cutout[];
-  readonly creature?: CreatureBreakout;
+export type LayerDesign = PhoneDesign | WalkerDesign | PieceDesign | PixfinDesign | BubbleDesign | BadgeDesign | SpriteDesign;
+
+/** How a deck sets its headlines, as shares of its canvas. */
+export type HeadlineDesign = { readonly fontSize: number; readonly top: number; readonly maxWidth: number };
+
+/** Headlines: 0.112 of the iPhone's width, 5.2% of the iPad's height, 0.075 of the Duo's width. */
+export const HEADLINES: Record<DeviceFrameKind, HeadlineDesign> = {
+  iphone: { fontSize: 148, top: 210, maxWidth: 1188 },
+  ipad: { fontSize: 143, top: 190, maxWidth: 1775 },
+  duo: { fontSize: 105, top: 120, maxWidth: 1258 },
 };
 
-/**
- * One screenshot design, keyed by the frame name the screenshot suite gives its capture.
- * The suite owns which frames are captured; this owns how each one is drawn. A capture
- * with no design here is reported and skipped, never shipped bare.
- *
- * Behind every design is the water the suite captured for its frame, the app's own,
- * full screen at the canvas size: fastlane/water/<deck>/<frame>.png.
- */
-export type ScreenshotDesign = {
-  /** The capture's name on disk (`NN_Name`), and the name of the screenshot it becomes. */
-  readonly frame: string;
-  /** How it's drawn in the iPhone's frame. */
-  readonly iphone: FrameLayout;
-  /**
-   * How it's drawn in the iPad's: its regions are the iPad's own, in its own points, and
-   * its grids and margins differ. The iPhone's layout until it has its own.
-   */
-  readonly ipad?: FrameLayout;
-  /**
-   * How it's drawn in the folded iPhone Duo's: its regions are the Duo's own, and its tab bar
-   * stands down the right side. The iPhone's layout until it has its own.
-   */
-  readonly duo?: FrameLayout;
-  /**
-   * A capture drawn in this frame's place until the suite captures the frame itself.
-   * The frame's own capture wins whenever it is on disk.
-   */
-  readonly standIn?: string;
+export type SceneDesign = {
+  readonly frames: readonly FrameDesign[];
+  /** The layers per deck, drawn in this order over the grounds. */
+  readonly layers: Record<DeviceFrameKind, readonly LayerDesign[]>;
 };
 
-/** The layout a design draws in a device frame. */
-export const layoutFor = (design: ScreenshotDesign, device: "iphone" | "ipad" | "duo"): FrameLayout =>
-  (device === "ipad" ? design.ipad : device === "duo" ? design.duo : undefined) ?? design.iphone;
+// The iPhone's white phone in frames 3 and 4: 0.765 of the canvas wide, its top at 0.28 of the
+// height, so it runs off the foot. The iPad's is 0.775 of its canvas, the Duo's 0.787.
+const PHONE = { iphone: { x: 230, y: 800, width: 1010 }, ipad: { x: 232, y: 720, width: 1600 }, duo: { x: 149, y: 520, width: 1100 } };
 
-export const SCREENSHOT_DESIGNS: readonly ScreenshotDesign[] = [
+export const SCENES: readonly SceneDesign[] = [
   {
-    frame: "01_Walk",
-    iphone: {
-      cutouts: [
-        // The steps panel: the bar and today's walk, inside the glass panel's 16 pt padding
-        // and its 20 pt corners. Drawn pixel for pixel, which on the phone is about 1.4x.
-        { regions: ["stepsBar", "dailyWalk"], grow: 16, cornerRadius: 20, scale: 1 },
+    // Frames 1 to 3: the walker strides across frame 1, their arm crossing into frame 2 with the
+    // tank in their hand; Pixfin stands at frame 2's foot, its arm reaching across into frame 3.
+    frames: [
+      { frame: "01_Walk", ground: "paper", mark: "circle" },
+      { frame: "02_Grow", ground: "water", mark: "underline" },
+      { frame: "03_Plan", ground: "water", mark: "underline" },
+    ],
+    layers: {
+      // Pixfin last, over frame 3's phone, so the hand it reaches across the seam with is in
+      // front of it. The walker at 1.367x the drawing, its window 848 px wide in frame 2; Pixfin at 820, its
+      // body cut by the foot below the belt (0.88 of it shows), so its flat waist never does.
+      iphone: [
+        { kind: "walker", art: "iphone", capture: "02_Grow", x: -65, y: 255, width: 2819 },
+        { kind: "bubble", over: { capture: "02_Grow", region: "diverLine" }, x: 1540, width: 640, fontSize: 52, rotate: -4, tail: "right", below: 170 },
+        { kind: "phone", capture: "03_Plan", x: 2640 + PHONE.iphone.x, y: PHONE.iphone.y, width: PHONE.iphone.width },
+        {
+          kind: "piece", capture: "03_Plan", regions: ["goalsMetCard"], cornerRadius: 20, width: 1158, rotate: -3,
+          place: { lift: [-62, 0], slot: true },
+        },
+        { kind: "pixfin", pose: "waveAndReach", face: "happy", centerX: 2296, top: 2134, width: 820 },
       ],
-      // Moved up into the open water under the day line, still covering the goldfish in the tank:
-      // centred on it, the sprite sat low, with the empty water above it.
-      creature: { species: "goldfish", stage: "sub-adult", region: "creature", width: 0.92, offset: [0, -50] },
-    },
-    // On the iPad the panel runs the screen's whole width: at 0.95 of its pixels it spans 91% of
-    // the canvas, as the phone's does. Goldie is the sprite at its own pixels, 0.66 of the iPad
-    // canvas, centred on the goldfish in the tank, which sits in the middle of the screen. It is
-    // narrower than the device, so it stays inside it rather than overhanging both sides as on
-    // the phone; moved toward its head to swim out past one edge, it read as off centre.
-    ipad: {
-      cutouts: [{ regions: ["stepsBar", "dailyWalk"], grow: 16, cornerRadius: 20, scale: 0.95 }],
-      creature: { species: "goldfish", stage: "sub-adult", region: "creature", width: 0.66 },
-    },
-    // On the folded iPhone Duo the content stops short of the tab bar down the right side, so the
-    // panel is centred on the screen rather than over itself, a little larger and lower; the goldfish
-    // goes up into the room the short top row leaves.
-    duo: {
-      cutouts: [{ regions: ["stepsBar", "dailyWalk"], grow: 16, cornerRadius: 20, scale: 1.12, across: "screen", offset: [0, 40] }],
-      creature: { species: "goldfish", stage: "sub-adult", region: "creature", width: 0.92, offset: [0, -60] },
-    },
-  },
-  {
-    frame: "02_Plan",
-    iphone: {
-      // Goals met, at the top of the Progress tab: the count and this week's rings, lifted over
-      // the spot it came from, pixel for pixel. Pinned by its top, so it grows down over Your
-      // plan's header rather than up into the tab's large title, which half covered reads as a
-      // fault. Its 20 pt corners are the card's own.
-      cutouts: [{ regions: ["goalsMetCard"], cornerRadius: 20, scale: 1, pin: "top" }],
-    },
-    // On the iPad, pinned by its top it ends just short of the foot of Your plan's header, leaving
-    // the label's descenders and the bottom of its Goal met pill showing under it. Centred and
-    // moved 10 pt down, it grows between the tab's large title and that header and covers neither.
-    ipad: {
-      cutouts: [{ regions: ["goalsMetCard"], cornerRadius: 20, scale: 1, offset: [0, 10] }],
-    },
-    duo: {
-      cutouts: [{ regions: ["goalsMetCard"], cornerRadius: 20, scale: 1.12, pin: "top", across: "screen", offset: [0, -24] }],
-    },
-  },
-  {
-    frame: "03_Collect",
-    iphone: {
-      // Three collected tiles lifted out of the grid as cards, the dolphin on top: each its
-      // cell, the square and the caption under it, with 4 pt of the water around it and
-      // corners concentric with the tile's own 14 pt. Each card covers its own tile and
-      // caption whole and no other text: the guppy's and the dolphin's run off the phone's
-      // right edge, the stingray's sits between the Amazon header and the tab bar. Fitted to
-      // the en-US grid, so a language whose headers or captions run longer needs checking.
-      cutouts: [
-        { regions: ["tile3"], grow: 4, cornerRadius: 18, scale: 0.98, offset: [22, -10], rotate: 4 },
-        { regions: ["tile2"], grow: 4, cornerRadius: 18, scale: 0.98, offset: [4, 16], rotate: -2 },
-        { regions: ["tile1"], grow: 4, cornerRadius: 18, scale: 0.98, offset: [38, 6], rotate: 5 },
+      // The iPad's walker is the phone drawing widened to the iPad's 3:4 screen, at 1.386x: its
+      // window 1400 px wide, centred in frame 2, its top at 600 under the headline. The walker
+      // then stands on the right of frame 1, their front foot stepping across the seam as on the
+      // phone, and the shoes stay on the canvas.
+      ipad: [
+        { kind: "walker", art: "ipad", capture: "02_Grow", x: 760, y: 107, width: 3399 },
+        { kind: "bubble", over: { capture: "02_Grow", region: "diverLine" }, x: 2064 + 330, width: 860, fontSize: 50, rotate: -4, tail: "right", below: 170 },
+        { kind: "phone", capture: "03_Plan", x: 4128 + PHONE.ipad.x, y: PHONE.ipad.y, width: PHONE.ipad.width },
+        {
+          kind: "piece", capture: "03_Plan", regions: ["goalsMetCard"], cornerRadius: 20, width: 1600, rotate: -3,
+          place: { lift: [-60, 0], slot: true },
+        },
+        { kind: "pixfin", pose: "waveAndReach", face: "happy", centerX: 2064 + 1700, top: 1982, width: 860 },
       ],
-    },
-    // The same three cards over the iPad's grid, which shows the whole collection at once. A
-    // card can't be more than 1.4x the device's tile, and the stingray's is boxed in: pixel for
-    // pixel, its card is taller than the room between "Amazon River" above it and "Tropical
-    // Reef" below, so all three are drawn at 0.9 of their pixels (1.25x the tile), and the
-    // stingray's moved down to sit between the two headers. The dolphin's moved left off the
-    // piranha's caption and the guppy's right, into the empty end of its row. The iPad's first
-    // screen holds every biome, so four more are lifted there, one from each row the three leave
-    // still: the poison frog at the Amazon row's end, the clownfish and the octopus from the
-    // reef, the firefly from Satoyama. Three cards over a grid that size read as a few stray
-    // tiles; seven read as the collection coming off the screen. The two at the screen's edges
-    // are moved in so they overhang the device by no more than the others overhang their tiles.
-    // Fitted to the en-US grid, as the phone's are.
-    ipad: {
-      cutouts: [
-        { regions: ["tile7"], grow: 4, cornerRadius: 18, scale: 0.9, offset: [0, -4], rotate: -4 },
-        { regions: ["tile6"], grow: 4, cornerRadius: 18, scale: 0.9, offset: [-3, 6], rotate: 3 },
-        { regions: ["tile5"], grow: 4, cornerRadius: 18, scale: 0.9, offset: [2, 12], rotate: -2 },
-        { regions: ["tile4"], grow: 4, cornerRadius: 18, scale: 0.9, offset: [-10, 2], rotate: 3 },
-        { regions: ["tile3"], grow: 4, cornerRadius: 18, scale: 0.9, offset: [8, -4], rotate: 4 },
-        { regions: ["tile2"], grow: 4, cornerRadius: 18, scale: 0.9, offset: [0, 12.75], rotate: -2 },
-        { regions: ["tile1"], grow: 4, cornerRadius: 18, scale: 0.9, offset: [-6.5, 0], rotate: 5 },
+      // The folded Duo's walker is the iPhone drawing widened to its 466:678 screen, its window
+      // 900 px wide in frame 2.
+      duo: [
+        { kind: "walker", art: "duo", capture: "02_Grow", x: 500, y: 84, width: 2302 },
+        { kind: "bubble", over: { capture: "02_Grow", region: "diverLine" }, x: 1398 + 150, width: 560, fontSize: 40, rotate: -4, tail: "right", below: 110 },
+        { kind: "phone", capture: "03_Plan", x: 2796 + PHONE.duo.x, y: PHONE.duo.y, width: PHONE.duo.width },
+        {
+          kind: "piece", capture: "03_Plan", regions: ["goalsMetCard"], cornerRadius: 20, width: 1200, rotate: -3,
+          // Lowered off the short screen's large title, which it would half cover where it sits.
+          place: { lift: [-40, 70], slot: true },
+        },
+        { kind: "pixfin", pose: "waveAndReach", face: "happy", centerX: 1398 + 1050, top: 1470, width: 630 },
       ],
     },
   },
   {
-    frame: "04_GrowUp",
-    iphone: {
-      // Your companion from the Progress tab, the second screen: the ladder Goldie climbed, a
-      // stage a day, pixel for pixel over the bottom of the finished tank - the button
-      // and the tab bar, whose labels would otherwise peek out from under it. Pinned by its bottom
-      // to the button's and moved down to the screen's bottom edge, so it grows up only as far as
-      // the water under the grown goldfish: the title and the goldfish stay whole above it. Its 20 pt
-      // corners are the card's own.
-      cutouts: [
-        { part: "card", regions: ["card"], cornerRadius: 20, scale: 1, over: ["startNewTank"], pin: "bottom", offset: [0, 109] },
+    // Collected tiles lifted out of the grid as cards, as the reef deck drew them: each its
+    // cell, the square and the caption under it, with 4 pt of the grid round it and corners
+    // concentric with the tile's own 14 pt, drawn over the spot it came from. The phone lifts
+    // the guppy, the river stingray and the river dolphin, a fish, a ray and a mammal, the
+    // dolphin on top: each covers its own tile and caption whole and no other text. The iPad's
+    // first screen holds every biome, so it lifts four more, one from each row the three leave
+    // still. The offsets and tilts are the reef deck's, in points there, here in the deck's
+    // pixels through the phone's scale (2.17 px a point on the iPhone, 1.46 on the iPad, 2.22 on
+    // the Duo); each card is 0.98 of its own pixels on a phone and 0.9 on the iPad, whose cards
+    // are boxed in between headers. Fitted to the en-US grid.
+    frames: [{ frame: "04_Collect", ground: "water", mark: "circle" }],
+    layers: {
+      iphone: [
+        { kind: "phone", capture: "04_Collect", ...PHONE.iphone },
+        { kind: "piece", capture: "04_Collect", regions: ["guppy"], grow: 4, cornerRadius: 18, width: 392, rotate: 4, place: { lift: [48, -22] } },
+        { kind: "piece", capture: "04_Collect", regions: ["river-stingray"], grow: 4, cornerRadius: 18, width: 392, rotate: -2, place: { lift: [9, 35] } },
+        { kind: "piece", capture: "04_Collect", regions: ["river-dolphin"], grow: 4, cornerRadius: 18, width: 392, rotate: 5, place: { lift: [82, 13] } },
       ],
-    },
-    // The iPad's card is narrower than its screen, so pixel for pixel it floats inside the
-    // device: pinned by its bottom, it is moved down to sit as far above the screen's bottom edge
-    // as it sits in from its sides, over the button.
-    ipad: {
-      cutouts: [
-        { part: "card", regions: ["card"], cornerRadius: 20, scale: 1, over: ["startNewTank"], pin: "bottom", offset: [0, 41] },
+      ipad: [
+        { kind: "phone", capture: "04_Collect", ...PHONE.ipad },
+        { kind: "piece", capture: "04_Collect", regions: ["genji-firefly"], grow: 4, cornerRadius: 18, width: 219, rotate: -4, place: { lift: [0, -6] } },
+        { kind: "piece", capture: "04_Collect", regions: ["octopus"], grow: 4, cornerRadius: 18, width: 219, rotate: 3, place: { lift: [-4, 9] } },
+        { kind: "piece", capture: "04_Collect", regions: ["clownfish"], grow: 4, cornerRadius: 18, width: 219, rotate: -2, place: { lift: [3, 17] } },
+        { kind: "piece", capture: "04_Collect", regions: ["poison-frog"], grow: 4, cornerRadius: 18, width: 219, rotate: 3, place: { lift: [-15, 3] } },
+        { kind: "piece", capture: "04_Collect", regions: ["guppy"], grow: 4, cornerRadius: 18, width: 219, rotate: 4, place: { lift: [12, -6] } },
+        { kind: "piece", capture: "04_Collect", regions: ["river-stingray"], grow: 4, cornerRadius: 18, width: 219, rotate: -2, place: { lift: [0, 19] } },
+        { kind: "piece", capture: "04_Collect", regions: ["river-dolphin"], grow: 4, cornerRadius: 18, width: 219, rotate: 5, place: { lift: [-9, 0] } },
       ],
-    },
-    duo: {
-      cutouts: [
-        { part: "card", regions: ["card"], cornerRadius: 20, scale: 1, over: ["startNewTank"], pin: "bottom", across: "screen", offset: [0, 109] },
-      ],
-    },
-  },
-  {
-    frame: "05_NoStreaks",
-    iphone: {
-      // Pixfin's card down to its streak line: the title and the line under it, lifted out over
-      // the spot they came from. The card's whole width - the line runs it, and 16 pt is its
-      // padding beside the line - and only part of the 10 pt gap under the line, so nothing of
-      // the next line is cut. Pinned by its bottom, so it grows up over the gap between the cards
-      // and leaves the next line whole under it. On the card's own 16 pt corners.
-      //
-      // It grows up into the card above's 16 pt bottom padding, at most 11 pt in: pixel for pixel
-      // the English piece reaches 10, a little under its "Easy to forget". Where the streak line
-      // wraps onto a second line, as it does in every other language, the piece is taller, and
-      // pixel for pixel it would cut through the card above's last line, so it is drawn a little
-      // smaller instead (about 0.94 of its pixels, 1.3 times the phone's size).
-      cutouts: [
-        {
-          regions: ["pixfinTitle", "pixfinStreak"],
-          grow: [16, 9],
-          cornerRadius: 16,
-          scale: 1,
-          pin: "bottom",
-          under: { region: "mostAppsCard", reach: 11 },
-        },
-      ],
-    },
-    // The iPad's card runs the screen's whole width, so the piece is a long band across the
-    // device: at 0.95 of its pixels it spans 91% of the canvas, as the phone's does, and overhangs
-    // the device on both sides. Its line never wraps on the iPad, so the ceiling doesn't bind.
-    ipad: {
-      cutouts: [
-        {
-          regions: ["pixfinTitle", "pixfinStreak"],
-          grow: [16, 9],
-          cornerRadius: 16,
-          scale: 0.95,
-          pin: "bottom",
-          under: { region: "mostAppsCard", reach: 11 },
-        },
+      duo: [
+        { kind: "phone", capture: "04_Collect", ...PHONE.duo },
+        { kind: "piece", capture: "04_Collect", regions: ["guppy"], grow: 4, cornerRadius: 18, width: 335, rotate: 4, place: { lift: [49, -22] } },
+        { kind: "piece", capture: "04_Collect", regions: ["river-stingray"], grow: 4, cornerRadius: 18, width: 335, rotate: -2, place: { lift: [9, 36] } },
+        { kind: "piece", capture: "04_Collect", regions: ["river-dolphin"], grow: 4, cornerRadius: 18, width: 335, rotate: 5, place: { lift: [84, 13] } },
       ],
     },
   },
   {
-    frame: "06_Glance",
-    iphone: {
-      cutouts: [
-        // The home-screen widget, from the second screen: Sunny's tank as the widget draws it,
-        // on its own 24 pt corners, lifted over the top of the tank in the phone.
-        { part: "glances", regions: ["widget"], cornerRadius: 24, scale: 1, over: ["name"], across: "screen", pin: "top" },
-        // The Apple Watch, cut by its bezel artwork's alpha, overlapping the bottom of the phone.
-        {
-          part: "glances",
-          regions: ["watch"],
-          cornerRadius: 0,
-          scale: 0.62,
-          over: ["dailyWalk"],
-          across: "screen",
-          pin: "bottom",
-          offset: [132, 179],
-          mask: { target: "GlanceShowcase", image: "watch-bezel", region: "watch" },
-        },
+    // Three memory share cards fanned, the park card in front: card 1 is the frame's own capture,
+    // cards 2 and 3 its second screens.
+    frames: [{ frame: "05_Memories", ground: "water", mark: "underline" }],
+    layers: {
+      iphone: [
+        { kind: "piece", capture: "05_Memories", part: "card2", regions: ["card"], cornerRadius: 24, width: 648, rotate: -12, place: { center: [430, 1155] } },
+        { kind: "piece", capture: "05_Memories", part: "card3", regions: ["card"], cornerRadius: 24, width: 648, rotate: 11, place: { center: [890, 1225] } },
+        { kind: "piece", capture: "05_Memories", regions: ["card"], cornerRadius: 24, width: 882, rotate: -2, place: { center: [660, 1845] } },
       ],
-    },
-    // The folded iPhone Duo's screen is shorter, so its watch sits 66 pt higher than the
-    // phone's, its foot about 50 px clear of the canvas's.
-    duo: {
-      cutouts: [
-        { part: "glances", regions: ["widget"], cornerRadius: 24, scale: 1, over: ["name"], across: "screen", pin: "top" },
-        {
-          part: "glances",
-          regions: ["watch"],
-          cornerRadius: 0,
-          scale: 0.62,
-          over: ["dailyWalk"],
-          across: "screen",
-          pin: "bottom",
-          offset: [132, 113],
-          mask: { target: "GlanceShowcase", image: "watch-bezel", region: "watch" },
-        },
+      ipad: [
+        { kind: "piece", capture: "05_Memories", part: "card2", regions: ["card"], cornerRadius: 24, width: 760, rotate: -12, place: { center: [690, 1150] } },
+        { kind: "piece", capture: "05_Memories", part: "card3", regions: ["card"], cornerRadius: 24, width: 760, rotate: 11, place: { center: [1380, 1220] } },
+        { kind: "piece", capture: "05_Memories", regions: ["card"], cornerRadius: 24, width: 1040, rotate: -2, place: { center: [1032, 1850] } },
       ],
-    },
-    // The extra-large widget, pixel for pixel, a little wider than the iPad's screen: its top
-    // moved up to 28 pt, under the status bar, so it covers the tab bar and the top row whole and
-    // ends clear of the clownfish. The watch at 0.66 of its pixels over the device's lower right,
-    // past its right edge, clear of the clownfish and 80 px clear of the canvas's right and bottom
-    // edges.
-    ipad: {
-      cutouts: [
-        { part: "glances", regions: ["widget"], cornerRadius: 24, scale: 1, over: ["name"], across: "screen", pin: "top", offset: [0, -67] },
-        {
-          part: "glances",
-          regions: ["watch"],
-          cornerRadius: 0,
-          scale: 0.66,
-          over: ["dailyWalk"],
-          across: "screen",
-          pin: "bottom",
-          offset: [442, 132],
-          mask: { target: "GlanceShowcase", image: "watch-bezel", region: "watch" },
-        },
+      // The Duo's canvas is wider for its height: the fan sits a little tighter.
+      duo: [
+        { kind: "piece", capture: "05_Memories", part: "card2", regions: ["card"], cornerRadius: 24, width: 520, rotate: -12, place: { center: [470, 820] } },
+        { kind: "piece", capture: "05_Memories", part: "card3", regions: ["card"], cornerRadius: 24, width: 520, rotate: 11, place: { center: [930, 870] } },
+        { kind: "piece", capture: "05_Memories", regions: ["card"], cornerRadius: 24, width: 700, rotate: -2, place: { center: [700, 1340] } },
       ],
     },
   },
   {
-    frame: "07_Facts",
-    iphone: {
-      // The fact, from the entry scrolled down to it, lifted out over the bottom of the
-      // photograph, just above the species' name: a caption for the real animal.
-      cutouts: [
-        {
-          part: "fact",
-          regions: ["fact"],
-          grow: [10, 9],
-          cornerRadius: 16,
-          scale: 1,
-          over: ["name"],
-          across: "screen",
-          pin: "above",
-          offset: [0, -8],
-        },
+    // The widget over the watch, both tilted a little the opposite ways. The watch is cut by its
+    // bezel artwork's alpha, from the same capture.
+    frames: [{ frame: "06_Glance", ground: "water", mark: "underline" }],
+    layers: {
+      iphone: [
+        { kind: "piece", capture: "06_Glance", regions: ["watch"], cornerRadius: 0, width: 900, rotate: 4, place: { center: [680, 2000] }, mask: WATCH_MASK() },
+        { kind: "piece", capture: "06_Glance", regions: ["widget"], cornerRadius: 24, width: 1160, rotate: -3, place: { center: [660, 955] } },
+      ],
+      // The iPad's showcase draws the extra-large widget, the family the iPad offers and the size
+      // it really has there; a medium tile would misstate it.
+      ipad: [
+        { kind: "piece", capture: "06_Glance", regions: ["watch"], cornerRadius: 0, width: 1000, rotate: 4, place: { center: [1032, 1950] }, mask: WATCH_MASK() },
+        { kind: "piece", capture: "06_Glance", regions: ["widget"], cornerRadius: 24, width: 1560, rotate: -3, place: { center: [1032, 900] } },
+      ],
+      duo: [
+        { kind: "piece", capture: "06_Glance", regions: ["watch"], cornerRadius: 0, width: 720, rotate: 4, place: { center: [699, 1430] }, mask: WATCH_MASK() },
+        { kind: "piece", capture: "06_Glance", regions: ["widget"], cornerRadius: 24, width: 1180, rotate: -3, place: { center: [699, 640] } },
       ],
     },
-    // The iPad's entry has its facts on screen under the photograph, so the fact is cut from the
-    // frame's own capture and laid over the photograph as a caption, a pull quote of the line in
-    // the list. Inside the device a card on the page's black shows no edge, so this one sits on
-    // the picture itself: at 0.9 of its pixels it fits inside the photograph's width, and moved
-    // up off the name it lies in the open water under the jelly, as far above the photograph's
-    // bottom edge as it sits in from its sides.
-    ipad: {
-      cutouts: [
-        {
-          regions: ["fact"],
-          grow: [10, 9],
-          cornerRadius: 16,
-          scale: 0.9,
-          over: ["name"],
-          across: "screen",
-          pin: "above",
-          offset: [0, -47.5],
-        },
+  },
+  {
+    // No capture: the badge and its caption between the headline and Pixfin, which cheers with
+    // both arms up from below the foot, its arms clear of the canvas's sides.
+    frames: [{ frame: "07_Health", ground: "water", mark: "circle" }],
+    layers: {
+      iphone: [
+        { kind: "badge", centerX: 660, top: 1150, height: 200, captionSize: 64 },
+        { kind: "pixfin", pose: "raised", face: "happy", centerX: 660, top: 1973, width: 1000 },
+      ],
+      ipad: [
+        { kind: "badge", centerX: 1032, top: 1000, height: 260, captionSize: 76 },
+        { kind: "pixfin", pose: "raised", face: "happy", centerX: 1032, top: 1812, width: 1050 },
+      ],
+      duo: [
+        { kind: "badge", centerX: 699, top: 600, height: 180, captionSize: 56 },
+        { kind: "pixfin", pose: "raised", face: "happy", centerX: 699, top: 1360, width: 760 },
       ],
     },
   },
 ];
+
+/** The watch's bezel artwork, which the app draws the watch with and the studio cuts it by. */
+function WATCH_MASK() {
+  return { target: "GlanceShowcase", image: "watch-bezel", region: "watch" } as const;
+}
+
+/** Every frame the decks ship, in order. The lanes read this list (`frame: "NN_Name"`) from here. */
+export const SHIPPED_FRAMES: readonly string[] = SCENES.flatMap((scene) => scene.frames.map((frame) => frame.frame));
+
+/** Every capture a scene draws from on a deck: the frames whose captures and parts it needs. */
+export function sceneCaptures(scene: SceneDesign, device: DeviceFrameKind): string[] {
+  const captures = new Set<string>();
+  for (const layer of scene.layers[device]) {
+    if ("capture" in layer) captures.add(layer.capture);
+    if (layer.kind === "bubble") captures.add(layer.over.capture);
+  }
+  return [...captures];
+}

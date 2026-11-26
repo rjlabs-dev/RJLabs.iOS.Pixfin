@@ -1,18 +1,14 @@
 {
-  "_comment": "Store copy for en-CA, Canadian spelling: the en-US copy has no American spelling in it, so this matches it word for word. `screenshots` holds each screenshot's headline, keyed by frame name: at most two lines (\\n breaks them, the browser never does), with exactly one phrase highlighted between **. Every locale carries every key; nothing falls back to English. Spaced hyphens, never em dashes. This copy is the store's: it never goes into the app's String Catalogs.",
+  "_comment": "Store copy for en-CA, in the shape en-US.json describes: en-US's word for word, since none of its lines carries an American spelling, so en-CA shows en-US's screenshots. The Canadian spelling inside the phone comes from the app's own en-CA catalog.",
   "screenshots": {
-    "_walkProgress": ["Day 1", "Steps today", "Day 4"],
-    "01_Walk": "Every walk\n**grows your fish**",
-    "02_Plan": "Walk a little more\n**every week**",
-    "03_Collect": "Raise and collect\n**32 real creatures**",
-    "04_GrowUp": "From hatchling\n**to fully grown**",
-    "05_NoStreaks": "Miss a day?\n**Lose nothing.**",
-    "06_Glance": "Your fish,\n**always with you**",
-    "07_Facts": "Real animals,\n**real facts**"
+    "01_Walk": "Walk **more**\n*with* Pixfin",
+    "02_Grow": "Every walk\n**grows** your fish",
+    "03_Plan": "Walk a little more\n**every week**",
+    "04_Collect": "Raise and collect\n**32** real creatures",
+    "05_Memories": "Every walk\nbecomes a **memory**",
+    "06_Glance": "On your Home Screen.\nOn your **wrist.**",
+    "07_Health": "Nothing to log.\nJust **walk.**",
+    "_healthCaption": "Pixfin counts your steps\nfrom Apple Health"
   },
-  "creative": {
-    "headline": "Every walk\n**grows your fish**",
-    "caption": "Track your steps.\n**Raise an aquarium pet.**",
-    "showGrowth": true
-  }
+  "header": "A step counter with a pet fish."
 }

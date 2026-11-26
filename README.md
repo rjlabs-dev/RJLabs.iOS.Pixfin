@@ -549,24 +549,29 @@ artifacts; inline the reason instead.
 
 # Part IV: Marketing pipelines (condensed - full: docs/Marketing.md)
 
-- **`fastlane screenshots`** captures seven frames (`01_Walk`, `02_Plan`, `03_Collect`,
-  `04_GrowUp`, `05_NoStreaks`, `06_Glance`, `07_Facts`) plus the watch frame via
-  `ScreenshotUITests` on iPhone 6.9", iPad 13" and folded iPhone Duo, in every Snapfile
-  locale (ASC locale codes), then renders them through the Remotion studio in
-  `marketing/studio/` into `marketing/screenshots/<locale>/`. Narrow with `test:`,
-  `device:`, `lang:`; `skip_capture:true` renders only.
-- Captures are Light, Still Water tanks, on a painted reef backdrop per deck; every
-  pixel in a phone is a real capture; headlines in `marketing/studio/copy/<locale>.json`
-  (two lines, one highlight, ≤6 words in English).
-- Regional listings (en-GB, en-AU, en-CA) borrow their parent's assets when headlines
-  match (`borrow:false` turns it off).
+- **`fastlane screenshots`** makes seven frames (`01_Walk`, `02_Grow`, `03_Plan`,
+  `04_Collect`, `05_Memories`, `06_Glance`, `07_Health`) plus the watch frame:
+  `ScreenshotUITests` captures 02-06 on iPhone 6.9", iPad 13" and folded iPhone Duo in
+  every Snapfile locale (ASC locale codes), and the Remotion studio in `marketing/studio/`
+  renders them into `marketing/screenshots/<locale>/` (01 and 07 are the studio's alone;
+  `node cli/main.ts frames` is the shipped list). Narrow with `test:`, `device:`, `lang:`;
+  `skip_capture:true` renders only.
+- **The look** (Marketing §1): pale water blue `#DCEFF6` (frame 1 warm paper `#FBF8F2`),
+  SF Pro Rounded bold ink `#10243A` headlines (two lines, one highlight wrapped by a
+  hand-drawn teal `#1FA3A8` circle or double underline, ≤7 words in English), plain white
+  phones cropped by the foot, an ink walker whose arm crosses into frame 2, and Pixfin in
+  its yellow suit (the app's sprites and ramp, waist always hidden). Frames 1-3 are one
+  canvas, sliced. Every pixel in a device is a real capture. Copy in
+  `marketing/studio/copy/<locale>.json`; Pixfin's bubble line from the Diver catalog.
+- Regional listings (en-GB, en-AU, en-CA, fr-CA) borrow their parent's assets when
+  headlines match (`borrow:false` turns it off).
 - **`fastlane metadata`** uploads `fastlane/metadata/<locale>/` (name, subtitle,
   keywords, description, release notes, support and marketing URLs) plus decks, using
   deliver's sync path scoped to targeted locales; stages before purging; never submits.
   Never combine sync with `skip_screenshots`. Limits are characters, not bytes.
-- **Creative assets** (search results 3:2, product page header 21:9): rendered by the
-  studio from the goldfish sprite and localized `creative` copy; uploaded to the Asset
-  Library via the ASC API and placed on the editable version.
+- **Product page header** (21:9, the only creative asset; the search results asset was
+  removed 2026-11-25): rendered by the studio from real captures and the `header` copy;
+  uploaded to the Asset Library via the ASC API and placed on the editable version.
 - **`fastlane web_screenshots`** renders the landing-page WebPs into the
   `RJLabs.Web.RJLabs` repo and commits there; pushes only with `push:true`.
 - **`fastlane listing`** chains screenshots → web screenshots → metadata.

@@ -4,25 +4,23 @@
 //   npm run studio                     Stage every capture on disk, then open Remotion Studio on it.
 //   npm run render -- [selectors]      Render the screenshots into
 //                                      marketing/screenshots/<locale>/<deck>/NN_Name.png: the set
-//                                      `fastlane metadata` uploads.
-//                                      And the App Store search asset, a still, into
-//                                      marketing/creative/<locale>/search-results.png: the goldfish
-//                                      companion, with dedicated localized headline and caption.
+//                                      `fastlane metadata` uploads. Frames 1 to 3 are one scene, so
+//                                      asking for any of them renders all three.
 //                                      And the App Store product page header, a still, into
-//                                      marketing/creative/<locale>/header.png: the same companion
-//                                      concept, composed inside the header's safe area.
+//                                      marketing/creative/<locale>/header.png, cut from the iPhone
+//                                      captures with its localized line.
 //   npm run web -- [selectors]         Render the landing pages' screenshots, the phone alone, into
 //                                      the site's repo: <site>/public/apps/pixfin/img/<page>/nn_name.webp,
 //                                      the set `fastlane web_screenshots` commits.
-//   npm run check                      Check every locale's copy, what every design asks for, the
-//                                      creative assets' companion artwork.
+//   npm run check                      Check every locale's copy and bubble line, and what every
+//                                      design asks for of the repo's art.
+//   node cli/main.ts frames            Print the frames the decks ship, one a line.
 //
 // Selectors, as the fastlane lanes take them, each a comma-separated list:
 //   --lang en-US,ja       a locale by its App Store Connect code or its language half
 //   --device iPhone       a deck from devices.json
-//   --frame 01,Walk       a frame by its number, its label or its name, `search` for the search
-//                         asset, or `header` for the header
-// and for render: --creative-out DIR (the search asset and the header, default marketing/creative),
+//   --frame 01,Walk       a frame by its number, its label or its name, or `header` for the header
+// and for render: --creative-out DIR (the header, default marketing/creative),
 // --jobs N (stills at a time, default 4), --src DIR (the captures, default fastlane/screenshots),
 // --out DIR (the screenshots, default marketing/screenshots). For web: --site DIR (the site's
 // repo, default PIXFIN_WEB_REPO or the RJLabs.Web.RJLabs checkout beside this one), --src and
@@ -31,13 +29,15 @@
 
 import { spawn } from "node:child_process";
 import path from "node:path";
-import { SCREENSHOT_DESIGNS } from "../src/designs.ts";
+import { SCENES, SHIPPED_FRAMES } from "../src/designs.ts";
+import { HEADER_LAYERS } from "../src/header.ts";
 import { loadCopy } from "./copy.ts";
+import { bubbleLine } from "./diver.ts";
 import { CAPTURES, CREATIVE_OUT, DEFAULT_SITE, OUT, REPO, STAGE, STUDIO } from "./paths.ts";
 import { render } from "./render.ts";
 import { loadDecks, snapfileLocales, StudioError } from "./repo.ts";
 import { selectDecks, selectLocales, splitList } from "./select.ts";
-import { designProblems, headerProblems, searchProblems, stage } from "./stage.ts";
+import { designProblems, stage } from "./stage.ts";
 import { renderWeb } from "./web.ts";
 
 type Flags = Map<string, string>;
@@ -104,8 +104,8 @@ async function main() {
       });
       for (const note of [...staged.problems, ...staged.notes]) console.log(`  ! ${note}`);
       console.log(
-        staged.screenshots.length + staged.search.length + staged.header.length > 0
-          ? `Staged ${staged.screenshots.length} screenshot(s), ${staged.search.length} search asset(s), ${staged.header.length} header(s) and ${staged.web.length} landing-page screenshot(s) for Remotion Studio.`
+        staged.screenshots.length + staged.header.length > 0
+          ? `Staged ${staged.screenshots.length} screenshot(s), ${staged.header.length} header(s) and ${staged.web.length} landing-page screenshot(s) for Remotion Studio.`
           : `Nothing to show: no capture under ${path.relative(REPO, captures)} has a design and copy. Run \`fastlane screenshots\`.`,
       );
       const studio = spawn(path.join(STUDIO, "node_modules", ".bin", "remotion"), ["studio", ...rest], {
@@ -138,25 +138,39 @@ async function main() {
 
     case "check": {
       const problems: string[] = [];
-      const frames = SCREENSHOT_DESIGNS.map((design) => design.frame);
-      for (const locale of locales) problems.push(...loadCopy(locale, frames).problems);
+      for (const locale of locales) {
+        problems.push(...loadCopy(locale, SHIPPED_FRAMES).problems);
+        // Frame 2's bubble reads Pixfin's line from the app's Diver catalog.
+        try {
+          bubbleLine(locale);
+        } catch (error) {
+          if (!(error instanceof StudioError)) throw error;
+          problems.push(error.message);
+        }
+      }
       // The captures and their regions are checked as they're staged: they're regenerable and
       // may not be on disk yet. What a design asks of the repo is checked here.
-      for (const design of SCREENSHOT_DESIGNS) {
-        problems.push(...designProblems(design).map((problem) => `${design.frame}: ${problem}`));
+      for (const scene of SCENES) {
+        const name = scene.frames.map((frame) => frame.frame).join("+");
+        for (const device of ["iphone", "ipad", "duo"] as const) {
+          problems.push(...designProblems(scene.layers[device]).map((problem) => `${name} on ${device}: ${problem}`));
+        }
       }
-      // Both creative placements use the app's own goldfish artwork, with no capture needed.
-      problems.push(...searchProblems().map((problem) => `the search asset: ${problem}`));
-      problems.push(...headerProblems().map((problem) => `the header: ${problem}`));
+      problems.push(...designProblems(HEADER_LAYERS).map((problem) => `the header: ${problem}`));
       if (problems.length > 0) {
         throw new StudioError([`${problems.length} problem(s):`, ...problems.map((problem) => `  x ${problem}`)].join("\n"));
       }
-      console.log(`OK - copy for ${locales.length} locale(s), ${SCREENSHOT_DESIGNS.length} design(s), the search asset and the header.`);
+      console.log(`OK - copy and bubble line for ${locales.length} locale(s), ${SHIPPED_FRAMES.length} frame(s) and the header.`);
+      return;
+    }
+
+    case "frames": {
+      for (const frame of SHIPPED_FRAMES) console.log(frame);
       return;
     }
 
     default:
-      throw new StudioError("Usage: node cli/main.ts studio|render|web|check [--lang ...] [--device ...] [--frame ...]");
+      throw new StudioError("Usage: node cli/main.ts studio|render|web|check|frames [--lang ...] [--device ...] [--frame ...]");
   }
 }
 

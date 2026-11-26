@@ -1,9 +1,13 @@
 // The landing pages' screenshots: rjlabs.app/apps/pixfin/, one page a language, shows the App
-// Store screenshots' iPhone captures as the phone alone, in its bezel, on transparency, so the
-// page's own section colour shows round it, and with no headline, which the page writes beside it
-// in real, translatable text. `npm run web` renders them (cli/web.ts) as WebP into the site's repo.
+// Store screenshots' iPhone captures as the phone alone, in the deck's plain white body, on
+// transparency, so the page's own section colour shows round it, and with no headline, which the
+// page writes beside it in real, translatable text. `npm run web` renders them (cli/web.ts) as WebP
+// into the site's repo.
 //
-// Imports nothing, so Node and webpack both read it.
+// Imports only types, so Node and webpack both read it.
+
+import { deviceScreen } from "./look.ts";
+import type { PixelSize } from "./types.ts";
 
 export const WEB_SHOT = {
   /** The phone's width in pixels: the widest the page draws it (about 360 CSS px) at 2x. */
@@ -19,13 +23,19 @@ export const WEB_SHOT = {
 } as const;
 
 /**
- * The canvas a web shot is rendered at: the phone, at `deviceWidth` and the height its bezel's
- * own proportions give, with `pad` round it. `bezel` is the bezel artwork's size in pixels.
+ * The frames the pages show: the ones whose capture is a phone screen. 05 and 06 are showcases
+ * of share cards and of the widget and the watch, which no phone shows, and 01 and 07 draw none.
  */
-export function webCanvas(bezel: readonly [number, number]): [number, number] {
-  const deviceHeight = Math.round((WEB_SHOT.deviceWidth * bezel[1]) / bezel[0]);
-  return [WEB_SHOT.deviceWidth + 2 * WEB_SHOT.pad, deviceHeight + 2 * WEB_SHOT.pad];
+export const WEB_FRAMES = ["02_Grow", "03_Plan", "04_Collect"] as const;
+
+/** The canvas a web shot is rendered at: the white phone, `deviceWidth` wide, with `pad` round it. */
+export function webCanvas(capture: PixelSize): [number, number] {
+  const { bezel, screenHeight } = deviceScreen("iphone", WEB_SHOT.deviceWidth, capture);
+  return [WEB_SHOT.deviceWidth + 2 * WEB_SHOT.pad, Math.round(screenHeight + 2 * bezel) + 2 * WEB_SHOT.pad];
 }
+
+/** The iPhone capture's size: the deck's store size, which every iPhone capture is. */
+export const IPHONE_CAPTURE: PixelSize = [1320, 2868];
 
 /** A web shot's file name: the frame's, lowercased, since it becomes a URL path segment. */
 export const webShotFile = (frame: string) => `${frame.toLowerCase()}.webp`;

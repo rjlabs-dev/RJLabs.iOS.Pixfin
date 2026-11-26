@@ -314,11 +314,12 @@ extension TankFeature {
 extension TankFeature.State {
 
     /// Whether the diver is drawn: always on a tank, running or completed, resting between
-    /// visits. Not in marketing capture, which freezes a curated tank without it.
+    /// visits. Not in marketing capture, which freezes a curated tank without it, unless the
+    /// capture is the one with its line up (`screenshotDiverHello`).
     var showsDiver: Bool {
         guard currentTank != nil, phase != .empty else { return false }
         #if DEBUG
-        if UITestLaunchArgument.screenshotPose.isEnabled { return false }
+        if UITestLaunchArgument.screenshotPose.isEnabled { return UITestLaunchArgument.screenshotDiverHello.isEnabled }
         #endif
         return true
     }
@@ -700,8 +701,12 @@ extension TankFeature {
     func beginDiverVisit(_ moment: DiverVisit.Moment, state: inout State) -> Effect<Action> {
         #if DEBUG
         // Marketing capture freezes a curated tank, and the buddy is not in its frames. Checked
-        // here, where a visit would begin, rather than on every action.
-        if UITestLaunchArgument.screenshotPose.isEnabled { return .none }
+        // here, where a visit would begin, rather than on every action. The one capture with its
+        // line up gets one visit, whatever moment begins it, saying the walk projection.
+        if UITestLaunchArgument.screenshotPose.isEnabled {
+            guard UITestLaunchArgument.screenshotDiverHello.isEnabled, state.diverVisit == nil else { return .none }
+            return beginScreenshotDiverVisit(state: &state)
+        }
         #endif
         guard let tank = state.currentTank else { return .none }
         let tankID = tank.id
@@ -794,6 +799,38 @@ extension TankFeature {
         )
     }
 
+    #if DEBUG
+    /// 02_Grow's visit (`screenshotDiverHello`): the walk projection the hello ends on - "Keep it
+    /// up and Goldie reaches the next stage tomorrow." - said at once and held, so the capture
+    /// finds the line up and the creature raised for it. It never leaves
+    /// (`scheduleDiverDeparture` holds it).
+    private func beginScreenshotDiverVisit(state: inout State) -> Effect<Action> {
+        guard let tank = state.currentTank else { return .none }
+        state.diverHelloOwed = false
+        state.diverRevealOwed = false
+        state.diverVisitCount += 1
+        let id = state.diverVisitCount
+        state.diverVisit = DiverVisit(
+            id: id,
+            tankID: tank.id,
+            moment: .hello,
+            line: .walkProjection(name: tank.companionName, growsUp: false, day: .tomorrow),
+            nextLine: nil,
+            mayProjectWalk: false,
+            phase: .arriving,
+            isDepartureScheduled: false
+        )
+        return .merge(
+            .send(.diverVisitShown(visitID: id)),
+            .run { [clock] send in
+                try await clock.sleep(for: Self.diverArrival)
+                await send(.diverArrived(visitID: id))
+            }
+            .cancellable(id: CancelID.diverArrival, cancelInFlight: true)
+        )
+    }
+    #endif
+
     /// Says the line waiting behind the visit's own, and queues the one after it: on a first or
     /// second tank's completed screen the tank's numbers are followed by the share offer (second)
     /// or the pointer at "Start a new tank" (first).
@@ -836,6 +873,10 @@ extension TankFeature {
     /// A visit that stays (the completed tank's, an offer's) waits only to say the line behind
     /// its first, and then stays.
     func scheduleDiverDeparture(state: inout State) -> Effect<Action> {
+        #if DEBUG
+        // 02_Grow's capture holds its line up for as long as the capture takes.
+        if UITestLaunchArgument.screenshotDiverHello.isEnabled { return .none }
+        #endif
         guard var visit = state.diverVisit else { return .none }
         guard !visit.stays || visit.nextLine != nil else {
             guard visit.isDepartureScheduled else { return .none }
@@ -1809,7 +1850,7 @@ struct TankDiverVisitView: View {
                 .contentShape(Rectangle())
                 // Where the creature-tap demo takes the diver from and brings it back to.
                 .anchorPreference(key: DiverTapDemoAnchorsKey.self, value: .bounds) { DiverTapDemoAnchors(perch: $0) }
-                .opacity(demonstrating ? 0 : 1)
+                .opacity(demonstrating || Self.hidesDiverForCapture ? 0 : 1)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text("Tank.Diver.Label", bundle: .module))
@@ -1863,6 +1904,18 @@ struct TankDiverVisitView: View {
         }
     }
 
+    /// Whether the diver and its line are drawn invisible, their places kept: 02_Grow's App Store
+    /// capture (`screenshotDiverHello`), over which the studio stands a large Pixfin of its own
+    /// and sets the line in a speech bubble, so the phone's would be a second Pixfin and a second
+    /// line in the frame.
+    private static var hidesDiverForCapture: Bool {
+        #if DEBUG
+        UITestLaunchArgument.screenshotDiverHello.isEnabled
+        #else
+        false
+        #endif
+    }
+
     /// The line, and an offer's buttons under it.
     private func lineColumn(_ visit: TankFeature.DiverVisit, animates: Bool) -> some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -1881,6 +1934,12 @@ struct TankDiverVisitView: View {
             // offer's buttons take a touch.
             .allowsHitTesting(false)
             .accessibilityHidden(true)
+            // 02_Grow's capture draws its own speech bubble over the water, so the app's line
+            // goes invisible there too, keeping its place for the marker below.
+            .opacity(Self.hidesDiverForCapture ? 0 : 1)
+            #if DEBUG
+            .background { DiverLineCaptureMarker() }
+            #endif
 
             Group {
                 if visit.asksAboutWidgetGuide {
@@ -2099,3 +2158,24 @@ struct StepsPanelYield: ViewModifier {
             .animation(.easeInOut(duration: 0.25), value: hidden)
     }
 }
+
+#if DEBUG
+/// Where Pixfin's line sits, for 02_Grow's capture: an invisible element over the line's frame
+/// while that capture runs (`UITestLaunchArgument.screenshotDiverHello`), and nothing at any other
+/// time. The line is hidden from VoiceOver (the diver's button reads it), so it has no element of
+/// its own for the capture to record; the studio lays Pixfin's speech bubble over this frame.
+private struct DiverLineCaptureMarker: View {
+
+    /// Read once: the flag is a launch argument, so it cannot change while the app runs.
+    private static let isCapturing = UITestLaunchArgument.screenshotDiverHello.isEnabled
+
+    var body: some View {
+        if Self.isCapturing {
+            Color.clear
+                .accessibilityElement()
+                .accessibilityLabel(Text(verbatim: AccessibilityID.Tank.diverLine))
+                .accessibilityIdentifier(AccessibilityID.Tank.diverLine)
+        }
+    }
+}
+#endif

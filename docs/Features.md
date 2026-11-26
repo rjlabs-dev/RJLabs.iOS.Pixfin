@@ -1418,7 +1418,7 @@ The plan the onboarding tour promises (§3.10), kept: the second tab (§3.0, whi
   - Onboarding, paywall, encyclopedia, settings — all tested in both modes
 - **No hex literals anywhere in code** (per Stack §3.4). All colors come from SwiftUI semantic tokens or named asset-catalog entries with both Light and Dark variants defined.
 - **Snapshot tests capture every screen in both modes** (per Stack §10) — regressions caught at PR time, never in TestFlight.
-- **Marketing assets:** the App Store screenshots are Light, over a bright reef backdrop, with their tanks in Still Water (Part IV §1).
+- **Marketing assets:** the App Store screenshots are Light captures on flat pale water blue, drawn in plain white phones beside the ink walker and Pixfin (Part IV §1).
 
 ### 3.20 — In-app feedback
 

@@ -389,24 +389,23 @@ public struct RootView: View {
         Group {
             #if DEBUG
             // Three App Store captures replace the app rather than living somewhere
-            // in it: a screenshot's water drawn alone, and the widget and the watch,
+            // in it: a memory share card drawn alone, and the widget and the watch,
             // which aren't reachable from inside it - the widget is a separate
             // extension process and the watch a separate device. Same shape as every
             // other screenshot override in the codebase - a DEBUG check at the exact
             // render site.
-            if let water = screenshotWater {
-                // The water behind one App Store screenshot, alone, for the
-                // studio to draw that screenshot over.
-                WaterShowcaseView(water: AppLaunch.screenshotWater(water))
+            if let card = memoryShowcaseCard {
+                // 05_Memories: one memory share card, for the studio to cut out and fan.
+                MemoryShowcaseView(card: card)
             } else if let page = watchShowcasePage {
                 // The watch deck. watchOS has no XCUITest, so each page renders
                 // inside a real watch point canvas here and is cropped out of
                 // the capture to the exact watch pixel size by the lane.
                 WatchShowcaseView(page: page)
             } else if UITestLaunchArgument.screenshotGlances.isEnabled {
-                // 06_Glance's second screen - the widget and the watch, for the
-                // studio to cut out and lay over the frame's phone.
-                GlanceShowcaseView()
+                // 06_Glance, and the header's widget - the widget and the watch, for the
+                // studio to cut out.
+                GlanceShowcaseView(subject: glanceShowcaseSubject)
             } else {
                 screen
             }
@@ -446,10 +445,15 @@ public struct RootView: View {
         UITestLaunchValue.screenshotWatchPage.stringValue.flatMap(WatchShowcaseView.Page.init(rawValue:))
     }
 
-    /// The App Store screenshot whose water to draw alone, if any - armed, like the watch
-    /// page, by a parseable value rather than a separate flag.
-    private var screenshotWater: ScreenshotWater? {
-        UITestLaunchValue.screenshotWater.stringValue.flatMap(ScreenshotWater.init(rawValue:))
+    /// The memory share card 05_Memories draws alone, if any - armed, like the watch page, by
+    /// a parseable value rather than a separate flag.
+    private var memoryShowcaseCard: MemoryShowcaseView.Card? {
+        UITestLaunchValue.screenshotMemory.stringValue.flatMap(MemoryShowcaseView.Card.init(rawValue:))
+    }
+
+    /// Whose tank the glances showcase draws: Sunny unless the capture names another.
+    private var glanceShowcaseSubject: GlanceShowcaseFixture.Subject {
+        UITestLaunchValue.screenshotGlanceSubject.stringValue.flatMap(GlanceShowcaseFixture.Subject.init(rawValue:)) ?? .sunny
     }
     #endif
 

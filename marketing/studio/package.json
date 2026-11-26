@@ -1,7 +1,7 @@
 {
   "name": "pixfin-studio",
   "private": true,
-  "description": "Pixfin's App Store assets: the screenshots, the search asset and the header, and the landing pages' screenshots, rendered with Remotion from captures of the real app.",
+  "description": "Pixfin's App Store assets: the screenshots, the product page header and the landing pages' screenshots, rendered with Remotion from captures of the real app.",
   "type": "module",
   "engines": {
     "node": ">=22.18"

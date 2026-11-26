@@ -1,18 +1,14 @@
 {
-  "_comment": "Store copy for zh-Hant, in the shape en-US.json describes: Taiwan's words, not zh-Hans' run through a converter, and 牠 for an animal. The app's words: 生物, 夥伴, 養大. No full-width mark (，。！？) at a line's end, as in subtitles and display type: its em box leaves blank after its ink, so it pulls a centred line off centre, and the line break already says it.",
+  "_comment": "Store copy for zh-Hant, in the shape en-US.json describes: Taiwan's words, not zh-Hans' run through a converter. The app's words: 生物, 夥伴, 養大. Apple's words: 主畫面, 「健康」App. No full-width mark (，。！？) at a line's end, as in subtitles and display type: its em box leaves blank after its ink, so it pulls a centred line off centre, and the line break already says it.",
   "screenshots": {
-    "_walkProgress": ["第 1 天", "今日步數", "第 4 天"],
-    "01_Walk": "每走一步\n**魚就長大一點**",
-    "02_Plan": "多走一點點\n**每週都進步**",
-    "03_Collect": "養育並收集\n**32 種真實生物**",
-    "04_GrowUp": "從剛孵化\n**到完全長大**",
-    "05_NoStreaks": "就算哪天沒走\n**也毫無損失**",
-    "06_Glance": "你的魚\n**隨時陪著你**",
-    "07_Facts": "真實的生物\n**真實的知識**"
+    "01_Walk": "**多**走走\n*和* Pixfin 一起",
+    "02_Grow": "每次散步\n都讓魚兒**長大**",
+    "03_Plan": "**每週**都比上週\n多走一點",
+    "04_Collect": "養大、收集\n**32** 種真實生物",
+    "05_Memories": "每次散步\n都成為**回憶**",
+    "06_Glance": "在主畫面上\n也在**手腕**上",
+    "07_Health": "不用記錄\n只要**走路**就好",
+    "_healthCaption": "Pixfin 從「健康」App\n讀取你的步數"
   },
-  "creative": {
-    "headline": "每走一步\n**魚就長大一點**",
-    "caption": "記錄每天的步數\n**養大水族箱裡的夥伴**",
-    "showGrowth": true
-  }
+  "header": "一個養著寵物魚的計步器"
 }

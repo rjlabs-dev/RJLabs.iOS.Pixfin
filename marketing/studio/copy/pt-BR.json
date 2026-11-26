@@ -1,18 +1,14 @@
 {
-  "_comment": "Store copy for pt-BR, in the shape en-US.json describes. Brazilian Portuguese with você, as the app speaks.",
+  "_comment": "Store copy for pt-BR, in the shape en-US.json describes. Brazilian Portuguese with você, as the app speaks. Apple's words: Tela de Início, Apple Saúde (as the app writes it). The header's peixinho carries the pet without a longer line.",
   "screenshots": {
-    "_walkProgress": ["Dia 1", "Passos hoje", "Dia 4"],
-    "01_Walk": "A cada passo,\n**seu peixe cresce**",
-    "02_Plan": "Um pouco mais\n**a cada semana**",
-    "03_Collect": "Crie e colecione\n**32 criaturas reais**",
-    "04_GrowUp": "Da eclosão\n**à fase adulta**",
-    "05_NoStreaks": "Pulou um dia?\n**Não perde nada.**",
-    "06_Glance": "Seu peixe,\n**sempre por perto**",
-    "07_Facts": "Animais reais,\n**fatos reais**"
+    "01_Walk": "Caminhe **mais**\n*com* Pixfin",
+    "02_Grow": "Cada caminhada\nfaz seu peixe **crescer**",
+    "03_Plan": "Um pouco mais\n**toda semana**",
+    "04_Collect": "Crie e colecione\n**32** criaturas reais",
+    "05_Memories": "Cada caminhada\nvira uma **lembrança**",
+    "06_Glance": "Na sua Tela de Início.\nNo seu **pulso.**",
+    "07_Health": "Nada para anotar.\nÉ só **caminhar.**",
+    "_healthCaption": "O Pixfin conta seus passos\ndo Apple Saúde"
   },
-  "creative": {
-    "headline": "A cada passo,\n**seu peixe cresce**",
-    "caption": "Conte seus passos.\n**Cuide do seu peixe.**",
-    "showGrowth": true
-  }
+  "header": "Um pedômetro com um peixinho."
 }

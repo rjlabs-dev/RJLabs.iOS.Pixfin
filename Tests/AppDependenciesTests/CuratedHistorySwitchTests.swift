@@ -24,14 +24,14 @@ struct CuratedHistorySwitchTests {
         #expect(!MockHealthKitService.usesCuratedHistory(requested: false, defaults: defaults))
     }
 
-    /// 01_Walk: this target doesn't read its flag, so its seed asks for the history instead.
+    /// 02_Grow: this target doesn't read its flag, so its seed asks for the history instead.
     @Test("a seed's request reads the curated history with nothing in defaults")
     func requestReadsCuratedHistory() throws {
         let defaults = try freshDefaults()
         #expect(MockHealthKitService.usesCuratedHistory(requested: true, defaults: defaults))
     }
 
-    /// 02_Plan, the Progress tab: every card on it is a slice of the curated history.
+    /// 03_Plan, the Progress tab: every card on it is a slice of the curated history.
     @Test("the Progress frame's flag reads the curated history")
     func progressFrameReadsCuratedHistory() throws {
         let defaults = try freshDefaults()
@@ -45,6 +45,22 @@ struct CuratedHistorySwitchTests {
         let defaults = try freshDefaults()
         defaults.set(true, forKey: "uitest-screenshot-glances")
         #expect(!MockHealthKitService.usesCuratedHistory(requested: false, defaults: defaults))
+    }
+
+    /// 03_Plan catches today's ring mid-walk: today is three quarters of its 6,400-step goal,
+    /// and every day before it is the history it always was.
+    @Test("today part walked is three quarters of today's goal, and leaves the days before it")
+    func todayPartWalked() throws {
+        let calendar = Calendar(identifier: .gregorian)
+        let now = try #require(calendar.date(from: DateComponents(year: 2026, month: 11, day: 25, hour: 18)))
+        let today = calendar.startOfDay(for: now)
+        let from = try #require(calendar.date(byAdding: .day, value: -7, to: today))
+        let tomorrow = try #require(calendar.date(byAdding: .day, value: 1, to: today))
+        let walked = MockHealthKitService.curatedStepsSeries(from: from, to: tomorrow, calendar: calendar, now: now, todayPartWalked: true)
+        let met = MockHealthKitService.curatedStepsSeries(from: from, to: tomorrow, calendar: calendar, now: now, todayPartWalked: false)
+        #expect(walked.last?.count == 4_800)
+        #expect((met.last?.count ?? 0) > 6_400)
+        #expect(Array(walked.dropLast()) == Array(met.dropLast()))
     }
 }
 #endif

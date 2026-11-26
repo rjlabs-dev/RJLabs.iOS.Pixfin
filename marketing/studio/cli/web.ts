@@ -1,5 +1,5 @@
-// The landing pages' screenshots. `npm run web` renders each designed frame's iPhone capture as
-// the phone alone on transparency (src/web.ts) into the site's repo, as WebP, one folder a page:
+// The landing pages' screenshots. `npm run web` renders each web frame's iPhone capture
+// (`WEB_FRAMES`) as the white phone alone on transparency (src/web.ts) into the site's repo, as WebP, one folder a page:
 //
 //   in   fastlane/screenshots/<locale>/iPhone/NN_Name.png
 //   out  <site>/public/apps/pixfin/img/<siteLocale>/nn_name.webp
@@ -11,7 +11,7 @@
 // `LOCALE_MAP` (tools/pixfin/storefronts.mjs), which is read here rather than restated. A locale
 // the site has no page for is noted and skipped.
 //
-// Every page's folder loses the frames no design draws any more, whichever locales a run renders:
+// Every page's folder loses the frames it shows no more, whichever locales a run renders:
 // a frame retires for every page at once, and a WebP left behind would be served beside its
 // replacement. The frames that are current stay, rendered or not: a page whose own screenshots
 // aren't made yet shows another page's (the site's content.json says which), and its folder keeps
@@ -24,9 +24,8 @@ import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import { bundle } from "@remotion/bundler";
 import { ensureBrowser, getCompositions, openBrowser, renderStill } from "@remotion/renderer";
-import { SCREENSHOT_DESIGNS } from "../src/designs.ts";
-import { WEB_SHOT, webCanvas, webShotFile } from "../src/web.ts";
-import { ENTRY, IPHONE_BEZEL, REPO, siteImages, siteLocaleMap, sitePageBuilder, STAGE } from "./paths.ts";
+import { IPHONE_CAPTURE, WEB_FRAMES, WEB_SHOT, webCanvas, webShotFile } from "../src/web.ts";
+import { ENTRY, REPO, siteImages, siteLocaleMap, sitePageBuilder, STAGE } from "./paths.ts";
 import { type Deck, pngSize, StudioError } from "./repo.ts";
 import { stageWeb } from "./stage.ts";
 import { stageAlias } from "./webpack.ts";
@@ -55,7 +54,7 @@ export async function renderWeb(options: WebOptions) {
   }
   requireCwebp();
   const pages = await sitePages(site);
-  const canvas = webCanvas(pngSize(IPHONE_BEZEL));
+  const canvas = webCanvas(IPHONE_CAPTURE);
   const notes: string[] = [];
   const declared = declaredShotSize(site);
   if (declared === null) {
@@ -193,7 +192,7 @@ function declaredShotSize(site: string): [number, number] | null {
 
 /** Deletes every frame-named WebP, in each page's folder, that no design draws any more. */
 function prune(images: string, pages: readonly string[]): string[] {
-  const keep = new Set(SCREENSHOT_DESIGNS.map((design) => webShotFile(design.frame)));
+  const keep = new Set(WEB_FRAMES.map((frame) => webShotFile(frame)));
   const retired: string[] = [];
   for (const page of pages) {
     const folder = path.join(images, page);

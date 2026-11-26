@@ -1,18 +1,14 @@
 {
-  "_comment": "Store copy for fr-CA, in the shape en-US.json describes: fr-FR in Quebec typography. Vous, as the app speaks, the typographic apostrophe, a no-break space before : and no space before ? ! and ;.",
+  "_comment": "Store copy for fr-CA, in the shape en-US.json describes: fr-FR's word for word. Quebec typography puts no space before ? ! and ;, and no line here carries one of those marks (nor :), so it says what fr-FR says and shows fr-FR's screenshots.",
   "screenshots": {
-    "_walkProgress": ["Jour 1", "Pas du jour", "Jour 4"],
-    "01_Walk": "Votre poisson\n**grandit pas à pas**",
-    "02_Plan": "Un peu plus loin\n**chaque semaine**",
-    "03_Collect": "Élevez-les tous :\n**32 animaux réels**",
-    "04_GrowUp": "De l’éclosion\n**à l’âge adulte**",
-    "05_NoStreaks": "Un jour sauté?\n**Rien n’est perdu.**",
-    "06_Glance": "Votre poisson\n**vous suit partout**",
-    "07_Facts": "De vrais animaux,\n**de vrais faits**"
+    "01_Walk": "Marchez **plus**\n*avec* Pixfin",
+    "02_Grow": "À chaque pas,\nvotre poisson **grandit**",
+    "03_Plan": "Marchez un peu plus\n**chaque semaine**",
+    "04_Collect": "Élevez et réunissez\n**32** vraies créatures",
+    "05_Memories": "Chaque balade\ndevient un **souvenir**",
+    "06_Glance": "Sur l’écran d’accueil.\nAu **poignet.**",
+    "07_Health": "Rien à saisir.\nIl suffit de **marcher.**",
+    "_healthCaption": "Pixfin lit vos pas\ndans Apple Santé"
   },
-  "creative": {
-    "headline": "Votre poisson\n**grandit pas à pas**",
-    "caption": "Comptez vos pas.\n**Élevez votre poisson.**",
-    "showGrowth": true
-  }
+  "header": "Un podomètre, un poisson à élever."
 }

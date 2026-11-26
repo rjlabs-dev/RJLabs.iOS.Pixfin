@@ -7,9 +7,9 @@ import WatchUI
 import Widgets
 import WidgetKit
 
-/// The second screen of the App Store deck's **06_Glance** frame: the home-screen widget and
-/// an Apple Watch, both showing the tank the frame's phone shows, for the studio to cut out
-/// and lay over that phone.
+/// The App Store deck's **06_Glance** frame, and the product page header's widget: the
+/// home-screen widget and an Apple Watch, both showing the fixture's tank (Sunny the clownfish,
+/// or Bubbles the moon jellyfish for the header), for the studio to cut out and lay on the frame.
 ///
 /// The widget is whichever family the device really offers, at the canvas it really has
 /// there: medium on a phone, extra-large on an iPad.
@@ -48,11 +48,13 @@ public struct GlanceShowcaseView: View {
 
     /// Held in `@State` so the fixture's `now` (and therefore the day counter) is
     /// resolved once, not on every re-render of the parent.
-    @State private var snapshot = GlanceShowcaseFixture.snapshot(now: Date())
+    @State private var snapshot: WatchTankSnapshot
 
     @Environment(\.displayScale) private var displayScale
 
-    public init() {}
+    public init(subject: GlanceShowcaseFixture.Subject = .sunny) {
+        _snapshot = State(initialValue: GlanceShowcaseFixture.snapshot(now: Date(), subject: subject))
+    }
 
     public var body: some View {
         GeometryReader { geo in
@@ -237,19 +239,40 @@ public struct GlanceShowcaseView: View {
 /// widget and a watch draw a creature at, where no other fish in the catalog is as quick to
 /// name, and because its orange carries against the reef's dark teal water, the colour the
 /// widget and the watch draw it over. "Sunny" is the clownfish's name in the dev roster and
-/// in the 03_Collect frame's collection.
+/// in the 04_Collect frame's collection.
 ///
 /// Today's walk is the showcases' own (`TankWidgetShowcase.illustrativeWalk`), three quarters
 /// of the way to a 6,400-step goal: an open ring, which is what a glance is for.
 ///
-/// **The frame's phone draws this tank from the same numbers**: the 06_Glance seed in
-/// `AppLaunch` seats `tank(now:calendar:)` with `lifetimeSteps`, and walks the HealthKit mock
-/// so that the tank reads this walk for today. The surfaces cannot disagree, because there is
-/// one tank.
+/// **The widget and the watch draw one tank**, so the two cannot disagree. The watch deck draws
+/// it too (`WatchShowcaseView`).
 public enum GlanceShowcaseFixture {
 
-    public static let speciesID = "clownfish"
-    public static let creatureName = "Sunny"
+    /// Whose tank the showcase draws: the same tank's numbers, with another creature in it.
+    public enum Subject: String, Sendable {
+        /// Sunny the clownfish, which 06_Glance shows.
+        case sunny
+        /// Bubbles the moon jellyfish, which the product page header's widget shows. At the
+        /// fixture's steps the jellyfish is drawn at its sub-adult medusa.
+        case bubbles
+
+        public var speciesID: String {
+            switch self {
+            case .sunny: "clownfish"
+            case .bubbles: "jellyfish"
+            }
+        }
+
+        public var creatureName: String {
+            switch self {
+            case .sunny: "Sunny"
+            case .bubbles: "Bubbles"
+            }
+        }
+    }
+
+    public static let speciesID = Subject.sunny.speciesID
+    public static let creatureName = Subject.sunny.creatureName
     public static let tankOrdinal = 15
     /// Day 10.
     public static let startedDaysAgo = 9
@@ -268,9 +291,9 @@ public enum GlanceShowcaseFixture {
 
     /// The tank, started `startedDaysAgo` days before `now` at `startedAt`, in Still Water,
     /// the teal the App Store screenshots draw every tank in.
-    public static func tank(now: Date, calendar: Calendar = .current) -> Tank? {
-        guard let species = BundledSpeciesRepository().species(id: speciesID) else {
-            assertionFailure("'\(speciesID)' is missing from the bundled species catalog")
+    public static func tank(now: Date, calendar: Calendar = .current, subject: Subject = .sunny) -> Tank? {
+        guard let species = BundledSpeciesRepository().species(id: subject.speciesID) else {
+            assertionFailure("'\(subject.speciesID)' is missing from the bundled species catalog")
             return nil
         }
         let journeys = BundledJourneyRepository()
@@ -288,13 +311,13 @@ public enum GlanceShowcaseFixture {
             journeyID: journey.id,
             growthSegmentsPerBar: max(1, species.stageCount - 1),
             stepsSegmentsPerBar: journey.segmentsPerBar,
-            companionName: creatureName
+            companionName: subject.creatureName
         )
     }
 
     /// The snapshot the widget and the watch draw, for `now`.
-    public static func snapshot(now: Date) -> WatchTankSnapshot {
-        guard let tank = tank(now: now) else { return .empty }
+    public static func snapshot(now: Date, subject: Subject = .sunny) -> WatchTankSnapshot {
+        guard let tank = tank(now: now, subject: subject) else { return .empty }
         return .make(
             tank: tank,
             currentLifetimeSteps: lifetimeSteps,

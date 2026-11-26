@@ -25,7 +25,13 @@ struct GalleryHeaderView: View {
     let daysActive: Int
 
     private var closest: SpeciesCollection.Section? {
-        collection.closestSection()
+        #if DEBUG
+        // The App Store screenshot of the collection (`screenshotCollect`) leaves the nudge out:
+        // it names a habitat and a count that read as small print at store size, and the card
+        // reads cleaner as the two numbers alone.
+        if UITestLaunchArgument.screenshotCollect.isEnabled { return nil }
+        #endif
+        return collection.closestSection()
     }
 
     var body: some View {

@@ -9,26 +9,24 @@ export const REPO = path.resolve(STUDIO, "..", "..");
 /** Where `fastlane screenshots` files its captures: <locale>/<deck>/NN_Name.png. */
 export const CAPTURES = path.join(REPO, "fastlane", "screenshots");
 /**
- * The backdrop behind every screenshot of a deck, <deck>.png at exactly the deck's store size:
- * a sunlit reef painted for the set, in place of the app's own water. Tracked, since it is made
- * by hand (generated, upscaled, then resized to the deck's size) and nothing regenerates it.
+ * The art the studio brings: the walkers (walker-<device>.png and walkers.json, made by prepare.py
+ * from art/source/) and the Works with Apple Health badge (apple-health-<en|fr>.svg), tracked.
  */
-export const BACKGROUNDS = path.join(STUDIO, "backgrounds");
+export const ART = path.join(STUDIO, "art");
 /** The Snapfile, which owns the locales and the simulators. */
 export const SNAPFILE = path.join(REPO, "fastlane", "Snapfile");
 /** The app's creature art: <species>/<species>-<stage>.imageset. */
 export const CREATURE_ART = path.join(REPO, "Packages", "CreatureArt", "Sources", "CreatureArt", "Resources", "Assets.xcassets");
 /** A Swift package target's asset catalog: artwork the app draws a surface with. */
 export const appAssets = (target: string) => path.join(REPO, "Sources", target, "Resources", "Assets.xcassets");
+/** The Diver target's String Catalog, which frame 2's speech bubble reads Pixfin's line from. */
+export const DIVER_CATALOG = path.join(REPO, "Sources", "Diver", "Resources", "Localizable.xcstrings");
 
 /** The studio's device table: store sizes and frames. */
 export const DEVICES = path.join(STUDIO, "devices.json");
 /** The store copy, one file per locale. */
 export const COPY = path.join(STUDIO, "copy");
-/**
- * Where the creative assets land: the search asset, <locale>/search-results.png, and the header,
- * <locale>/header.png. Regenerable and ignored.
- */
+/** Where the product page header lands, <locale>/header.png. Regenerable and ignored. */
 export const CREATIVE_OUT = path.join(REPO, "marketing", "creative");
 /** The bundle's entry point. */
 export const ENTRY = path.join(STUDIO, "src", "index.ts");
@@ -39,9 +37,6 @@ export const STAGE = path.join(STUDIO, ".stage");
  * Regenerable and ignored.
  */
 export const OUT = path.join(REPO, "marketing", "screenshots");
-/** The iPhone's bezel artwork, whose own pixel size gives the landing pages' screenshot its height. */
-export const IPHONE_BEZEL = path.join(STUDIO, "src", "devices", "iphone-bezel.png");
-
 /**
  * The landing pages' repo, rjlabs.app's, which `npm run web` renders their screenshots into: by
  * default the checkout beside this one, or PIXFIN_WEB_REPO, as `fastlane web_screenshots` finds it.

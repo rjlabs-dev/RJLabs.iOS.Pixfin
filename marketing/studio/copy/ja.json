@@ -1,18 +1,14 @@
 {
-  "_comment": "Store copy for ja, in the shape en-US.json describes. The app's words: 生き物, 相棒, 成魚, 豆知識. No full-width mark (。、！？) at a line's end, as in subtitles and display type: its em box leaves blank after its ink, so it pulls a centred line off centre, and the line break already says it.",
+  "_comment": "Store copy for ja, in the shape en-US.json describes. The app's words: 生き物, 相棒, and a space either side of Pixfin before a particle (Pixfin は) as the app writes it. Apple's words: ホーム画面, ヘルスケア. No full-width mark (。、！？) at a line's end, as in subtitles and display type: its em box leaves blank after its ink, so it pulls a centred line off centre, and the line break already says it.",
   "screenshots": {
-    "_walkProgress": ["1日目", "今日の歩数", "4日目"],
-    "01_Walk": "歩くたびに\n**魚が育つ**",
-    "02_Plan": "もっと歩こう\n**毎週少しずつ**",
-    "03_Collect": "育てて集めよう\n**実在する32種**",
-    "04_GrowUp": "ふ化から\n**立派な成魚まで**",
-    "05_NoStreaks": "1日休んでも\n**何も失わない**",
-    "06_Glance": "あなたの魚が\n**いつもそばに**",
-    "07_Facts": "本物の生き物\n**本物の豆知識**"
+    "01_Walk": "**もっと**歩こう\nPixfin*といっしょに*",
+    "02_Grow": "歩くたびに\n魚が**育つ**",
+    "03_Plan": "毎週すこしずつ\n**歩数アップ**",
+    "04_Collect": "育てて集めよう\n本物の生き物**32**種",
+    "05_Memories": "歩くたびに\n**思い出**がふえる",
+    "06_Glance": "ホーム画面にも\n**手首**にも",
+    "07_Health": "記録はいらない\nただ**歩く**だけ",
+    "_healthCaption": "Pixfin は「ヘルスケア」から\n歩数を読み取ります"
   },
-  "creative": {
-    "headline": "歩くたびに\n**魚が育つ**",
-    "caption": "毎日の歩数で\n**水槽の相棒を育てよう**",
-    "showGrowth": true
-  }
+  "header": "ペットの魚を育てる歩数計"
 }

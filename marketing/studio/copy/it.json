@@ -1,18 +1,14 @@
 {
-  "_comment": "Store copy for it, in the shape en-US.json describes. Informal tu, as the app speaks, and the typographic apostrophe. No line ends on a word that agrees with the creature's gender.",
+  "_comment": "Store copy for it, in the shape en-US.json describes. Informal tu, as the app speaks, and the typographic apostrophe. No line ends on a word that agrees with the creature's gender. Apple's words: schermata Home, widget, l’app Salute; frame 6 says widget rather than schermata Home, which ran a line too wide at search size.",
   "screenshots": {
-    "_walkProgress": ["Giorno 1", "Passi di oggi", "Giorno 4"],
-    "01_Walk": "A ogni tuo passo\n**il pesce cresce**",
-    "02_Plan": "Ogni settimana\n**un passo in più**",
-    "03_Collect": "Allevale tutte:\n**32 creature vere**",
-    "04_GrowUp": "Dalla schiusa\n**all’età adulta**",
-    "05_NoStreaks": "Salti un giorno?\n**Non perdi nulla.**",
-    "06_Glance": "Il tuo pesce,\n**sempre con te**",
-    "07_Facts": "Animali veri,\n**fatti veri**"
+    "01_Walk": "Cammina **di più**\n*con* Pixfin",
+    "02_Grow": "A ogni passo\nil tuo pesce **cresce**",
+    "03_Plan": "Cammina di più\n**ogni settimana**",
+    "04_Collect": "Alleva e colleziona\n**32** creature vere",
+    "05_Memories": "Ogni passeggiata\ndiventa un **ricordo**",
+    "06_Glance": "Nei widget.\nAl **polso.**",
+    "07_Health": "Niente da annotare.\nBasta **camminare.**",
+    "_healthCaption": "Pixfin conta i tuoi passi\ndall’app Salute"
   },
-  "creative": {
-    "headline": "A ogni tuo passo\n**il pesce cresce**",
-    "caption": "Conta i tuoi passi.\n**Alleva il tuo pesce.**",
-    "showGrowth": true
-  }
+  "header": "Un contapassi con un pesciolino."
 }

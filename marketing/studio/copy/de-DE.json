@@ -1,18 +1,14 @@
 {
-  "_comment": "Store copy for de-DE, in the shape en-US.json describes. Informal du, as the app speaks. A creature is a Tier, a fish on screen a Fisch, and Bubbles is er (der Kampffisch); a stage is a Phase, as the app has it. German's spaced dash is the – (U+2013), never the —.",
+  "_comment": "Store copy for de-DE, in the shape en-US.json describes. Informal du, as the app speaks, and full -e imperatives (Gehe, Ziehe). A fish on screen is a Fisch, a creature a Tier. Apple's words: Widget, the Health-App. German's spaced dash is the – (U+2013), never the —.",
   "screenshots": {
-    "_walkProgress": ["Tag 1", "Schritte heute", "Tag 4"],
-    "01_Walk": "Mit jedem Schritt\n**wächst dein Fisch**",
-    "02_Plan": "Geh jede Woche\n**ein Stück weiter**",
-    "03_Collect": "Zieh sie alle groß:\n**32 echte Tiere**",
-    "04_GrowUp": "Klein geschlüpft,\n**groß geworden**",
-    "05_NoStreaks": "Tag verpasst?\n**Nichts verloren.**",
-    "06_Glance": "Dein Fisch,\n**immer dabei**",
-    "07_Facts": "Echte Tiere,\n**echte Fakten**"
+    "01_Walk": "Gehe **mehr**\n*mit* Pixfin",
+    "02_Grow": "Mit jedem Schritt\n**wächst** dein Fisch",
+    "03_Plan": "Gehe jede Woche\n**ein Stück weiter**",
+    "04_Collect": "Ziehe groß, sammle\n**32** echte Tiere",
+    "05_Memories": "Jeder Spaziergang\nwird zur **Erinnerung**",
+    "06_Glance": "Als Widget.\nAm **Handgelenk.**",
+    "07_Health": "Nichts eintragen.\nEinfach **gehen.**",
+    "_healthCaption": "Pixfin liest deine Schritte\naus der Health-App"
   },
-  "creative": {
-    "headline": "Mit jedem Schritt\n**wächst dein Fisch**",
-    "caption": "Schritte zählen.\n**Fische großziehen.**",
-    "showGrowth": true
-  }
+  "header": "Schrittzähler mit eigenem Fisch."
 }

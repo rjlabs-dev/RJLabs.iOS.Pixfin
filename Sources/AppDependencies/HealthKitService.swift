@@ -698,6 +698,13 @@ public final class MockHealthKitService: HealthKitService, Sendable {
         requested || defaults.bool(forKey: "uitest-screenshot-progress")
     }
 
+    /// Whether today in the curated history is part walked rather than met: 03_Plan's capture
+    /// sets `UITestLaunchArgument.screenshotTodayPartWalked`, read here by its raw key, since
+    /// `AppDependencies` can't import that enum - keep the key in sync.
+    static var curatedTodayPartWalked: Bool {
+        UserDefaults.standard.bool(forKey: "uitest-screenshot-today-part-walked")
+    }
+
     #if DEBUG
     /// What the curated history's week before today averages a day: 5,900, which sets today's
     /// goal on a capture that reads it, for a seed that places a walk against that goal.
@@ -748,11 +755,16 @@ public final class MockHealthKitService: HealthKitService, Sendable {
 
         /// Steps walked `daysAgo` days before today: none before the history begins or after
         /// today.
-        static func steps(daysAgo: Int) -> Int {
+        static func steps(daysAgo: Int, todayPartWalked: Bool = false) -> Int {
             guard (0...days).contains(daysAgo) else { return 0 }
+            if daysAgo == 0, todayPartWalked { return todayPartWalkedSteps }
             let extra = weekShape[daysAgo % 7] + scatter(daysAgo: daysAgo) + (outings[daysAgo] ?? 0)
             return Int((level(daysAgo: daysAgo) + Double(extra)).rounded())
         }
+
+        /// Today's steps when the capture asks for today part walked: three quarters of today's
+        /// 6,400-step goal, so its ring is caught mid-walk.
+        static let todayPartWalkedSteps = 4_800
 
         /// The level walked `daysAgo` days before today: flat before the plan, then rising a little
         /// every day from its first, so the week before today - whose middle is four days ago -
@@ -785,12 +797,19 @@ public final class MockHealthKitService: HealthKitService, Sendable {
     /// weeks back (`curatedPlanStart(calendar:now:)`), Goals met counts 31, the plan's goal rises
     /// from 4,800 to today's 6,400 and sits half the way to 8,000, this week is mostly met,
     /// Changes is up over every period and 1,600 a day since the plan started, and the last 30
-    /// days are light activity on the way to moderate. Today is over its goal, which the hero
+    /// days are light activity on the way to moderate. Today is over its goal - or, for 03_Plan's
+    /// capture, three quarters of the way to it (`todayPartWalked`) - which the hero
     /// frames' today's walk needs as well. `CuratedHistory` holds the shape, and the Progress
     /// tab's tests pin what it draws.
     ///
     /// There is no run of days over 10,000 any more: the tab keeps no streak for one to fill.
-    static func curatedStepsSeries(from: Date, to: Date, calendar: Calendar, now: Date = Date()) -> [DayCount] {
+    static func curatedStepsSeries(
+        from: Date,
+        to: Date,
+        calendar: Calendar,
+        now: Date = Date(),
+        todayPartWalked: Bool = MockHealthKitService.curatedTodayPartWalked
+    ) -> [DayCount] {
         let todayStart = calendar.startOfDay(for: now)
         guard let historyStart = calendar.date(byAdding: .day, value: -CuratedHistory.days, to: todayStart)
         else { return [] }
@@ -803,7 +822,7 @@ public final class MockHealthKitService: HealthKitService, Sendable {
             ).day ?? 0
             out.append(DayCount(
                 day: DayKey(cursor, calendar: calendar),
-                count: CuratedHistory.steps(daysAgo: daysAgo)
+                count: CuratedHistory.steps(daysAgo: daysAgo, todayPartWalked: todayPartWalked)
             ))
             guard let next = calendar.date(byAdding: .day, value: 1, to: cursor) else { break }
             cursor = next
