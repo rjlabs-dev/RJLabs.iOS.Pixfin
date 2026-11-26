@@ -51,6 +51,7 @@ struct LaunchArtTests {
 
 /// The launch screen's bubbles: a fixed set, spread across the screen, small enough to stay
 /// behind the diver rather than compete with it.
+@MainActor
 struct LaunchBubblesTests {
 
     @Test("the set is the same on every launch, and spread across the width without leaving it")
@@ -82,6 +83,7 @@ struct LaunchBubblesTests {
 
 /// The hello: a beat after the cross-fade starts, so it reads as its own moment, and before a
 /// quick launch would usually be over.
+@MainActor
 struct LaunchHelloTests {
 
     @Test("Pixfin raises its hand after the cross-fade has begun and within the first second")
