@@ -8,6 +8,7 @@
 import Analytics
 import AppDependencies
 import ComposableArchitecture
+import Diver
 import Gallery
 import HealthSync
 // `DayKey`, for the day the plan started.

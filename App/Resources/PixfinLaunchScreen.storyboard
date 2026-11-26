@@ -3,6 +3,7 @@
     <device id="retina6_12" orientation="portrait" appearance="light"/>
     <dependencies>
         <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="26000"/>
+        <capability name="Named colors" minToolsVersion="9.0"/>
         <capability name="Safe area layout guides" minToolsVersion="9.0"/>
         <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
     </dependencies>
@@ -14,19 +15,20 @@
                         <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
-                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" image="PixfinLaunchArtwork.png" translatesAutoresizingMaskIntoConstraints="NO" id="launch-icon">
-                                <rect key="frame" x="106.5" y="336" width="180" height="180"/>
+                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" horizontalHuggingPriority="250" verticalHuggingPriority="250" horizontalCompressionResistancePriority="250" verticalCompressionResistancePriority="250" contentMode="scaleAspectFit" image="PixfinLaunchArtwork.png" translatesAutoresizingMaskIntoConstraints="NO" id="launch-pixfin">
+                                <rect key="frame" x="74.5" y="329.5" width="243.66" height="193.31"/>
                                 <constraints>
-                                    <constraint firstAttribute="width" constant="180" id="icon-width"/>
-                                    <constraint firstAttribute="height" constant="180" id="icon-height"/>
+                                    <constraint firstAttribute="width" relation="lessThanOrEqual" constant="300" id="pixfin-max-width"/>
+                                    <constraint firstAttribute="height" secondItem="launch-pixfin" secondAttribute="width" multiplier="0.79338" id="pixfin-aspect"/>
                                 </constraints>
                             </imageView>
                         </subviews>
                         <viewLayoutGuide key="safeArea" id="launch-safe-area"/>
-                        <color key="backgroundColor" red="0.0" green="0.2549019608" blue="0.3176470588" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                        <color key="backgroundColor" name="LaunchBackground"/>
                         <constraints>
-                            <constraint firstItem="launch-icon" firstAttribute="centerX" secondItem="launch-view" secondAttribute="centerX" id="icon-center-x"/>
-                            <constraint firstItem="launch-icon" firstAttribute="centerY" secondItem="launch-view" secondAttribute="centerY" id="icon-center-y"/>
+                            <constraint firstItem="launch-pixfin" firstAttribute="width" secondItem="launch-view" secondAttribute="width" multiplier="0.62" priority="999" id="pixfin-width"/>
+                            <constraint firstItem="launch-pixfin" firstAttribute="centerX" secondItem="launch-view" secondAttribute="centerX" id="pixfin-center-x"/>
+                            <constraint firstItem="launch-pixfin" firstAttribute="centerY" secondItem="launch-view" secondAttribute="centerY" id="pixfin-center-y"/>
                         </constraints>
                     </view>
                 </viewController>
@@ -35,6 +37,9 @@
         </scene>
     </scenes>
     <resources>
-        <image name="PixfinLaunchArtwork.png" width="180" height="180"/>
+        <image name="PixfinLaunchArtwork.png" width="300" height="238"/>
+        <namedColor name="LaunchBackground">
+            <color red="0.86274509803921573" green="0.93725490196078431" blue="0.96470588235294119" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </namedColor>
     </resources>
 </document>

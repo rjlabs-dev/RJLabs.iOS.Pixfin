@@ -532,6 +532,14 @@ Each journey plays a quiet, looping **ambient soundscape** on the Home tank scen
 - **No creature in it.** A fish beside the helmet was tried and dropped: it vanished at Settings size and split the icon into two subjects.
 - **The face sits inside the watch's circle**: both lamps and the porthole clear the round crop; only the shoulders' outer edges go.
 
+### 3.7 Launch screen (2026-11-26)
+
+Two screens that read as one. **`PixfinLaunchScreen.storyboard`** (the system's, a still) shows Pixfin's helmet and shoulders rising out of pale water in the middle of the screen, the body fading out under the collar so its flat waist never shows, on the named `LaunchBackground` colour (pale water in light, deep water in dark). **`PixfinLaunchView`** (Diver target, shown by `AppFeature` while the first weather load runs) opens on the same picture at the same place and cross-fades into the live `DiverView`, which bobs and blows bubbles and, 0.6 s in (`helloDelay`), raises its right hand (the left one on screen, `DiverPose.greet`) out of the water and waves hello with a cheering face, while bubbles rise through the screen behind it (`LaunchBubbles`: a fixed set of 16 spread across the width, white with a deep-teal rim in light and a white one in dark, `launch-bubble`; they fade in with the cross-fade, since the still has none). The system launch screen cannot animate (iOS shows a snapshot of the storyboard before any code runs, and a GIF shows its first frame), so the shared picture is what joins the two.
+
+- **It never holds the app**: it shows only while the root already waits, so a fast launch sees less of it. Under Reduce Motion the diver is still, its arm fades up and no bubbles rise.
+- **One layout, two places**: `LaunchArt` (0.62 of the width, at most 300 pt, centred; cropped at 0.78 of the body, fading from 0.60) and the storyboard's constraints hold the same numbers; `LaunchArtTests` pins them and that the live body lands on the picture. Details: `App/Resources/LaunchArtwork.md`.
+- **Replaced** the fish-and-footprints mark on dark teal (`pixfin-launch-mark`, `LaunchMarkTransparent`) with the app icon (§3.6).
+
 ---
 
 ## 4. Module structure

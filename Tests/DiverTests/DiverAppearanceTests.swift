@@ -253,7 +253,10 @@ struct DiverAppearanceTests {
     func onlyBeckonLeans() {
         for pose in DiverPose.allCases where pose != .beckon {
             #expect(pose.lean == 0, "\(pose) should stand upright")
-            #expect(pose.leftSwing == 0 && pose.leftBendSwing == 0, "\(pose) should not scoop")
+            #expect(pose.leftBendSwing == 0, "\(pose) should not scoop")
+            if pose != .greet {
+                #expect(pose.leftSwing == 0, "\(pose) should not swing its left arm")
+            }
             #expect(pose.bodySway == 0 && pose.leanSwing == 0, "\(pose) should not sway")
         }
         let beckon = DiverPose.beckon
@@ -274,6 +277,19 @@ struct DiverAppearanceTests {
         // folds in (the swings' positive side), never leaning out of the page.
         #expect(beckon.bodySway > 0)
         #expect(beckon.leanSwing > 0 && beckon.leanSwing < -beckon.lean)
+    }
+
+    /// The launch screen's hello is the wave on the other hand: the diver's own right (the left
+    /// arm on screen) up and swinging as a wave's does, the other at rest.
+    @Test("a greet is a wave mirrored onto the left arm")
+    func greetMirrorsTheWave() {
+        let greet = DiverPose.greet
+        let wave = DiverPose.wave
+        #expect(greet.leftAngle == -wave.rightAngle)
+        #expect(greet.leftSwing == wave.rightSwing)
+        #expect(greet.rightAngle == DiverPose.rest.rightAngle)
+        #expect(greet.rightSwing == 0.0)
+        #expect(greet.leftBend == 0.0 && greet.rightBend == 0.0)
     }
 
     /// The paywall's memories line: the count and the Gallery are its key words, the count

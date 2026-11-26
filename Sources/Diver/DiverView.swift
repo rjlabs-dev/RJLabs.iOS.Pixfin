@@ -15,6 +15,9 @@ public enum DiverPose: String, CaseIterable, Hashable, Sendable {
     case wave
     /// One arm reaching up and inward for a high five; the other at rest.
     case highFive
+    /// `wave` with the other hand: the diver's own right hand (the left one on screen, as the
+    /// diver faces out) up and swinging, the other at rest. The launch screen's hello.
+    case greet
     /// Both arms down and a little out, as hung over an edge by the armpits: the tank's
     /// creature-tap demo hangs the diver on the top edge of a pretend sheet, the arms draped
     /// over its front (`DiverView.Parts`).
@@ -47,6 +50,8 @@ public enum DiverPose: String, CaseIterable, Hashable, Sendable {
     var leftAngle: Double {
         switch self {
         case .rest, .wave, .highFive: -Self.restAngle
+        // `wave`'s arm mirrored: up and a little out, the swing going either side of it.
+        case .greet: -20
         case .raised: -Self.raisedAngle
         // Halfway through the scoop: between out straight (-75) and the elbow lifted (-35).
         case .beckon: -55
@@ -62,7 +67,7 @@ public enum DiverPose: String, CaseIterable, Hashable, Sendable {
     /// outward.
     var rightAngle: Double {
         switch self {
-        case .rest, .reach: Self.restAngle
+        case .rest, .reach, .greet: Self.restAngle
         case .raised: Self.raisedAngle
         // Up and a little out, the swing going either side of it.
         case .wave: 20
@@ -91,7 +96,7 @@ public enum DiverPose: String, CaseIterable, Hashable, Sendable {
     /// body's side below the elbow (clockwise). Only `brace` and `press` bend it.
     var rightBend: Double {
         switch self {
-        case .rest, .raised, .wave, .highFive, .hang, .reach, .beckon: 0
+        case .rest, .raised, .wave, .highFive, .greet, .hang, .reach, .beckon: 0
         case .brace: Self.braceBend
         case .press: Self.pressBend
         }
@@ -104,10 +109,16 @@ public enum DiverPose: String, CaseIterable, Hashable, Sendable {
         self == .beckon ? -70 : 0
     }
 
-    /// How far the left arm swings either side of its angle, in degrees: only a beckon's scoop,
-    /// the upper arm lifting as the forearm folds in and lowering as it stretches out.
+    /// How far the left arm swings either side of its angle, in degrees: a beckon's scoop, the
+    /// upper arm lifting as the forearm folds in and lowering as it stretches out, and a greet's
+    /// wave.
     var leftSwing: Double {
-        self == .beckon ? 20 : 0
+        switch self {
+        case .beckon: 20
+        // A wave's swing, on the other arm.
+        case .greet: 14
+        default: 0
+        }
     }
 
     /// How far the upper arms are drawn toward the long ones, 0 to 1: 0 is the arm sprite's own
@@ -115,7 +126,7 @@ public enum DiverPose: String, CaseIterable, Hashable, Sendable {
     /// slides out to it as a pose swings there, and back in after.
     var reach: Double {
         switch self {
-        case .rest, .raised, .wave, .highFive, .hang, .reach, .beckon: 0
+        case .rest, .raised, .wave, .highFive, .greet, .hang, .reach, .beckon: 0
         case .brace, .press: 1
         }
     }

@@ -591,6 +591,8 @@ let package = Package(
                 "Progress",
                 "HealthSync",
                 "Paywall",
+                // The launch screen: Pixfin rising out of the water while the first load runs.
+                "Diver",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 .product(name: "Sharing",                package: "swift-sharing"),
             ],

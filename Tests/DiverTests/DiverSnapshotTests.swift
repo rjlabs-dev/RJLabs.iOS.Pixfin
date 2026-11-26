@@ -93,6 +93,26 @@ struct DiverSnapshotTests {
         }
     }
 
+    /// The launch screen at its two ends: the still picture it opens on (the storyboard's), and
+    /// the live diver it cross-fades into, which should sit on the same pixels.
+    @Test(arguments: [false, true])
+    func launch(live: Bool) {
+        for (theme, device) in Self.pairs {
+            let size = device == .iPhone ? CGSize(width: 393, height: 852) : CGSize(width: 1032, height: 1376)
+            let view = PixfinLaunchView(live: live)
+                .frame(width: size.width, height: size.height)
+                .snapshotted(theme: theme)
+            assertSnapshot(
+                of: view,
+                as: .image(
+                    layout: .fixed(width: size.width, height: size.height),
+                    traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
+                ),
+                named: "launch-\(live ? "live" : "still")-\(theme.label)-\(device.label)"
+            )
+        }
+    }
+
     // MARK: Helpers
 
     /// Light on the iPhone, dark on the iPad.
