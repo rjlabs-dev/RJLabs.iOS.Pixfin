@@ -4036,23 +4036,126 @@ private struct TankSceneSlot: View {
 
 // MARK: - Active tank content
 
-/// Keeps the memory button out from under an open, upright iPhone Duo's status bar, a cluster in
-/// the top-right corner reaching about 70 pt down that the safe area does not clear (the reason
-/// the weather sky is taller there). Without the sky the button would stand in it; this pads
-/// the button down until its top is clear. The frame measured is this view's own, whose top the
-/// padding inside it does not move, so the two cannot chase each other.
-private struct StatusClusterClearance: ViewModifier {
+/// Stands the memory button under an iPhone Duo's status bar: a cluster in the top-right corner,
+/// the time with a ring round the Wi-Fi fan, that the safe area does not clear. On a Duo the
+/// tab bar is a column down the right-hand side, and the cluster stands over it; the button goes
+/// in that column too, centred under the ring, so it neither stands in the cluster nor stands
+/// out in the water beside it.
+///
+/// It only ever moves down: under the weather sky the button already stands in the water below
+/// the waterline, and an open, upright Duo's readout stands under the ring there, so the button
+/// keeps its depth and only lines up with the ring.
+///
+/// **Placed against the window, not the tank.** On a Duo the tank's own frame stops at the tab
+/// bar's column (folded, 382 of the screen's 466 pt), which the cluster stands over, so neither
+/// the Duo nor the ring can be told from it; the window, whose space `.global` is, is the screen.
+///
+/// Moved by an offset, not by layout, so the top chrome keeps its height and the creature's band
+/// does not drop. The frame measured is the offset view's own layout frame, which the offset
+/// does not move, so the two cannot chase each other.
+private struct DuoStatusColumnPlacement: ViewModifier {
 
-    let active: Bool
-    @State private var top: CGFloat = 0
+    /// The window's size: the screen, in the same space as `frame`.
+    @State private var window: CGSize = .zero
+    @State private var frame: CGRect = .zero
 
-    /// Where the cluster ends from the top of the screen, and a little room under it.
-    static let clearance: CGFloat = 70 + 12
+    /// The ring's centre, in from the screen's right edge: the same on both screens, either way
+    /// up (measured off the Simulator's iPhone Duo, Xcode 27.1).
+    static let ringInset: CGFloat = 47.5
+    /// Room between the cluster's foot and the button.
+    static let gap: CGFloat = 12
+
+    /// Where the cluster ends, down from the screen's top. Open and upright the time stands
+    /// beside the ring, which ends about 70 pt down; on its side the time stands over the ring,
+    /// down to about 97 pt; folded, both stand under the front camera, down to about 151 pt.
+    /// Folded on its side is unmeasured and takes the lowest of them, so the button is never
+    /// in the cluster.
+    static func clusterFoot(_ posture: DuoPosture, upright: Bool) -> CGFloat {
+        switch (posture, upright) {
+        case (.open, true):  70
+        case (.open, false): 97
+        case (.folded, _):   151
+        }
+    }
+
+    /// Which of the Duo's screens this is, told by its size, which no other iPhone shares: 466 by
+    /// 678 pt folded, 669 by 951 pt open, either way up. `nil` on every other device. Not read
+    /// off the hinge (`onHingePostureChange`), which did not report the folded Duo here.
+    static func posture(screen: CGSize) -> DuoPosture? {
+        guard UIDevice.current.userInterfaceIdiom == .phone else { return nil }
+        let short = min(screen.width, screen.height), long = max(screen.width, screen.height)
+        func matches(_ width: CGFloat, _ height: CGFloat) -> Bool {
+            abs(short - width) < 1 && abs(long - height) < 1
+        }
+        if matches(466, 678) { return .folded }
+        if matches(669, 951) { return .open }
+        return nil
+    }
 
     func body(content: Content) -> some View {
+        // Measured OUTSIDE the offset: an offset moves its content's global frame but not its
+        // own layout frame. Measured inside, each offset moved the frame it was worked out
+        // from, the next pass undid it, and the two alternated for ever ("Geometry action is
+        // cycling between duplicate values"), holding the first frame and the launch screen.
         content
-            .padding(.top, active ? max(0, Self.clearance - top) : 0)
-            .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { top = $0 }
+            .offset(offset)
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame = $0 }
+            // Re-read whenever the button's frame changes, which a turn of the device does.
+            .background { WindowSizeReader(trigger: frame) { window = $0 } }
+    }
+
+    private var offset: CGSize {
+        guard let posture = Self.posture(screen: window), frame.width > 0 else { return .zero }
+        let upright = window.height > window.width
+        let top = Self.clusterFoot(posture, upright: upright) + Self.gap
+        return CGSize(
+            width: window.width - Self.ringInset - frame.midX,
+            height: max(0, top - frame.minY)
+        )
+    }
+}
+
+/// Reports the size of the window it is in: SwiftUI's geometry stops at the view's container,
+/// which on an iPhone Duo is narrower than the screen. An invisible, untouchable UIKit view.
+private struct WindowSizeReader: UIViewRepresentable {
+
+    /// Anything whose change should read the window again.
+    let trigger: CGRect
+    let onChange: @MainActor (CGSize) -> Void
+
+    func makeUIView(context: Context) -> ReaderView {
+        let view = ReaderView()
+        view.isUserInteractionEnabled = false
+        view.onChange = onChange
+        return view
+    }
+
+    func updateUIView(_ view: ReaderView, context: Context) {
+        view.onChange = onChange
+        view.report()
+    }
+
+    final class ReaderView: UIView {
+        var onChange: (@MainActor (CGSize) -> Void)?
+        private var reported: CGSize?
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            report()
+        }
+
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            report()
+        }
+
+        /// Reported on the next turn of the main queue, never during SwiftUI's own update.
+        func report() {
+            guard let size = window?.bounds.size, size != reported else { return }
+            reported = size
+            let onChange = onChange
+            DispatchQueue.main.async { onChange?(size) }
+        }
     }
 }
 
@@ -4363,14 +4466,15 @@ struct ActiveTankScreenContent<Scene: View>: View {
             Spacer(minLength: 0)
             if store.showsMemoryButton {
                 TankMemoryButton { store.send(.memoryButtonTapped) }
-                    // What the creature-tap demo's diver swims up to and taps.
+                    // What the creature-tap demo's diver swims up to and taps: inside the Duo's
+                    // offset, so the anchor follows the button to where it is drawn.
                     .anchorPreference(key: DiverTapDemoAnchorsKey.self, value: .bounds) {
                         DiverTapDemoAnchors(camera: $0)
                     }
                     .modifier(StepsPanelYield(hidden: store.memoryButtonYields && diverSideLine == nil))
+                    .modifier(DuoStatusColumnPlacement())
             }
         }
-        .modifier(StatusClusterClearance(active: !store.showsSky && skyMetrics == .openDuoPortrait))
     }
 
     private var bars: some View {

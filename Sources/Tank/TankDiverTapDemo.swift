@@ -470,10 +470,28 @@ struct TankDiverTapDemo: View {
         /// The card's frame: a shared memory's 4:5, as wide as a phone allows (at most 300 pt),
         /// centred across the water between the memory button and the steps panel, smaller
         /// where that is short.
+        ///
+        /// On a wide screen (an iPad, an open iPhone Duo) it grows as the tank's diver does
+        /// (`DiverSizing`, the tank's share and cap), and when it clears the button sideways it
+        /// starts level with the button's top rather than under it, and reaches down half way into
+        /// the empty perch, so the card has the height to grow into.
         var cardRect: CGRect {
-            let top = cameraPoint.y + 44
-            let available = max(160, perch.minY - 24 - top)
-            var width = min(size.width - 80, 300)
+            let phoneWidth = min(size.width - 80, 300)
+            let wantedWidth = DiverSizing.canvasWidth(
+                phoneWidth: phoneWidth,
+                pageWidth: size.width,
+                share: DiverSizing.tankPageShare,
+                maxWidth: DiverSizing.tankMaxWidth
+            )
+            let wide = wantedWidth > phoneWidth
+            let clearsCamera = (size.width + wantedWidth) / 2 + 12 < cameraPoint.x - 27
+            let top = wide && clearsCamera ? cameraPoint.y - 27 : cameraPoint.y + 44
+            // The perch is empty while the card is up (the diver is at the button or in the
+            // picture), and a wide tank's diver is drawn big, so there the card may reach half way
+            // down its frame; it is fading by the time the diver lands home.
+            let bottom = wide ? perch.midY : perch.minY
+            let available = max(160, bottom - 24 - top)
+            var width = wantedWidth
             var height = width * 1.25
             if height > available {
                 height = available
