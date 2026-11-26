@@ -524,6 +524,14 @@ Each journey plays a quiet, looping **ambient soundscape** on the Home tank scen
 - **`river-storm.m4a` is therefore rain only, and the rain got *louder* for free.** Because the loops are normalized on **integrated** loudness, carrying one big low-frequency event forced the bed down 2.91 dB to keep the file at −29.3 LUFS. With the thunder out, the rain-only bed ships at its own −29.3 (measuring −29.4 encoded), 100% dense with a 0.48 dB seam - so it now matches every other journey exactly and is 2.9 dB louder than it was. Its LRA drops from 9.6 LU to 0.9 LU, which is what a steady bed with no events should read. **The generalisable rule: an integrated-loudness target makes every loud event in a loop a tax on that loop's bed, so an event that wants to be loud belongs in a one-shot.**
 - **iOS-only surface.** Only the iOS app plays audio (the widget + watch never call the service); `AVAudioSession` config is `#if os(iOS)`-guarded.
 
+### 3.6 App icon (2026-11-26)
+
+`App/Resources/AppIcon.icon`, one Icon Composer file for the iPhone, iPad and watch (`supported-platforms`: shared squares, watchOS circles). **Pixfin's face, nothing else**: its helmet and shoulders in the default yellow suit, cropped close, the cyan eyes and smile and the warm lamps lit, over a vertical pale-water gradient (`#F2FAFD` to `#B9DDEC`, the store deck's blue) in light and a deep-water one (`#163E54` to `#081E2C`) in dark; the tinted appearance is the system's own. It replaced the flat goldfish with footprints (2026-10-26), which read as one more orange-fish icon in search and its footprints as shoes at small sizes.
+
+- **One layer, `pixfin-face.png`** (1024 px, transparent), glass off, a neutral shadow at half strength. It is rendered from the app's own sprites, `diver-body` recoloured through the yellow suit's ramp (`DiverPalette`, `DiverShell.metal`), with the face and lamps drawn over it as `DiverView` draws them in code; redo it from those sources, never redraw Pixfin by hand.
+- **No creature in it.** A fish beside the helmet was tried and dropped: it vanished at Settings size and split the icon into two subjects.
+- **The face sits inside the watch's circle**: both lamps and the porthole clear the round crop; only the shoulders' outer edges go.
+
 ---
 
 ## 4. Module structure
@@ -595,7 +603,8 @@ Pixfin/
 ├── App/                             // iOS app Xcode target
 │   ├── EntryPoint.swift             // @main App + UIApplicationDelegateAdaptor — mounts RootView
 │   ├── Resources/
-│   │   └── Assets.xcassets          // app icon, launch screen, global tokens
+│   │   ├── AppIcon.icon             // the app icon (Icon Composer), shared with the watch: Pixfin's face, below
+│   │   └── Assets.xcassets          // launch screen, global tokens
 │   ├── Localization/
 │   │   ├── Localizable.xcstrings    // shared user-facing strings
 │   │   └── InfoPlist.xcstrings      // permission prompts, app name

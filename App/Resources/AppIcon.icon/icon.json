@@ -1,19 +1,55 @@
 {
-  "fill" : {
-    "automatic-gradient" : "extended-srgb:0.00000,0.25490,0.31765,1.00000"
-  },
+  "fill-specializations" : [
+    {
+      "value" : {
+        "linear-gradient" : [
+          "extended-srgb:0.94902,0.98039,0.99216,1.00000",
+          "extended-srgb:0.72549,0.86667,0.92549,1.00000"
+        ],
+        "orientation" : {
+          "start" : {
+            "x" : 0.5,
+            "y" : 0
+          },
+          "stop" : {
+            "x" : 0.5,
+            "y" : 1
+          }
+        }
+      }
+    },
+    {
+      "appearance" : "dark",
+      "value" : {
+        "linear-gradient" : [
+          "extended-srgb:0.08627,0.24314,0.32941,1.00000",
+          "extended-srgb:0.03137,0.11765,0.17255,1.00000"
+        ],
+        "orientation" : {
+          "start" : {
+            "x" : 0.5,
+            "y" : 0
+          },
+          "stop" : {
+            "x" : 0.5,
+            "y" : 1
+          }
+        }
+      }
+    }
+  ],
   "groups" : [
     {
       "layers" : [
         {
           "glass" : false,
-          "image-name" : "fish-footsteps.png",
-          "name" : "fish-footsteps"
+          "image-name" : "pixfin-face.png",
+          "name" : "pixfin-face"
         }
       ],
       "shadow" : {
         "kind" : "neutral",
-        "opacity" : 0
+        "opacity" : 0.5
       },
       "translucency" : {
         "enabled" : false,
