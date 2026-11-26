@@ -538,6 +538,13 @@ extension TankFeature.State {
     /// Whether today's met goal is still to be cheered, which an owed hello waits for so the
     /// goal's visit can take its place.
     func isDailyWalkCheerDue(today: DayKey) -> Bool {
+        #if DEBUG
+        // Marketing capture never cheers (the loop would land in the frame), so its curated
+        // today, over its goal, would stay "still to be cheered" for good and hold back the
+        // hello 02_Grow's line is. Whether it did depended on whether the walk was read
+        // before the hello's first quiet moment, so the capture lost its line at random.
+        if UITestLaunchArgument.screenshotPose.isEnabled { return false }
+        #endif
         guard let walk = dailyWalk else { return false }
         return walk.isMet && walk.day == today && dailyWalkCheeredDay != walk.day.compactValue
     }
