@@ -211,6 +211,9 @@ final class TankScene: SKScene {
     /// and the accessibility tree cannot see into a SpriteKit scene. Written only while
     /// posed. The view owns it; weak so the scene does not.
     weak var posedCreatureFrame: PosedCreatureFrame?
+    #else
+    /// Release builds never pose for a screenshot capture, so the water band always holds.
+    private let poseOnLayoutHeight = false
     #endif
 
     // MARK: - Lifecycle
