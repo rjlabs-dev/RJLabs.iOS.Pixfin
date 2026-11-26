@@ -15,7 +15,8 @@ import SwiftUI
 ///
 /// **Read only, and never a reproach.** No control here makes, edits or deletes a memory; a
 /// day without one leaves no gap and nothing counts what was missed. With no memories at all
-/// it is one line pointing at the camera button on the tank.
+/// it is one line pointing at the camera button on the tank, centred on the page, over a button
+/// that takes the reader there (the Tank tab).
 ///
 /// Drawn straight on the Gallery's Open Water backdrop, as the grid's section headers are, so
 /// its ink is `sceneOverlayForegroundStyle` and the hero's disc is SharedUI's clear glass.
@@ -29,6 +30,7 @@ struct GalleryMemoriesContent: View {
     var now: Date = Date()
     var onTankAppeared: (Tank.ID) -> Void = { _ in }
     var onMemoryTapped: (TankMemory.ID) -> Void = { _ in }
+    var onGoToTankTapped: () -> Void = {}
 
     var body: some View {
         if album.isEmpty {
@@ -55,20 +57,28 @@ struct GalleryMemoriesContent: View {
     }
 
     private var emptyState: some View {
-        VStack(spacing: 12) {
-            Image(systemName: "camera")
-                .font(.system(size: 40))
-                .sceneOverlayForegroundStyle()
-                .accessibilityHidden(true)
-            MemoriesEmptyLine()
-                .multilineTextAlignment(.center)
-                .sceneOverlayForegroundStyle(secondary: true)
+        VStack(spacing: 24) {
+            VStack(spacing: 12) {
+                Image(systemName: "camera")
+                    .font(.system(size: 40))
+                    .sceneOverlayForegroundStyle()
+                    .accessibilityHidden(true)
+                MemoriesEmptyLine()
+                    .multilineTextAlignment(.center)
+                    .sceneOverlayForegroundStyle(secondary: true)
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier(AccessibilityID.Gallery.memoriesEmpty)
+            Button(action: onGoToTankTapped) {
+                Text("Gallery.Memories.GoToTank", bundle: .module)
+            }
+            // Accent-tinted, like every control that moves the reader forward over the water.
+            .glassButtonStyle(tint: .accentColor)
+            .frame(maxWidth: 320)
+            .accessibilityIdentifier(AccessibilityID.Gallery.memoriesGoToTank)
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 48)
         .padding(.horizontal, 24)
-        .accessibilityElement(children: .combine)
-        .accessibilityIdentifier(AccessibilityID.Gallery.memoriesEmpty)
     }
 }
 

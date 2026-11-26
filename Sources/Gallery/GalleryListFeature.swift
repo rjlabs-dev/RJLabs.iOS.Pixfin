@@ -260,6 +260,8 @@ public struct GalleryListFeature {
         case memoryShareTapped(TankMemory.ID)
         /// A full-size photo came back from the photo repository, or failed to.
         case photoLoaded(photoID: UUID, Result<Data, Error>)
+        /// The empty Memories segment's button: the camera that keeps a memory is on the tank.
+        case goToTankTapped
         case delegate(Delegate)
     }
 
@@ -278,6 +280,9 @@ public struct GalleryListFeature {
         /// None yet: the species page, framed as something to go and raise.
         case openSpeciesPreview(Species)
         case openEncyclopedia
+        /// The reader asked to go to the tank (the empty Memories segment's button). The
+        /// Gallery cannot switch tabs, so this rides up to whoever owns them.
+        case tankRequested
     }
 
     @Dependency(\.galleryRepository)      var galleryRepository
@@ -495,6 +500,9 @@ public struct GalleryListFeature {
             case .browseSpeciesTapped:
                 return .send(.delegate(.openEncyclopedia))
 
+            case .goToTankTapped:
+                return .send(.delegate(.tankRequested))
+
             case .shareRosterTapped:
                 // Nothing to show off yet - an empty roster card would just be
                 // a big "0", so the toolbar button is hidden in that state and
@@ -605,6 +613,17 @@ public struct GalleryListView: View {
         self.store = store
     }
 
+    private var memoriesContent: some View {
+        GalleryMemoriesContent(
+            album: store.memoryAlbum,
+            thumbnails: store.thumbnails,
+            onTankAppeared: { store.send(.memoryTankAppeared($0)) },
+            onMemoryTapped: { store.send(.memoryTapped($0)) },
+            onGoToTankTapped: { store.send(.goToTankTapped) }
+        )
+        .padding(.horizontal, 20)
+    }
+
     public var body: some View {
         Group {
             switch store.segment {
@@ -617,14 +636,15 @@ public struct GalleryListView: View {
                 .accessibilityIdentifier(AccessibilityID.Gallery.root)
             case .memories:
                 ScrollView {
-                    GalleryMemoriesContent(
-                        album: store.memoryAlbum,
-                        thumbnails: store.thumbnails,
-                        onTankAppeared: { store.send(.memoryTankAppeared($0)) },
-                        onMemoryTapped: { store.send(.memoryTapped($0)) }
-                    )
-                    .padding(.horizontal, 20)
-                    .padding(.vertical, 24)
+                    if store.memoryAlbum.isEmpty {
+                        // Nothing kept yet: the line and its button sit in the middle of the
+                        // page (between the bar and the tab bar), not at its top.
+                        memoriesContent
+                            .containerRelativeFrame(.vertical)
+                    } else {
+                        memoriesContent
+                            .padding(.vertical, 24)
+                    }
                 }
                 .accessibilityIdentifier(AccessibilityID.Gallery.memoriesRoot)
             }

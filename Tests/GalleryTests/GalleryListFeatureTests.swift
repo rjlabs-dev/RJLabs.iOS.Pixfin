@@ -401,6 +401,19 @@ struct GalleryListFeatureTests {
         #expect(recorded == [.track(.init(id: .galleryBrowseSpeciesTapped))])
     }
 
+    @Test("goToTankTapped asks for the tank and tracks nothing")
+    func goToTankTapped() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(records: [], recorder: recorder)
+
+        await store.send(.goToTankTapped)
+        await store.receive(\.delegate.tankRequested)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
+    }
+
     // MARK: - Roster share
 
     @Test("shareRosterTapped → premium shares every creature and the true total")

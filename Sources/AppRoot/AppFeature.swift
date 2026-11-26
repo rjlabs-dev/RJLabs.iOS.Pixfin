@@ -827,6 +827,13 @@ public struct AppFeature {
                 let pushed = state.tank.path.count != depthBefore
                 return switched && !pushed ? .send(.tabAppeared(.tank)) : .none
 
+            // Gallery → Tank: the empty Memories segment's "Go to the tank". Only a tab switch,
+            // announced like the widget's, since nothing on the tank opens for it.
+            case .gallery(.delegate(.tankRequested)):
+                let switched = state.selectedTab != .tank
+                state.selectedTab = .tank
+                return switched ? .send(.tabAppeared(.tank)) : .none
+
             // Gallery → Tank: "Use this look" on a browsed colour morph.
             //
             // Same shape as the raise hop above and for the same reasons: the

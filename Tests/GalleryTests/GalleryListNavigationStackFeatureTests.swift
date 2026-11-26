@@ -91,6 +91,14 @@ struct GalleryListNavigationStackFeatureTests {
         }
     }
 
+    @Test("gallery .tankRequested → forwarded up as tankRequested, nothing pushed")
+    func tankRequestedForwardsUp() async {
+        let store = Self.makeStore()
+
+        await store.send(.gallery(.delegate(.tankRequested)))
+        await store.receive(\.delegate.tankRequested)
+    }
+
     @Test("gallery .openEncyclopedia → path appends encyclopedia")
     func openEncyclopediaAppendsToPath() async {
         let store = Self.makeStore()

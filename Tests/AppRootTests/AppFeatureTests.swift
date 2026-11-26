@@ -1508,6 +1508,42 @@ struct AppFeatureTests {
         await store.finish()
     }
 
+    @Test("Gallery's tankRequested switches to the Tank tab and announces it")
+    func galleryTankRequestedSwitchesToTank() async throws {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(recorder: recorder) { state in
+            state.selectedTab = .gallery
+            Self.seedActiveTank(&state)
+        }
+
+        await store.send(.gallery(.delegate(.tankRequested))) {
+            $0.selectedTab = .tank
+        }
+        await store.finish()
+
+        // The switch reveals the already-loaded tank, so its screen and view event re-fire.
+        let recorded = await recorder.commands
+        try #require(recorded.count == 2)
+        #expect(recorded[0] == .screen(.tank))
+        if case let .track(event) = recorded[1] { #expect(event.id == .tankViewed) }
+        else { Issue.record("expected tank_viewed after the screen") }
+    }
+
+    @Test("Gallery's tankRequested on the Tank tab already reports nothing")
+    func galleryTankRequestedOnTankIsSilent() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(recorder: recorder) { state in
+            state.selectedTab = .tank
+            Self.seedActiveTank(&state)
+        }
+
+        await store.send(.gallery(.delegate(.tankRequested)))
+        await store.finish()
+
+        #expect(store.state.selectedTab == .tank)
+        #expect(await recorder.commands == [])
+    }
+
     // MARK: - Tank to Gallery (a creature was archived)
 
     /// The Gallery holds its roster as a snapshot taken through `galleryRepository`, so

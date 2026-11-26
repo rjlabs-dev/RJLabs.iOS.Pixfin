@@ -587,6 +587,8 @@ public enum AccessibilityID {
         /// a memory.
         public static let memoriesRoot = "gallery.memories"
         public static let memoriesEmpty = "gallery.memories.empty"
+        /// The button under that line, which switches to the Tank tab.
+        public static let memoriesGoToTank = "gallery.memories.go-to-tank"
         /// One tank's group in the Memories segment, keyed by tank id.
         public static func memoriesTank(_ tankID: UUID) -> String { "gallery.memories.tank.\(tankID.uuidString)" }
     }
