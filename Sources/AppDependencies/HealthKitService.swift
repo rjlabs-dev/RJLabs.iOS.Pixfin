@@ -233,6 +233,21 @@ public final class HealthKitServiceImpl: HealthKitService, @unchecked Sendable {
 
     private var stepsType: HKQuantityType { HKQuantityType(.stepCount) }
 
+    /// The most steps a single read can report. Far beyond any real walk, and low enough that
+    /// adding many reads together (a tank's days, years of history) cannot overflow `Int`.
+    static let maxCountableSteps = 1_000_000_000
+
+    /// A HealthKit step sum as the count the app works with. Any app can write a step sample,
+    /// so the sum is not guaranteed to be a sane number: a bare `Int(sum)` traps on NaN,
+    /// infinity or anything past `Int.max`, and that trap crashed a shipped build on every
+    /// launch. A sum that cannot be a count reads as no steps; a huge one is clamped; a real
+    /// one is truncated as before.
+    static func stepCount(fromSum sum: Double) -> Int {
+        guard sum.isFinite, sum > 0 else { return 0 }
+        guard sum < Double(maxCountableSteps) else { return maxCountableSteps }
+        return Int(sum)
+    }
+
     public func requestAuthorization() async throws -> Bool {
         guard HKHealthStore.isHealthDataAvailable() else { return false }
         // Steps is the only type, and it is read-only. Nothing is shared, so
@@ -281,7 +296,7 @@ public final class HealthKitServiceImpl: HealthKitService, @unchecked Sendable {
                     return
                 }
                 let sum = statistics?.sumQuantity()?.doubleValue(for: .count()) ?? 0
-                continuation.resume(returning: Int(sum))
+                continuation.resume(returning: Self.stepCount(fromSum: sum))
             }
             store.execute(query)
         }
@@ -349,7 +364,7 @@ public final class HealthKitServiceImpl: HealthKitService, @unchecked Sendable {
                     let sum = statistics.sumQuantity()?.doubleValue(for: .count()) ?? 0
                     counts.append(DayCount(
                         day: DayKey(statistics.startDate, calendar: calendar),
-                        count: Int(sum)
+                        count: Self.stepCount(fromSum: sum)
                     ))
                 }
                 continuation.resume(returning: counts)
