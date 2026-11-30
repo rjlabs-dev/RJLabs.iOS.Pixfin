@@ -1946,8 +1946,8 @@ final class OnboardingUITests: PixfinUITestCase {
     }
 
     /// The tour's steps after the tip: on the next look Pixfin offers to read its lines aloud. "Not now" keeps
-    /// the run quiet; Pixfin then says Settings keeps the switch, shows that a tap on the
-    /// companion opens its details, and the widget offer waits for the look after that.
+    /// the run quiet; Pixfin then says Settings keeps the switch, acts out the camera and says the
+    /// memories are in the Gallery, and the widget offer waits for the look after that.
     private func declineVoiceOfferThenLookAgain(file: StaticString = #filePath, line: UInt = #line) {
         let notNow = app.buttons[AccessibilityID.Tank.diverVoiceNotNow]
         XCTAssertTrue(notNow.waitForExistence(timeout: 20),
@@ -1969,10 +1969,10 @@ final class OnboardingUITests: PixfinUITestCase {
                       "After Not now Pixfin should say Settings keeps the voice switch", file: file, line: line)
         XCTAssertFalse(app.buttons[AccessibilityID.Tank.diverWidgetGuideShow].exists,
                        "The widget offer must not follow the voice offer on the same look", file: file, line: line)
-        // Then, in the same visit, the tour's next step: Pixfin says a tap on the companion opens
-        // its details and acts it out, says and shows the double tap and the long press, then the
-        // camera, and says where the memories are kept. Looking away before it has played would
-        // leave it owed.
+        // Then, in the same visit, the tour's next step: Pixfin says to tap the camera and acts it
+        // out, then says where the memories are kept. The touch demos (tap, double tap, long press)
+        // come a day or more later, so none plays here. Looking away before the camera demo has
+        // played would leave it owed.
         func pixfinSays(_ words: String) -> XCUIElement {
             app.descendants(matching: .any).matching(NSPredicate(
                 format: "identifier == %@ AND value CONTAINS %@",
@@ -1980,21 +1980,10 @@ final class OnboardingUITests: PixfinUITestCase {
                 words
             )).firstMatch
         }
-        XCTAssertTrue(pixfinSays("once to open the details").waitForExistence(timeout: 15),
-                      "After the voice answer Pixfin should show that a tap opens the details", file: file, line: line)
-        XCTAssertTrue(pixfinSays("twice for a trick").waitForExistence(timeout: 25),
-                      "After the tap Pixfin should say the double tap is next", file: file, line: line)
-        // Bubbles, or ink for the giant squid, the tour's companion here.
-        let longPressLine = app.descendants(matching: .any).matching(NSPredicate(
-            format: "identifier == %@ AND (value CONTAINS %@ OR value CONTAINS %@)",
-            AccessibilityID.Tank.diverVisit,
-            "for bubbles",
-            "for ink"
-        )).firstMatch
-        XCTAssertTrue(longPressLine.waitForExistence(timeout: 15),
-                      "After the double tap Pixfin should say the long press is next", file: file, line: line)
-        XCTAssertTrue(pixfinSays("Tap the camera").waitForExistence(timeout: 20),
-                      "After the long press Pixfin should say the camera is next", file: file, line: line)
+        XCTAssertTrue(pixfinSays("Tap the camera").waitForExistence(timeout: 15),
+                      "After the voice answer Pixfin should show the camera", file: file, line: line)
+        XCTAssertFalse(pixfinSays("once. Watch").exists,
+                       "The details demo must wait a day after the camera's", file: file, line: line)
         // Home from the pretend memory, Pixfin says where the memories are kept, and the visit
         // ends with that line.
         let galleryLine = pixfinSays("memories in the Gallery")

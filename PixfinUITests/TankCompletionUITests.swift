@@ -237,7 +237,7 @@ final class TankCompletionUITests: PixfinUITestCase {
     func testWholeWalkOnTheFreeTierStillCelebratesBeforeTheGate() {
         // The second, last free tank, so the next one's name meets the door.
         launch(onboardingSeen: true, premium: false,
-               seedWholeWalkOnOpen: true, nearCompleteTankOrdinal: 2)
+               nearCompleteTankOrdinal: 2, seedWholeWalkOnOpen: true)
 
         XCTAssertTrue(element(AccessibilityID.Tank.completedRoot).waitForExistence(timeout: Self.wholeWalkTimeout),
                       "Grace must carry an unfinished tank to its celebration")
