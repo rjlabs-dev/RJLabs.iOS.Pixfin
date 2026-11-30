@@ -364,7 +364,9 @@ extension TankFeature.State {
     /// Whether the talk-through offers to share the moment after the tank's numbers: a second
     /// tank's, whose completed screen draws no Share circle of its own.
     var isDiverShareOfferDue: Bool {
-        isDiverCompletionTalkDue && currentTank?.tankOrdinal == TankFeature.diverShareOfferTankOrdinal
+        isDiverCompletionTalkDue
+            && currentTank?.tankOrdinal == TankFeature.diverShareOfferTankOrdinal
+            && !diverShareOfferMade
     }
 
     /// Whether a tap asks for an App Store rating: from the fourth tap in a row on one look at the
@@ -810,6 +812,15 @@ extension TankFeature {
         // A tip is said once, whatever comes after it.
         if moment == .weatherOffer { state.$diverWeatherTipSaid.withLock { $0 = true } }
         if moment == .remindersTip { state.$diverRemindersTipSaid.withLock { $0 = true } }
+        // An offer is made once too: marked as it begins, so one cut off before it was answered
+        // (the app left, the tank out of view, another moment taking its place) is never made
+        // again. The visit keeps asking while it is up; its buttons read the visit, not these.
+        if moment == .voiceOffer { state.$diverVoiceOfferAnswered.withLock { $0 = true } }
+        if moment == .soundOffer { state.$diverSoundOfferAnswered.withLock { $0 = true } }
+        if moment == .widgetSuggestion, let guide = state.widgetGuideOwed {
+            state.widgetGuideOwed = nil
+            state.diverWidgetGuideOffered = guide
+        }
         // Asked once per install, whatever the answer.
         if moment == .reviewOffer { state.$diverReviewOfferMade.withLock { $0 = true } }
         // The hello opens on the progress - what day it is and the stage the creature is at, the
@@ -935,6 +946,8 @@ extension TankFeature {
         }
         // Asked once per install.
         if next == .reviewOffer { state.$diverReviewOfferMade.withLock { $0 = true } }
+        // Offered once: a talk-through cut off at the offer replays without it.
+        if next == .shareOffer { state.$diverShareOfferMade.withLock { $0 = true } }
         // The talk-through's last line: once it has come in whole, the talk is over and "Start a
         // new tank" fades in. The wait is the line's own word reveal, after the beat a new line
         // waits for the diver (as an offer's buttons wait); none under Reduce Motion, where the
@@ -1325,9 +1338,9 @@ extension TankFeature {
                 let visit = state.diverVisit,
                 visit.phase != .leaving,
                 visit.asksAboutWidgetGuide,
-                let guide = state.widgetGuideOwed
+                let guide = state.diverWidgetGuideOffered
             else { return .none }
-            state.widgetGuideOwed = nil
+            state.diverWidgetGuideOffered = nil
             state.widgetGuide = guide
             // Its question answered, its line goes behind the sheet.
             return leaveDiverVisit(state: &state)
@@ -1357,7 +1370,7 @@ extension TankFeature {
             }
             // Turned down for good: Settings' Widgets section keeps the same how-to, which the
             // buddy's answer points at before its line goes.
-            state.widgetGuideOwed = nil
+            state.diverWidgetGuideOffered = nil
             state.diverVisit?.line = .widgetSuggestionDeclined
             if visit.phase == .arriving { return .none }
             return scheduleDiverDeparture(state: &state)

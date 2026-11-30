@@ -4172,6 +4172,7 @@ extension TankFeatureTests {
         await store.send(.diverWidgetGuideTapped)
         #expect(store.state.widgetGuide == guide)
         #expect(store.state.widgetGuideOwed == nil)
+        #expect(store.state.diverWidgetGuideOffered == nil)
         #expect(store.state.diverVisit?.phase == .leaving)
         await clock.advance(by: TankFeature.diverDeparture)
         await store.receive(\.diverLeft)
@@ -4196,11 +4197,48 @@ extension TankFeatureTests {
         #expect(await Self.tracked(.diverLineTapped, in: recorder) == [], "the tap kept the question")
     }
 
-    /// With the day's hello said, an owed offer rises on its own on the next look, goes when
-    /// nobody is looking and comes back on the look after. "Not now" drops it: the buddy says
-    /// the how-to is in Settings, leaves once that is read, and does not ask again.
-    @Test("the offer comes back on each look until it is answered, and Not now drops it")
-    func buddyWidgetOfferComesBackUntilDeclined() async throws {
+    /// An offer is made once: one cut off before it was answered (nobody looking any more) is
+    /// not made again on the next look, which gets the line for a tank coming back into view.
+    @Test("a widget offer cut off before it is answered is not made again")
+    func widgetOfferCutOffIsNotMadeAgain() async throws {
+        let recorder = RecordingAnalyticsProvider()
+        let guide = try #require(WidgetGuide(placements: [.watch]))
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 1_000)),
+            recorder: recorder,
+            configureState: {
+                _ = $0.reduce(canReadSteps: true)
+                $0.reduce(widgetGuideOwed: guide)
+                $0.isSceneVisible = false
+            }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.sceneVisibilityChanged(true))
+        #expect(store.state.diverVisit?.moment == .widgetSuggestion)
+        #expect(store.state.widgetGuideOwed == nil, "made as it begins")
+        #expect(store.state.diverWidgetGuideOffered == guide)
+
+        await store.send(.sceneVisibilityChanged(false))
+        #expect(store.state.diverVisit == nil)
+
+        await store.send(.sceneVisibilityChanged(true))
+        #expect(store.state.diverVisit?.moment == .revealed, "cut off, the offer is not made again")
+        #expect(store.state.widgetGuide == nil)
+        await store.skipInFlightEffects()
+        await store.finish()
+
+        #expect(await Self.tracked(.diverVisitShown, in: recorder) == [
+            .track(.init(id: .diverVisitShown, properties: Self.diverPayload("widget_suggestion"))),
+            .track(.init(id: .diverVisitShown, properties: Self.diverPayload("revealed"))),
+        ])
+    }
+
+    /// "Not now" drops the offer: the buddy says the how-to is in Settings, leaves once that is
+    /// read, and does not ask again.
+    @Test("Not now drops the widget offer")
+    func buddyWidgetOfferDeclined() async throws {
         let recorder = RecordingAnalyticsProvider()
         let clock = TestClock()
         let guide = try #require(WidgetGuide(placements: [.watch]))
@@ -4218,14 +4256,6 @@ extension TankFeatureTests {
         store.exhaustivity = .off(showSkippedAssertions: false)
 
         await store.send(.sceneVisibilityChanged(true))
-        #expect(store.state.diverVisit?.moment == .widgetSuggestion)
-        #expect(store.state.diverVisit?.phase == .arriving)
-
-        await store.send(.sceneVisibilityChanged(false))
-        #expect(store.state.diverVisit == nil)
-        #expect(store.state.widgetGuideOwed == guide, "unanswered, the offer is still owed")
-
-        await store.send(.sceneVisibilityChanged(true))
         let offer = try #require(store.state.diverVisit)
         #expect(offer.moment == .widgetSuggestion)
         await clock.advance(by: TankFeature.diverArrival)
@@ -4234,6 +4264,7 @@ extension TankFeatureTests {
 
         await store.send(.diverWidgetGuideDeclined)
         #expect(store.state.widgetGuideOwed == nil)
+        #expect(store.state.diverWidgetGuideOffered == nil)
         #expect(store.state.widgetGuide == nil)
         #expect(store.state.diverVisit?.line == .widgetSuggestionDeclined)
         #expect(store.state.diverVisit?.asksAboutWidgetGuide == false)
@@ -4627,6 +4658,9 @@ extension TankFeatureTests {
         // Asked already by default, so the rating request stays out of every test that is not
         // about it.
         diverReviewOfferMade: Bool = true,
+        // Not made yet by default: only a second tank's completion offers it, and its tests are
+        // about the offer.
+        diverShareOfferMade: Bool = false,
         now: Date = fixedNow,
         // Overrides `now` entirely, for the one thing a fixed instant cannot express: a
         // clock that MOVES. The day-scoped chrome's refresh reports a boundary only when
@@ -4700,7 +4734,8 @@ extension TankFeatureTests {
             diverCreatureTouchesKnown: Shared(value: diverCreatureTouchesKnown),
             diverWeatherTipSaid: Shared(value: diverWeatherTipSaid),
             diverRemindersTipSaid: Shared(value: diverRemindersTipSaid),
-            diverReviewOfferMade: Shared(value: diverReviewOfferMade)
+            diverReviewOfferMade: Shared(value: diverReviewOfferMade),
+            diverShareOfferMade: Shared(value: diverShareOfferMade)
         )
         configureState(&initialState)
         // A store starts mid-session: a tank already in view has been seen, so only a test's own
@@ -5316,6 +5351,7 @@ extension TankFeatureTests {
         #expect(visit.asksAboutVoice)
         #expect(visit.hasButtons)
         #expect(store.state.diverHidesStepsPanel)
+        #expect(store.state.diverVoiceOfferAnswered, "made as it begins, so it is never made twice")
         await store.receive(\.diverVisitShown)
         await clock.advance(by: TankFeature.diverArrival)
         await store.receive(\.diverArrived)
@@ -5452,6 +5488,7 @@ extension TankFeatureTests {
         #expect(visit.line == .soundOffer)
         #expect(visit.asksAboutSound)
         #expect(visit.hasButtons)
+        #expect(store.state.diverSoundOfferAnswered, "made as it begins, so it is never made twice")
         await clock.advance(by: TankFeature.diverArrival)
         await store.receive(\.diverArrived)
         await clock.advance(by: .seconds(60))
@@ -5475,6 +5512,50 @@ extension TankFeatureTests {
         #expect(await Self.tracked(.diverSoundTurnedOn, in: recorder) == [
             .track(.init(id: .diverSoundTurnedOn, properties: Self.diverPayload("sound_offer"))),
         ])
+    }
+
+    /// An offer is made once: the voice or sound offer cut off before it was answered (nobody
+    /// looking any more) is not made again when the tank comes back into view, whose line is the
+    /// one for a tank coming back, and a tap after it gets a tap's line. Neither switch is touched.
+    @Test("a voice or sound offer cut off before it is answered is not made again",
+          arguments: [TankFeature.DiverVisit.Moment.voiceOffer, .soundOffer])
+    func offerCutOffIsNotMadeAgain(offer: TankFeature.DiverVisit.Moment) async throws {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            diverVoiceOfferAnswered: offer != .voiceOffer,
+            diverSoundOfferAnswered: offer != .soundOffer,
+            healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 1_000)),
+            continuousClock: TestClock(),
+            recorder: recorder,
+            configureState: { state in
+                _ = state.reduce(canReadSteps: true)
+                state.isSceneVisible = true
+            }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.diverTapped)
+        #expect(store.state.diverVisit?.moment == offer)
+        #expect(store.state.diverVoiceOfferAnswered)
+        #expect(store.state.diverSoundOfferAnswered)
+
+        await store.send(.sceneVisibilityChanged(false))
+        #expect(store.state.diverVisit == nil)
+
+        await store.send(.sceneVisibilityChanged(true))
+        #expect(store.state.diverVisit?.moment == .revealed, "cut off, the offer is not made again")
+        await store.skipInFlightEffects(strict: false)
+        await store.send(.diverTapped)
+        #expect(store.state.diverVisit?.moment != offer)
+        #expect(store.state.diverVoiceEnabled == false)
+        #expect(store.state.soundEnabled == false)
+        await store.skipInFlightEffects(strict: false)
+        await store.finish()
+
+        let shown = await Self.tracked(.diverVisitShown, in: recorder)
+        let offerPayload = Self.diverPayload(offer == .voiceOffer ? "voice_offer" : "sound_offer")
+        #expect(shown.filter { $0 == .track(.init(id: .diverVisitShown, properties: offerPayload)) }.count == 1)
     }
 
     /// During the tour the voice offer has the sound offer's old place: with both unanswered and
@@ -7204,6 +7285,7 @@ extension TankFeatureTests {
         #expect(store.state.diverVisit?.asksAboutSharing == true)
         #expect(store.state.diverVisit?.isDepartureScheduled == false)
         #expect(store.state.diverHidesStepsPanel)
+        #expect(store.state.diverShareOfferMade, "made as it is said, so it is never made twice")
 
         // It waits for the answer: a tap changes nothing.
         await clock.advance(by: .seconds(120))
@@ -7258,6 +7340,56 @@ extension TankFeatureTests {
         #expect(await Self.tracked(answer, in: recorder) == [
             .track(.init(id: answer, properties: Self.diverPayload("completed", stage: "mature", index: 4))),
         ])
+    }
+
+    /// The share offer is made once: cut off before it was answered (nobody looking any more),
+    /// the talk-through replays on the next look without it, its numbers going straight on to
+    /// the pointer at the next tank, so "Start a new tank" still comes in.
+    @Test("a share offer cut off before it is answered is not made again")
+    func shareOfferCutOffIsNotMadeAgain() async throws {
+        let clock = TestClock()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(ordinal: 2),
+            lifetimeSteps: 50_000,
+            lifetimeTanksStarted: 2,
+            continuousClock: clock,
+            configureState: { state in
+                _ = state.reduce(canReadSteps: true)
+                state.isSceneVisible = true
+                state.reduceMotion = true
+            }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.progression(.delegate(.tankCompletedOnLaunch)))
+        await clock.advance(by: TankFeature.diverArrival)
+        await store.receive(\.diverArrived)
+        await clock.advance(by: .seconds(30))
+        await store.receive(\.diverDepartureDue)
+        await clock.advance(by: .seconds(30))
+        await store.receive(\.diverDepartureDue)
+        #expect(store.state.diverVisit?.line == .shareOffer)
+        #expect(store.state.diverShareOfferMade)
+
+        await store.send(.sceneVisibilityChanged(false))
+        #expect(store.state.diverVisit == nil)
+        await store.send(.sceneVisibilityChanged(true))
+        await store.skipReceivedActions(strict: false)
+        #expect(store.state.diverVisit?.moment == .completed, "the talk-through replays")
+        #expect(store.state.isDiverShareOfferDue == false)
+
+        // Follow the replay line by line until it points at the next tank.
+        var said: [DiverLine] = []
+        for _ in 0..<60 where store.state.diverVisit?.line != .startNewTankNudge {
+            await clock.advance(by: .seconds(5))
+            await store.skipReceivedActions(strict: false)
+            if let line = store.state.diverVisit?.line, said.last != line { said.append(line) }
+        }
+        #expect(said.contains(.completionStats(days: Self.fixtureDaysToComplete, steps: 50_000)))
+        #expect(!said.contains(.shareOffer), "the offer is not made again")
+        #expect(store.state.diverVisit?.line == .startNewTankNudge, "the talk-through still ends on the next tank")
+        await store.skipInFlightEffects(strict: false)
+        await store.finish()
     }
 
     /// The rating request on taps: the fourth tap in a row on a first tank past 15,000 steps asks,

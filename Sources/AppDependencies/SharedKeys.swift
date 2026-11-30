@@ -441,6 +441,14 @@ extension SharedReaderKey where Self == AppStorageKey<Bool>.Default {
     public static var diverReviewOfferMade: Self {
         Self[.appStorage("diverReviewOfferMade"), default: false]
     }
+
+    /// Whether the diving buddy has offered to share a second tank's completion, Share and
+    /// Not now under its line. Set as the offer is said, so an offer cut off before it was
+    /// answered is not made again; the talk-through around it still replays. Only a second tank
+    /// is offered, so once per install; never reset with a tank.
+    public static var diverShareOfferMade: Self {
+        Self[.appStorage("diverShareOfferMade"), default: false]
+    }
 }
 
 // Identical in both configs (no DEBUG/#else split): the tour's answers record one

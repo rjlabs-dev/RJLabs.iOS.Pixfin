@@ -141,15 +141,18 @@ public struct TankFeature {
         /// once nobody is looking (`canAnimateScene` off).
         var diverWidgetOfferWaitsForNextLook = false
 
-        /// Whether the reader has answered the diving buddy's offer to read its lines aloud, the
-        /// onboarding tour's step after the tap tip, either way. Persisted so it is asked once.
+        /// Whether the diving buddy has made its offer to read its lines aloud, the onboarding
+        /// tour's step after the tap tip: set as the offer begins, so an offer cut off before it
+        /// was answered (the app left, the tank out of view) is not made again. Persisted so it is
+        /// asked once. The key keeps its old name, "answered", for the installs that have it.
         @Shared var diverVoiceOfferAnswered: Bool
         /// Whether the diving buddy reads its lines aloud: the switch Settings' Sound section
         /// keeps, which the voice offer turns on. Every line the buddy says reads it.
         @Shared var diverVoiceEnabled: Bool
 
-        /// Whether the reader has answered the diving buddy's sound offer, made once after the
-        /// onboarding tour, either way. Persisted so it is asked once.
+        /// Whether the diving buddy has made its sound offer, once after the onboarding tour: set
+        /// as the offer begins, so one cut off before it was answered is not made again.
+        /// Persisted so it is asked once. The key keeps its old name, "answered".
         @Shared var diverSoundOfferAnswered: Bool
 
         /// Whether the diving buddy has shown that a single tap on the companion opens its
@@ -173,6 +176,9 @@ public struct TankFeature {
         /// Whether the diving buddy has asked for an App Store rating, once per install
         /// (`DiverLine.reviewOffer`). Not reset with a tank.
         @Shared var diverReviewOfferMade: Bool
+        /// Whether the diving buddy has offered to share a second tank's completion
+        /// (`DiverLine.shareOffer`), set as it is said so a cut-off offer is not made again.
+        @Shared var diverShareOfferMade: Bool
         /// Taps on the diving buddy in a row while the tank stays in view, across its talks (a
         /// reader taps, reads the line, and taps again once it has gone), started over when the
         /// tank leaves the screen. The fourth asks for a rating on a first tank past 15,000 steps
@@ -698,9 +704,14 @@ public struct TankFeature {
         /// The how-to the tour's answers asked for, which the diving buddy offers once the tank
         /// is in front of somebody (`isDiverWidgetSuggestionDue`), after its hello. Owed by the
         /// tour's hand-off to the companion's tank (`reduce(widgetGuideOwed:)`), and settled by
-        /// the reader's answer: "Show me how" moves it into `widgetGuide`, "Not now" drops it.
-        /// Held in memory for the session that received the hand-off.
+        /// the offer itself: as it begins the guide moves to `diverWidgetGuideOffered`, so an
+        /// offer cut off before it was answered is not made again. Held in memory for the session
+        /// that received the hand-off.
         var widgetGuideOwed: WidgetGuide?
+
+        /// The how-to the buddy's widget offer on screen is asking about, until it is answered:
+        /// "Show me how" moves it into `widgetGuide`, "Not now" drops it.
+        var diverWidgetGuideOffered: WidgetGuide?
 
         public init(
             currentTank: Shared<Tank?> = Shared(wrappedValue: nil, .currentTank),
@@ -739,7 +750,8 @@ public struct TankFeature {
             diverCreatureTouchesKnown: Shared<Int> = Shared(wrappedValue: 0, .diverCreatureTouchesKnown),
             diverWeatherTipSaid: Shared<Bool> = Shared(wrappedValue: false, .diverWeatherTipSaid),
             diverRemindersTipSaid: Shared<Bool> = Shared(wrappedValue: false, .diverRemindersTipSaid),
-            diverReviewOfferMade: Shared<Bool> = Shared(wrappedValue: false, .diverReviewOfferMade)
+            diverReviewOfferMade: Shared<Bool> = Shared(wrappedValue: false, .diverReviewOfferMade),
+            diverShareOfferMade: Shared<Bool> = Shared(wrappedValue: false, .diverShareOfferMade)
         ) {
             self._currentTank = currentTank
             self._lifetimeSteps = lifetimeSteps
@@ -769,6 +781,7 @@ public struct TankFeature {
             self._diverWeatherTipSaid = diverWeatherTipSaid
             self._diverRemindersTipSaid = diverRemindersTipSaid
             self._diverReviewOfferMade = diverReviewOfferMade
+            self._diverShareOfferMade = diverShareOfferMade
             // Progression shares the same two slices, so the bar and the creature's
             // stage derive from exactly what this feature reads.
             //
@@ -1707,9 +1720,10 @@ extension TankFeature {
             state.$diverCreatureTouchesKnown.withLock { $0 = 0 }
             state.$diverWeatherTipSaid.withLock { $0 = false }
             state.$diverRemindersTipSaid.withLock { $0 = false }
-            // Debug tooling: a reset tank can be asked for a rating again, which is otherwise
-            // asked once per install.
+            // Debug tooling: a reset tank can be asked for a rating, and offered a share, again,
+            // which are otherwise each made once per install.
             state.$diverReviewOfferMade.withLock { $0 = false }
+            state.$diverShareOfferMade.withLock { $0 = false }
             state.diverConsecutiveTaps = 0
             state.diverWidgetOfferWaitsForNextLook = false
             state.diverVoiceOfferWaitsForNextTalk = false
@@ -3364,7 +3378,7 @@ extension TankFeature {
                 let visit = state.diverVisit,
                 visit.phase != .leaving,
                 visit.asksAboutWidgetGuide,
-                state.widgetGuideOwed != nil
+                state.diverWidgetGuideOffered != nil
             else { return [] }
             return [.track(.init(id: .diverWidgetGuideOpened, properties: Self.diverVisitProperties(visit, state: state)))]
 
