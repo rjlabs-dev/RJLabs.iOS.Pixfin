@@ -547,7 +547,8 @@ public enum AppLaunch {
         Shared(wrappedValue: false, .diverVoiceEnabled).withLock { $0 = false }
         Shared(wrappedValue: false, .diverSoundOfferAnswered).withLock { $0 = false }
         Shared(wrappedValue: false, .diverCreatureTapDemoShown).withLock { $0 = false }
-        Shared(wrappedValue: 0, .diverTapDemoChaptersShown).withLock { $0 = 0 }
+        Shared(wrappedValue: 0, .diverTapDemoDay).withLock { $0 = 0 }
+        Shared(wrappedValue: 0, .diverCreatureTouchesKnown).withLock { $0 = 0 }
         Shared(wrappedValue: false, .diverWeatherTipSaid).withLock { $0 = false }
         Shared(wrappedValue: false, .diverRemindersTipSaid).withLock { $0 = false }
         Shared(wrappedValue: false, .diverReviewOfferMade).withLock { $0 = false }

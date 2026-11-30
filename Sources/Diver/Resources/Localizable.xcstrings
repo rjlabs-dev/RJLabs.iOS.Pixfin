@@ -451,186 +451,6 @@
         }
       }
     },
-    "And **hold** your finger on %@ for **bubbles**!" : {
-      "comment" : "The diving buddy, Pixfin, on the reader's tank, at the end of showing the reader how to touch their companion: after the double tap, it tells them that holding a finger on the companion makes it blow bubbles, then does it (it presses and holds the companion, which blows a stream of bubbles). Said to the reader, playful and short. %@ is the name the reader gave their companion creature (a proper noun), drawn in the accent colour; no adjective or article that agrees with it. Pixfin is the diving buddy's own name: never translated, and nothing may agree with it. The words between ** are drawn in the accent colour, the line's key words: mark the words that say the same thing in the translation, the same number of them, and never inside a word.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "And **hold** your finger on %@ for **bubbles**!"
-          }
-        },
-        "en-AU" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "And **hold** your finger on %@ for **bubbles**!"
-          }
-        },
-        "en-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "And **hold** your finger on %@ for **bubbles**!"
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "And **hold** your finger on %@ for **bubbles**!"
-          }
-        },
-        "en-NZ" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "And **hold** your finger on %@ for **bubbles**!"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Und **halte** den Finger auf %@ gedrückt, dann gibt es **Blasen**!"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¡Y **mantén el dedo** sobre %@ para ver **burbujas**!"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Et **garde le doigt** sur %@ pour des **bulles** !"
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Et **garde le doigt** sur %@ pour des **bulles**!"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "E **tieni il dito** su %@ per le **bolle**!"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最後に%@を**長押し**すると**泡**が出るよ！"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "E **segure o dedo** em %@ para ver **bolhas**!"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最后**长按**%@，就会冒**泡泡**！"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最後**長按**%@，就會冒**泡泡**！"
-          }
-        }
-      }
-    },
-    "And **hold** your finger on %@ for **ink**!" : {
-      "comment" : "The diving buddy, Pixfin, on the reader's tank, at the end of showing the reader how to touch their companion, when the companion is a squid: after the double tap, it tells them that holding a finger on the companion makes it squirt ink, then does it (it presses and holds the companion, which releases a cloud of ink). Said to the reader, playful and short. %@ is the name the reader gave their companion creature (a proper noun), drawn in the accent colour; no adjective or article that agrees with it. Pixfin is the diving buddy's own name: never translated, and nothing may agree with it. The words between ** are drawn in the accent colour, the line's key words: mark the words that say the same thing in the translation, the same number of them, and never inside a word.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "And **hold** your finger on %@ for **ink**!"
-          }
-        },
-        "en-AU" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "And **hold** your finger on %@ for **ink**!"
-          }
-        },
-        "en-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "And **hold** your finger on %@ for **ink**!"
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "And **hold** your finger on %@ for **ink**!"
-          }
-        },
-        "en-NZ" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "And **hold** your finger on %@ for **ink**!"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Und **halte** den Finger auf %@ gedrückt, dann gibt es **Tinte**!"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¡Y **mantén el dedo** sobre %@ para ver **tinta**!"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Et **garde le doigt** sur %@ pour de l'**encre** !"
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Et **garde le doigt** sur %@ pour de l'**encre**!"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "E **tieni il dito** su %@ per l'**inchiostro**!"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最後に%@を**長押し**すると**墨**を吐くよ！"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "E **segure o dedo** em %@ para ver **tinta**!"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最后**长按**%@，就会**喷墨**！"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最後**長按**%@，就會**噴墨**！"
-          }
-        }
-      }
-    },
     "Before we met: %@ steps a day. With %@: %@. That’s %@ more walking!" : {
       "comment" : "The diving buddy, Pixfin, at the top of the subscription screen, after the numbers of the tank the reader just finished (it replaces the Gallery count there when the reader walked more): how much the reader walked a day before they met Pixfin, and how much while raising that creature. A cartoon diver says it, the words appearing one at a time beside it. %1$@ is the reader's average steps a day in the week before they started using the app, %2$@ the name the reader gave the creature they just raised (a proper noun; no adjective or article that agrees with it), %3$@ their average steps a day while raising it, %4$@ how much more that is, already formatted as a percentage for the language ('69%'). All four are drawn in the accent colour. Short labels rather than a sentence, so no word has to agree with a number or the name. Proud and warm, celebrating the reader; never a reproach. Said to the reader. Pixfin is the diving buddy's own name: never translated, and nothing may agree with it.",
       "extractionState" : "manual",
@@ -37081,96 +36901,6 @@
         }
       }
     },
-    "Last one! Tap the **camera** to keep a **memory** of today." : {
-      "comment" : "The diving buddy, Pixfin, on the reader's tank, at the end of showing the reader how to touch their companion: after the long press, it tells them the camera button on the tank keeps a memory (a photo) of the day, then shows it (it taps the camera button, jumps into a pretend memory card and has its picture taken with a flash). Said to the reader, playful and short. 'camera' is the round camera button at the top of the tank. Pixfin is the diving buddy's own name: never translated, and nothing may agree with it. The words between ** are drawn in the accent colour, the line's key words: mark the words that say the same thing in the translation, the same number of them, and never inside a word.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Last one! Tap the **camera** to keep a **memory** of today."
-          }
-        },
-        "en-AU" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Last one! Tap the **camera** to keep a **memory** of today."
-          }
-        },
-        "en-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Last one! Tap the **camera** to keep a **memory** of today."
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Last one! Tap the **camera** to keep a **memory** of today."
-          }
-        },
-        "en-NZ" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Last one! Tap the **camera** to keep a **memory** of today."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zum Schluss: Tippe auf die **Kamera** und halte eine **Erinnerung** an heute fest."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¡Por último! Toca la **cámara** para guardar un **recuerdo** de hoy."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dernier tour ! Touche l’**appareil photo** pour garder un **souvenir** d’aujourd’hui."
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dernier tour! Touche l’**appareil photo** pour garder un **souvenir** d’aujourd’hui."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ultima cosa! Tocca la **fotocamera** per tenere un **ricordo** di oggi."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最後に**カメラ**をタップすると、今日の**思い出**を残せるよ。"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Por último! Toque na **câmera** para guardar uma **lembrança** de hoje."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最后，点**相机**就能留下今天的**回忆**。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最後，點**相機**就能留下今天的**回憶**。"
-          }
-        }
-      }
-    },
     "Let’s grow %@ together. I’ll be here for every milestone." : {
       "comment" : "The diving buddy's first line on the onboarding page that builds the reader's tank: a cartoon diver says it, the words appearing one at a time beside it. %@ is the name the reader gave their companion creature (a proper noun), drawn in the accent colour; no adjective or article that agrees with it. 'Milestone' means each time the companion grows a stage as the reader walks.",
       "extractionState" : "manual",
@@ -38161,6 +37891,276 @@
         }
       }
     },
+    "One more trick! Tap the **camera** to keep a **memory** of today. Watch!" : {
+      "comment" : "The diving buddy, Pixfin, on the reader's tank, right after it told them where Settings keeps the switch for its voice: it tells the reader the camera button on the tank keeps a memory (a photo) of the day, then shows it (it taps the camera button, jumps into a pretend memory card and has its picture taken with a flash). Said to the reader, playful and short. 'camera' is the round camera button at the top of the tank. Pixfin is the diving buddy's own name: never translated, and nothing may agree with it. The words between ** are drawn in the accent colour, the line's key words: mark the words that say the same thing in the translation, the same number of them, and never inside a word.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch ein Trick! Tippe auf die **Kamera** und halte eine **Erinnerung** an heute fest. Schau zu!"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One more trick! Tap the **camera** to keep a **memory** of today. Watch!"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One more trick! Tap the **camera** to keep a **memory** of today. Watch!"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One more trick! Tap the **camera** to keep a **memory** of today. Watch!"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One more trick! Tap the **camera** to keep a **memory** of today. Watch!"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One more trick! Tap the **camera** to keep a **memory** of today. Watch!"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Un truco más! Toca la **cámara** para guardar un **recuerdo** de hoy. ¡Mira!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encore une astuce ! Touche l’**appareil photo** pour garder un **souvenir** d’aujourd’hui. Regarde !"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encore une astuce! Touche l’**appareil photo** pour garder un **souvenir** d’aujourd’hui. Regarde!"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un altro trucco! Tocca la **fotocamera** per tenere un **ricordo** di oggi. Guarda!"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "もうひとつコツ！**カメラ**をタップすると、今日の**思い出**を残せるよ。見ててね！"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mais um truque! Toque na **câmera** para guardar uma **lembrança** de hoje. Olha só!"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再教你一招！点**相机**就能留下今天的**回忆**。看好啦！"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再教你一招！點**相機**就能留下今天的**回憶**。看好囉！"
+          }
+        }
+      }
+    },
+    "Psst! **Hold** your finger on %@ for **bubbles**. Watch!" : {
+      "comment" : "The diving buddy, Pixfin, on the reader's tank, on a later day than its last demo, starting a demo of its own: it tells the reader, like a little secret, that holding a finger on their companion makes it blow bubbles, then does it (it swims to the companion and presses and holds it, which blows a stream of bubbles). 'Psst!' is the same whisper as in its tap tip. Said to the reader, playful and short. %@ is the name the reader gave their companion creature (a proper noun), drawn in the accent colour; no adjective or article that agrees with it. Pixfin is the diving buddy's own name: never translated, and nothing may agree with it. The words between ** are drawn in the accent colour, the line's key words: mark the words that say the same thing in the translation, the same number of them, and never inside a word.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Psst! **Halte** den Finger auf %@ gedrückt, dann gibt es **Blasen**. Schau zu!"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Psst! **Hold** your finger on %@ for **bubbles**. Watch!"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Psst! **Hold** your finger on %@ for **bubbles**. Watch!"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Psst! **Hold** your finger on %@ for **bubbles**. Watch!"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Psst! **Hold** your finger on %@ for **bubbles**. Watch!"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Psst! **Hold** your finger on %@ for **bubbles**. Watch!"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Psst! **Mantén el dedo** sobre %@ para ver **burbujas**. ¡Mira!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Psst ! **Garde le doigt** sur %@ pour des **bulles**. Regarde !"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Psst! **Garde le doigt** sur %@ pour des **bulles**. Regarde!"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Psst! **Tieni il dito** su %@ per le **bolle**. Guarda!"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ねえねえ、%@を**長押し**すると**泡**が出るよ。見ててね！"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Psiu! **Segure o dedo** em %@ para ver **bolhas**. Olha só!"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "嘘！**长按**%@，就会冒**泡泡**。看好啦！"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "噓！**長按**%@，就會冒**泡泡**。看好囉！"
+          }
+        }
+      }
+    },
+    "Psst! **Hold** your finger on %@ for **ink**. Watch!" : {
+      "comment" : "The diving buddy, Pixfin, on the reader's tank, on a later day than its last demo, starting a demo of its own, when the companion is a squid: it tells the reader, like a little secret, that holding a finger on their companion makes it squirt ink, then does it (it swims to the companion and presses and holds it, which releases a cloud of ink). 'Psst!' is the same whisper as in its tap tip. Said to the reader, playful and short. %@ is the name the reader gave their companion creature (a proper noun), drawn in the accent colour; no adjective or article that agrees with it. Pixfin is the diving buddy's own name: never translated, and nothing may agree with it. The words between ** are drawn in the accent colour, the line's key words: mark the words that say the same thing in the translation, the same number of them, and never inside a word.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Psst! **Halte** den Finger auf %@ gedrückt, dann gibt es **Tinte**. Schau zu!"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Psst! **Hold** your finger on %@ for **ink**. Watch!"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Psst! **Hold** your finger on %@ for **ink**. Watch!"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Psst! **Hold** your finger on %@ for **ink**. Watch!"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Psst! **Hold** your finger on %@ for **ink**. Watch!"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Psst! **Hold** your finger on %@ for **ink**. Watch!"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Psst! **Mantén el dedo** sobre %@ para ver **tinta**. ¡Mira!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Psst ! **Garde le doigt** sur %@ pour de l'**encre**. Regarde !"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Psst! **Garde le doigt** sur %@ pour de l'**encre**. Regarde!"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Psst! **Tieni il dito** su %@ per l'**inchiostro**. Guarda!"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ねえねえ、%@を**長押し**すると**墨**を吐くよ。見ててね！"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Psiu! **Segure o dedo** em %@ para ver **tinta**. Olha só!"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "嘘！**长按**%@，就会**喷墨**。看好啦！"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "噓！**長按**%@，就會**噴墨**。看好囉！"
+          }
+        }
+      }
+    },
     "Wait! I have a **special offer** just for you. Open your **gift**!" : {
       "comment" : "The diving buddy, Pixfin, on the screen that appears after the reader cancels at Apple's payment sheet, beside a gift box and above an 'Open my gift' button: a cartoon diver says it, the words appearing one at a time beside it. Opening the gift shows a discounted price; this line names no price or saving. Excited, friendly, never pushy or a reproach. The words between ** are drawn in the accent colour, the line's key words: mark the words that say the same thing in the translation, the same number of them, and never inside a word. Said to the reader. Pixfin is the diving buddy's own name: never translated, and nothing may agree with it.",
       "extractionState" : "manual",
@@ -38521,98 +38521,8 @@
         }
       }
     },
-    "Now tap %@ **twice** for a **trick**!" : {
-      "comment" : "The diving buddy, Pixfin, on the reader's tank, partway through showing the reader how to touch their companion: having shown that one tap opens its details, it tells them that tapping the companion twice quickly makes it do a trick, then does it (it double-taps the companion, which plays a little animation). Said to the reader, playful and short. %@ is the name the reader gave their companion creature (a proper noun), drawn in the accent colour; no adjective or article that agrees with it. Pixfin is the diving buddy's own name: never translated, and nothing may agree with it. The words between ** are drawn in the accent colour, the line's key words: mark the words that say the same thing in the translation, the same number of them, and never inside a word.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Now tap %@ **twice** for a **trick**!"
-          }
-        },
-        "en-AU" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Now tap %@ **twice** for a **trick**!"
-          }
-        },
-        "en-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Now tap %@ **twice** for a **trick**!"
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Now tap %@ **twice** for a **trick**!"
-          }
-        },
-        "en-NZ" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Now tap %@ **twice** for a **trick**!"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tippe jetzt **zweimal** auf %@, dann gibt es ein **Kunststück**!"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¡Ahora toca a %@ **dos veces** para ver un **truco**!"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Maintenant, touche %@ **deux fois** pour un **tour** !"
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Maintenant, touche %@ **deux fois** pour un **tour**!"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ora tocca %@ **due volte** per un **trucco**!"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "次は%@を**2回**タップすると**芸**をするよ！"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Agora toque em %@ **duas vezes** para ver um **truque**!"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "接下来**点两下**%@，就有**表演**看！"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "接下來**點兩下**%@，就有**表演**看！"
-          }
-        }
-      }
-    },
     "One more trick! Tap %@ **once** to open the **details**. Watch!" : {
-      "comment" : "The diving buddy, Pixfin, on the reader's tank, right after it told them where the sound switch is: it tells the reader that one tap on their companion opens its details card, then acts it out (it swims to the companion and taps it). Said to the reader, playful and short. %@ is the name the reader gave their companion creature (a proper noun), drawn in the accent colour; no adjective or article that agrees with it. Pixfin is the diving buddy's own name: never translated, and nothing may agree with it. The words between ** are drawn in the accent colour, the line's key words: mark the words that say the same thing in the translation, the same number of them, and never inside a word.",
+      "comment" : "The diving buddy, Pixfin, on the reader's tank, on a later day than its last demo (the camera's), starting a demo of its own: it tells the reader that one tap on their companion opens its details card, then acts it out (it swims to the companion and taps it). Said to the reader, playful and short. %@ is the name the reader gave their companion creature (a proper noun), drawn in the accent colour; no adjective or article that agrees with it. Pixfin is the diving buddy's own name: never translated, and nothing may agree with it. The words between ** are drawn in the accent colour, the line's key words: mark the words that say the same thing in the translation, the same number of them, and never inside a word.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -39417,6 +39327,96 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "想聽聽水聲嗎？我可以幫你打開**聲音**。"
+          }
+        }
+      }
+    },
+    "Want to see a **trick**? Tap %@ **twice**. Watch!" : {
+      "comment" : "The diving buddy, Pixfin, on the reader's tank, on a later day than its last demo, starting a demo of its own: it tells the reader that tapping their companion twice quickly makes it do a trick, then does it (it swims to the companion and double-taps it, which plays a little animation). Said to the reader, playful and short. %@ is the name the reader gave their companion creature (a proper noun), drawn in the accent colour; no adjective or article that agrees with it. Pixfin is the diving buddy's own name: never translated, and nothing may agree with it. The words between ** are drawn in the accent colour, the line's key words: mark the words that say the same thing in the translation, the same number of them, and never inside a word.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Willst du ein **Kunststück** sehen? Tippe **zweimal** auf %@. Schau zu!"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Want to see a **trick**? Tap %@ **twice**. Watch!"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Want to see a **trick**? Tap %@ **twice**. Watch!"
+          }
+        },
+        "en-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Want to see a **trick**? Tap %@ **twice**. Watch!"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Want to see a **trick**? Tap %@ **twice**. Watch!"
+          }
+        },
+        "en-NZ" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Want to see a **trick**? Tap %@ **twice**. Watch!"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Quieres ver un **truco**? Toca a %@ **dos veces**. ¡Mira!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu veux voir un **tour** ? Touche %@ **deux fois**. Regarde !"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu veux voir un **tour**? Touche %@ **deux fois**. Regarde!"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuoi vedere un **trucco**? Tocca %@ **due volte**. Guarda!"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@の**芸**、見たい？**2回**タップするんだ。見ててね！"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quer ver um **truque**? Toque em %@ **duas vezes**. Olha só!"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "想看**表演**吗？**点两下**%@。看好啦！"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "想看**表演**嗎？**點兩下**%@。看好囉！"
           }
         }
       }

@@ -358,6 +358,21 @@ extension SharedReaderKey where Self == AppStorageKey<Int>.Default {
     public static var dailyWalkCheeredDay: Self {
         Self[.appStorage("dailyWalkCheeredDay"), default: 0]
     }
+
+    /// The day the diving buddy last began one of its demos (the camera, or a touch on the
+    /// companion; a demo is never repeated, even one cut off), as `DayKey.compactValue`; 0 for none
+    /// since 2026-11-30. The next touch demo waits for a later day, one demo a day at most.
+    /// Persisted so the wait outlives a launch.
+    public static var diverTapDemoDay: Self {
+        Self[.appStorage("diverTapDemoDay"), default: 0]
+    }
+
+    /// The touches on the companion the reader knows, one bit each (`TankFeature.CreatureTouch`):
+    /// shown by the diving buddy's demo of it (marked as the demo begins), or made by the reader
+    /// before it came. A touch known is never demonstrated. Persisted so each demo is shown once.
+    public static var diverCreatureTouchesKnown: Self {
+        Self[.appStorage("diverCreatureTouchesKnown"), default: 0]
+    }
 }
 
 // Identical in both configs (no DEBUG/#else split): the diving buddy's bookkeeping is
@@ -400,19 +415,12 @@ extension SharedReaderKey where Self == AppStorageKey<Bool>.Default {
         Self[.appStorage("diverSoundOfferAnswered"), default: false]
     }
 
-    /// Whether the diving buddy has shown that a single tap on the companion opens its details,
-    /// the onboarding tour's step after the voice offer. Persisted so it is shown once.
+    /// Whether the diving buddy has shown the onboarding tour's demo, its step after the voice
+    /// offer: the camera keeping a memory of the day (until 2026-11-30 the whole creature-tap
+    /// demo, every touch and then the camera, which is why a reader who saw it then is owed none
+    /// of the touch demos that now follow it on later days). Persisted so it is shown once.
     public static var diverCreatureTapDemoShown: Self {
         Self[.appStorage("diverCreatureTapDemoShown"), default: false]
-    }
-
-    /// How many of the creature-tap demo's touches the diving buddy has shown in full, in their
-    /// order: 1 the single tap and its sheet, 2 the double tap too, 3 the long press too. The demo
-    /// is long and readers glance at the tank for a few seconds, so one cut off (the app closed,
-    /// another tab, a stage-up taking it over) picks up at the first touch not yet shown rather
-    /// than starting over. Persisted for the same reason.
-    public static var diverTapDemoChaptersShown: Self {
-        Self[.appStorage("diverTapDemoChaptersShown"), default: 0]
     }
 
     /// Whether the diving buddy has said that Settings can switch the weather sky on, the tip

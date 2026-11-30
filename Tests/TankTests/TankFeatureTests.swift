@@ -4558,11 +4558,15 @@ extension TankFeatureTests {
         diverVoiceEnabled: Bool = false,
         diverVoiceOfferAnswered: Bool = true,
         diverSoundOfferAnswered: Bool = true,
-        // Whether the buddy has shown the creature-tap demo. Shown by default, so the demo stays
-        // out of every test that is not about it; the demo's tests pass `false`.
+        // Whether the buddy has shown the tour's demo, the camera. Shown by default, so the demo
+        // stays out of every test that is not about it; the demo's tests pass `false`.
         diverCreatureTapDemoShown: Bool = true,
-        // How many of the demo's touches a demo cut off earlier showed in full.
-        diverTapDemoChaptersShown: Int = 0,
+        // The day of the buddy's last demo, none by default, which owes no touch demo either (a
+        // reader who saw the whole demo before the touches got days of their own); the touch
+        // demos' tests pass an earlier day.
+        diverTapDemoDay: Int = 0,
+        // The touches on the companion the reader knows, one bit each.
+        diverCreatureTouchesKnown: Int = 0,
         // Whether the buddy has said its two tips after the tour. Said by default: weather is
         // off in every store, so an unsaid weather tip would take every test's next line. The
         // tips' tests pass `false`.
@@ -4639,7 +4643,8 @@ extension TankFeatureTests {
             diverVoiceEnabled: Shared(value: diverVoiceEnabled),
             diverSoundOfferAnswered: Shared(value: diverSoundOfferAnswered),
             diverCreatureTapDemoShown: Shared(value: diverCreatureTapDemoShown),
-            diverTapDemoChaptersShown: Shared(value: diverTapDemoChaptersShown),
+            diverTapDemoDay: Shared(value: diverTapDemoDay),
+            diverCreatureTouchesKnown: Shared(value: diverCreatureTouchesKnown),
             diverWeatherTipSaid: Shared(value: diverWeatherTipSaid),
             diverRemindersTipSaid: Shared(value: diverRemindersTipSaid),
             diverReviewOfferMade: Shared(value: diverReviewOfferMade)
@@ -5808,12 +5813,48 @@ extension TankFeatureTests {
         state.simulation.creatureDisplayHeight = 200
     }
 
+    /// Today, as the buddy's demos keep it.
+    fileprivate static var today: Int { DayKey(fixedNow, calendar: .current).compactValue }
+
+    /// The day before today, as the buddy's demos keep it.
+    fileprivate static var yesterday: Int {
+        DayKey(fixedNow, calendar: .current).adding(days: -1, in: .current)!.compactValue
+    }
+
+    /// A store for the touch demos: the tour over, its camera demo shown on `lastDemoDay`, the
+    /// creature measured and the tank in view today.
+    fileprivate static func makeTouchDemoStore(
+        species: Species? = nil,
+        lastDemoDay: Int = yesterday,
+        touchesKnown: Int = 0,
+        dailyWalkGoal: Int = 0,
+        todaySteps: Int = 1_000,
+        clock: TestClock<Duration>,
+        recorder: RecordingAnalyticsProvider? = nil
+    ) -> TestStoreOf<TankFeature> {
+        makeStore(
+            currentTank: species.map { activeTank(species: $0) } ?? activeTank(),
+            dailyWalkGoal: dailyWalkGoal,
+            diverTapDemoDay: lastDemoDay,
+            diverCreatureTouchesKnown: touchesKnown,
+            healthKitService: StubWalkHealthKitService(days: walkWeek(today: todaySteps)),
+            continuousClock: clock,
+            recorder: recorder,
+            configureState: { state in
+                _ = state.reduce(canReadSteps: true)
+                state.isSceneVisible = true
+                state.chromeNow = fixedNow
+                measureCreature(&state)
+            }
+        )
+    }
+
     /// The tour's step after the voice offer: once the answer's line has been read, the same
-    /// visit says a single tap on the companion opens its details, reads that, and then shows it
-    /// with the diver off its perch, then the double tap, the long press and the camera, which
-    /// ends the visit when the demo has played. Shown once.
-    @Test("after the voice answer the buddy shows that a tap opens the details, once")
-    func creatureTapDemoFollowsTheVoiceAnswer() async throws {
+    /// visit says the camera keeps a memory of the day, reads that, and then shows it with the
+    /// diver off its perch, says from its perch that the memories are in the Gallery, and the
+    /// visit is over. Shown for good as it begins, and no touch demo follows it the same day.
+    @Test("after the voice answer the buddy shows the camera, once")
+    func cameraDemoFollowsTheVoiceAnswer() async throws {
         let recorder = RecordingAnalyticsProvider()
         let clock = TestClock()
         let sfx = RecordingSoundEffectService()
@@ -5828,6 +5869,7 @@ extension TankFeatureTests {
             configureState: { state in
                 _ = state.reduce(canReadSteps: true)
                 state.isSceneVisible = true
+                state.chromeNow = Self.fixedNow
                 Self.measureCreature(&state)
             }
         )
@@ -5842,97 +5884,42 @@ extension TankFeatureTests {
         await clock.advance(by: Self.diverReadingWait(.voiceDeclined))
         await store.receive(\.diverDepartureDue)
 
-        let demoLine = DiverLine.creatureTapDemo(name: "Goldie")
         #expect(store.state.diverVisit?.id == visit.id, "the same visit")
         #expect(store.state.diverVisit?.moment == .creatureTapDemo)
-        #expect(store.state.diverVisit?.line == demoLine)
+        #expect(store.state.diverVisit?.tapDemo == .camera)
+        #expect(store.state.diverVisit?.line == .memoryDemo)
         #expect(store.state.diverVisit?.phase == .talking)
         #expect(store.state.diverVisit?.isDepartureScheduled == true)
+        #expect(store.state.diverCreatureTapDemoShown, "shown for good as it begins")
+        #expect(store.state.diverTapDemoDay == Self.today, "shown today")
+        #expect(store.state.diverWidgetOfferWaitsForNextLook)
 
-        await clock.advance(by: Self.diverReadingWait(demoLine))
+        await clock.advance(by: Self.diverReadingWait(.memoryDemo))
         await store.receive(\.diverDepartureDue)
         #expect(store.state.diverVisit?.phase == .demonstrating, "read, the line goes and the diver shows it")
-        #expect(!store.state.diverCreatureTapDemoShown, "shown once it has played")
+        #expect(store.state.diverVisit?.tapDemoStep == .memory, "straight up to the camera")
+        #expect(store.state.diverVisit?.showsLine == false)
+        #expect(store.state.diverVisit?.memoryCardScene != nil, "the card is on the tank's water")
 
         await store.send(.diverTapped)
         #expect(store.state.diverVisit?.phase == .demonstrating, "a tap does not interrupt the demo")
-        // Nor do the reader's touches on the creature: they wait until the demo is over.
+        // Nor do the reader's touches on the creature or the camera: they wait until the demo is
+        // over, and count for nothing.
         await store.send(.simulation(.creatureTapped))
         await store.send(.simulation(.creatureDoubleTapped))
         await store.send(.simulation(.creatureLongPressed))
         #expect(store.state.simulation.creatureDetail == nil, "no sheet for the reader's tap")
         #expect(store.state.simulation.activeReaction == nil, "no reaction to the reader's double tap")
         #expect(!store.state.simulation.isHoldingForBubbles, "no bubbles for the reader's press")
-
-        // After the tap and the sheet, from the creature's side: the double tap's line, then the
-        // double tap, which the creature reacts to; the long press's line, then the long press,
-        // and its bubbles stream until the hand lets go.
-        typealias Choreography = TankDiverTapDemo.Choreography
-        #expect(store.state.diverVisit?.tapDemoStep == .tap)
-        #expect(store.state.diverVisit?.showsLine == false, "no line while it shows the tap")
-        #expect(store.state.diverTapDemoChaptersShown == 0, "nothing shown in full yet")
-        await clock.advance(by: .seconds(Choreography.tapDuration))
-        await store.receive(\.diverTapDemoStepEnded)
-        #expect(store.state.diverTapDemoChaptersShown == 1, "the single tap shown in full")
-        let doubleTapLine = DiverLine.doubleTapDemo(name: "Goldie")
-        #expect(store.state.diverVisit?.tapDemoStep == .doubleTapLine)
-        #expect(store.state.diverVisit?.line == doubleTapLine)
-        #expect(store.state.diverVisit?.showsLine == true, "it says the double tap first")
-        #expect(store.state.simulation.activeReaction == nil, "and touches nothing while it talks")
-
-        await clock.advance(by: Self.diverReadingWait(doubleTapLine))
-        await store.receive(\.diverTapDemoStepEnded)
-        #expect(store.state.diverVisit?.tapDemoStep == .doubleTap)
-        #expect(store.state.diverVisit?.showsLine == false)
-        await clock.advance(by: .seconds(Choreography.doubleTapCue))
-        await store.receive(\.diverTapDemoTouched)
-        await store.receive(\.simulation.demonstratedDoubleTap)
-        #expect(store.state.simulation.activeReaction == .flip, "the creature spins for the double tap")
-
-        await clock.advance(by: .seconds(Choreography.doubleTapDuration) - .seconds(Choreography.doubleTapCue))
-        await store.receive(\.diverTapDemoStepEnded)
-        #expect(store.state.diverTapDemoChaptersShown == 2, "the double tap shown in full")
-        let longPressLine = DiverLine.longPressDemo(name: "Goldie")
-        #expect(store.state.diverVisit?.tapDemoStep == .longPressLine)
-        #expect(store.state.diverVisit?.line == longPressLine)
-        #expect(store.state.diverVisit?.showsLine == true, "it says the long press first")
-        #expect(!store.state.simulation.isHoldingForBubbles)
-
-        await clock.advance(by: Self.diverReadingWait(longPressLine))
-        await store.receive(\.diverTapDemoStepEnded)
-        #expect(store.state.diverVisit?.tapDemoStep == .longPress)
-        await clock.advance(by: .seconds(Choreography.longPressCue.lowerBound))
-        await store.receive(\.diverTapDemoTouched)
-        await store.receive(\.simulation.demonstratedLongPress)
-        #expect(store.state.simulation.isHoldingForBubbles, "the bubbles stream while it holds")
-        await clock.advance(by: .seconds(Choreography.longPressCue.upperBound) - .seconds(Choreography.longPressCue.lowerBound))
-        await store.receive(\.diverTapDemoTouched)
-        await store.receive(\.simulation.demonstratedLongPressEnded)
-        #expect(!store.state.simulation.isHoldingForBubbles, "and stop when it lets go")
-
-        // Then the camera: its line, then the tap on the button, the card and the flash, which
-        // sounds the shutter. The reader's own tap on the button opens nothing meanwhile.
-        await clock.advance(by: .seconds(Choreography.longPressDuration) - .seconds(Choreography.longPressCue.upperBound))
-        await store.receive(\.diverTapDemoStepEnded)
-        #expect(store.state.diverTapDemoChaptersShown == 3, "the long press shown in full")
-        #expect(store.state.diverVisit?.tapDemoStep == .memoryLine)
-        #expect(store.state.diverVisit?.line == .memoryDemo)
-        #expect(store.state.diverVisit?.showsLine == true, "it says the camera first")
+        #expect(store.state.diverCreatureTouchesKnown == 0, "touches that did nothing are not known")
         await store.send(.memoryButtonTapped)
         #expect(store.state.memory == nil, "the reader's tap on the camera waits for the demo")
 
-        await clock.advance(by: Self.diverReadingWait(.memoryDemo))
-        await store.receive(\.diverTapDemoStepEnded)
-        #expect(store.state.diverVisit?.tapDemoStep == .memory)
-        #expect(store.state.diverVisit?.showsLine == false)
-        #expect(store.state.diverVisit?.memoryCardScene != nil, "the card is on the tank's water")
-        #expect(store.state.diverVisit?.tapDemoCameraFromPerch == false, "up to the camera from the companion's side")
+        typealias Choreography = TankDiverTapDemo.Choreography
         await clock.advance(by: .seconds(Choreography.flashCue))
         await store.receive(\.diverTapDemoTouched)
         await clock.advance(by: .seconds(Choreography.memoryDuration) - .seconds(Choreography.flashCue))
         await store.receive(\.diverTapDemoFinished)
-        #expect(store.state.diverCreatureTapDemoShown)
-        #expect(store.state.diverWidgetOfferWaitsForNextLook)
         // Home on its perch, it says where the memories are kept, then the visit is over.
         #expect(store.state.diverVisit?.id == visit.id, "the same visit")
         #expect(store.state.diverVisit?.phase == .talking)
@@ -5944,12 +5931,13 @@ extension TankFeatureTests {
         await clock.advance(by: TankFeature.diverDeparture)
         await store.receive(\.diverLeft)
         #expect(store.state.diverVisit == nil, "the visit is over")
-        // The creature is the reader's again.
+        // The creature is the reader's again, and a touch they make is known.
         await store.send(.simulation(.creatureDoubleTapped))
         #expect(store.state.simulation.activeReaction != nil, "the reader's double tap plays again")
+        #expect(store.state.knowsCreatureTouch(.doubleTap))
+        #expect(!store.state.knowsCreatureTouch(.details))
 
-        await store.send(.diverTapped)
-        #expect(store.state.diverVisit?.moment == .tapped, "shown once")
+        #expect(store.state.diverCreatureTouchDemoOwed == nil, "no touch demo the same day")
         await store.skipInFlightEffects()
         await store.finish()
 
@@ -5957,50 +5945,229 @@ extension TankFeatureTests {
         #expect(await Self.tracked(.diverVisitShown, in: recorder) == [
             .track(.init(id: .diverVisitShown, properties: Self.diverPayload("voice_offer"))),
             .track(.init(id: .diverVisitShown, properties: Self.diverPayload("creature_tap_demo"))),
-            .track(.init(id: .diverVisitShown, properties: Self.diverPayload("tapped"))),
         ])
         let gestures = await Self.trackedIDs(recorder).filter {
             $0 == .tankCreatureTapped || $0 == .tankCreatureDoubleTapped || $0 == .tankCreatureLongPressed
         }
         #expect(gestures == [.tankCreatureDoubleTapped],
-                "the diver's touches and the reader's during the demo are not reported; the reader's after it are")
+                "the reader's touches during the demo are not reported; the reader's after it are")
     }
 
-    /// A moment taking the demo over while the diver holds the creature lets go of it: the
-    /// bubbles do not stream on with no hand on the creature.
-    @Test("a met goal taking the demo over mid-press stops the creature's bubbles")
-    func creatureTapDemoTakenOverMidPress() async throws {
+    /// A touch demo waits for a later day than the buddy's last demo, and none is owed to a reader
+    /// who saw the whole creature-tap demo before the touches got days of their own.
+    @Test("a touch demo waits a day after the last demo")
+    func touchDemoWaitsForALaterDay() async {
         let clock = TestClock()
-        let store = Self.makeStore(
-            currentTank: Self.activeTank(),
+        let sameDay = Self.makeTouchDemoStore(lastDemoDay: Self.today, clock: clock)
+        #expect(sameDay.state.diverCreatureTouchDemoOwed == nil, "not on the day of the last demo")
+        #expect(sameDay.state.diverTourStepDue == nil)
+        await sameDay.finish()
+
+        let sawItAll = Self.makeTouchDemoStore(lastDemoDay: 0, clock: clock)
+        #expect(sawItAll.state.diverCreatureTouchDemoOwed == nil, "the old whole demo showed every touch")
+        await sawItAll.finish()
+
+        let nextDay = Self.makeTouchDemoStore(clock: clock)
+        #expect(nextDay.state.diverCreatureTouchDemoOwed == .details, "the single tap first")
+        #expect(nextDay.state.diverTourStepDue == .creatureTapDemo)
+        await nextDay.finish()
+
+        let later = Self.makeTouchDemoStore(
+            lastDemoDay: DayKey(Self.fixedNow, calendar: .current).adding(days: -5, in: .current)!.compactValue,
+            clock: clock
+        )
+        #expect(later.state.diverCreatureTouchDemoOwed == .details, "or any later day")
+        await later.finish()
+    }
+
+    /// A day after the camera, the buddy's next talk says a single tap opens the details and shows
+    /// it: off its perch to the companion, the tap and the sheet, and home again. Known as it
+    /// begins, and nothing more the same day.
+    @Test("a day later the buddy shows that a tap opens the details, once")
+    func detailsDemoComesADayLater() async throws {
+        let recorder = RecordingAnalyticsProvider()
+        let clock = TestClock()
+        let store = Self.makeTouchDemoStore(clock: clock, recorder: recorder)
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.diverTapped)
+        let line = DiverLine.creatureTapDemo(name: "Goldie")
+        #expect(store.state.diverVisit?.moment == .creatureTapDemo)
+        #expect(store.state.diverVisit?.tapDemo == .touch(.details))
+        #expect(store.state.diverVisit?.line == line)
+        #expect(store.state.knowsCreatureTouch(.details), "known as it begins")
+        #expect(store.state.diverTapDemoDay == Self.today)
+        await clock.advance(by: TankFeature.diverArrival)
+        await clock.advance(by: Self.diverReadingWait(line))
+        await store.receive(\.diverDepartureDue)
+        #expect(store.state.diverVisit?.phase == .demonstrating)
+        #expect(store.state.diverVisit?.tapDemoStep == .tap)
+        #expect(store.state.diverVisit?.showsLine == false)
+
+        typealias Choreography = TankDiverTapDemo.Choreography
+        await clock.advance(by: .seconds(Choreography.tapDuration))
+        await store.receive(\.diverTapDemoStepEnded)
+        #expect(store.state.diverVisit?.tapDemoStep == .swimHome, "and home")
+        await clock.advance(by: .seconds(Choreography.swimHomeDuration))
+        await store.receive(\.diverTapDemoFinished)
+        #expect(store.state.diverVisit == nil, "home on its perch, the visit is over")
+
+        await store.send(.diverTapped)
+        #expect(store.state.diverVisit?.moment == .tapped, "one demo a day")
+        await store.skipInFlightEffects()
+        await store.finish()
+        #expect(await Self.tracked(.diverVisitShown, in: recorder) == [
+            .track(.init(id: .diverVisitShown, properties: Self.diverPayload("creature_tap_demo"))),
+            .track(.init(id: .diverVisitShown, properties: Self.diverPayload("tapped"))),
+        ])
+        #expect(await Self.trackedIDs(recorder).contains(.tankCreatureTapped) == false, "the diver's tap is not the reader's")
+    }
+
+    /// Once the single tap is known, the next touch demo is the double tap: its line from the
+    /// perch, straight to the companion's side, the double tap the creature spins for, and home.
+    @Test("the double tap's demo: from the perch to the companion's side and home")
+    func doubleTapDemo() async throws {
+        let clock = TestClock()
+        let store = Self.makeTouchDemoStore(touchesKnown: TankFeature.CreatureTouch.details.bit, clock: clock)
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.diverTapped)
+        let line = DiverLine.doubleTapDemo(name: "Goldie")
+        #expect(store.state.diverVisit?.tapDemo == .touch(.doubleTap))
+        #expect(store.state.diverVisit?.line == line)
+        await clock.advance(by: TankFeature.diverArrival)
+        await clock.advance(by: Self.diverReadingWait(line))
+        await store.receive(\.diverDepartureDue)
+        #expect(store.state.diverVisit?.tapDemoStep == .swimOut, "straight to the companion's side")
+
+        typealias Choreography = TankDiverTapDemo.Choreography
+        await clock.advance(by: .seconds(Choreography.swimOutDuration))
+        await store.receive(\.diverTapDemoStepEnded)
+        #expect(store.state.diverVisit?.tapDemoStep == .doubleTap)
+        await clock.advance(by: .seconds(Choreography.doubleTapCue))
+        await store.receive(\.diverTapDemoTouched)
+        await store.receive(\.simulation.demonstratedDoubleTap)
+        #expect(store.state.simulation.activeReaction == .flip, "the creature spins for the double tap")
+        await clock.advance(by: .seconds(Choreography.doubleTapDuration) - .seconds(Choreography.doubleTapCue))
+        await store.receive(\.diverTapDemoStepEnded)
+        #expect(store.state.knowsCreatureTouch(.doubleTap))
+        #expect(store.state.diverVisit?.tapDemoStep == .swimHome)
+        await clock.advance(by: .seconds(Choreography.swimHomeDuration))
+        await store.receive(\.diverTapDemoFinished)
+        #expect(store.state.diverVisit == nil)
+        await store.skipInFlightEffects()
+        await store.finish()
+    }
+
+    /// The long press's demo, last: its bubbles stream while the diver holds the creature. A
+    /// squid answers a long press with ink, so for a squid the buddy promises ink.
+    @Test("the long press's demo, with ink for a squid")
+    func longPressDemo() async throws {
+        let clock = TestClock()
+        let known = TankFeature.CreatureTouch.details.bit | TankFeature.CreatureTouch.doubleTap.bit
+        let store = Self.makeTouchDemoStore(touchesKnown: known, clock: clock)
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.diverTapped)
+        let line = DiverLine.longPressDemo(name: "Goldie")
+        #expect(store.state.diverVisit?.tapDemo == .touch(.longPress))
+        #expect(store.state.diverVisit?.line == line)
+        await clock.advance(by: TankFeature.diverArrival)
+        await clock.advance(by: Self.diverReadingWait(line))
+        await store.receive(\.diverDepartureDue)
+        typealias Choreography = TankDiverTapDemo.Choreography
+        await clock.advance(by: .seconds(Choreography.swimOutDuration))
+        await store.receive(\.diverTapDemoStepEnded)
+        #expect(store.state.diverVisit?.tapDemoStep == .longPress)
+        await clock.advance(by: .seconds(Choreography.longPressCue.lowerBound))
+        await store.receive(\.diverTapDemoTouched)
+        await store.receive(\.simulation.demonstratedLongPress)
+        #expect(store.state.simulation.isHoldingForBubbles, "the bubbles stream while it holds")
+        await clock.advance(by: .seconds(Choreography.longPressCue.upperBound) - .seconds(Choreography.longPressCue.lowerBound))
+        await store.receive(\.diverTapDemoTouched)
+        await store.receive(\.simulation.demonstratedLongPressEnded)
+        #expect(!store.state.simulation.isHoldingForBubbles, "and stop when it lets go")
+        await clock.advance(by: .seconds(Choreography.longPressDuration) - .seconds(Choreography.longPressCue.upperBound))
+        await store.receive(\.diverTapDemoStepEnded)
+        #expect(store.state.knowsCreatureTouch(.longPress))
+        #expect(store.state.diverVisit?.tapDemoStep == .swimHome)
+        await clock.advance(by: .seconds(Choreography.swimHomeDuration))
+        await store.receive(\.diverTapDemoFinished)
+        #expect(store.state.diverVisit == nil)
+
+        // Every touch known: no demo is ever owed again.
+        store.state.$diverTapDemoDay.withLock { $0 = Self.yesterday }
+        #expect(store.state.diverCreatureTouchDemoOwed == nil, "every touch shown")
+        await store.skipInFlightEffects()
+        await store.finish()
+
+        let squid = Self.makeTouchDemoStore(species: Self.giantSquid, touchesKnown: known, clock: TestClock())
+        squid.exhaustivity = .off(showSkippedAssertions: false)
+        await squid.send(.diverTapped)
+        #expect(squid.state.diverVisit?.line == .longPressInkDemo(name: "Goldie"))
+        await squid.skipInFlightEffects()
+        await squid.finish()
+    }
+
+    /// A touch the reader makes themselves needs no demo: the buddy skips to the next one it has
+    /// not seen made, in order.
+    @Test("a touch the reader made is never demonstrated")
+    func touchesTheReaderMadeAreSkipped() async {
+        let store = Self.makeTouchDemoStore(clock: TestClock())
+        store.exhaustivity = .off(showSkippedAssertions: false)
+        #expect(store.state.diverCreatureTouchDemoOwed == .details)
+
+        await store.send(.simulation(.creatureTapped))
+        #expect(store.state.knowsCreatureTouch(.details), "the reader opened the details")
+        await store.send(.simulation(.creatureDetail(.dismiss)))
+        #expect(store.state.diverCreatureTouchDemoOwed == .doubleTap)
+
+        await store.send(.simulation(.creatureLongPressed))
+        await store.send(.simulation(.creatureLongPressEnded))
+        #expect(store.state.knowsCreatureTouch(.longPress))
+        #expect(store.state.diverCreatureTouchDemoOwed == .doubleTap, "the double tap still to show")
+
+        await store.send(.simulation(.creatureDoubleTapped))
+        #expect(store.state.diverCreatureTouchDemoOwed == nil, "the reader knows them all")
+        await store.skipInFlightEffects()
+        await store.finish()
+    }
+
+    /// The details reached from the completed header's name count as the single tap too.
+    @Test("opening the details from the name counts as the single tap")
+    func nameTapCountsAsTheDetails() async {
+        let store = Self.makeTouchDemoStore(clock: TestClock())
+        store.exhaustivity = .off(showSkippedAssertions: false)
+        await store.send(.simulation(.creatureNameTapped))
+        #expect(store.state.knowsCreatureTouch(.details))
+        await store.skipInFlightEffects()
+        await store.finish()
+    }
+
+    /// A moment taking a demo over while the diver holds the creature lets go of it: the bubbles
+    /// do not stream on with no hand on the creature. A demo is never repeated: cut off, it is
+    /// not shown again.
+    @Test("a demo cut off mid-press lets go of the creature and is not shown again")
+    func touchDemoTakenOverMidPress() async throws {
+        let clock = TestClock()
+        let known = TankFeature.CreatureTouch.details.bit | TankFeature.CreatureTouch.doubleTap.bit
+        let store = Self.makeTouchDemoStore(
+            touchesKnown: known,
             dailyWalkGoal: 4_800,
-            diverCreatureTapDemoShown: false,
-            healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 5_200)),
-            continuousClock: clock,
-            configureState: { state in
-                _ = state.reduce(canReadSteps: true)
-                state.isSceneVisible = true
-                Self.measureCreature(&state)
-            }
+            todaySteps: 5_200,
+            clock: clock
         )
         store.exhaustivity = .off(showSkippedAssertions: false)
 
         await store.send(.diverTapped)
         let demoLine = try #require(store.state.diverVisit?.line)
-        #expect(store.state.diverVisit?.moment == .creatureTapDemo)
+        #expect(store.state.diverVisit?.tapDemo == .touch(.longPress))
         await clock.advance(by: TankFeature.diverArrival)
         await clock.advance(by: Self.diverReadingWait(demoLine))
         await store.receive(\.diverDepartureDue)
         typealias Choreography = TankDiverTapDemo.Choreography
-        for wait in [
-            .seconds(Choreography.tapDuration),
-            Self.diverReadingWait(.doubleTapDemo(name: "Goldie")),
-            .seconds(Choreography.doubleTapDuration),
-            Self.diverReadingWait(.longPressDemo(name: "Goldie")),
-        ] {
-            await clock.advance(by: wait)
-            await store.receive(\.diverTapDemoStepEnded)
-        }
+        await clock.advance(by: .seconds(Choreography.swimOutDuration))
+        await store.receive(\.diverTapDemoStepEnded)
         #expect(store.state.diverVisit?.tapDemoStep == .longPress)
         await clock.advance(by: .seconds(Choreography.longPressCue.lowerBound))
         await store.receive(\.simulation.demonstratedLongPress)
@@ -6014,152 +6181,8 @@ extension TankFeatureTests {
 
         await clock.advance(by: .seconds(Choreography.longPressDuration))
         #expect(!store.state.simulation.isHoldingForBubbles, "nothing presses it again")
-        await store.skipInFlightEffects()
-        await store.finish()
-    }
-
-    /// A squid answers a long press with ink, so the buddy promises ink, not bubbles.
-    @Test("for a squid the buddy says a hold makes ink")
-    func creatureTapDemoPromisesInkForASquid() async throws {
-        let clock = TestClock()
-        let store = Self.makeStore(
-            currentTank: Self.activeTank(species: Self.giantSquid),
-            diverCreatureTapDemoShown: false,
-            healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 1_000)),
-            continuousClock: clock,
-            configureState: { state in
-                _ = state.reduce(canReadSteps: true)
-                state.isSceneVisible = true
-                Self.measureCreature(&state)
-            }
-        )
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.diverTapped)
-        let demoLine = try #require(store.state.diverVisit?.line)
-        await clock.advance(by: TankFeature.diverArrival)
-        await clock.advance(by: Self.diverReadingWait(demoLine))
-        await store.receive(\.diverDepartureDue)
-        typealias Choreography = TankDiverTapDemo.Choreography
-        for wait in [
-            .seconds(Choreography.tapDuration),
-            Self.diverReadingWait(.doubleTapDemo(name: "Goldie")),
-            .seconds(Choreography.doubleTapDuration),
-        ] {
-            await clock.advance(by: wait)
-            await store.receive(\.diverTapDemoStepEnded)
-        }
-        #expect(store.state.diverVisit?.tapDemoStep == .longPressLine)
-        #expect(store.state.diverVisit?.line == .longPressInkDemo(name: "Goldie"))
-        await store.skipInFlightEffects()
-        await store.finish()
-    }
-
-    /// A demo cut off after the single tap (the app closed, another tab) picks up at the double
-    /// tap next time: the buddy says the double tap's line from its perch, swims straight to the
-    /// companion's side and double-taps it, without the single tap and its sheet again.
-    @Test("a demo cut off after the single tap picks up at the double tap")
-    func creatureTapDemoResumesAtTheDoubleTap() async throws {
-        let clock = TestClock()
-        let store = Self.makeStore(
-            currentTank: Self.activeTank(),
-            diverCreatureTapDemoShown: false,
-            diverTapDemoChaptersShown: 1,
-            healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 1_000)),
-            continuousClock: clock,
-            configureState: { state in
-                _ = state.reduce(canReadSteps: true)
-                state.isSceneVisible = true
-                Self.measureCreature(&state)
-            }
-        )
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.diverTapped)
-        let line = DiverLine.doubleTapDemo(name: "Goldie")
-        #expect(store.state.diverVisit?.moment == .creatureTapDemo)
-        #expect(store.state.diverVisit?.line == line, "it opens on the touch still to show")
-        await clock.advance(by: TankFeature.diverArrival)
-        await clock.advance(by: Self.diverReadingWait(line))
-        await store.receive(\.diverDepartureDue)
-        #expect(store.state.diverVisit?.phase == .demonstrating)
-        #expect(store.state.diverVisit?.tapDemoStep == .swimOut, "straight to the companion's side")
-        #expect(store.state.diverVisit?.showsLine == false)
-
-        typealias Choreography = TankDiverTapDemo.Choreography
-        await clock.advance(by: .seconds(Choreography.swimOutDuration))
-        await store.receive(\.diverTapDemoStepEnded)
-        #expect(store.state.diverVisit?.tapDemoStep == .doubleTap, "its line said already, the double tap")
-        await clock.advance(by: .seconds(Choreography.doubleTapDuration))
-        await store.receive(\.diverTapDemoStepEnded)
-        #expect(store.state.diverTapDemoChaptersShown == 2)
-        #expect(store.state.diverVisit?.tapDemoStep == .longPressLine, "and on as before")
-        await store.skipInFlightEffects()
-        await store.finish()
-    }
-
-    /// Cut off after the double tap, the demo picks up at the long press the same way.
-    @Test("a demo cut off after the double tap picks up at the long press")
-    func creatureTapDemoResumesAtTheLongPress() async throws {
-        let clock = TestClock()
-        let store = Self.makeStore(
-            currentTank: Self.activeTank(),
-            diverCreatureTapDemoShown: false,
-            diverTapDemoChaptersShown: 2,
-            healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 1_000)),
-            continuousClock: clock,
-            configureState: { state in
-                _ = state.reduce(canReadSteps: true)
-                state.isSceneVisible = true
-                Self.measureCreature(&state)
-            }
-        )
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.diverTapped)
-        let line = DiverLine.longPressDemo(name: "Goldie")
-        #expect(store.state.diverVisit?.line == line)
-        await clock.advance(by: TankFeature.diverArrival)
-        await clock.advance(by: Self.diverReadingWait(line))
-        await store.receive(\.diverDepartureDue)
-        #expect(store.state.diverVisit?.tapDemoStep == .swimOut)
-        await clock.advance(by: .seconds(TankDiverTapDemo.Choreography.swimOutDuration))
-        await store.receive(\.diverTapDemoStepEnded)
-        #expect(store.state.diverVisit?.tapDemoStep == .longPress)
-        await store.skipInFlightEffects()
-        await store.finish()
-    }
-
-    /// Cut off after the long press, the demo picks up at the camera: its line from the perch,
-    /// then up to the button from there, and the demo is shown.
-    @Test("a demo cut off after the long press picks up at the camera")
-    func creatureTapDemoResumesAtTheCamera() async throws {
-        let clock = TestClock()
-        let store = Self.makeStore(
-            currentTank: Self.activeTank(),
-            diverCreatureTapDemoShown: false,
-            diverTapDemoChaptersShown: 3,
-            healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 1_000)),
-            continuousClock: clock,
-            configureState: { state in
-                _ = state.reduce(canReadSteps: true)
-                state.isSceneVisible = true
-                Self.measureCreature(&state)
-            }
-        )
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.diverTapped)
-        #expect(store.state.diverVisit?.line == .memoryDemo)
-        await clock.advance(by: TankFeature.diverArrival)
-        await clock.advance(by: Self.diverReadingWait(.memoryDemo))
-        await store.receive(\.diverDepartureDue)
-        #expect(store.state.diverVisit?.tapDemoStep == .memory)
-        #expect(store.state.diverVisit?.tapDemoCameraFromPerch == true, "up to the camera from the perch")
-        await clock.advance(by: .seconds(TankDiverTapDemo.Choreography.memoryDuration))
-        await store.receive(\.diverTapDemoFinished)
-        #expect(store.state.diverCreatureTapDemoShown)
-        #expect(store.state.diverVisit?.line == .memoryGalleryTip)
+        #expect(store.state.knowsCreatureTouch(.longPress), "cut off, it is not shown again")
+        #expect(store.state.diverCreatureTouchDemoOwed == nil)
         await store.skipInFlightEffects()
         await store.finish()
     }
@@ -6189,48 +6212,8 @@ extension TankFeatureTests {
         await store.send(.diverTapped)
         #expect(store.state.diverVisit?.id == visit.id, "the same visit")
         #expect(store.state.diverVisit?.phase == .demonstrating, "straight to the showing")
-        #expect(store.state.diverVisit?.tapDemoStep == .tap)
+        #expect(store.state.diverVisit?.tapDemoStep == .memory)
         await store.skipInFlightEffects()
-        await store.finish()
-    }
-
-    /// The camera is shown only where the tank has its button: on a completed tank, which keeps
-    /// no new memories, the diver swims home straight after the long press, and the demo ends
-    /// there.
-    @Test("with no camera button the demo goes home after the long press")
-    func creatureTapDemoWithoutACameraGoesHome() async throws {
-        let clock = TestClock()
-        let store = Self.makeStore(
-            currentTank: Self.activeTank(completedAt: Self.fixedNow),
-            diverCreatureTapDemoShown: false,
-            continuousClock: clock,
-            configureState: { state in
-                state.isSceneVisible = true
-                Self.measureCreature(&state)
-                state.diverVisitCount = 1
-                var visit = TankFeature.DiverVisit(
-                    id: 1,
-                    tankID: Self.tankID,
-                    moment: .creatureTapDemo,
-                    line: .longPressDemo(name: "Goldie"),
-                    phase: .demonstrating,
-                    isDepartureScheduled: false
-                )
-                visit.tapDemoStep = .longPress
-                state.diverVisit = visit
-            }
-        )
-        store.exhaustivity = .off(showSkippedAssertions: false)
-        #expect(!store.state.showsMemoryButton)
-
-        await store.send(.diverTapDemoStepEnded(visitID: 1))
-        #expect(store.state.diverVisit?.tapDemoStep == .swimHome)
-        #expect(store.state.diverVisit?.showsLine == false, "no camera line")
-        await clock.advance(by: .seconds(TankDiverTapDemo.Choreography.swimHomeDuration))
-        await store.receive(\.diverTapDemoFinished)
-        #expect(store.state.diverVisit == nil, "home on its perch, the visit is over")
-        #expect(store.state.diverCreatureTapDemoShown)
-        await store.skipInFlightEffects(strict: false)
         await store.finish()
     }
 
@@ -6461,39 +6444,23 @@ extension TankFeatureTests {
         let end = DiverReach.rightHand(canvasWidth: canvasWidth, pose: .press).x
         #expect(abs(start - end) < canvasWidth * 0.02, "the hands push straight down")
 
-        // Then to the companion's side, where it waits through each line and touches it with its
-        // own right hand (the left on screen), its body on screen beside it.
+        // Then to the companion's side, where it touches it with its own right hand (the left on
+        // screen), its body on screen beside it.
         let atSide = choreography.frame(at: C.tapDuration, step: .tap)
-        #expect(atSide == choreography.besideCompanion, "the tap step ends where the lines are said")
-        #expect(choreography.frame(at: 3, step: .doubleTapLine) == atSide)
+        #expect(atSide == choreography.besideCompanion, "the tap step ends beside the companion")
+        #expect(choreography.frame(at: 0, step: .swimHome) == atSide, "where the way home starts")
         #expect(choreography.frame(at: 0, step: .doubleTap) == atSide)
-        #expect(choreography.frame(at: 3, step: .longPressLine) == atSide)
         #expect(choreography.frame(at: 0, step: .longPress) == atSide)
+        #expect(choreography.frame(at: C.doubleTapDuration, step: .doubleTap) == atSide, "the double tap ends beside it")
         #expect(choreography.frame(at: C.longPressDuration, step: .longPress) == atSide, "the long press ends beside it")
-        #expect(choreography.frame(at: 3, step: .memoryLine) == atSide)
-        // The camera starts from there, swimming up at rest as the trip home does.
-        let cameraStart = choreography.frame(at: 0, step: .memory)
-        #expect(cameraStart.diverOrigin == atSide.diverOrigin, "the camera starts from there")
-        #expect(cameraStart.canvasWidth == atSide.canvasWidth)
 
-        // A demo picking up where it was cut off swims from the perch to the companion's side,
-        // or from the perch up to the camera.
+        // The double tap and the long press swim out from the perch to the companion's side.
         #expect(choreography.frame(at: 0, step: .swimOut) == choreography.onPerch, "the trip out starts on the perch")
         #expect(choreography.frame(at: C.swimOutDuration, step: .swimOut) == atSide, "and ends where the touches are")
-        let fromPerch = TankDiverTapDemo.Choreography(
-            perch: perch,
-            creatureCentre: CGPoint(x: 200, y: 260),
-            creatureHeight: 200,
-            camera: CGPoint(x: 352, y: 150),
-            cameraFromPerch: true,
-            size: CGSize(width: 400, height: 900)
-        )
-        let perchStart = fromPerch.frame(at: 0, step: .memory)
-        #expect(isHome(perchStart.diverOrigin), "the camera from the perch")
-        #expect(abs(perchStart.canvasWidth - homeWidth) < 0.001)
-        #expect(fromPerch.frame(at: C.cameraPoke.lowerBound, step: .memory) == choreography.frame(at: C.cameraPoke.lowerBound, step: .memory),
-                "at the button as from the companion's side")
-        #expect(isHome(fromPerch.frame(at: C.memoryDuration, step: .memory).diverOrigin), "and home again")
+        // The camera leaves from the perch, at its perch size, and comes home to it.
+        let cameraStart = choreography.frame(at: 0, step: .memory)
+        #expect(isHome(cameraStart.diverOrigin), "the camera from the perch")
+        #expect(abs(cameraStart.canvasWidth - homeWidth) < 0.001)
         #expect(atSide.pose == .reach)
         let sideWidth = perch.width * C.sideScale
         let touchesAt = { (frame: C.Frame) in frame.diverOrigin.x + DiverReach.leftHand(canvasWidth: sideWidth, pose: .reach).x }
@@ -6533,13 +6500,13 @@ extension TankFeatureTests {
         }
         #expect(last.cardOpacity == 0 && last.flash == 0, "the card is gone")
 
-        // Where the tank shows no camera, straight home from the companion's side.
+        // After a touch, straight home from the companion's side.
         let homeOnly = choreography.frame(at: C.swimHomeDuration, step: .swimHome)
         #expect(isHome(homeOnly.diverOrigin) && abs(homeOnly.canvasWidth - homeWidth) < 0.001)
         #expect(choreography.frame(at: 0, step: .swimHome) == atSide)
 
-        for step in [C.Step.tap, .doubleTapLine, .doubleTap, .longPressLine, .longPress, .memoryLine, .memory, .swimHome] {
-            for time in stride(from: 0.0, through: C.duration(of: step) ?? 3, by: 0.25) {
+        for step in [C.Step.tap, .doubleTap, .longPress, .memory, .swimHome, .swimOut] {
+            for time in stride(from: 0.0, through: C.duration(of: step), by: 0.25) {
                 let still = choreography.stillFrame(at: time, step: step)
                 #expect(still.diverOpacity >= 0 && still.diverOpacity <= 1)
             }

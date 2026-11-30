@@ -83,24 +83,25 @@ public enum DiverLine: Hashable, Sendable {
     /// The reader said "Not now" to the offer: "No problem! You can turn the sound on any time
     /// in Settings."
     case soundDeclined
-    /// The onboarding tour's step after the voice offer, to the reader: "One more trick! Tap
-    /// {name} once to open the details. Watch!", `name` being the companion's. The diver then
+    /// The single tap's demo, on a later day than the camera's, to the reader: "One more trick!
+    /// Tap {name} once to open the details. Watch!", `name` being the companion's. The diver then
     /// shows it: swims to the companion, taps it, and rides a pretend sheet up and pushes it
     /// away again.
     case creatureTapDemo(name: String)
-    /// The creature-tap demo's next line, once the single tap has been shown, to the reader: "Now
-    /// tap {name} twice for a trick!", `name` being the companion's. The diver then double-taps it.
+    /// The double tap's demo, on a later day than the last demo, to the reader: "Want to see a
+    /// trick? Tap {name} twice. Watch!", `name` being the companion's. The diver then double-taps
+    /// it.
     case doubleTapDemo(name: String)
-    /// The creature-tap demo's last line, once the double tap has been shown, to the reader: "And
-    /// hold your finger on {name} for bubbles!", `name` being the companion's. The diver then
+    /// The long press's demo, on a later day than the last demo, to the reader: "Psst! Hold your
+    /// finger on {name} for bubbles. Watch!", `name` being the companion's. The diver then
     /// presses and holds it.
     case longPressDemo(name: String)
-    /// The same for a companion that inks rather than bubbles (the giant squid): "And hold your
-    /// finger on {name} for ink!"
+    /// The same for a companion that inks rather than bubbles (the giant squid): "Psst! Hold your
+    /// finger on {name} for ink. Watch!"
     case longPressInkDemo(name: String)
-    /// The creature-tap demo's closing line, once the long press has been shown, to the reader:
-    /// "Last one! Tap the camera to keep a memory of today." The diver then taps the tank's
-    /// camera button, jumps into a pretend memory card and has its picture taken.
+    /// The onboarding tour's step after the voice offer, to the reader: "One more trick! Tap the
+    /// camera to keep a memory of today. Watch!" The diver then taps the tank's camera button,
+    /// jumps into a pretend memory card and has its picture taken.
     case memoryDemo
     /// The creature-tap demo's closing line, said from the perch once the diver is home from the
     /// pretend memory card: "You’ll find all your memories in the Gallery."
@@ -247,13 +248,13 @@ public enum DiverLine: Hashable, Sendable {
         case let .creatureTapDemo(name):
             Self.localized("One more trick! Tap \(Self.highlight(name)) **once** to open the **details**. Watch!", locale: locale)
         case let .doubleTapDemo(name):
-            Self.localized("Now tap \(Self.highlight(name)) **twice** for a **trick**!", locale: locale)
+            Self.localized("Want to see a **trick**? Tap \(Self.highlight(name)) **twice**. Watch!", locale: locale)
         case let .longPressDemo(name):
-            Self.localized("And **hold** your finger on \(Self.highlight(name)) for **bubbles**!", locale: locale)
+            Self.localized("Psst! **Hold** your finger on \(Self.highlight(name)) for **bubbles**. Watch!", locale: locale)
         case let .longPressInkDemo(name):
-            Self.localized("And **hold** your finger on \(Self.highlight(name)) for **ink**!", locale: locale)
+            Self.localized("Psst! **Hold** your finger on \(Self.highlight(name)) for **ink**. Watch!", locale: locale)
         case .memoryDemo:
-            Self.localized("Last one! Tap the **camera** to keep a **memory** of today.", locale: locale)
+            Self.localized("One more trick! Tap the **camera** to keep a **memory** of today. Watch!", locale: locale)
         case .memoryGalleryTip:
             Self.localized("You’ll find all your **memories** in the **Gallery**.", locale: locale)
         case .weatherOffer:

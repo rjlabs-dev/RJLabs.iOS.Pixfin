@@ -65,7 +65,6 @@ struct TankDiverTapDemoHost: View {
                     ),
                     creatureHeight: store.simulation.creatureDisplayHeight,
                     camera: anchors.camera.map { proxy[$0] }.map { CGPoint(x: $0.midX, y: $0.midY) },
-                    cameraFromPerch: visit.tapDemoCameraFromPerch,
                     panelCentreX: store.simulation.panelCenterX.map { $0 - origin.x },
                     companionName: tank.companionName,
                     memoryCard: PretendMemoryCard.Content(
@@ -95,27 +94,26 @@ private struct DemoIdentity: Hashable {
 
 // MARK: - The demo
 
-/// The diving buddy showing what touching the companion does, without opening anything: it
-/// climbs off its perch over the steps panel and swims up to the companion, taps it (a ring
-/// spreads from the touch), and a pretend sheet - a sketch of the creature's detail sheet, its
-/// name in it - rises from the bottom of the screen, catches the diver under the arms and lifts
-/// it a little. The diver hangs on the sheet's top edge, its body behind the sheet and its arms
-/// draped over the front, then, its body holding still, raises its elbows up and out with its
-/// forearms bent down onto the edge and pushes the sheet down and off, straightening its arms.
-/// It swims to the companion's side and reaches for it with its own right hand (the left on
-/// screen), and, after saying so, double-taps it (two quick pokes, a ring from each), which the
-/// companion answers with one of its reactions; then, after saying so, presses and holds it (a
-/// ring held under the hand), which sets its bubbles streaming until the hand lets go. Then,
-/// after saying so, it swims up to the tank's camera button and taps it: a pretend memory card -
-/// a sketch of a shared memory's card, a park in its picture - comes up, the diver jumps into the
-/// park and strikes a pose, a flash takes the picture with a shutter's click, the diver jumps
-/// back out straight home to its perch (leaving the park as it was), and the card fades away. The
-/// reactions and the bubbles are the scene's own, cued by the tank at `doubleTapCue` and
-/// `longPressCue`; the shutter is cued at `flashCue`. Where the tank shows no camera button the
-/// diver swims home after the long press (`swimHome`).
+/// The diving buddy showing what a touch on the companion, or the camera, does, without opening
+/// anything; one demo a visit, its line said from the perch first. The single tap: it climbs off
+/// its perch over the steps panel and swims up to the companion, taps it (a ring spreads from the
+/// touch), and a pretend sheet - a sketch of the creature's detail sheet, its name in it - rises
+/// from the bottom of the screen, catches the diver under the arms and lifts it a little. The
+/// diver hangs on the sheet's top edge, its body behind the sheet and its arms draped over the
+/// front, then, its body holding still, raises its elbows up and out with its forearms bent down
+/// onto the edge and pushes the sheet down and off, straightening its arms; it swims to the
+/// companion's side and home (`swimHome`). The double tap and the long press: off the perch to
+/// the companion's side (`swimOut`), reaching for it with its own right hand (the left on screen),
+/// it double-taps it (two quick pokes, a ring from each), which the companion answers with one of
+/// its reactions, or presses and holds it (a ring held under the hand), which sets its bubbles
+/// streaming until the hand lets go, and home. The camera: off the perch up to the tank's camera
+/// button and a tap on it: a pretend memory card - a sketch of a shared memory's card, a park in
+/// its picture - comes up, the diver jumps into the park and strikes a pose, a flash takes the
+/// picture with a shutter's click, the diver jumps back out straight home to its perch (leaving
+/// the park as it was), and the card fades away. The reactions and the bubbles are the scene's
+/// own, cued by the tank at `doubleTapCue` and `longPressCue`; the shutter is cued at `flashCue`.
 ///
-/// It plays in steps (`Choreography.Step`) the tank moves it through, the diver's lines between
-/// them drawn where its lines always are while it waits beside the companion.
+/// It plays in steps (`Choreography.Step`) the tank moves it through.
 ///
 /// Drawn from the time since its step began alone (`Choreography`), so a frame is a pure
 /// function of the step and the time. The diver is drawn in two parts around the sheet: its arms under the body as
@@ -134,8 +132,6 @@ struct TankDiverTapDemo: View {
     let creatureCentre: CGPoint
     let creatureHeight: CGFloat
     let camera: CGPoint?
-    /// Whether the camera step leaves from the perch: a demo cut off earlier picking up there.
-    var cameraFromPerch: Bool = false
     let panelCentreX: CGFloat?
     let companionName: String
     let memoryCard: PretendMemoryCard.Content
@@ -151,7 +147,6 @@ struct TankDiverTapDemo: View {
             creatureCentre: creatureCentre,
             creatureHeight: creatureHeight,
             camera: camera,
-            cameraFromPerch: cameraFromPerch,
             panelCentreX: panelCentreX,
             size: size
         )
@@ -254,11 +249,9 @@ struct TankDiverTapDemo: View {
     struct Choreography {
 
         // The demo plays in steps, the tank moving it from one to the next
-        // (`TankFeature.DiverVisit.TapDemoStep`); the diver speaks between them. Each step's
-        // times run from its own start.
+        // (`TankFeature.DiverVisit.TapDemoStep`). Each step's times run from its own start.
 
-        /// The single tap and the sheet, from leaving the perch to waiting at the companion's
-        /// side for the double tap's line.
+        /// The single tap and the sheet, from leaving the perch to the companion's side.
         static let tapDuration = 5.7
         static let swimOut = 0.0...1.2
         static let poke = 1.2...1.5
@@ -301,18 +294,17 @@ struct TankDiverTapDemo: View {
         static let jumpOut = 5.55...memoryDuration
         static let cardOut = 6.05...memoryDuration
 
-        /// Home from the companion's side, where the tank shows no camera.
+        /// Home from the companion's side, after a touch.
         static let swimHomeDuration = 1.35
         static let swimHomeTrip = 0.15...swimHomeDuration
 
-        /// Off the perch to the companion's side, the way home played backwards: a demo cut off
-        /// earlier picking up at the double tap or the long press.
+        /// Off the perch to the companion's side, the way home played backwards: before the double
+        /// tap or the long press.
         static let swimOutDuration = 1.35
         static let swimOutTrip = 0.0...1.2
 
-        /// How long `step` plays before the tank moves the demo on; a step with a line takes
-        /// as long as the line, which the tank times.
-        static func duration(of step: Step) -> Double? {
+        /// How long `step` plays before the tank moves the demo on.
+        static func duration(of step: Step) -> Double {
             switch step {
             case .tap: tapDuration
             case .doubleTap: doubleTapDuration
@@ -320,7 +312,6 @@ struct TankDiverTapDemo: View {
             case .memory: memoryDuration
             case .swimHome: swimHomeDuration
             case .swimOut: swimOutDuration
-            case .doubleTapLine, .longPressLine, .memoryLine: nil
             }
         }
 
@@ -349,8 +340,6 @@ struct TankDiverTapDemo: View {
         /// The memory button's centre; `nil` where it was not measured, which stands it at the
         /// top trailing corner of the water.
         let camera: CGPoint?
-        /// Whether the camera step leaves from the perch rather than the companion's side.
-        let cameraFromPerch: Bool
         /// The steps panel's middle, across: where the memory card is centred. `nil` where it was
         /// not measured, which centres the card on the host.
         let panelCentreX: CGFloat?
@@ -361,7 +350,6 @@ struct TankDiverTapDemo: View {
             creatureCentre: CGPoint,
             creatureHeight: CGFloat,
             camera: CGPoint? = nil,
-            cameraFromPerch: Bool = false,
             panelCentreX: CGFloat? = nil,
             size: CGSize
         ) {
@@ -369,7 +357,6 @@ struct TankDiverTapDemo: View {
             self.creatureCentre = creatureCentre
             self.creatureHeight = creatureHeight
             self.camera = camera
-            self.cameraFromPerch = cameraFromPerch
             self.panelCentreX = panelCentreX
             self.size = size
         }
@@ -572,10 +559,8 @@ struct TankDiverTapDemo: View {
             let t = max(time, 0)
             switch step {
             case .tap: return tapFrame(at: min(t, Self.tapDuration))
-            case .doubleTapLine, .longPressLine: return besideCompanion
             case .doubleTap: return doubleTapFrame(at: min(t, Self.doubleTapDuration))
             case .longPress: return longPressFrame(at: min(t, Self.longPressDuration))
-            case .memoryLine: return besideCompanion
             case .memory: return memoryFrame(at: min(t, Self.memoryDuration))
             case .swimHome: return swimHomeFrame(at: min(t, Self.swimHomeDuration))
             case .swimOut: return swimOutFrame(at: min(t, Self.swimOutDuration))
@@ -694,7 +679,7 @@ struct TankDiverTapDemo: View {
             )
         }
 
-        /// Home from the companion's side, where the tank shows no camera.
+        /// Home from the companion's side, after a touch.
         private func swimHomeFrame(at t: Double) -> Frame {
             if t < Self.swimHomeTrip.lowerBound { return besideCompanion }
             return homeward(from: sideOrigin, width: sideCanvasWidth, progress: Self.progress(t, Self.swimHomeTrip))
@@ -719,19 +704,19 @@ struct TankDiverTapDemo: View {
             Frame(diverOrigin: home, canvasWidth: homeWidth, pose: .rest, expression: .happy, sheetTop: sheetAway)
         }
 
-        /// The camera: up to the memory button in an arc and a tap on it, a ring spreading from
-        /// it; the card comes up; the diver jumps into its picture, arms up; the flash takes it;
-        /// the diver jumps back out straight home to its perch, the card fading away.
+        /// The camera: off the perch up to the memory button in an arc and a tap on it, a ring
+        /// spreading from it; the card comes up; the diver jumps into its picture, arms up; the
+        /// flash takes it; the diver jumps back out straight home to its perch, the card fading
+        /// away.
         private func memoryFrame(at t: Double) -> Frame {
-            var frame = cameraFromPerch ? onPerch : besideCompanion
-            frame.pose = .rest
+            var frame = onPerch
 
-            // Up to the button, reaching up for it as it nears: from the companion's side, or
-            // from the perch, growing to its size away from it.
+            // Up to the button, reaching up for it as it nears, growing to its size away from
+            // the perch.
             if t < Self.cameraPoke.lowerBound {
                 let p = Self.ease(Self.progress(t, Self.toCamera))
-                frame.diverOrigin = Self.arc(from: cameraFromPerch ? home : sideOrigin, to: cameraOrigin, progress: p)
-                if cameraFromPerch { frame.canvasWidth = Self.lerp(homeWidth, sideCanvasWidth, p) }
+                frame.diverOrigin = Self.arc(from: home, to: cameraOrigin, progress: p)
+                frame.canvasWidth = Self.lerp(homeWidth, sideCanvasWidth, p)
                 frame.pose = t > 0.9 ? .highFive : .rest
                 return frame
             }
@@ -804,14 +789,10 @@ struct TankDiverTapDemo: View {
                 if t < fade { return Self.crossFade(perch, hanging, t / fade) }
                 if t < Self.drop.lowerBound { return hanging }
                 return Self.crossFade(hanging, besideCompanion, min(1, (t - Self.drop.lowerBound) / fade))
-            case .doubleTapLine, .longPressLine:
-                return besideCompanion
             case .doubleTap:
                 return touching
             case .longPress:
                 return touching
-            case .memoryLine:
-                return besideCompanion
             case .swimHome:
                 return Self.crossFade(besideCompanion, perch, min(1, t / fade))
             case .swimOut:
@@ -819,9 +800,8 @@ struct TankDiverTapDemo: View {
             case .memory:
                 var frame: Frame
                 let pictured = inPhoto
-                let start = cameraFromPerch ? perch : besideCompanion
                 if t < Self.jumpIn.lowerBound {
-                    frame = t < fade ? Self.crossFade(start, atCamera, t / fade) : atCamera
+                    frame = t < fade ? Self.crossFade(perch, atCamera, t / fade) : atCamera
                 } else if t < Self.jumpOut.lowerBound {
                     let p = min(1, (t - Self.jumpIn.lowerBound) / fade)
                     frame = Self.crossFade(atCamera, pictured, p)

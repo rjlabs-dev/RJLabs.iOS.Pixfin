@@ -154,10 +154,10 @@ when there is no tank), **Progress**, **Gallery**, **Settings**.
   stage-up (one visit per run), completed (stays), a once-ever tap tip ending the first hello
   ("Psst! Tap me any time…", `diverTapTipSaid`; a ghost finger taps the helmet once as it is read), the tour's voice offer in place of its next
   line after the tip (tap, reveal or after a hello; Turn on voice / Not now, then where Settings
-  keeps the switch, said aloud once on; asked once, `diverVoiceOfferAnswered`), then in place the creature-tap demo
-  (a line, then the diver swims to the creature, taps it, rides a pretend sheet up by its
-  armpits and pushes it down, then from its side says and shows the double tap (a reaction) and the long press (bubbles), then says and shows the camera: taps the memory button, jumps into a pretend memory card's park picture, a flash and shutter click take it, jumps home, the card fades, then from its perch says the memories are in the Gallery; nothing opens, unreported; `TankDiverTapDemo`, shown once, `diverCreatureTapDemoShown`; cut off, it picks up at the first touch not shown in full, `diverTapDemoChaptersShown`, and a tap on its line starts it), and
-  the tour's widget offer after a hello (on the next look after the demo; Show me how / Not now buttons; the how-to never opens on its own),
+  keeps the switch, said aloud once on; asked once, `diverVoiceOfferAnswered`), then in place the camera demo
+  (a line, then the diver taps the memory button, jumps into a pretend memory card's park picture, a flash and shutter click take it, jumps home, the card fades, then from its perch says the memories are in the Gallery; nothing opens, unreported; `TankDiverTapDemo`, shown once, `diverCreatureTapDemoShown`; a tap on its line starts it), and
+  the tour's widget offer after a hello (on the next look after the demo; Show me how / Not now buttons; the how-to never opens on its own);
+  then, a day or more after the last demo (`diverTapDemoDay`), one touch demo a talk, in order and each once: the single tap (it taps the creature, rides a pretend sheet up by its armpits and pushes it down), the double tap (a reaction), the long press (bubbles), each skipped once the reader has made that touch themselves (`diverCreatureTouchesKnown`; a reader who saw the old all-in-one demo gets none); no demo is ever repeated, even one cut off (marked shown as it begins),
   then once each, one a talk: the weather offer (switch off; Turn on weather / Not now, prompting for location
   if never asked, opening iOS Settings if refused before), the sound offer (sound off; Turn on sound / Not now,
   `diverSoundOfferAnswered`; the tour's step until 2026-11-23) and the walk reminders tip (none on). Any visit with buttons

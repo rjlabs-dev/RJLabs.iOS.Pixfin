@@ -153,10 +153,13 @@ public struct TankFeature {
         /// once.
         @Shared var diverCreatureTapDemoShown: Bool
 
-        /// How many of the creature-tap demo's touches have been shown in full (1 the single tap,
-        /// 2 the double tap, 3 the long press), so a demo cut off picks up at the next one rather
-        /// than starting over. Persisted for a demo cut off by the app closing.
-        @Shared var diverTapDemoChaptersShown: Int
+        /// The day the buddy last showed a demo in full, as `DayKey.compactValue` (0 none since
+        /// the touch demos came): the next touch demo waits for a later day.
+        @Shared var diverTapDemoDay: Int
+
+        /// The touches on the companion the reader knows, one bit each (`CreatureTouch`): shown by
+        /// the buddy, or made by the reader first. A touch known is never demonstrated.
+        @Shared var diverCreatureTouchesKnown: Int
 
         /// Whether the diving buddy has said that Settings can switch the weather sky on, and
         /// that Settings can set walk reminders: the two tips after the onboarding tour, each
@@ -727,7 +730,8 @@ public struct TankFeature {
             diverVoiceEnabled: Shared<Bool> = Shared(wrappedValue: false, .diverVoiceEnabled),
             diverSoundOfferAnswered: Shared<Bool> = Shared(wrappedValue: false, .diverSoundOfferAnswered),
             diverCreatureTapDemoShown: Shared<Bool> = Shared(wrappedValue: false, .diverCreatureTapDemoShown),
-            diverTapDemoChaptersShown: Shared<Int> = Shared(wrappedValue: 0, .diverTapDemoChaptersShown),
+            diverTapDemoDay: Shared<Int> = Shared(wrappedValue: 0, .diverTapDemoDay),
+            diverCreatureTouchesKnown: Shared<Int> = Shared(wrappedValue: 0, .diverCreatureTouchesKnown),
             diverWeatherTipSaid: Shared<Bool> = Shared(wrappedValue: false, .diverWeatherTipSaid),
             diverRemindersTipSaid: Shared<Bool> = Shared(wrappedValue: false, .diverRemindersTipSaid),
             diverReviewOfferMade: Shared<Bool> = Shared(wrappedValue: false, .diverReviewOfferMade)
@@ -754,7 +758,8 @@ public struct TankFeature {
             self._diverVoiceEnabled = diverVoiceEnabled
             self._diverSoundOfferAnswered = diverSoundOfferAnswered
             self._diverCreatureTapDemoShown = diverCreatureTapDemoShown
-            self._diverTapDemoChaptersShown = diverTapDemoChaptersShown
+            self._diverTapDemoDay = diverTapDemoDay
+            self._diverCreatureTouchesKnown = diverCreatureTouchesKnown
             self._diverWeatherTipSaid = diverWeatherTipSaid
             self._diverRemindersTipSaid = diverRemindersTipSaid
             self._diverReviewOfferMade = diverReviewOfferMade
@@ -1680,7 +1685,8 @@ extension TankFeature {
             state.$diverVoiceOfferAnswered.withLock { $0 = false }
             state.$diverSoundOfferAnswered.withLock { $0 = false }
             state.$diverCreatureTapDemoShown.withLock { $0 = false }
-            state.$diverTapDemoChaptersShown.withLock { $0 = 0 }
+            state.$diverTapDemoDay.withLock { $0 = 0 }
+            state.$diverCreatureTouchesKnown.withLock { $0 = 0 }
             state.$diverWeatherTipSaid.withLock { $0 = false }
             state.$diverRemindersTipSaid.withLock { $0 = false }
             // Debug tooling: a reset tank can be asked for a rating again, which is otherwise
@@ -1819,6 +1825,20 @@ extension TankFeature {
             guard state.completionStageUpHeld else { return .none }
             state.completionStageUpHeld = false
             state.drawLiveTank()
+            return .none
+
+        // The reader touching the companion themselves: a touch they have made needs no demo
+        // from the buddy. Not while the creature is the demo's alone, when the touch did nothing.
+        case .simulation(.creatureTapped), .simulation(.creatureNameTapped):
+            state.noteCreatureTouchKnown(.details)
+            return .none
+
+        case .simulation(.creatureDoubleTapped):
+            state.noteCreatureTouchKnown(.doubleTap)
+            return .none
+
+        case .simulation(.creatureLongPressed):
+            state.noteCreatureTouchKnown(.longPress)
             return .none
 
         case .simulation:
