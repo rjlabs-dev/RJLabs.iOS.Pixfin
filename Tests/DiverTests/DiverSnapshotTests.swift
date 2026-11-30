@@ -130,8 +130,11 @@ struct DiverSnapshotTests {
         testName: String = #function,
         line: UInt = #line
     ) {
+        // The canvas fits its shape into what it is offered, and a size-that-fits capture offers
+        // no height, so it is given the height its width asks for or it draws nothing.
+        let width: CGFloat = device == .iPhone ? 300 : 480
         let view = diver
-            .frame(width: device == .iPhone ? 300 : 480)
+            .frame(width: width, height: width / DiverGeometry.canvasAspect)
             .padding(16)
             .background(.background)
             .snapshotted(theme: theme)

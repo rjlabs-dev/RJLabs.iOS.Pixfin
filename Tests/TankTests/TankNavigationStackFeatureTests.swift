@@ -1605,9 +1605,10 @@ struct TankNavigationStackFeatureTests {
         var initial = TankNavigationStackFeature.State()
         initial.tank.$entitlement.withLock { $0 = .notSubscribed }
         initial.tank.$currentTank.withLock { $0 = Self.activeTank(completedAt: Self.completionDate) }
+        initial.tank.$lifetimeTanksStarted = Shared(value: 2)
         initial.$entitlementResolved.withLock { $0 = true }
-        // A finished tank grants no grace, and a tank was named and kept at the door, so the
-        // launch gate shuts.
+        // A finished tank grants no grace, both free tanks are spent, and a tank was named and
+        // kept at the door, so the launch gate shuts.
         initial.tank.reduce(newTankDraft: Self.octopusDraft)
         initial.evaluateHardGate(.launchGate)
         let store = Self.makeStore(initial, recorder: recorder)

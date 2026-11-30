@@ -1575,12 +1575,14 @@ struct AppFeatureTests {
             state.selectedTab = .gallery
             Self.seedActiveTank(&state)
             let goldfish = BundledSpeciesRepository().species(id: "goldfish")!
+            // A roster to show: the sheet's init refuses an empty one.
             state.tank.tank.morphSheet = MorphFeature.State(
                 species: goldfish,
-                variants: [],
+                variants: [CreatureVariant(id: "shubunkin", speciesID: "goldfish")],
                 entryPoint: .encyclopedia
             )
         }
+        #expect(store.state.tank.tank.morphSheet != nil, "the sheet is up over the tank")
 
         await store.send(.gallery(.delegate(.addMemoryRequested))) {
             $0.selectedTab = .tank
@@ -1826,6 +1828,8 @@ struct AppFeatureTests {
             completed.completedAt = Self.tankStart.addingTimeInterval(3600)
             state.tank.tank.$currentTank.withLock { $0 = completed }
             state.tank.tank.$entitlement.withLock { $0 = .notSubscribed }
+            // Both free tanks spent, so the naming confirm is the gate's door.
+            state.tank.tank.$lifetimeTanksStarted = Shared(value: 2)
             state.tank.$entitlementResolved.withLock { $0 = false }
         })
         let completedTank = store.state.tank.tank.currentTank

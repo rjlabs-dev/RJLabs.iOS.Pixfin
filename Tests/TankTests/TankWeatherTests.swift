@@ -660,7 +660,11 @@ struct TankWeatherTests {
         state.simulation.activeReaction = .loop
         let recorder = RecordingAnalyticsProvider()
         let store = Self.store(state: state, recorder: recorder)
-        await store.send(.simulation(.creatureDoubleTapped))
+        // Dropped as a reaction, but still the reader's double tap, which the buddy then never
+        // demonstrates.
+        await store.send(.simulation(.creatureDoubleTapped)) {
+            $0.$diverCreatureTouchesKnown.withLock { $0 = TankFeature.CreatureTouch.doubleTap.bit }
+        }
         await store.finish()
         #expect(store.state.simulation.activeReaction == .loop)
         let commands = await recorder.commands

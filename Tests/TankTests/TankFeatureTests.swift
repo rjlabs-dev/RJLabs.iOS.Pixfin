@@ -5902,6 +5902,15 @@ extension TankFeatureTests {
                 state.isSceneVisible = true
                 state.chromeNow = fixedNow
                 measureCreature(&state)
+                // The creature's tank, as the tank hands it to the scene after its first action,
+                // so the first touch a test sends already has a creature to open the details of.
+                state.simulation.reduce(
+                    tank: state.currentTank,
+                    growthSegment: 0,
+                    stepsSegment: 0,
+                    journey: nil,
+                    reduceMotion: false
+                )
             }
         )
     }
@@ -6112,7 +6121,6 @@ extension TankFeatureTests {
         await clock.advance(by: .seconds(Choreography.swimHomeDuration))
         await store.receive(\.diverTapDemoFinished)
         #expect(store.state.diverVisit == nil)
-        await store.skipInFlightEffects()
         await store.finish()
     }
 
@@ -6154,7 +6162,6 @@ extension TankFeatureTests {
         // Every touch known: no demo is ever owed again.
         store.state.$diverTapDemoDay.withLock { $0 = Self.yesterday }
         #expect(store.state.diverCreatureTouchDemoOwed == nil, "every touch shown")
-        await store.skipInFlightEffects()
         await store.finish()
     }
 
@@ -6166,18 +6173,21 @@ extension TankFeatureTests {
         store.exhaustivity = .off(showSkippedAssertions: false)
         #expect(store.state.diverCreatureTouchDemoOwed == .details)
 
-        await store.send(.simulation(.creatureTapped))
-        #expect(store.state.knowsCreatureTouch(.details), "the reader opened the details")
-        await store.send(.simulation(.creatureDetail(.dismiss)))
-        #expect(store.state.diverCreatureTouchDemoOwed == .doubleTap)
-
+        // The details sheet is opened last and left up: closing it brings the tank back into
+        // view, and the visit owed then would show the next demo, which is not this test's.
         await store.send(.simulation(.creatureLongPressed))
         await store.send(.simulation(.creatureLongPressEnded))
         #expect(store.state.knowsCreatureTouch(.longPress))
-        #expect(store.state.diverCreatureTouchDemoOwed == .doubleTap, "the double tap still to show")
+        #expect(store.state.diverCreatureTouchDemoOwed == .details, "the single tap still to show")
+
+        await store.send(.simulation(.creatureTapped))
+        #expect(store.state.simulation.creatureDetail != nil, "the reader opened the details")
+        #expect(store.state.knowsCreatureTouch(.details))
+        #expect(store.state.diverCreatureTouchDemoOwed == .doubleTap, "the double tap next")
 
         await store.send(.simulation(.creatureDoubleTapped))
-        #expect(store.state.diverCreatureTouchDemoOwed == nil, "the reader knows them all")
+        #expect(store.state.knowsCreatureTouch(.doubleTap))
+        #expect(store.state.diverCreatureTouchDemoOwed == nil, "the long press skipped: the reader knows them all")
         await store.skipInFlightEffects()
         await store.finish()
     }
@@ -6189,7 +6199,6 @@ extension TankFeatureTests {
         store.exhaustivity = .off(showSkippedAssertions: false)
         await store.send(.simulation(.creatureNameTapped))
         #expect(store.state.knowsCreatureTouch(.details))
-        await store.skipInFlightEffects()
         await store.finish()
     }
 
@@ -6518,6 +6527,10 @@ extension TankFeatureTests {
         #expect(tapped.diverOrigin.x + sideWidth / 2 > choreography.sideTouch.x, "from the right of it")
         #expect(tapped.diverOrigin.x + sideWidth * 0.8 <= 400, "its body on screen")
         #expect(tapped.rings.count == 2, "a ring from each poke")
+        #expect(choreography.frame(at: C.doubleTapCue + 0.1, step: .doubleTap).expression == .amazed,
+                "amazed while the companion spins")
+        #expect(choreography.frame(at: C.doubleTapAmazedEnd, step: .doubleTap).expression == .happy,
+                "and happy again before the way home")
         let held = choreography.frame(at: (C.longPressCue.lowerBound + C.longPressCue.upperBound) / 2, step: .longPress)
         #expect(abs(touchesAt(held) - choreography.sideTouch.x) < 0.01, "held on its side")
         #expect(held.pressRing == 1)

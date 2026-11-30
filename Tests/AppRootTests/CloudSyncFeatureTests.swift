@@ -29,8 +29,12 @@ struct CloudSyncFeatureTests {
     /// A count that comes back says tanks were started on an earlier install, so the Keychain
     /// records the free ones too: the next reinstall then knows without waiting on this
     /// restore, or on iCloud at all. A count of one records only the first.
+    ///
+    /// Serialized: the cases share the Keychain flags' references (the reducer declares its own,
+    /// so they cannot be value-backed per case), and the count of three would otherwise set the
+    /// second flag under the count of one.
     @Test("a restored tank count records the started free tanks in the Keychain",
-          arguments: [(1, false), (3, true)])
+          .serialized, arguments: [(1, false), (3, true)])
     func restoredTankCountRecordsTheFreeTanks(count: Int, second: Bool) async {
         @Shared(.firstTankStarted) var firstTankStarted: Bool
         @Shared(.secondTankStarted) var secondTankStarted: Bool

@@ -271,6 +271,9 @@ struct TankDiverTapDemo: View {
         static let secondTap = 0.4...0.55
         /// When the second poke lands, and the companion reacts as to the reader's.
         static let doubleTapCue = (secondTap.lowerBound + secondTap.upperBound) / 2
+        /// The diver watches the companion's spin amazed until here (the spin lasts 0.75 s),
+        /// and is back to happy for the rest of the step.
+        static let doubleTapAmazedEnd = doubleTapCue + 0.75
 
         /// The long press: in to the touch, held there, and out again, beside the companion.
         static let longPressDuration = 2.15
@@ -651,7 +654,9 @@ struct TankDiverTapDemo: View {
                 let landed = (tap.lowerBound + tap.upperBound) / 2
                 return t >= landed && t < landed + 0.6 ? (t - landed) / 0.6 : nil
             }
-            if t > Self.doubleTapCue { frame.expression = .amazed }
+            // Amazed while the companion spins, then delighted again by the end, the face the
+            // way home starts with.
+            if t > Self.doubleTapCue, t < Self.doubleTapAmazedEnd { frame.expression = .amazed }
             return frame
         }
 
