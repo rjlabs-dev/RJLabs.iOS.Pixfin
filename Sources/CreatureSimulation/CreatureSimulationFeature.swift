@@ -137,6 +137,7 @@ public struct CreatureSimulationFeature {
         /// diving buddy): the reader's taps, double taps and presses on it do nothing then, and
         /// are not reported.
         var touchesLocked = false
+        package var areTouchesLocked: Bool { touchesLocked }
         package var isHoldingForBubbles: Bool { bubbleHoldStartedAt != nil }
 
         // MARK: Stage-transition lifecycle

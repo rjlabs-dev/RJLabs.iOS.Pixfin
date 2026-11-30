@@ -529,7 +529,7 @@ extension TankFeature.State {
     /// Notes that the reader knows `touch`, which the buddy then never demonstrates. A touch made
     /// while the creature is the demo's alone did nothing, and counts for nothing.
     mutating func noteCreatureTouchKnown(_ touch: TankFeature.CreatureTouch) {
-        guard !simulation.touchesLocked, !knowsCreatureTouch(touch) else { return }
+        guard !simulation.areTouchesLocked, !knowsCreatureTouch(touch) else { return }
         $diverCreatureTouchesKnown.withLock { $0 |= touch.bit }
     }
 
