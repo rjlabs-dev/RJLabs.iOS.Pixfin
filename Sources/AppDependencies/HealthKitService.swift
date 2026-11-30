@@ -248,6 +248,34 @@ public final class HealthKitServiceImpl: HealthKitService, @unchecked Sendable {
         return Int(sum)
     }
 
+    /// The fastest a person keeps walking or running, in steps a minute: a sprint's cadence,
+    /// well past any jog. No real count since a moment can be more than this times the minutes
+    /// since it.
+    static let maxStepsPerMinute = 300
+
+    /// `count`, the steps HealthKit reports since `start`, held to what anyone could have walked
+    /// between `start` and `now` (`maxStepsPerMinute`). Any app can write a step sample, and one
+    /// carrying a huge count once finished a new tank 39 seconds after it started; a tank's
+    /// completion is permanent, so the count it grows from has to be one a person could have
+    /// walked. A real walk never comes near the ceiling, and the ceiling rises every second, so a
+    /// read held to it is never short for long: the next read credits the rest.
+    static func plausibleSteps(_ count: Int, since start: Date, now: Date) -> Int {
+        let seconds = now.timeIntervalSince(start)
+        guard seconds > 0 else { return 0 }
+        let ceiling = (seconds * Double(maxStepsPerMinute) / 60).rounded(.up)
+        guard ceiling < Double(count) else { return count }
+        return Int(ceiling)
+    }
+
+    /// The samples a read counts: those that began at `start` or later and before `end`. Without
+    /// `.strictStartDate` HealthKit matches every sample that overlaps the window, so a sample
+    /// that began before it (a tracker's app writing a day's or a week's total as one sample)
+    /// was counted whole, steps from before the tank started included; and a read with no end
+    /// counted samples dated in the future.
+    static func samplePredicate(from start: Date, to end: Date) -> NSPredicate {
+        HKQuery.predicateForSamples(withStart: start, end: end, options: .strictStartDate)
+    }
+
     public func requestAuthorization() async throws -> Bool {
         guard HKHealthStore.isHealthDataAvailable() else { return false }
         // Steps is the only type, and it is read-only. Nothing is shared, so
@@ -282,7 +310,8 @@ public final class HealthKitServiceImpl: HealthKitService, @unchecked Sendable {
 
     public func cumulativeSteps(since startDate: Date) async throws -> Int {
         guard HKHealthStore.isHealthDataAvailable() else { return 0 }
-        let predicate = HKQuery.predicateForSamples(withStart: startDate, end: nil)
+        let now = Date()
+        let predicate = Self.samplePredicate(from: startDate, to: now)
         let store = self.store
         let stepsType = self.stepsType
         return try await withCheckedThrowingContinuation { continuation in
@@ -296,7 +325,8 @@ public final class HealthKitServiceImpl: HealthKitService, @unchecked Sendable {
                     return
                 }
                 let sum = statistics?.sumQuantity()?.doubleValue(for: .count()) ?? 0
-                continuation.resume(returning: Self.stepCount(fromSum: sum))
+                let count = Self.plausibleSteps(Self.stepCount(fromSum: sum), since: startDate, now: now)
+                continuation.resume(returning: count)
             }
             store.execute(query)
         }
@@ -324,11 +354,12 @@ public final class HealthKitServiceImpl: HealthKitService, @unchecked Sendable {
     ///
     /// The predicate is `cumulativeSteps(since:)`'s, so the days a read returns add up to the count
     /// that read would have given over the same span: a sample that straddles `samplesFrom` is
-    /// counted whole, in both.
+    /// left out, in both. (The days are not held to `plausibleSteps`; only the tank's count is,
+    /// so they can exceed it only where a sample no one could have walked was written.)
     private func dailyStepCounts(samplesFrom: Date, firstDay: Date, to: Date) async throws -> [DayCount] {
         guard HKHealthStore.isHealthDataAvailable(), firstDay < to else { return [] }
         let calendar = Calendar.current
-        let predicate = HKQuery.predicateForSamples(withStart: samplesFrom, end: to)
+        let predicate = Self.samplePredicate(from: samplesFrom, to: to)
         let store = self.store
         let stepsType = self.stepsType
         // `anchorDate: firstDay` requires it to be `startOfDay`-aligned: an

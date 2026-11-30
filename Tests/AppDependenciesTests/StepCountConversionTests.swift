@@ -1,5 +1,6 @@
 #if os(iOS)
 @testable import AppDependencies
+import Foundation
 import Testing
 
 /// Pins how a HealthKit step sum becomes the `Int` the app counts with.
@@ -53,6 +54,61 @@ struct StepCountConversionTests {
     ])
     func realSumIsTruncated(sum: Double, expected: Int) {
         #expect(HealthKitServiceImpl.stepCount(fromSum: sum) == expected)
+    }
+}
+
+/// Pins the ceiling on a tank's step count: no more than anyone could have walked since it
+/// started. A sample written with a huge count once finished a brand-new tank 39 seconds after
+/// it started, and a completion cannot be undone.
+struct PlausibleStepsTests {
+
+    private let start = Date(timeIntervalSinceReferenceDate: 800_000_000)
+
+    @Test
+    func aHugeCountSecondsAfterTheStartIsHeldToAWalk() {
+        let held = HealthKitServiceImpl.plausibleSteps(40_000, since: start, now: start.addingTimeInterval(39))
+        #expect(held == 195, "39 seconds at 300 steps a minute")
+    }
+
+    /// A real walk never reaches the ceiling, so its count passes untouched.
+    @Test(arguments: [
+        (0, 60.0),
+        (180, 60.0),
+        (12_000, 2 * 3_600.0),
+        (40_000, 5 * 86_400.0),
+    ])
+    func aRealWalkPassesUntouched(count: Int, seconds: TimeInterval) {
+        #expect(HealthKitServiceImpl.plausibleSteps(count, since: start, now: start.addingTimeInterval(seconds)) == count)
+    }
+
+    /// The ceiling rises with time, so a count held back is credited by a later read.
+    @Test
+    func theCeilingRisesWithTime() {
+        let early = HealthKitServiceImpl.plausibleSteps(40_000, since: start, now: start.addingTimeInterval(600))
+        let later = HealthKitServiceImpl.plausibleSteps(40_000, since: start, now: start.addingTimeInterval(4 * 3_600))
+        #expect(early == 3_000)
+        #expect(later == 40_000)
+    }
+
+    /// A start not yet reached (a clock set back) has had no time to walk in.
+    @Test(arguments: [0.0, -60.0])
+    func noTimeSinceTheStartIsNoSteps(seconds: TimeInterval) {
+        #expect(HealthKitServiceImpl.plausibleSteps(500, since: start, now: start.addingTimeInterval(seconds)) == 0)
+    }
+
+    /// The access probe reads sixty days back; its ceiling is far beyond any real count.
+    @Test
+    func theAccessProbesWindowIsNeverHeldBack() {
+        let sixtyDays: TimeInterval = 60 * 86_400
+        #expect(HealthKitServiceImpl.plausibleSteps(2_000_000, since: start, now: start.addingTimeInterval(sixtyDays)) == 2_000_000)
+    }
+
+    /// Only samples that began inside the window are counted, never one straddling its start.
+    @Test
+    func samplesMustStartInsideTheWindow() {
+        let predicate = HealthKitServiceImpl.samplePredicate(from: start, to: start.addingTimeInterval(60))
+        #expect(predicate.predicateFormat.contains("startDate >= "), "\(predicate.predicateFormat)")
+        #expect(predicate.predicateFormat.contains("startDate < "), "\(predicate.predicateFormat)")
     }
 }
 #endif

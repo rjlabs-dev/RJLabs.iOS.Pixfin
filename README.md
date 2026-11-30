@@ -120,7 +120,9 @@ when there is no tank), **Progress**, **Gallery**, **Settings**.
 - **§3.2 Animation:** SpriteKit swim cycles, idle behaviour, double-tap reactions (no takeover).
 - **§3.3 HealthKit:** reads steps only, writes nothing. Permission is requested in
   onboarding; `HealthSyncFeature.start` only probes (`stepsReadAccess()`, three-valued:
-  `.readable` / `.notReadable` / `.unknown` for a locked store) and arms the observer.
+  `.readable` / `.notReadable` / `.unknown` for a locked store) and arms the observer. Reads count only samples
+  that began inside the window (`.strictStartDate`, ending now), and the tank's count is held to
+  300 steps a minute since it started (`plausibleSteps`), so a bogus sample can't finish a tank.
   Re-probe (`.refreshAccess`) and re-read steps (`.refreshSteps`) on every return to the
   foreground and when the onboarding replay closes. On `.unknown` change nothing; ask
   again on unlock (`ProtectedDataService`). Observer is armed at process launch from the
