@@ -65,6 +65,7 @@ struct TankDiverTapDemoHost: View {
                     ),
                     creatureHeight: store.simulation.creatureDisplayHeight,
                     camera: anchors.camera.map { proxy[$0] }.map { CGPoint(x: $0.midX, y: $0.midY) },
+                    cameraFromPerch: visit.tapDemoCameraFromPerch,
                     panelCentreX: store.simulation.panelCenterX.map { $0 - origin.x },
                     companionName: tank.companionName,
                     memoryCard: PretendMemoryCard.Content(
@@ -133,6 +134,8 @@ struct TankDiverTapDemo: View {
     let creatureCentre: CGPoint
     let creatureHeight: CGFloat
     let camera: CGPoint?
+    /// Whether the camera step leaves from the perch: a demo cut off earlier picking up there.
+    var cameraFromPerch: Bool = false
     let panelCentreX: CGFloat?
     let companionName: String
     let memoryCard: PretendMemoryCard.Content
@@ -148,6 +151,7 @@ struct TankDiverTapDemo: View {
             creatureCentre: creatureCentre,
             creatureHeight: creatureHeight,
             camera: camera,
+            cameraFromPerch: cameraFromPerch,
             panelCentreX: panelCentreX,
             size: size
         )
@@ -301,6 +305,11 @@ struct TankDiverTapDemo: View {
         static let swimHomeDuration = 1.35
         static let swimHomeTrip = 0.15...swimHomeDuration
 
+        /// Off the perch to the companion's side, the way home played backwards: a demo cut off
+        /// earlier picking up at the double tap or the long press.
+        static let swimOutDuration = 1.35
+        static let swimOutTrip = 0.0...1.2
+
         /// How long `step` plays before the tank moves the demo on; a step with a line takes
         /// as long as the line, which the tank times.
         static func duration(of step: Step) -> Double? {
@@ -310,6 +319,7 @@ struct TankDiverTapDemo: View {
             case .longPress: longPressDuration
             case .memory: memoryDuration
             case .swimHome: swimHomeDuration
+            case .swimOut: swimOutDuration
             case .doubleTapLine, .longPressLine, .memoryLine: nil
             }
         }
@@ -339,6 +349,8 @@ struct TankDiverTapDemo: View {
         /// The memory button's centre; `nil` where it was not measured, which stands it at the
         /// top trailing corner of the water.
         let camera: CGPoint?
+        /// Whether the camera step leaves from the perch rather than the companion's side.
+        let cameraFromPerch: Bool
         /// The steps panel's middle, across: where the memory card is centred. `nil` where it was
         /// not measured, which centres the card on the host.
         let panelCentreX: CGFloat?
@@ -349,6 +361,7 @@ struct TankDiverTapDemo: View {
             creatureCentre: CGPoint,
             creatureHeight: CGFloat,
             camera: CGPoint? = nil,
+            cameraFromPerch: Bool = false,
             panelCentreX: CGFloat? = nil,
             size: CGSize
         ) {
@@ -356,6 +369,7 @@ struct TankDiverTapDemo: View {
             self.creatureCentre = creatureCentre
             self.creatureHeight = creatureHeight
             self.camera = camera
+            self.cameraFromPerch = cameraFromPerch
             self.panelCentreX = panelCentreX
             self.size = size
         }
@@ -564,6 +578,7 @@ struct TankDiverTapDemo: View {
             case .memoryLine: return besideCompanion
             case .memory: return memoryFrame(at: min(t, Self.memoryDuration))
             case .swimHome: return swimHomeFrame(at: min(t, Self.swimHomeDuration))
+            case .swimOut: return swimOutFrame(at: min(t, Self.swimOutDuration))
             }
         }
 
@@ -685,17 +700,38 @@ struct TankDiverTapDemo: View {
             return homeward(from: sideOrigin, width: sideCanvasWidth, progress: Self.progress(t, Self.swimHomeTrip))
         }
 
+        /// Off the perch to the companion's side in a gentle arc, growing to its size there and
+        /// reaching for the companion as it arrives.
+        private func swimOutFrame(at t: Double) -> Frame {
+            if t >= Self.swimOutTrip.upperBound { return besideCompanion }
+            let p = Self.ease(Self.progress(t, Self.swimOutTrip))
+            return Frame(
+                diverOrigin: Self.arc(from: home, to: sideOrigin, progress: p),
+                canvasWidth: Self.lerp(homeWidth, sideCanvasWidth, p),
+                pose: t > 0.85 ? .reach : .rest,
+                expression: .happy,
+                sheetTop: sheetAway
+            )
+        }
+
+        /// On the perch, as the diver rests.
+        var onPerch: Frame {
+            Frame(diverOrigin: home, canvasWidth: homeWidth, pose: .rest, expression: .happy, sheetTop: sheetAway)
+        }
+
         /// The camera: up to the memory button in an arc and a tap on it, a ring spreading from
         /// it; the card comes up; the diver jumps into its picture, arms up; the flash takes it;
         /// the diver jumps back out straight home to its perch, the card fading away.
         private func memoryFrame(at t: Double) -> Frame {
-            var frame = besideCompanion
+            var frame = cameraFromPerch ? onPerch : besideCompanion
             frame.pose = .rest
 
-            // Up to the button, reaching up for it as it nears.
+            // Up to the button, reaching up for it as it nears: from the companion's side, or
+            // from the perch, growing to its size away from it.
             if t < Self.cameraPoke.lowerBound {
                 let p = Self.ease(Self.progress(t, Self.toCamera))
-                frame.diverOrigin = Self.arc(from: sideOrigin, to: cameraOrigin, progress: p)
+                frame.diverOrigin = Self.arc(from: cameraFromPerch ? home : sideOrigin, to: cameraOrigin, progress: p)
+                if cameraFromPerch { frame.canvasWidth = Self.lerp(homeWidth, sideCanvasWidth, p) }
                 frame.pose = t > 0.9 ? .highFive : .rest
                 return frame
             }
@@ -778,11 +814,14 @@ struct TankDiverTapDemo: View {
                 return besideCompanion
             case .swimHome:
                 return Self.crossFade(besideCompanion, perch, min(1, t / fade))
+            case .swimOut:
+                return Self.crossFade(perch, besideCompanion, min(1, t / fade))
             case .memory:
                 var frame: Frame
                 let pictured = inPhoto
+                let start = cameraFromPerch ? perch : besideCompanion
                 if t < Self.jumpIn.lowerBound {
-                    frame = t < fade ? Self.crossFade(besideCompanion, atCamera, t / fade) : atCamera
+                    frame = t < fade ? Self.crossFade(start, atCamera, t / fade) : atCamera
                 } else if t < Self.jumpOut.lowerBound {
                     let p = min(1, (t - Self.jumpIn.lowerBound) / fade)
                     frame = Self.crossFade(atCamera, pictured, p)

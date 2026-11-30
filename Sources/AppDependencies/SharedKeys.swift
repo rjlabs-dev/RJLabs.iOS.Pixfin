@@ -406,6 +406,15 @@ extension SharedReaderKey where Self == AppStorageKey<Bool>.Default {
         Self[.appStorage("diverCreatureTapDemoShown"), default: false]
     }
 
+    /// How many of the creature-tap demo's touches the diving buddy has shown in full, in their
+    /// order: 1 the single tap and its sheet, 2 the double tap too, 3 the long press too. The demo
+    /// is long and readers glance at the tank for a few seconds, so one cut off (the app closed,
+    /// another tab, a stage-up taking it over) picks up at the first touch not yet shown rather
+    /// than starting over. Persisted for the same reason.
+    public static var diverTapDemoChaptersShown: Self {
+        Self[.appStorage("diverTapDemoChaptersShown"), default: 0]
+    }
+
     /// Whether the diving buddy has said that Settings can switch the weather sky on, the tip
     /// after the onboarding tour for a reader who has it off. Persisted so it is said once.
     public static var diverWeatherTipSaid: Self {

@@ -153,6 +153,11 @@ public struct TankFeature {
         /// once.
         @Shared var diverCreatureTapDemoShown: Bool
 
+        /// How many of the creature-tap demo's touches have been shown in full (1 the single tap,
+        /// 2 the double tap, 3 the long press), so a demo cut off picks up at the next one rather
+        /// than starting over. Persisted for a demo cut off by the app closing.
+        @Shared var diverTapDemoChaptersShown: Int
+
         /// Whether the diving buddy has said that Settings can switch the weather sky on, and
         /// that Settings can set walk reminders: the two tips after the onboarding tour, each
         /// said once.
@@ -722,6 +727,7 @@ public struct TankFeature {
             diverVoiceEnabled: Shared<Bool> = Shared(wrappedValue: false, .diverVoiceEnabled),
             diverSoundOfferAnswered: Shared<Bool> = Shared(wrappedValue: false, .diverSoundOfferAnswered),
             diverCreatureTapDemoShown: Shared<Bool> = Shared(wrappedValue: false, .diverCreatureTapDemoShown),
+            diverTapDemoChaptersShown: Shared<Int> = Shared(wrappedValue: 0, .diverTapDemoChaptersShown),
             diverWeatherTipSaid: Shared<Bool> = Shared(wrappedValue: false, .diverWeatherTipSaid),
             diverRemindersTipSaid: Shared<Bool> = Shared(wrappedValue: false, .diverRemindersTipSaid),
             diverReviewOfferMade: Shared<Bool> = Shared(wrappedValue: false, .diverReviewOfferMade)
@@ -748,6 +754,7 @@ public struct TankFeature {
             self._diverVoiceEnabled = diverVoiceEnabled
             self._diverSoundOfferAnswered = diverSoundOfferAnswered
             self._diverCreatureTapDemoShown = diverCreatureTapDemoShown
+            self._diverTapDemoChaptersShown = diverTapDemoChaptersShown
             self._diverWeatherTipSaid = diverWeatherTipSaid
             self._diverRemindersTipSaid = diverRemindersTipSaid
             self._diverReviewOfferMade = diverReviewOfferMade
@@ -1673,6 +1680,7 @@ extension TankFeature {
             state.$diverVoiceOfferAnswered.withLock { $0 = false }
             state.$diverSoundOfferAnswered.withLock { $0 = false }
             state.$diverCreatureTapDemoShown.withLock { $0 = false }
+            state.$diverTapDemoChaptersShown.withLock { $0 = 0 }
             state.$diverWeatherTipSaid.withLock { $0 = false }
             state.$diverRemindersTipSaid.withLock { $0 = false }
             // Debug tooling: a reset tank can be asked for a rating again, which is otherwise

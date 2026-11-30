@@ -154,7 +154,7 @@ when there is no tank), **Progress**, **Gallery**, **Settings**.
   line after the tip (tap, reveal or after a hello; Turn on voice / Not now, then where Settings
   keeps the switch, said aloud once on; asked once, `diverVoiceOfferAnswered`), then in place the creature-tap demo
   (a line, then the diver swims to the creature, taps it, rides a pretend sheet up by its
-  armpits and pushes it down, then from its side says and shows the double tap (a reaction) and the long press (bubbles), then says and shows the camera: taps the memory button, jumps into a pretend memory card's park picture, a flash and shutter click take it, jumps home, the card fades, then from its perch says the memories are in the Gallery; nothing opens, unreported; `TankDiverTapDemo`, shown once, `diverCreatureTapDemoShown`), and
+  armpits and pushes it down, then from its side says and shows the double tap (a reaction) and the long press (bubbles), then says and shows the camera: taps the memory button, jumps into a pretend memory card's park picture, a flash and shutter click take it, jumps home, the card fades, then from its perch says the memories are in the Gallery; nothing opens, unreported; `TankDiverTapDemo`, shown once, `diverCreatureTapDemoShown`; cut off, it picks up at the first touch not shown in full, `diverTapDemoChaptersShown`, and a tap on its line starts it), and
   the tour's widget offer after a hello (on the next look after the demo; Show me how / Not now buttons; the how-to never opens on its own),
   then once each, one a talk: the weather offer (switch off; Turn on weather / Not now, prompting for location
   if never asked, opening iOS Settings if refused before), the sound offer (sound off; Turn on sound / Not now,

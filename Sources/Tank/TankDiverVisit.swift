@@ -139,6 +139,9 @@ extension TankFeature {
             /// Home to the perch straight from the companion's side: after the long press where
             /// the tank shows no camera button.
             case swimHome
+            /// Off the perch straight to the companion's side: a demo cut off earlier picking up
+            /// at the double tap or the long press, its line said from the perch first.
+            case swimOut
 
             /// Whether the diver is talking in this step rather than touching.
             var isLine: Bool { self == .doubleTapLine || self == .longPressLine || self == .memoryLine }
@@ -165,6 +168,9 @@ extension TankFeature {
         var phase: Phase
         /// Where the creature-tap demo is while the visit is demonstrating.
         var tapDemoStep: TapDemoStep = .tap
+        /// Whether the camera step leaves from the perch rather than the companion's side: a demo
+        /// cut off earlier picking up at the camera.
+        var tapDemoCameraFromPerch: Bool = false
         /// The water the demo's pretend memory card is drawn on, as a shared memory card's is:
         /// the tank's journey at the creature's stage. Resolved as the camera step starts.
         var memoryCardScene: JourneyScene? = nil
@@ -291,7 +297,7 @@ extension TankFeature {
             ]
         case .memory:
             return [(.seconds(Choreography.flashCue), .photoTaken)]
-        case .tap, .doubleTapLine, .longPressLine, .memoryLine, .swimHome:
+        case .tap, .doubleTapLine, .longPressLine, .memoryLine, .swimHome, .swimOut:
             return []
         }
     }
@@ -725,7 +731,7 @@ extension TankFeature {
         case .widgetSuggestion: .widgetSuggestion(name: tank.companionName)
         case .voiceOffer: .voiceOffer
         case .soundOffer: .soundOffer
-        case .creatureTapDemo: .creatureTapDemo(name: tank.companionName)
+        case .creatureTapDemo: diverTapDemoOpeningLine(state: state, tank: tank)
         case .weatherOffer: .weatherOffer
         case .remindersTip: .remindersTip
         case .reviewOffer: .reviewOffer
@@ -936,6 +942,39 @@ extension TankFeature {
         .cancellable(id: CancelID.diverVoiceWait, cancelInFlight: true)
     }
 
+    /// What the buddy says before it shows the creature-tap demo: the single tap's line, or,
+    /// where a demo cut off earlier showed some of its touches in full, the line of the first
+    /// touch still to show, said from the perch.
+    func diverTapDemoOpeningLine(state: State, tank: Tank) -> DiverLine {
+        switch state.diverTapDemoChaptersShown {
+        case ..<1: .creatureTapDemo(name: tank.companionName)
+        case 1: .doubleTapDemo(name: tank.companionName)
+        case 2: diverLongPressDemoLine(tank: tank)
+        default: .memoryDemo
+        }
+    }
+
+    /// The long press's line: a squid inks rather than bubbles.
+    private func diverLongPressDemoLine(tank: Tank) -> DiverLine {
+        Reaction.releasesInk(speciesID: tank.companionSpecies.id)
+            ? .longPressInkDemo(name: tank.companionName)
+            : .longPressDemo(name: tank.companionName)
+    }
+
+    /// Starts showing the creature-tap demo once its opening line has been read (or tapped past):
+    /// from the beginning, or, picking up a demo cut off earlier, straight to the companion's side
+    /// for the next touch, or straight up to the camera. The opening line said that touch, so
+    /// the line step before it is not said again.
+    func startDiverTapDemo(state: inout State) -> Effect<Action> {
+        let chapters = state.diverTapDemoChaptersShown
+        state.diverVisit?.tapDemoCameraFromPerch = chapters >= 3
+        switch chapters {
+        case ..<1: return playDiverTapDemoStep(.tap, state: &state)
+        case 1, 2: return playDiverTapDemoStep(.swimOut, state: &state)
+        default: return playDiverTapDemoStep(.memory, state: &state)
+        }
+    }
+
     /// Plays `step` of the creature-tap demo: says the step's line, if it has one, or cues the
     /// creature as each of its touches lands, then moves the demo on (or, after the last step,
     /// ends the visit).
@@ -949,9 +988,7 @@ extension TankFeature {
         case .doubleTapLine: visit.line = .doubleTapDemo(name: tank.companionName)
         case .longPressLine:
             // Said as the creature answers: a squid inks rather than bubbles.
-            visit.line = Reaction.releasesInk(speciesID: tank.companionSpecies.id)
-                ? .longPressInkDemo(name: tank.companionName)
-                : .longPressDemo(name: tank.companionName)
+            visit.line = diverLongPressDemoLine(tank: tank)
         case .memoryLine: visit.line = .memoryDemo
         case .memory:
             let species = tank.companionSpecies
@@ -960,7 +997,7 @@ extension TankFeature {
                 theme: species.theme,
                 progress: MemoryShareData.journeyProgress(species: species, stageIndex: state.creatureStage?.index ?? 0)
             )
-        case .tap, .doubleTap, .longPress, .swimHome: break
+        case .tap, .doubleTap, .longPress, .swimHome, .swimOut: break
         }
         state.diverVisit = visit
         let id = visit.id
@@ -1047,9 +1084,7 @@ extension TankFeature {
             // again. Once home from the camera it says where the memories are kept, and that line
             // read, the visit is over: nothing follows the demo in place.
             if visit.moment == .creatureTapDemo {
-                if case .creatureTapDemo = visit.line {
-                    return playDiverTapDemoStep(.tap, state: &state)
-                }
+                guard state.diverCreatureTapDemoShown else { return startDiverTapDemo(state: &state) }
                 return leaveDiverVisit(state: &state)
             }
             // The last stage-up's line read, the completion held for it goes ahead, and the
@@ -1129,6 +1164,17 @@ extension TankFeature {
             }
             // A line step read, but the voice is still saying it: the demo goes on once it is done.
             if visit.tapDemoStep.isLine, let held = holdForDiverVoice(.demoStep, state: &state) { return held }
+            // A touch shown in full is never shown again: a demo cut off after it picks up at the
+            // next one.
+            let chaptersShown: Int? = switch visit.tapDemoStep {
+            case .tap: 1
+            case .doubleTap: 2
+            case .longPress: 3
+            case .doubleTapLine, .longPressLine, .memoryLine, .memory, .swimHome, .swimOut: nil
+            }
+            if let chaptersShown {
+                state.$diverTapDemoChaptersShown.withLock { $0 = max($0, chaptersShown) }
+            }
             let next: DiverVisit.TapDemoStep = switch visit.tapDemoStep {
             case .tap: .doubleTapLine
             case .doubleTapLine: .doubleTap
@@ -1136,6 +1182,8 @@ extension TankFeature {
             case .longPressLine: .longPress
             // The camera, where the tank shows it; else straight home.
             case .longPress: state.showsMemoryButton ? .memoryLine : .swimHome
+            // At the companion's side for the touch its line, said from the perch, promised.
+            case .swimOut: state.diverTapDemoChaptersShown >= 2 ? .longPress : .doubleTap
             case .memoryLine, .memory, .swimHome: .memory
             }
             return playDiverTapDemoStep(next, state: &state)
@@ -1224,6 +1272,10 @@ extension TankFeature {
                 let said = sayDiverNextLine(state: &state)
                 guard visit.isDepartureScheduled else { return said }
                 return .merge(said, scheduleDiverDeparture(state: &state))
+            }
+            // A tap on the demo's line skips ahead to the showing, rather than saying it again.
+            if visit.moment == .creatureTapDemo, !state.diverCreatureTapDemoShown {
+                return startDiverTapDemo(state: &state)
             }
             // The tour's next talk after the tap tip, in place: its next step.
             if let step = state.diverTourStepDue { return beginDiverVisit(step, state: &state) }
