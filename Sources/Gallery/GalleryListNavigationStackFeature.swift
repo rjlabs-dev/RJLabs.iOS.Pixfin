@@ -74,9 +74,9 @@ public struct GalleryListNavigationStackFeature {
         /// started it - so this rides up to `AppFeature`, which owns cross-tab
         /// routing.
         case wearMorphRequested(species: Species, variantID: String)
-        /// The empty Memories segment asked for the tank, where the camera keeps a memory.
-        /// Switching tabs is `AppFeature`'s job.
-        case tankRequested
+        /// The empty Memories segment asked to add a memory, which the tank's camera keeps.
+        /// Switching tabs and opening the camera is `AppFeature`'s job.
+        case addMemoryRequested
     }
 
     public var body: some ReducerOf<Self> {
@@ -103,8 +103,8 @@ public struct GalleryListNavigationStackFeature {
                 state.path.append(.encyclopedia(EncyclopediaFeature.State()))
                 return .none
 
-            case .gallery(.delegate(.tankRequested)):
-                return .send(.delegate(.tankRequested))
+            case .gallery(.delegate(.addMemoryRequested)):
+                return .send(.delegate(.addMemoryRequested))
 
             case .gallery:
                 return .none

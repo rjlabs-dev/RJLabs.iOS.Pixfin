@@ -1969,25 +1969,10 @@ extension TankFeature {
 
         // MARK: Memories
 
-        // Only on a running tank, and not while the buddy's buttons have the button faded out
-        // (`memoryButtonYields`): the same tap the view no longer takes, refused here too. The
-        // stage is the live one, the stage every event names, so a memory and its
-        // `memory_added` agree. Nor while the buddy's creature-tap demo plays, whose diver taps
-        // the button itself: nothing opens under the showing.
+        // `startMemory()` holds the rules (running tank, button not faded, no demo playing),
+        // shared with the Gallery's empty Memories button.
         case .memoryButtonTapped:
-            guard
-                state.phase == .active,
-                state.memory == nil,
-                !state.memoryButtonYields,
-                state.diverVisit?.phase != .demonstrating,
-                let tank = state.currentTank,
-                let stage = state.creatureStage
-            else { return .none }
-            state.memory = TankMemoryFeature.State(
-                tankID: tank.id,
-                stageIndex: stage.index,
-                creatureContext: state.creatureContext
-            )
+            state.startMemory()
             return .none
 
         // Saved or not, the flow is over; the memory itself is already filed by the flow.
@@ -2816,6 +2801,41 @@ extension TankFeature.State {
             .creatureStage:      .string(stage.stage.id),
             .creatureStageIndex: .int(stage.index),
         ]
+    }
+
+    /// Starts a memory for the creature's live stage, the camera button's flow, and says
+    /// whether it did. Shared by the button and the Gallery's empty Memories button (through
+    /// `TankNavigationStackFeature.State.openMemory()`), so the two refuse the same moments:
+    /// only on a running tank, never over a memory already in progress, nor while the buddy's
+    /// buttons have the camera button faded out (`memoryButtonYields`) or its creature-tap
+    /// demo plays, whose diver taps the button itself. Nor over anything else the tank has up
+    /// (a sheet, the forecast, a guide, the hand-off curtain): the Gallery's button is pressed
+    /// on another tab, where whatever was left open over the tank is out of sight, and the
+    /// camera cannot come up over it. The stage is the live one, the stage every event names,
+    /// so a memory and its `memory_added` agree.
+    @discardableResult
+    public mutating func startMemory() -> Bool {
+        guard
+            phase == .active,
+            memory == nil,
+            paywall == nil,
+            morphSheet == nil,
+            widgetGuide == nil,
+            !showsHealthAccessGuide,
+            !showsForecast,
+            !handOffCurtainUp,
+            !simulation.isPresentingCreatureDetail,
+            !memoryButtonYields,
+            diverVisit?.phase != .demonstrating,
+            let tank = currentTank,
+            let stage = creatureStage
+        else { return false }
+        memory = TankMemoryFeature.State(
+            tankID: tank.id,
+            stageIndex: stage.index,
+            creatureContext: creatureContext
+        )
+        return true
     }
 }
 

@@ -401,13 +401,13 @@ struct GalleryListFeatureTests {
         #expect(recorded == [.track(.init(id: .galleryBrowseSpeciesTapped))])
     }
 
-    @Test("goToTankTapped asks for the tank and tracks nothing")
-    func goToTankTapped() async {
+    @Test("addMemoryTapped asks for a memory and tracks nothing")
+    func addMemoryTapped() async {
         let recorder = RecordingAnalyticsProvider()
         let store = Self.makeStore(records: [], recorder: recorder)
 
-        await store.send(.goToTankTapped)
-        await store.receive(\.delegate.tankRequested)
+        await store.send(.addMemoryTapped)
+        await store.receive(\.delegate.addMemoryRequested)
 
         await store.finish()
         let recorded = await recorder.commands

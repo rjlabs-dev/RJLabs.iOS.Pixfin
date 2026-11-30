@@ -827,12 +827,17 @@ public struct AppFeature {
                 let pushed = state.tank.path.count != depthBefore
                 return switched && !pushed ? .send(.tabAppeared(.tank)) : .none
 
-            // Gallery → Tank: the empty Memories segment's "Go to the tank". Only a tab switch,
-            // announced like the widget's, since nothing on the tank opens for it.
-            case .gallery(.delegate(.tankRequested)):
+            // Gallery → Tank: the empty Memories segment's "Add a memory". The camera belongs to
+            // the tank, so the tab switches and the tank's own memory flow starts, under the
+            // same rules as its camera button (`openMemory`). Refused (no running tank, or
+            // something already up over it), it is only a tab switch. Announced only when
+            // nothing opened, as the morph hop below: the tank is under the camera until it
+            // closes, and that reveal announces it.
+            case .gallery(.delegate(.addMemoryRequested)):
                 let switched = state.selectedTab != .tank
                 state.selectedTab = .tank
-                return switched ? .send(.tabAppeared(.tank)) : .none
+                let opened = state.tank.openMemory()
+                return switched && !opened ? .send(.tabAppeared(.tank)) : .none
 
             // Gallery → Tank: "Use this look" on a browsed colour morph.
             //

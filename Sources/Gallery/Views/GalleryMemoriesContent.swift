@@ -30,7 +30,10 @@ struct GalleryMemoriesContent: View {
     var now: Date = Date()
     var onTankAppeared: (Tank.ID) -> Void = { _ in }
     var onMemoryTapped: (TankMemory.ID) -> Void = { _ in }
-    var onGoToTankTapped: () -> Void = {}
+    /// A tank is running: the empty state's button reads "Add a memory" and opens its camera,
+    /// else "Go to the tank".
+    var canAddMemory = true
+    var onAddMemoryTapped: () -> Void = {}
 
     var body: some View {
         if album.isEmpty {
@@ -69,8 +72,12 @@ struct GalleryMemoriesContent: View {
             }
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier(AccessibilityID.Gallery.memoriesEmpty)
-            Button(action: onGoToTankTapped) {
-                Text("Gallery.Memories.GoToTank", bundle: .module)
+            Button(action: onAddMemoryTapped) {
+                if canAddMemory {
+                    Text("Gallery.Memories.AddMemory", bundle: .module)
+                } else {
+                    Text("Gallery.Memories.GoToTank", bundle: .module)
+                }
             }
             // Accent-tinted, like every control that moves the reader forward over the water.
             .glassButtonStyle(tint: .accentColor)

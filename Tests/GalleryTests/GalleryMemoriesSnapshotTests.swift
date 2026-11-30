@@ -78,7 +78,8 @@ struct GalleryMemoriesSnapshotTests {
                     album: state.memoryAlbum,
                     thumbnails: [Self.photoID: Self.thumbnail],
                     // Pinned: the running tank's day and average count to it. Day 3.
-                    now: Self.runningTank.startedAt.addingTimeInterval(2 * 86_400 + 3_600)
+                    now: Self.runningTank.startedAt.addingTimeInterval(2 * 86_400 + 3_600),
+                    canAddMemory: state.hasRunningTank
                 )
                     .padding(.horizontal, 20)
                     .padding(.vertical, 24)

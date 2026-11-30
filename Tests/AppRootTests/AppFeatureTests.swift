@@ -1508,40 +1508,86 @@ struct AppFeatureTests {
         await store.finish()
     }
 
-    @Test("Gallery's tankRequested switches to the Tank tab and announces it")
-    func galleryTankRequestedSwitchesToTank() async throws {
+    /// The camera belongs to the tank, so the button switches tabs and starts the tank's own
+    /// memory flow. Nothing is announced: the tank is under the camera, and its reveal when the
+    /// camera closes announces it.
+    @Test("Gallery's addMemoryRequested on a running tank switches to the Tank tab and opens the camera")
+    func galleryAddMemoryRequestedOpensMemory() async {
         let recorder = RecordingAnalyticsProvider()
         let store = Self.makeStore(recorder: recorder) { state in
             state.selectedTab = .gallery
             Self.seedActiveTank(&state)
         }
 
-        await store.send(.gallery(.delegate(.tankRequested))) {
+        await store.send(.gallery(.delegate(.addMemoryRequested))) {
             $0.selectedTab = .tank
+            $0.tank.tank.startMemory()
         }
         await store.finish()
 
-        // The switch reveals the already-loaded tank, so its screen and view event re-fire.
-        let recorded = await recorder.commands
-        try #require(recorded.count == 2)
-        #expect(recorded[0] == .screen(.tank))
-        if case let .track(event) = recorded[1] { #expect(event.id == .tankViewed) }
-        else { Issue.record("expected tank_viewed after the screen") }
+        #expect(store.state.selectedTab == .tank)
+        #expect(store.state.tank.tank.memory != nil)
+        #expect(await recorder.commands == [])
     }
 
-    @Test("Gallery's tankRequested on the Tank tab already reports nothing")
-    func galleryTankRequestedOnTankIsSilent() async {
+    @Test("Gallery's addMemoryRequested from the Tank tab already opens the camera and reports nothing")
+    func galleryAddMemoryRequestedOnTankOpensMemory() async {
         let recorder = RecordingAnalyticsProvider()
         let store = Self.makeStore(recorder: recorder) { state in
             state.selectedTab = .tank
             Self.seedActiveTank(&state)
         }
 
-        await store.send(.gallery(.delegate(.tankRequested)))
+        await store.send(.gallery(.delegate(.addMemoryRequested)))
         await store.finish()
 
         #expect(store.state.selectedTab == .tank)
+        #expect(store.state.tank.tank.memory != nil)
         #expect(await recorder.commands == [])
+    }
+
+    /// A finished tank keeps no more memories, so the button is only a tab switch, announced
+    /// like the widget's since nothing on the tank opens for it.
+    @Test("Gallery's addMemoryRequested on a completed tank only switches to the Tank tab and announces it")
+    func galleryAddMemoryRequestedOnCompletedTankSwitchesOnly() async throws {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(recorder: recorder) { state in
+            state.selectedTab = .gallery
+            Self.seedActiveTank(&state)
+            state.tank.tank.$currentTank.withLock { $0?.completedAt = Self.tankStart.addingTimeInterval(1_800) }
+        }
+
+        await store.send(.gallery(.delegate(.addMemoryRequested))) {
+            $0.selectedTab = .tank
+        }
+        await store.finish()
+
+        #expect(store.state.tank.tank.memory == nil)
+        let recorded = await recorder.commands
+        #expect(recorded.first == .screen(.tank))
+    }
+
+    /// Something left open over the tank (here the creature's colour sheet) is out of sight on
+    /// the Gallery tab, and the camera cannot come up over it.
+    @Test("Gallery's addMemoryRequested with a sheet left over the tank opens no camera")
+    func galleryAddMemoryRequestedUnderSheetSwitchesOnly() async {
+        let store = Self.makeStore { state in
+            state.selectedTab = .gallery
+            Self.seedActiveTank(&state)
+            let goldfish = BundledSpeciesRepository().species(id: "goldfish")!
+            state.tank.tank.morphSheet = MorphFeature.State(
+                species: goldfish,
+                variants: [],
+                entryPoint: .encyclopedia
+            )
+        }
+
+        await store.send(.gallery(.delegate(.addMemoryRequested))) {
+            $0.selectedTab = .tank
+        }
+        await store.finish()
+
+        #expect(store.state.tank.tank.memory == nil)
     }
 
     // MARK: - Tank to Gallery (a creature was archived)

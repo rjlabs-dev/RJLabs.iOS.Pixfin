@@ -92,6 +92,10 @@ public struct GalleryListFeature {
         /// at the top of the list.
         @Shared(.currentTank) var currentTank: Tank?
 
+        /// A tank is running, so the empty Memories segment's button opens its camera
+        /// ("Add a memory") rather than only going to the tank.
+        var hasRunningTank: Bool { currentTank.map { !$0.isCompleted } ?? false }
+
         /// Lifetime HealthKit steps, for the running tank's steps so far (less its start
         /// snapshot), which its header averages over its days. Shown only, never reported.
         @Shared(.currentLifetimeSteps) var currentLifetimeSteps: Int
@@ -260,8 +264,9 @@ public struct GalleryListFeature {
         case memoryShareTapped(TankMemory.ID)
         /// A full-size photo came back from the photo repository, or failed to.
         case photoLoaded(photoID: UUID, Result<Data, Error>)
-        /// The empty Memories segment's button: the camera that keeps a memory is on the tank.
-        case goToTankTapped
+        /// The empty Memories segment's button: "Add a memory" while a tank runs (the tank's
+        /// camera opens), else "Go to the tank".
+        case addMemoryTapped
         case delegate(Delegate)
     }
 
@@ -280,9 +285,10 @@ public struct GalleryListFeature {
         /// None yet: the species page, framed as something to go and raise.
         case openSpeciesPreview(Species)
         case openEncyclopedia
-        /// The reader asked to go to the tank (the empty Memories segment's button). The
-        /// Gallery cannot switch tabs, so this rides up to whoever owns them.
-        case tankRequested
+        /// The reader asked to add a memory (the empty Memories segment's button). The camera
+        /// belongs to the tank and the Gallery cannot switch tabs, so this rides up to whoever
+        /// owns them, which opens the camera on a running tank and otherwise only shows the tank.
+        case addMemoryRequested
     }
 
     @Dependency(\.galleryRepository)      var galleryRepository
@@ -500,8 +506,8 @@ public struct GalleryListFeature {
             case .browseSpeciesTapped:
                 return .send(.delegate(.openEncyclopedia))
 
-            case .goToTankTapped:
-                return .send(.delegate(.tankRequested))
+            case .addMemoryTapped:
+                return .send(.delegate(.addMemoryRequested))
 
             case .shareRosterTapped:
                 // Nothing to show off yet - an empty roster card would just be
@@ -619,7 +625,8 @@ public struct GalleryListView: View {
             thumbnails: store.thumbnails,
             onTankAppeared: { store.send(.memoryTankAppeared($0)) },
             onMemoryTapped: { store.send(.memoryTapped($0)) },
-            onGoToTankTapped: { store.send(.goToTankTapped) }
+            canAddMemory: store.hasRunningTank,
+            onAddMemoryTapped: { store.send(.addMemoryTapped) }
         )
         .padding(.horizontal, 20)
     }

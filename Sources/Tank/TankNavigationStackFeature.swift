@@ -619,6 +619,16 @@ public struct TankNavigationStackFeature {
             return tank.morphSheet != nil
         }
 
+        /// The Gallery's empty Memories button: starts a memory on the running tank, as its
+        /// camera button does, and says whether it did. Only from the tank itself, never over a
+        /// pushed flow; a refusal is silent, and the reader lands on the Tank tab, where the
+        /// camera button is.
+        @discardableResult
+        public mutating func openMemory() -> Bool {
+            guard path.isEmpty else { return false }
+            return tank.startMemory()
+        }
+
         #if DEBUG
         /// Development builds only: puts the tank back to its first day
         /// (`TankFeature.Action.debugResetTank`), for the DEBUG section at the foot of Settings.
