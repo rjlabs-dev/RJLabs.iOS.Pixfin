@@ -132,7 +132,8 @@ when there is no tank), **Progress**, **Gallery**, **Settings**.
   plus complications (SharedUI `TankAccessory`), synced over WatchConnectivity,
   re-projected onto each timeline entry's date. Haptics from snapshot transitions.
 - **§3.5 iCloud sync:** CloudKit, automatic, included.
-- **§3.6 Push:** only the user's own walk reminders. The trial reminder the paywall's
+- **§3.6 Push:** only the user's own walk reminders, and none to a non-subscriber past the free
+  first tank (`PremiumGate.allowsWalkReminders`; the tank re-queues at archival to clear them). The trial reminder the paywall's
   reminder page queued (until 2026-11-20) is only withdrawn at launch now, for trials still
   running (TODO: remove). The tank-completion push was
   removed (could not be delivered reliably); don't re-add it without a different

@@ -48,4 +48,16 @@ struct PremiumGateTests {
         #expect(!PremiumGate.allowsNewTank(currentTank: Self.tank(completed: false), entitlement: .lifetime, tanksStarted: 1, firstTankStarted: true),
                 "a running tank is never replaced")
     }
+
+    @Test("walk reminders go to subscribers, a running tank and a free first tank still due, no one else")
+    func walkRemindersStopPastTheFreeTank() {
+        #expect(PremiumGate.allowsWalkReminders(currentTank: nil, entitlement: .notSubscribed, tanksStarted: 0, firstTankStarted: false),
+                "the tour sets its reminder before the free first tank exists")
+        #expect(PremiumGate.allowsWalkReminders(currentTank: Self.tank(completed: false), entitlement: .notSubscribed, tanksStarted: 1, firstTankStarted: true),
+                "a running tank, the free first one or one under grace")
+        #expect(!PremiumGate.allowsWalkReminders(currentTank: Self.tank(completed: true), entitlement: .notSubscribed, tanksStarted: 1, firstTankStarted: true),
+                "the free first tank is done and nobody is paying")
+        #expect(!PremiumGate.allowsWalkReminders(currentTank: nil, entitlement: .notSubscribed, tanksStarted: 1, firstTankStarted: true))
+        #expect(PremiumGate.allowsWalkReminders(currentTank: Self.tank(completed: true), entitlement: .lifetime, tanksStarted: 1, firstTankStarted: true))
+    }
 }

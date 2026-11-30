@@ -588,8 +588,19 @@ extension WalkRemindersFeature {
         walk: DailyWalk? = nil,
         companion: WalkReminderCompanion? = nil,
         now: Date,
+        allowed: Bool = remindersAllowed(),
         using notificationsService: any NotificationsService
     ) async throws {
+        // No reminders for a reader past the free first tank who is not subscribed: they would
+        // come back to the paywall (`PremiumGate.allowsWalkReminders`). The queue is emptied
+        // rather than left, since it holds dated reminders weeks ahead; the schedule is kept, so
+        // a purchase (whose new tank re-queues) or the next launch as a subscriber restores it.
+        // Asked here, in the one function every reminder is queued through, so no caller can
+        // queue one past the gate; a caller holding the slices itself (the tank) passes its answer.
+        guard allowed else {
+            await notificationsService.cancelAllReminders()
+            return
+        }
         let requests = WalkReminderPlan.requests(
             reminders: reminders,
             goal: goal,
@@ -599,6 +610,17 @@ extension WalkRemindersFeature {
             now: now
         )
         try await notificationsService.scheduleReminders(requests)
+    }
+
+    /// The gate's answer for the reminders, from the persisted slices it is decided on as they
+    /// stand now.
+    public static func remindersAllowed() -> Bool {
+        PremiumGate.allowsWalkReminders(
+            currentTank: Shared<Tank?>(wrappedValue: nil, .currentTank).wrappedValue,
+            entitlement: Shared(wrappedValue: .notSubscribed, .iapEntitlements).wrappedValue,
+            tanksStarted: Shared(wrappedValue: 0, .lifetimeTanksStarted).wrappedValue,
+            firstTankStarted: Shared(wrappedValue: false, .firstTankStarted).wrappedValue
+        )
     }
 }
 

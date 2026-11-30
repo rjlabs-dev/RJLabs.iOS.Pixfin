@@ -3029,6 +3029,37 @@ struct TankFeatureTests {
         #expect(store.state.currentTank?.completedAt != nil)
     }
 
+    /// The free first tank is the trial, so its archival is where a reader who has not
+    /// subscribed stops getting walk reminders: the reminders queued weeks ahead come down then,
+    /// not at the next launch. A subscriber's are queued again, for the finished tank.
+    @Test(
+        "archiving a tank takes the walk reminders down unless the reader is subscribed",
+        arguments: [(Entitlement.notSubscribed, false), (Entitlement.lifetime, true)]
+    )
+    func archivalGatesWalkReminders(entitlement: Entitlement, queued: Bool) async {
+        let notifications = CapturingReminderNotificationsService()
+        let clock = TestClock()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            lifetimeTanksStarted: 1,
+            entitlement: entitlement,
+            notificationsService: notifications,
+            hapticsService: SpyHapticsService(),
+            continuousClock: clock
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.progression(.delegate(.tankCompletedOnLaunch)))
+
+        await clock.advance(by: StageTransition.duration)
+        await store.send(.reduceMotionChanged(true))
+        await clock.advance(by: .seconds(CreatureSimulationFeature.celebrationBeatInterval))
+        await store.finish()
+
+        #expect(await notifications.calls == (queued ? 1 : 0))
+        #expect(await notifications.cancels == (queued ? 0 : 1))
+    }
+
     // MARK: - Reaction sound effects
 
     @Test("a creature reaction plays its one-shot effect when the scene is audible")
@@ -4775,6 +4806,7 @@ private struct StubWalkHealthKitService: HealthKitService, Sendable {
 private actor CapturingReminderNotificationsService: NotificationsService {
     private(set) var lastRequests: [WalkReminderRequest]?
     private(set) var calls = 0
+    private(set) var cancels = 0
 
     /// The first request's words - the next reminder to fire.
     var lastTitle: String? { lastRequests?.first?.title }
@@ -4788,7 +4820,11 @@ private actor CapturingReminderNotificationsService: NotificationsService {
         lastRequests = requests
         calls += 1
     }
-    func cancelAllReminders() async {}
+    /// Takes the queue down, as the live service does; counted apart from the queueing.
+    func cancelAllReminders() async {
+        lastRequests = nil
+        cancels += 1
+    }
 }
 
 /// An ambient service that models the ENGINE - what is actually sounding - rather than recording

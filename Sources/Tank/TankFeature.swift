@@ -976,6 +976,17 @@ public struct TankFeature {
             WalkReminderCompanion(tank: currentTank, lifetimeSteps: progression.lifetimeSteps)
         }
 
+        /// Whether the walk reminders may be queued at all (`PremiumGate.allowsWalkReminders`):
+        /// not for a reader past the free first tank who is not subscribed.
+        var allowsWalkReminders: Bool {
+            PremiumGate.allowsWalkReminders(
+                currentTank: currentTank,
+                entitlement: entitlement,
+                tanksStarted: lifetimeTanksStarted,
+                firstTankStarted: firstTankStarted
+            )
+        }
+
         var dailyWalkProjection: DailyWalkProjection? {
             guard let walk = dailyWalk, let tank = currentTank, !tank.isCompleted else { return nil }
             return DailyWalkProjection(
@@ -2230,6 +2241,7 @@ extension TankFeature {
         let goal = state.dailyWalkGoal
         let walk = state.dailyWalk
         let companion = state.walkReminderCompanion
+        let allowed = state.allowsWalkReminders
         let now = self.now
         return .run { [notificationsService] _ in
             try? await WalkRemindersFeature.schedule(
@@ -2238,6 +2250,7 @@ extension TankFeature {
                 walk: walk,
                 companion: companion,
                 now: now,
+                allowed: allowed,
                 using: notificationsService
             )
         }
@@ -2739,7 +2752,11 @@ extension TankFeature {
             // nobody watching, where it is parked for the return - and the
             // simulation guards against it doubling up with one still playing.
             .send(.simulation(.completionBloom)),
-            .send(.delegate(.tankCompleted(completedTank)))
+            .send(.delegate(.tankCompleted(completedTank))),
+            // The tank is no longer running, so a reader who is not subscribed is now past the
+            // free first tank and its grace: re-queueing is what takes their reminders down
+            // (`PremiumGate.allowsWalkReminders`), rather than leaving weeks of them queued.
+            requeueWalkReminders(state: state)
         )
     }
 

@@ -96,6 +96,30 @@ public enum PremiumGate {
         currentTank == nil && tanksStarted == 0 && !firstTankStarted
     }
 
+    /// Whether the walk reminders may be queued - the app's only push.
+    ///
+    /// A reminder is the app asking somebody to come back to a tank, so it goes only to
+    /// somebody the app is open to: a subscriber, a reader still on a running tank (the free
+    /// first one, or one under grace), or a reader who has not started their free first tank
+    /// yet (the tour sets its reminder before the tank exists). Past that, a reader who is not
+    /// paying comes back to a paywall, and a push that sends them there is an ad for it.
+    ///
+    /// The schedule itself is kept: a reader who subscribes gets the reminders they set.
+    public static func allowsWalkReminders(
+        currentTank: Tank?,
+        entitlement: Entitlement,
+        tanksStarted: Int,
+        firstTankStarted: Bool
+    ) -> Bool {
+        entitlement.isPremium
+            || hasRunningTank(currentTank)
+            || isFirstTankDue(
+                currentTank: currentTank,
+                tanksStarted: tanksStarted,
+                firstTankStarted: firstTankStarted
+            )
+    }
+
     /// Whether a new tank may begin - the model rule plus the door.
     ///
     /// `Tank.allowsNewTank` still says whether the *current* tank is finished
