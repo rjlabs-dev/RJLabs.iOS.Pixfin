@@ -175,15 +175,13 @@ struct DiverAppearanceTests {
         #expect(String(DiverLine.soundDeclined.text(locale: english).characters)
             == "No problem! You can turn the sound on any time in Settings.")
         #expect(String(DiverLine.creatureTapDemo(name: "Pip").text(locale: english).characters)
-            == "One more trick! Tap Pip once to open the details. Watch!")
+            == "Tap Pip once. Watch!")
         #expect(String(DiverLine.doubleTapDemo(name: "Pip").text(locale: english).characters)
-            == "Want to see a trick? Tap Pip twice. Watch!")
+            == "Tap Pip twice. Watch!")
         #expect(String(DiverLine.longPressDemo(name: "Pip").text(locale: english).characters)
-            == "Psst! Hold your finger on Pip for bubbles. Watch!")
-        #expect(String(DiverLine.longPressInkDemo(name: "Pip").text(locale: english).characters)
-            == "Psst! Hold your finger on Pip for ink. Watch!")
+            == "Hold your finger on Pip. Watch!")
         #expect(String(DiverLine.memoryDemo.text(locale: english).characters)
-            == "One more trick! Tap the camera to keep a memory of today. Watch!")
+            == "Tap the camera. Watch!")
         #expect(String(DiverLine.memoryGalleryTip.text(locale: english).characters)
             == "You’ll find all your memories in the Gallery.")
         #expect(String(DiverLine.weatherOffer.text(locale: english).characters)
@@ -398,7 +396,7 @@ struct DiverAppearanceTests {
         #expect(Self.accented(DiverLine.weatherNeedsLocation.text(locale: english)) == ["location", "Settings"])
         #expect(Self.accented(DiverLine.remindersTip.text(locale: english)) == ["walk reminders", "Settings"])
         #expect(Self.accented(DiverLine.soundDeclined.text(locale: english)) == ["sound", "Settings"])
-        #expect(Self.accented(DiverLine.doubleTapDemo(name: "Pip").text(locale: english)) == ["trick", "Pip", "twice"])
+        #expect(Self.accented(DiverLine.doubleTapDemo(name: "Pip").text(locale: english)) == ["Pip", "twice"])
         #expect(Self.accented(DiverLine.tapTip.text(locale: english)) == ["Tap me"])
         #expect(RevealedWords(DiverLine.weatherDeclined.text(locale: english)).heroes.count == 2)
         #expect(Self.accented(DiverLine.weatherDeclined.text(locale: Locale(identifier: "de"))) == ["Wetter", "Einstellungen"])
@@ -416,7 +414,7 @@ struct DiverAppearanceTests {
             .widgetSuggestionDeclined, .tapTip, .voiceOffer, .voiceTurnedOn, .voiceDeclined,
             .soundOffer, .soundTurnedOn, .soundDeclined,
             .creatureTapDemo(name: "Pip"), .doubleTapDemo(name: "Pip"), .longPressDemo(name: "Pip"),
-            .longPressInkDemo(name: "Pip"), .memoryDemo, .memoryGalleryTip, .weatherOffer, .weatherTurnedOn, .weatherDeclined,
+            .memoryDemo, .memoryGalleryTip, .weatherOffer, .weatherTurnedOn, .weatherDeclined,
             .weatherNeedsLocation, .remindersTip,
         ]
         for line in lines {

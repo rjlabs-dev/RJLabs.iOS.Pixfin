@@ -1018,11 +1018,7 @@ extension TankFeature {
         case .camera: .memoryDemo
         case .touch(.details): .creatureTapDemo(name: tank.companionName)
         case .touch(.doubleTap): .doubleTapDemo(name: tank.companionName)
-        // A squid inks rather than bubbles.
-        case .touch(.longPress):
-            Reaction.releasesInk(speciesID: tank.companionSpecies.id)
-                ? .longPressInkDemo(name: tank.companionName)
-                : .longPressDemo(name: tank.companionName)
+        case .touch(.longPress): .longPressDemo(name: tank.companionName)
         }
     }
 

@@ -4404,17 +4404,6 @@ extension TankFeatureTests {
         symbolPlaceholder: "fish.fill"
     )
 
-    /// The one companion that inks rather than bubbles, with the goldfish's stages so the
-    /// fixture tank's bar fits it.
-    fileprivate static let giantSquid = Species(
-        id: "giant-squid",
-        theme: .deepSea,
-        scientificName: "Architeuthis dux",
-        conservationStatus: .leastConcern,
-        growthStages: goldfish.growthStages,
-        symbolPlaceholder: "fish.fill"
-    )
-
     /// A second species, for the one guard that has to distinguish them: the
     /// sheet is presented for one creature, and writing another's morph id onto
     /// this tank would resolve to no art at all.
@@ -5893,7 +5882,6 @@ extension TankFeatureTests {
     /// A store for the touch demos: the tour over, its camera demo shown on `lastDemoDay`, the
     /// creature measured and the tank in view today.
     fileprivate static func makeTouchDemoStore(
-        species: Species? = nil,
         lastDemoDay: Int = yesterday,
         touchesKnown: Int = 0,
         dailyWalkGoal: Int = 0,
@@ -5902,7 +5890,7 @@ extension TankFeatureTests {
         recorder: RecordingAnalyticsProvider? = nil
     ) -> TestStoreOf<TankFeature> {
         makeStore(
-            currentTank: species.map { activeTank(species: $0) } ?? activeTank(),
+            currentTank: activeTank(),
             dailyWalkGoal: dailyWalkGoal,
             diverTapDemoDay: lastDemoDay,
             diverCreatureTouchesKnown: touchesKnown,
@@ -6128,9 +6116,8 @@ extension TankFeatureTests {
         await store.finish()
     }
 
-    /// The long press's demo, last: its bubbles stream while the diver holds the creature. A
-    /// squid answers a long press with ink, so for a squid the buddy promises ink.
-    @Test("the long press's demo, with ink for a squid")
+    /// The long press's demo, last: its bubbles stream while the diver holds the creature.
+    @Test("the long press's demo")
     func longPressDemo() async throws {
         let clock = TestClock()
         let known = TankFeature.CreatureTouch.details.bit | TankFeature.CreatureTouch.doubleTap.bit
@@ -6169,13 +6156,6 @@ extension TankFeatureTests {
         #expect(store.state.diverCreatureTouchDemoOwed == nil, "every touch shown")
         await store.skipInFlightEffects()
         await store.finish()
-
-        let squid = Self.makeTouchDemoStore(species: Self.giantSquid, touchesKnown: known, clock: TestClock())
-        squid.exhaustivity = .off(showSkippedAssertions: false)
-        await squid.send(.diverTapped)
-        #expect(squid.state.diverVisit?.line == .longPressInkDemo(name: "Goldie"))
-        await squid.skipInFlightEffects()
-        await squid.finish()
     }
 
     /// A touch the reader makes themselves needs no demo: the buddy skips to the next one it has
