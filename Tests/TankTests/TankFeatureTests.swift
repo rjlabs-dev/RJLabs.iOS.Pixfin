@@ -6072,11 +6072,8 @@ extension TankFeatureTests {
 
         typealias Choreography = TankDiverTapDemo.Choreography
         await clock.advance(by: .seconds(Choreography.tapDuration))
-        await store.receive(\.diverTapDemoStepEnded)
-        #expect(store.state.diverVisit?.tapDemoStep == .swimHome, "and home")
-        await clock.advance(by: .seconds(Choreography.swimHomeDuration))
         await store.receive(\.diverTapDemoFinished)
-        #expect(store.state.diverVisit == nil, "home on its perch, the visit is over")
+        #expect(store.state.diverVisit == nil, "straight home from the sheet, the visit is over")
 
         await store.send(.diverTapped)
         #expect(store.state.diverVisit?.moment == .tapped, "one demo a day")
@@ -6502,10 +6499,12 @@ extension TankFeatureTests {
         let end = DiverReach.rightHand(canvasWidth: canvasWidth, pose: .press).x
         #expect(abs(start - end) < canvasWidth * 0.02, "the hands push straight down")
 
-        // Then to the companion's side, where it touches it with its own right hand (the left on
-        // screen), its body on screen beside it.
-        let atSide = choreography.frame(at: C.tapDuration, step: .tap)
-        #expect(atSide == choreography.besideCompanion, "the tap step ends beside the companion")
+        // Then straight home to the perch from the sheet, without a stop beside the companion.
+        #expect(choreography.frame(at: C.tapDuration, step: .tap) == choreography.onPerch, "the tap step ends on the perch")
+        let midway = choreography.frame(at: (C.toSide.lowerBound + C.toSide.upperBound) / 2, step: .tap)
+        #expect(midway != choreography.besideCompanion, "never by the companion on the way")
+        // The double tap and the long press start and end beside the companion.
+        let atSide = choreography.besideCompanion
         #expect(choreography.frame(at: 0, step: .swimHome) == atSide, "where the way home starts")
         #expect(choreography.frame(at: 0, step: .doubleTap) == atSide)
         #expect(choreography.frame(at: 0, step: .longPress) == atSide)

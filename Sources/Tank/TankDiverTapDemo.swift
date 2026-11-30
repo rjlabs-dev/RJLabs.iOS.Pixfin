@@ -101,8 +101,8 @@ private struct DemoIdentity: Hashable {
 /// from the bottom of the screen, catches the diver under the arms and lifts it a little. The
 /// diver hangs on the sheet's top edge, its body behind the sheet and its arms draped over the
 /// front, then, its body holding still, raises its elbows up and out with its forearms bent down
-/// onto the edge and pushes the sheet down and off, straightening its arms; it swims to the
-/// companion's side and home (`swimHome`). The double tap and the long press: off the perch to
+/// onto the edge and pushes the sheet down and off, straightening its arms; it swims straight
+/// home from there, without a stop. The double tap and the long press: off the perch to
 /// the companion's side (`swimOut`), reaching for it with its own right hand (the left on screen),
 /// it double-taps it (two quick pokes, a ring from each), which the companion answers with one of
 /// its reactions, or presses and holds it (a ring held under the hand), which sets its bubbles
@@ -251,7 +251,7 @@ struct TankDiverTapDemo: View {
         // The demo plays in steps, the tank moving it from one to the next
         // (`TankFeature.DiverVisit.TapDemoStep`). Each step's times run from its own start.
 
-        /// The single tap and the sheet, from leaving the perch to the companion's side.
+        /// The single tap and the sheet, from leaving the perch to back on it.
         static let tapDuration = 5.7
         static let swimOut = 0.0...1.2
         static let poke = 1.2...1.5
@@ -261,7 +261,7 @@ struct TankDiverTapDemo: View {
         static let grip = 3.05...3.65
         static let push = 3.65...4.25
         static let drop = 4.25...4.75
-        /// Over to the companion's side, its own right arm reaching for it.
+        /// Straight home to the perch from the sheet.
         static let toSide = 4.75...5.6
 
         /// The double tap: two quick pokes, the second landing at `doubleTapCue`, then the
@@ -630,18 +630,10 @@ struct TankDiverTapDemo: View {
             frame.expression = .cheering
             frame.sheetTop = Self.lerp(settled + pushDepth, sheetAway, Self.easeIn(Self.progress(t, Self.drop)))
             if t < Self.toSide.lowerBound { return frame }
-            // Arrived: exactly where the lines are said.
-            if t >= Self.toSide.upperBound { return besideCompanion }
-
-            // Over to the companion's side, reaching for it, to show what else a touch does.
-            frame.sheetTop = sheetAway
-            frame.expression = .happy
-            frame.pose = .reach
+            // Straight home to the perch from where the sheet left it, without a stop.
+            if t >= Self.toSide.upperBound { return onPerch }
             let onSheet = CGPoint(x: tapOrigin.x, y: tapOrigin.y - lift)
-            let p = Self.ease(Self.progress(t, Self.toSide))
-            frame.diverOrigin = Self.arc(from: onSheet, to: sideOrigin, progress: p)
-            frame.canvasWidth = Self.lerp(canvasWidth, sideCanvasWidth, p)
-            return frame
+            return homeward(from: onSheet, width: canvasWidth, progress: Self.progress(t, Self.toSide))
         }
 
         /// The double tap from the companion's side: two quick pokes, a ring spreading from

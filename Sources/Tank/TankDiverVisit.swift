@@ -127,7 +127,7 @@ extension TankFeature {
             var steps: [TapDemoStep] {
                 switch self {
                 case .camera: [.memory]
-                case .touch(.details): [.tap, .swimHome]
+                case .touch(.details): [.tap]
                 case .touch(.doubleTap): [.swimOut, .doubleTap, .swimHome]
                 case .touch(.longPress): [.swimOut, .longPress, .swimHome]
                 }
@@ -137,8 +137,8 @@ extension TankFeature {
         /// Where the creature-tap demo is. The tank moves it on from step to step, each playing
         /// for its choreography's length.
         enum TapDemoStep: Hashable, Sendable {
-            /// Off the perch to the companion, the single tap, the pretend sheet, and over to
-            /// the companion's side.
+            /// Off the perch to the companion, the single tap, the pretend sheet, and straight
+            /// home to the perch.
             case tap
             /// The double tap, and the companion's reaction.
             case doubleTap
