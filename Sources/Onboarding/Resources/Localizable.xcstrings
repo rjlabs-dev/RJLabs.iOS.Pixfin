@@ -20148,7 +20148,7 @@
       }
     },
     "Onboarding.Weather.Disabled" : {
-      "comment" : "Onboarding, the weather page - shown above 'Open Settings' (Onboarding.Weather.OpenSettings) and 'Not now' once location was turned off for Pixfin, before the page or in the system prompt: iOS will not ask a second time, so the reader has to turn it on in the iOS Settings app. 'Settings' is the iOS app, and 'location' the iOS setting, named as Apple names them in each language.",
+      "comment" : "Onboarding, the weather page - shown above the page's Continue, which leads on with location off, once location was turned off for Pixfin, before the page or in the system prompt: iOS will not ask a second time, so the reader has to turn it on in the iOS Settings app. 'Settings' is the iOS app, and 'location' the iOS setting, named as Apple names them in each language.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -20233,96 +20233,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pixfin 的定位服務已關閉。在「設定」中開啟，就能收到散步時間的天氣預報。"
-          }
-        }
-      }
-    },
-    "Onboarding.Weather.OpenSettings" : {
-      "comment" : "Onboarding, the weather page - opens Pixfin's page in the iOS Settings app, where its Location row is, shown once location was turned off for Pixfin, with 'Not now' beside it. The reminders page's button for the same state (Onboarding.Reminders.OpenSettings); 'Settings' is the iOS app, named as Apple names it in each language.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Einstellungen öffnen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open Settings"
-          }
-        },
-        "en-AU" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open Settings"
-          }
-        },
-        "en-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open Settings"
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open Settings"
-          }
-        },
-        "en-NZ" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open Settings"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abrir Ajustes"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ouvrir Réglages"
-          }
-        },
-        "fr-CA" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ouvrir Réglages"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apri Impostazioni"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "設定を開く"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abrir Ajustes"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "打开「设置」"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "打開「設定」"
           }
         }
       }

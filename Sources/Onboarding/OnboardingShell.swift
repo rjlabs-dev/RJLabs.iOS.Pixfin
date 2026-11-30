@@ -1261,49 +1261,29 @@ struct OnboardingStepControls: View {
 
     /// The weather page's controls: Continue, which presents the system location prompt or, with
     /// location already allowed, moves on - or, once iOS has declined location, before the page or
-    /// in its prompt, Open Settings with Not now beside it, since iOS will not show its prompt a
-    /// second time.
+    /// in its prompt, the line saying location is off above a Continue that moves on with it off:
+    /// the Health page's controls once access is blocked. No Not now in either state.
     @ViewBuilder
     private var weatherControls: some View {
         if store.locationAuthorization?.isDeclined == true {
-            // A post-request state, so a Not now here is not the pre-request skip Guideline
-            // 5.1.1(iv) forbids.
             Text("Onboarding.Weather.Disabled", bundle: .module)
                 .font(.subheadline)
                 .sceneOverlayForegroundStyle(secondary: true)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-
-            // A return with location on leads on by itself.
-            OnboardingForwardButton(
-                titleKey: "Onboarding.Weather.OpenSettings",
-                accessibilityID: AccessibilityID.Onboarding.weatherOpenSettings,
-                species: store.forwardButtonCompanion,
-                reduceMotion: reduceMotion
-            ) {
-                store.send(.openLocationSettingsTapped)
-            }
-
-            OnboardingQuietButton(
-                titleKey: "Onboarding.Common.NotNow",
-                accessibilityID: AccessibilityID.Onboarding.weatherNotNow
-            ) {
-                store.send(.skipTapped)
-            }
-        } else {
-            // One neutral Continue that always leads to the system prompt, with nothing beside
-            // it - the Health page's rule, and App Store Guideline 5.1.1(iv)'s. Do NOT add a Not
-            // now here. Busy while the prompt is up or a read is out.
-            OnboardingForwardButton(
-                titleKey: "Onboarding.Common.Continue",
-                accessibilityID: AccessibilityID.Onboarding.continueButton,
-                species: store.forwardButtonCompanion,
-                reduceMotion: reduceMotion,
-                isBusy: store.isBusy
-            ) {
-                forwardTaps += 1
-                store.send(.continueTapped)
-            }
+        }
+        // One neutral Continue that leads to the system prompt while iOS can still show it, with
+        // nothing beside it - the Health page's rule, and App Store Guideline 5.1.1(iv)'s. Do NOT
+        // add a Not now here. Busy while the prompt is up or a read is out.
+        OnboardingForwardButton(
+            titleKey: "Onboarding.Common.Continue",
+            accessibilityID: AccessibilityID.Onboarding.continueButton,
+            species: store.forwardButtonCompanion,
+            reduceMotion: reduceMotion,
+            isBusy: store.isBusy
+        ) {
+            forwardTaps += 1
+            store.send(.continueTapped)
         }
     }
 

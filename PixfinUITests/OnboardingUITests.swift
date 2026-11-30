@@ -762,34 +762,31 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertTrue(progress.exists, "The page should draw the progress bar")
         assertLabel(progress, contains: "17")
         assertLabel(progress, contains: "21")
-        XCTAssertFalse(app.buttons[AccessibilityID.Onboarding.weatherNotNow].exists,
+        XCTAssertFalse(app.buttons["Not now"].exists,
                        "Nothing may stand in front of the location prompt, Not now included")
-        XCTAssertFalse(app.buttons[AccessibilityID.Onboarding.weatherOpenSettings].exists,
-                       "Open Settings is for a declined permission, not one that can still be asked")
 
         continueButton.tap()
         waitForRemindersPage()
     }
 
-    /// Location declined, and iOS will not show its prompt a second time, so the page offers
-    /// Pixfin's page in Settings in place of Continue, with Not now beside it, which leads on.
-    /// (Open Settings isn't tapped: it would background the app to Settings.) `denyPermissions`
-    /// makes the mocks report location declined, and Health and notifications too.
-    func testWeatherDeclinedOffersSettingsWithAWayPast() {
+    /// Location declined, and iOS will not show its prompt a second time, so the page says
+    /// location is off above its one Continue, which leads on with it off - the Health page's
+    /// controls once access is blocked, with no Not now. `denyPermissions` makes the mocks report
+    /// location declined, and Health and notifications too.
+    func testWeatherDeclinedLeadsOnWithContinue() {
         launch(onboardingSeen: false, denyPermissions: true)
         walkPitchScreens()
         tapButton(AccessibilityID.Onboarding.healthKitContinue)
         answerWalkTime(passingWeather: false)
         waitForWeatherPage()
 
-        XCTAssertTrue(app.buttons[AccessibilityID.Onboarding.weatherOpenSettings].waitForExistence(timeout: 5),
-                      "Declined location should be offered Pixfin's page in Settings")
-        XCTAssertFalse(continueButton.exists,
-                       "A Continue would ask iOS for a prompt it will not show again")
+        XCTAssertTrue(continueButton.waitForExistence(timeout: 5),
+                      "Declined location should still be passed by Continue")
+        XCTAssertFalse(app.buttons["Not now"].exists, "The declined weather page draws no Not now")
 
-        tapButton(AccessibilityID.Onboarding.weatherNotNow)
+        continueButton.tap()
         waitForRemindersPage()
-        XCTAssertTrue(element(AccessibilityID.Onboarding.root).exists, "Not now on the weather page must not end the tour")
+        XCTAssertTrue(element(AccessibilityID.Onboarding.root).exists, "Continue on the weather page must not end the tour")
     }
 
     /// The page after a time: "Pip will remind you at 12:30 PM" - the name the reader's own text,
@@ -1720,21 +1717,16 @@ final class OnboardingUITests: PixfinUITestCase {
                       file: file, line: line)
     }
 
-    /// Passes the weather page by whichever control it draws: its Continue, which presents the
-    /// location prompt - the DEBUG location mock grants it with no dialog - or, with location
-    /// declined (`denyPermissions`), Not now beside Open Settings.
+    /// Passes the weather page with its Continue, which presents the location prompt - the DEBUG
+    /// location mock grants it with no dialog - or, with location declined (`denyPermissions`),
+    /// leads on with location off.
     private func passWeather(
         after previous: XCUIElement? = nil,
         file: StaticString = #filePath,
         line: UInt = #line
     ) {
         waitForWeatherPage(after: previous, file: file, line: line)
-        let notNow = app.buttons[AccessibilityID.Onboarding.weatherNotNow]
-        if notNow.waitForExistence(timeout: 1) {
-            notNow.tap()
-        } else {
-            continueButton.tap()
-        }
+        continueButton.tap()
     }
 
     /// Passes the reminders page with its Continue. The DEBUG notifications mock reports

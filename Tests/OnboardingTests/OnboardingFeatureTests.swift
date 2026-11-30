@@ -6269,9 +6269,9 @@ struct OnboardingFeatureTests {
     }
 
     /// Declined in the prompt - or restricted, which the reader may not be able to change - the
-    /// reader stays: the page now offers Pixfin's Settings page and Not now, since iOS will not
-    /// ask again. Nothing is decided yet, so the completion would carry no answer.
-    @Test("declined or restricted in the prompt: the reader stays on the page, now offering Settings and Not now; tracks prompted, resolved(false)",
+    /// reader stays: the page now says location is off above a Continue that leads on, since iOS
+    /// will not ask again. Nothing is decided yet, so the completion would carry no answer.
+    @Test("declined or restricted in the prompt: the reader stays on the page, now saying location is off; tracks prompted, resolved(false)",
           arguments: [LocationAuthorization.denied, .restricted])
     func weatherPromptDeclinedStays(answer: LocationAuthorization) async {
         let recorder = RecordingAnalyticsProvider()
@@ -6331,9 +6331,9 @@ struct OnboardingFeatureTests {
 
     /// The page never arrives without knowing what it can offer: the walk-time page's Continue
     /// reads whether location is allowed, and the tour moves when the read lands. Declined before
-    /// the page, it arrives offering Settings and Not now, and a stray Continue asks iOS for a
-    /// prompt it will not show again - so it asks nothing, moves nobody and reports nothing.
-    @Test("declined before the page: it arrives offering Settings, and a stray Continue asks nothing and reports nothing",
+    /// the page, it arrives saying location is off, and its Continue - the Health page's once
+    /// access is blocked - asks iOS for nothing and leads on with location off.
+    @Test("declined before the page: it arrives saying location is off, and Continue leads on with it off; tracks continued",
           arguments: [LocationAuthorization.denied, .restricted])
     func weatherDeclinedBeforeThePage(standing: LocationAuthorization) async {
         let recorder = RecordingAnalyticsProvider()
@@ -6343,6 +6343,9 @@ struct OnboardingFeatureTests {
             OnboardingFeature()
         } withDependencies: {
             $0.locationService = location
+            $0.notificationsService = StubNotificationsService(status: .notDetermined)
+            $0.healthKitService = StubHealthKitService(cumulativeStepsValue: 2_340)
+            $0.date.now = Self.fixedNow
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
@@ -6355,15 +6358,20 @@ struct OnboardingFeatureTests {
             $0.locationAuthorization = standing
             $0.step = .weather
         }
-        await store.send(.continueTapped)
+        await store.send(.continueTapped) {
+            $0.locationGranted = false
+            $0.isLoadingNotifications = true
+        }
+        await Self.arriveOnTheRemindersPage(store)
 
         await store.finish()
         #expect(location.requests.value == 0)
-        #expect(store.state.step == .weather)
+        #expect(store.state.makeResult().locationGranted == false)
         #expect(await recorder.commands == [
             .track(.init(id: .onboardingQuestionAnswered, properties: [
                 .question: .string("walk_time"), .answer: .string("lunch"), .isReplay: .bool(false),
             ])),
+            .track(.init(id: .onboardingLocationContinued, properties: [.isReplay: .bool(false)])),
         ])
     }
 
@@ -6408,66 +6416,9 @@ struct OnboardingFeatureTests {
         ])
     }
 
-    /// Open Settings, drawn once iOS has declined, opens Pixfin's page in iOS Settings and moves
-    /// nobody: the reader's return is what decides, re-read on the way back.
-    @Test("Open Settings opens Pixfin's page in iOS Settings and moves nobody; tracks settings_opened",
-          arguments: [LocationAuthorization.denied, .restricted])
-    func weatherOpenSettings(standing: LocationAuthorization) async {
-        let recorder = RecordingAnalyticsProvider()
-        let opened = LockIsolated<[URL]>([])
-        let store = TestStore(initialState: Self.weatherPage(standing)) {
-            OnboardingFeature()
-        } withDependencies: {
-            $0.locationService = UnimplementedLocationService()
-            $0.openURL = OpenURLEffect { url in
-                opened.withValue { $0.append(url) }
-                return true
-            }
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
-
-        await store.send(.openLocationSettingsTapped)
-
-        await store.finish()
-        #expect(opened.value.count == 1)
-        #expect(store.state.step == .weather)
-        #expect(await recorder.commands == [
-            .track(.init(id: .onboardingLocationSettingsOpened, properties: [.isReplay: .bool(false)])),
-        ])
-    }
-
-    /// Not now beside Open Settings is the way past, which keeps the page from being a lock: it
-    /// leads on with location off, and the completion says so.
-    @Test("Not now on the declined page leads on with location off; tracks skipped",
-          arguments: [LocationAuthorization.denied, .restricted])
-    func weatherNotNowLeadsOn(standing: LocationAuthorization) async {
-        let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: Self.weatherPage(standing)) {
-            OnboardingFeature()
-        } withDependencies: {
-            $0.locationService = UnimplementedLocationService()
-            $0.notificationsService = StubNotificationsService(status: .notDetermined)
-            $0.healthKitService = StubHealthKitService(cumulativeStepsValue: 2_340)
-            $0.date.now = Self.fixedNow
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
-
-        await store.send(.skipTapped) {
-            $0.locationGranted = false
-            $0.isLoadingNotifications = true
-        }
-        await Self.arriveOnTheRemindersPage(store)
-
-        await store.finish()
-        #expect(store.state.makeResult().locationGranted == false)
-        #expect(await recorder.commands == [
-            .track(.init(id: .onboardingLocationSkipped, properties: [.isReplay: .bool(false)])),
-        ])
-    }
-
-    /// Back in the foreground while the page offers Settings: whether location is allowed is read
-    /// again, after Health's probe. Turned on, the tour leads on; still off, the reader stays,
-    /// and Not now is still the way past. Neither is reported: the completion says what the
+    /// Back in the foreground while the page says location is off: whether location is allowed is
+    /// read again, after Health's probe. Turned on, the tour leads on; still off, the reader stays,
+    /// and Continue is still the way past. Neither is reported: the completion says what the
     /// reader decided.
     @Test("a return to the foreground re-reads location: turned on leads on, still off stays; not tracked",
           arguments: [true, false])
@@ -6504,7 +6455,7 @@ struct OnboardingFeatureTests {
         #expect(await recorder.commands == [])
     }
 
-    /// The re-read is for a page offering Settings and nothing else: a return to the foreground
+    /// The re-read is for a page saying location is off and nothing else: a return to the foreground
     /// with the prompt still to show, or with the prompt up - which takes the app inactive and
     /// back by itself - reads Health as every return does, and asks nothing about location.
     @Test("a return to the foreground with the prompt still to show, or up, asks nothing about location",
@@ -6588,9 +6539,9 @@ struct OnboardingFeatureTests {
         #expect(await recorder.commands == [])
     }
 
-    /// Only the declined state draws Open Settings and Not now, and the page has no Next, so each
-    /// arriving where the page does not draw it is stale: it asks nothing and moves nobody.
-    @Test("a Next, or a Not now or Open Settings the page does not draw, moves nothing and reports nothing",
+    /// The page draws no Next and no Not now in any state, so either arriving is stale: it asks
+    /// nothing and moves nobody.
+    @Test("a Next or a Not now the page does not draw moves nothing and reports nothing",
           arguments: [LocationAuthorization.notDetermined, .allowed])
     func weatherIgnoresOtherControls(authorization: LocationAuthorization) async {
         let recorder = RecordingAnalyticsProvider()
@@ -6603,7 +6554,6 @@ struct OnboardingFeatureTests {
 
         await store.send(.nextTapped)
         await store.send(.skipTapped)
-        await store.send(.openLocationSettingsTapped)
 
         await store.finish()
         #expect(store.state.step == .weather)
@@ -6612,7 +6562,7 @@ struct OnboardingFeatureTests {
     }
 
     /// Each of the page's answers lands where it was asked, so one landing anywhere else is stale:
-    /// it moves nobody, decides nothing and reports nothing, and Open Settings opens nothing.
+    /// it moves nobody, decides nothing and reports nothing.
     @Test("an answer or a control of the weather page arriving on another page moves nobody; not tracked",
           arguments: [OnboardingFeature.Step.reminders, .building, .plan])
     func weatherOffThePageIsIgnored(step: OnboardingFeature.Step) async {
@@ -6626,7 +6576,6 @@ struct OnboardingFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.openLocationSettingsTapped)
         await store.send(.locationAuthResponse(.success(.allowed)))
         await store.send(.locationAuthResponse(.failure(StubError.boom)))
         await store.send(.locationStatusRefreshed(.allowed))
@@ -6640,7 +6589,7 @@ struct OnboardingFeatureTests {
         #expect(await recorder.commands == [])
     }
 
-    /// The completion carries the weather page's answer, a Not now included, and never anything
+    /// The completion carries the weather page's answer, a declined one included, and never anything
     /// read from a location: none is read.
     @Test("the completion carries location_granted where the weather page was left")
     func completionCarriesTheLocationAnswer() async {

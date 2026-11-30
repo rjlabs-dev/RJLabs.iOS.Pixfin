@@ -260,11 +260,11 @@ public struct OnboardingFeature {
         /// What iOS said about location as the reader reached the weather page, read on the way
         /// to it (`weatherLoaded`): never asked, which the page's Continue asks; already allowed,
         /// which Continue moves past without a prompt; or declined - denied or restricted - which
-        /// iOS will not ask again, so the page offers Pixfin's Settings page and Not now instead.
+        /// iOS will not ask again, so the page says location is off above a Continue that leads on.
         /// `nil` until read.
         ///
         /// **Unlike the reminders page's answer, the prompt changes it**: a decline in the prompt
-        /// keeps the reader on the page, which then offers Settings and Not now, and a return to
+        /// keeps the reader on the page, which then says location is off, and a return to
         /// the foreground re-reads it (`locationStatusRefreshed`). Allowed in the prompt, or on
         /// that return, the tour leads on.
         var locationAuthorization: LocationAuthorization?
@@ -581,7 +581,7 @@ public struct OnboardingFeature {
         /// reader on to the commit page, and completes the Settings replay, whose last page it
         /// is.
         case continueTapped
-        /// "Not now" on the weather or reminders page after permission has been declined.
+        /// "Not now" on the reminders page after notifications have been declined.
         case skipTapped
         case closeTapped
         case connectHealthTapped
@@ -622,14 +622,11 @@ public struct OnboardingFeature {
         /// buttons in front of the reader before it slides away.
         case weatherLoaded(LocationAuthorization, stepsReadable: Bool? = nil)
         /// What the system location prompt answered, from the weather page's Continue. Allowed
-        /// leads on; declined keeps the reader on the page, now offering Settings and Not now; a
-        /// request that could not be made leads on with location off.
+        /// leads on; declined keeps the reader on the page, now saying location is off above a
+        /// Continue that leads on; a request that could not be made leads on with location off.
         case locationAuthResponse(Result<LocationAuthorization, Error>)
-        /// Open Settings on the weather page, drawn once iOS has declined location: opens
-        /// Pixfin's page in iOS Settings, where its Location row is.
-        case openLocationSettingsTapped
         /// Whether location is allowed, re-read on a return to the foreground while the weather
-        /// page offers Settings. Allowed by then, the tour leads on.
+        /// page says location is off. Allowed by then, the tour leads on.
         case locationStatusRefreshed(LocationAuthorization)
         case errorAlert(ErrorAlert.Action)
         case delegate(Delegate)
@@ -774,7 +771,7 @@ public struct OnboardingFeature {
                     return .merge(probe, loadPace(readable: true))
                 }
                 #endif
-                // Back in the foreground while the weather page offers Settings: read whether
+                // Back in the foreground while the weather page says location is off: read whether
                 // location is allowed now, and lead on if it is - the reader went to Settings and
                 // turned it on, or switched it on some other way. Never while the prompt is up,
                 // whose own answer leads on: it takes the app inactive and back too.
@@ -1203,9 +1200,10 @@ public struct OnboardingFeature {
                         // the grant - so there is nothing to ask: the tour leads on.
                         return leaveWeatherPage(&state, granted: true)
                     case .denied, .restricted:
-                        // iOS will not show its prompt again, so the page draws Open Settings
-                        // and Not now in place of a Continue, and a stray one does nothing.
-                        return .none
+                        // iOS will not show its prompt again, so the page says location is off
+                        // above this Continue, which leads on with it off - the Health page's
+                        // rule once access is blocked.
+                        return leaveWeatherPage(&state, granted: false)
                     case .notDetermined, nil:
                         // The system prompt, with nothing in front of it: the page's one control
                         // is this Continue, the rule Guideline 5.1.1(iv) sets.
@@ -1253,12 +1251,6 @@ public struct OnboardingFeature {
 
             case .skipTapped:
                 switch state.step {
-                case .weather:
-                    // Leads on with location off. Only beside Open Settings, drawn once iOS has
-                    // declined for the reader, never in front of the system prompt, and not while
-                    // a read or the prompt is out.
-                    guard state.locationAuthorization?.isDeclined == true, !state.isBusy else { return .none }
-                    return leaveWeatherPage(&state, granted: false)
                 case .reminders:
                     // Leads on with nothing set, which is where declining leaves a reader too:
                     // the reminders sheet on the tank asks again whenever they want reminders.
@@ -1267,7 +1259,8 @@ public struct OnboardingFeature {
                     guard state.notificationAuthorization == .denied, !state.isBusy else { return .none }
                     return leaveRemindersPage(&state, granted: false)
                 case .concept, .companion, .naming, .meet, .diver, .goal, .activity, .obstacles, .howItHelps, .otherApps,
-                     .otherAppsReason, .different, .source, .placement, .healthKit, .walkTime, .building, .plan, .commit:
+                     .otherAppsReason, .different, .source, .placement, .healthKit, .walkTime, .weather, .building, .plan,
+                     .commit:
                     return .none
                 }
 
@@ -1513,19 +1506,6 @@ public struct OnboardingFeature {
                 guard state.step == .weather else { return .none }
                 return leaveWeatherPage(&state, granted: false)
 
-            case .openLocationSettingsTapped:
-                // Only where the page draws it, once iOS has declined, and not while a read is
-                // out. A return with location on leads on (`locationStatusRefreshed`).
-                guard
-                    state.step == .weather,
-                    state.locationAuthorization?.isDeclined == true,
-                    !state.isBusy
-                else { return .none }
-                return .run { [openURL] _ in
-                    guard let url = await HealthAccessGuideSheet.settingsURL else { return }
-                    _ = await openURL(url)
-                }
-
             case let .locationStatusRefreshed(authorization):
                 // Only on the page that offered Settings, and only while it still does: a re-read
                 // landing after the reader moved on, or while the prompt is up, is stale.
@@ -1711,9 +1691,8 @@ public struct OnboardingFeature {
                 case .weather:
                     guard !state.isBusy else { return [] }
                     switch state.locationAuthorization {
-                    case .allowed:              return [Self.event(.onboardingLocationContinued, state: state)]
-                    case .notDetermined, nil:   return [Self.event(.onboardingLocationPrompted, state: state)]
-                    case .denied, .restricted:  return []
+                    case .allowed, .denied, .restricted: return [Self.event(.onboardingLocationContinued, state: state)]
+                    case .notDetermined, nil:            return [Self.event(.onboardingLocationPrompted, state: state)]
                     }
                 case .reminders:
                     guard !state.isBusy else { return [] }
@@ -1858,14 +1837,12 @@ public struct OnboardingFeature {
 
             case .skipTapped:
                 switch state.step {
-                case .weather:
-                    guard state.locationAuthorization?.isDeclined == true, !state.isBusy else { return [] }
-                    return [Self.event(.onboardingLocationSkipped, state: state)]
                 case .reminders:
                     guard state.notificationAuthorization == .denied, !state.isBusy else { return [] }
                     return [Self.event(.onboardingRemindersSkipped, state: state)]
                 case .concept, .companion, .naming, .meet, .diver, .goal, .activity, .obstacles, .howItHelps, .otherApps,
-                     .otherAppsReason, .different, .source, .placement, .healthKit, .walkTime, .building, .plan, .commit:
+                     .otherAppsReason, .different, .source, .placement, .healthKit, .walkTime, .weather, .building, .plan,
+                     .commit:
                     return []
                 }
 
@@ -1907,16 +1884,6 @@ public struct OnboardingFeature {
                     .granted: .bool(false),
                     .errorCode: .string(Self.locationFailureCode(for: error)),
                 ])]
-
-            case .openLocationSettingsTapped:
-                // Guarded like the reducer. What the reader did there shows on their return, as
-                // `onboarding_completed`'s `location_granted`.
-                guard
-                    state.step == .weather,
-                    state.locationAuthorization?.isDeclined == true,
-                    !state.isBusy
-                else { return [] }
-                return [Self.event(.onboardingLocationSettingsOpened, state: state)]
 
             case .commitHoldBegan:
                 // The first press on the hold button, guarded like the reducer and read pre-base,

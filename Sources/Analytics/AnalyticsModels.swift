@@ -156,15 +156,14 @@ public enum AnalyticsEventId: String, Sendable {
     /// not be made at all (Location Services off for the whole device), so a failure is never
     /// read as a reader who declined - the reminders page's shape.
     case onboardingLocationResolved        = "onboarding_location_resolved"
-    /// Continue on the weather page with location already allowed, so no prompt was shown:
-    /// the way forward the Health and reminders pages call `continued`.
+    /// Continue on the weather page with no prompt to show: location already allowed, or
+    /// declined before the page or in its prompt (it leads on with location off, as the Health
+    /// page's Continue does once access is blocked) - the way forward the Health and reminders
+    /// pages call `continued`. `onboarding_completed`'s `location_granted` tells the two apart.
     case onboardingLocationContinued       = "onboarding_location_continued"
-    /// "Not now" on the weather page, beside Open Settings: drawn only once iOS has declined
-    /// location, before the page or in its prompt. Leads on with location off.
-    case onboardingLocationSkipped         = "onboarding_location_skipped"
-    /// "Open Settings" on the same page, which opens Pixfin's page in iOS Settings. A return
-    /// with location allowed leads on, which `onboarding_completed`'s `location_granted` says.
-    case onboardingLocationSettingsOpened  = "onboarding_location_settings_opened"
+    // `onboarding_location_skipped` and `onboarding_location_settings_opened` are retired with
+    // the weather page's Not now and Open Settings (2026-11-30), which a declined page replaced
+    // with the Health page's single Continue; never reuse these event ids.
     // `onboarding_review_requested` is retired with the commit page's rating ask (2026-11-21),
     // on the never-to-be-reused rule: Apple's rating dialog was asked for a second after the hold
     // completed, and the tour asks for none now. Rows recorded before keep it.
