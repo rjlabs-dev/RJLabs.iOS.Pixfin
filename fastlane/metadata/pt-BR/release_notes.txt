@@ -1,13 +1,1 @@
-Pixfin agora mora no seu aquário: dá um oi quando você abre o app, comemora quando você bate a meta ou sua criatura cresce e mostra tudo o que você pode fazer. Toque em Pixfin quando quiser para ouvir o que tem a dizer.
-
-Toque na câmera do seu aquário para guardar uma foto por dia, com uma linha se quiser. Suas lembranças ficam salvas no iCloud e reunidas na nova aba Lembranças da Galeria, e você pode compartilhar qualquer uma como um cartão com os passos daquele dia.
-
-Agora Pixfin pode ler as falas em voz alta. Para ouvir, ative “Voz de Pixfin” em Ajustes.
-
-Um toque na sua criatura agora abre os detalhes dela: fase, dias, passos e lembranças. No aquário ficam só a água e a sua barra de passos.
-
-Quando sua criatura termina de crescer, Pixfin comemora com você, e você pode escolher quais lembranças do aquário compartilhar.
-
-As reações, as bolhas e as mudanças de fase da sua criatura agora soam mesmo com os sons ambientes desligados.
-
-Se uma atualização falhar, o céu do seu aquário mantém a última previsão enquanto tenta de novo, e o widget continua mostrando o clima até receber uma nova.
+Correções de bugs e melhorias de desempenho e estabilidade.

@@ -1,13 +1,1 @@
-Pixfin now lives on your tank. It says hello when you open the app, cheers when you meet your goal or your creature grows, and shows you everything you can do. Tap Pixfin any time to hear what it has to say.
-
-Tap the camera on your tank to keep one photo a day, with a caption if you like. Your memories are backed up to iCloud and gathered in the Gallery’s new Memories view, and you can share one as a card showing that day’s steps.
-
-Pixfin can now read its lines aloud. To hear it, turn on “Pixfin’s voice” in Settings.
-
-One tap on your creature now opens its details: stage, days, steps and memories. The tank itself shows just the water and your steps bar.
-
-When your creature is fully grown, Pixfin celebrates with you, and you can pick which of the tank’s memories to share.
-
-Your creature’s reactions, bubbles and stage-ups now make their sounds even with ambient sounds turned off.
-
-After a failed update, the sky over your tank keeps its last forecast while it tries again, and the widget keeps showing the weather until it gets a new forecast.
+Bug fixes and improvements to performance and stability.

@@ -1,13 +1,1 @@
-Pixfin wohnt jetzt in deinem Becken, sagt Hallo, wenn du die App öffnest, jubelt, wenn du dein Ziel erreichst oder dein Tier wächst, und zeigt dir alles, was du tun kannst. Tippe jederzeit auf Pixfin, und du bekommst etwas zu hören.
-
-Tippe auf die Kamerataste deines Beckens, um ein Foto pro Tag festzuhalten, auf Wunsch mit einer Zeile dazu. Deine Erinnerungen werden in iCloud gesichert und in der Galerie unter „Erinnerungen“ gesammelt, und du kannst jede als Karte mit den Schritten des Tages teilen.
-
-Pixfins Sätze lassen sich jetzt vorlesen. Schalte dafür in den Einstellungen „Pixfins Stimme“ ein.
-
-Ein Tippen auf dein Tier öffnet jetzt seine Details: Phase, Tage, Schritte und Erinnerungen. Im Becken selbst bleiben nur noch das Wasser und dein Schrittbalken.
-
-Wenn dein Tier ausgewachsen ist, feiert Pixfin mit dir, und du kannst auswählen, welche Erinnerungen des Beckens du teilst.
-
-Die Reaktionen, Blasen und Phasenwechsel deines Tiers sind jetzt auch zu hören, wenn die Umgebungsklänge aus sind.
-
-Scheitert eine Aktualisierung, behält der Himmel über deinem Becken die letzte Vorhersage, bis der nächste Versuch klappt, und das Widget zeigt das Wetter weiter, bis eine neue Vorhersage da ist.
+Fehlerbehebungen sowie Verbesserungen bei Leistung und Stabilität.

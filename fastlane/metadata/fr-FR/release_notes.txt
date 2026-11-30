@@ -1,13 +1,1 @@
-Pixfin vit désormais dans votre aquarium : un bonjour à l’ouverture de l’app, des encouragements quand vous atteignez votre objectif ou que votre créature grandit, et une visite guidée de tout ce que vous pouvez faire. Touchez Pixfin à tout moment pour l’entendre.
-
-Touchez l’appareil photo de votre aquarium pour garder une photo par jour, avec une ligne si vous le souhaitez. Vos souvenirs sont sauvegardés dans iCloud et réunis dans la nouvelle vue Souvenirs de la Galerie, et vous pouvez en partager un sous forme de carte avec les pas de ce jour-là.
-
-Pixfin peut désormais lire ses répliques à voix haute. Pour les entendre, activez « Voix de Pixfin » dans Réglages.
-
-Un toucher sur votre créature ouvre désormais ses détails : stade, jours, pas et souvenirs. L’aquarium ne garde plus que l’eau et votre barre de pas.
-
-Quand votre créature a fini de grandir, Pixfin fête ça avec vous, et vous pouvez choisir quels souvenirs de l’aquarium partager.
-
-Les réactions, les bulles et les changements de stade de votre créature s’entendent désormais même lorsque les sons d’ambiance sont désactivés.
-
-Si une mise à jour échoue, le ciel de votre aquarium garde les dernières prévisions le temps de réessayer, et le widget continue d’afficher la météo jusqu’à en recevoir de nouvelles.
+Corrections de bugs et améliorations des performances et de la stabilité.
