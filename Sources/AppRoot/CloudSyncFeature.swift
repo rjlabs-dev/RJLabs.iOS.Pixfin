@@ -171,11 +171,15 @@ public struct CloudSyncFeature {
             case let .restoredLifetimeTanksStarted(count):
                 guard state.lifetimeTanksStarted == 0 else { return .none }
                 state.$lifetimeTanksStarted.withLock { $0 = count }
-                // A tank started before, on another install: recorded in the Keychain as
-                // well, so a later reinstall knows it without waiting for this restore.
+                // Tanks started before, on another install: recorded in the Keychain as
+                // well, so a later reinstall knows them without waiting for this restore.
                 if count > 0 {
                     @Shared(.firstTankStarted) var firstTankStarted: Bool
                     $firstTankStarted.withLock { $0 = true }
+                }
+                if count > 1 {
+                    @Shared(.secondTankStarted) var secondTankStarted: Bool
+                    $secondTankStarted.withLock { $0 = true }
                 }
                 return .none
 

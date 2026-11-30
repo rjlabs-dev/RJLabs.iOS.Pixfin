@@ -71,14 +71,17 @@ These slices live in `@Shared` and are read directly by the iOS app and its widg
 | `tankMemories` | `[TankMemory]` | `.fileStorage` (App Group); RELEASE wraps it in `.cloudKitElementMirroredFileStorage` (collection `tankMemories`, one `MirroredElement` record per memory, like `galleryRecords`): every memory kept from every tank, one per day per tank (the calendar day of `createdAt`), metadata only (Features §3.15.2); the photos are files beside it, with their own iCloud copy (§5.5). Written by `TankMemoryFeature`, and by `CloudSyncFeature`'s launch reconcile, which unions the cloud's memories in by id and keeps one per tank per day: a later memory from another device takes the day's place (it was replaced there) and the photo of the one it displaced is removed (`TankMemory` array `merging(cloud:)`). |
 | `gallerySegment` | `GallerySegment` | `.appStorage`, declared once for both configurations, device-local: the Gallery tab's segment, `collection` (default) or `memories`, as the reader last left it (Features §3.9). |
 | `firstTankStarted` | `Bool` | **The Keychain** (`.keychainFlag("firstTankStarted")`, `KeychainFlagKey` over the `Keychain` dependency: a synchronizable generic-password item, service `app.rjlabs.pixfin`, account `firstTankStarted`, readable after first unlock), declared once for both configurations. Whether this person ever started a tank, so a reinstall does not get the free first tank again: the Keychain outlives deleting the app, and with iCloud Keychain on follows the Apple ID. Set by every tank `TankFeature` begins, by `AppLaunch` for an install that started one before the flag existed, and by `CloudSyncFeature` when the restore brings a count back; never copied into `lifetimeTanksStarted`, which the restore fills only while it is 0. Development builds use a file in the App Group container instead of the real Keychain (`MockKeychain`, so deleting a dev build forgets it); tests and previews get an in-memory store per test (`InMemoryKeychain`). |
+| `secondTankStarted` | `Bool` | **The Keychain**, beside `firstTankStarted` (account `secondTankStarted`, the same item kind), declared once for both configurations (2026-11-30). Whether this person ever started a second tank, so a reinstall does not get the second free tank again: the two flags together count the free tanks spent (`PremiumGate.tanksStartedEver`). Set by every tank `TankFeature` begins past the first, by `AppLaunch` for an install whose count was already two or more, and by `CloudSyncFeature` when the restore brings back a count above one. Same development and test stores as `firstTankStarted`. |
 
 **Nothing past the gate reads the entitlement to lock anything.** `PremiumGate`
 (`Models`) holds the gate's policy - `hasRunningTank` (grace: an unfinished tank is
-let past to be finished), `isFirstTankDue` (no tank, `lifetimeTanksStarted == 0` and
-no Keychain record of a started tank, `firstTankStarted`: the first tank is free, so the
-gate lets them through without waiting for StoreKit, 2026-11-20; the Keychain record
-since 2026-11-24) and `allowsNewTank` (starting a tank is a premium act, but for the free
-first tank) - and `TankNavigationStackFeature.State.evaluateHardGate` applies it, in
+let past to be finished), `isFreeTankDue` (no running tank and fewer than
+`freeTankCount` = 2 tanks started, by the larger of `lifetimeTanksStarted` and the Keychain
+records `firstTankStarted` / `secondTankStarted`: the free tanks need no StoreKit answer, so
+the gate lets them through without waiting for it; the first tank free since 2026-11-20, its
+Keychain record since 2026-11-24, the second tank and its record since 2026-11-30; it was
+`isFirstTankDue` before) and `allowsNewTank` (starting a tank is a premium act, but for the
+free tanks) - and `TankNavigationStackFeature.State.evaluateHardGate` applies it, in
 one place. Since 2026-11-24 the new-tank flow opens for everybody and the door is its
 naming confirm (`gateNamedTank`), which keeps the named tank (`newTankDraft`) and asks
 the gate; a `launch_gate` evaluation shuts it only while a tank is kept. At the tour's end it also owes the tour's hand-off (`tourHandOff`, the
@@ -1851,7 +1854,7 @@ Pinned in the root `Package.swift` and made available to internal targets that d
 
 ## 14. Security posture
 
-- **Keychain** for any sensitive data (none expected in v1; placeholder for future auth). It also holds one non-sensitive flag that has to outlive deleting the app, whether a tank was ever started (`firstTankStarted`, §2.3).
+- **Keychain** for any sensitive data (none expected in v1; placeholder for future auth). It also holds two non-sensitive flags that have to outlive deleting the app, whether a first and a second tank were ever started (`firstTankStarted`, `secondTankStarted`, §2.3).
 - **App Transport Security**: enforced default (HTTPS only).
 - **Third-party SDKs are minimized:** PostHog (anonymous analytics, EU-hosted, every autocapture disabled) and Sentry (crash reporting). No advertising SDKs, no social SDKs, no Firebase, no third-party authentication.
 - **No advertising, no tracking, no IDFA access.** Pixfin is permanently ad-free (per Features §4). No AdMob, no UMP, no ATT prompt. App Store Privacy Nutrition Label declares "Data Not Used to Track You."

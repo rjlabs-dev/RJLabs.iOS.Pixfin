@@ -591,7 +591,7 @@ extension WalkRemindersFeature {
         allowed: Bool = remindersAllowed(),
         using notificationsService: any NotificationsService
     ) async throws {
-        // No reminders for a reader past the free first tank who is not subscribed: they would
+        // No reminders for a reader past the free tanks who is not subscribed: they would
         // come back to the paywall (`PremiumGate.allowsWalkReminders`). The queue is emptied
         // rather than left, since it holds dated reminders weeks ahead; the schedule is kept, so
         // a purchase (whose new tank re-queues) or the next launch as a subscriber restores it.
@@ -619,7 +619,8 @@ extension WalkRemindersFeature {
             currentTank: Shared<Tank?>(wrappedValue: nil, .currentTank).wrappedValue,
             entitlement: Shared(wrappedValue: .notSubscribed, .iapEntitlements).wrappedValue,
             tanksStarted: Shared(wrappedValue: 0, .lifetimeTanksStarted).wrappedValue,
-            firstTankStarted: Shared(wrappedValue: false, .firstTankStarted).wrappedValue
+            firstTankStarted: Shared(wrappedValue: false, .firstTankStarted).wrappedValue,
+            secondTankStarted: Shared(wrappedValue: false, .secondTankStarted).wrappedValue
         )
     }
 }

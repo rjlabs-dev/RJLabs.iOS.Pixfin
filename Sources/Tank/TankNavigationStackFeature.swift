@@ -109,7 +109,7 @@ public struct TankNavigationStackFeature {
         /// The tank of the companion the tour chose, owed to its reader at the tour's end.
         ///
         /// The tour no longer ends on the paywall (2026-11-20): its reader, paying or not, is
-        /// let through the gate - the first tank is free (`PremiumGate.isFirstTankDue`) - and
+        /// let through the gate - the first two tanks are free (`PremiumGate.isFreeTankDue`) - and
         /// without this would land on the theme step and be asked to choose the creature they
         /// have just chosen and named. Owed by `evaluateHardGate(.onboardingCompleted)`, and
         /// paid by `tourHandOffDue` through `handOff(_:using:)`, the same path a purchase takes.
@@ -117,7 +117,7 @@ public struct TankNavigationStackFeature {
         /// **Not paid at once, because a new tank must not beat the launch restore.** A
         /// first launch may be somebody who has raised creatures before, and their tank, days
         /// active and tank count come back from CloudKit only into slices that are still
-        /// empty. A tank count that comes back also ends the free first tank, so a lapsed
+        /// empty. A tank count of two or more that comes back also ends the free tanks, so a lapsed
         /// subscriber's hand-off starts nothing and the gate decides as it would on any launch. `AppFeature` sends `tourHandOffDue` once that restore has
         /// answered, and lets the hand-off go (`forgoTourHandOff()`) if it takes too long.
         /// Until one or the other, the tab draws the companion's water in place of what the
@@ -164,7 +164,7 @@ public struct TankNavigationStackFeature {
         ///
         /// **At the tour's end it owes the tour's hand-off** (`tourHandOff`): the tank
         /// of the companion the tour chose, to every reader who could start a tank -
-        /// a paying one, and one whose first tank is still due, which on a fresh
+        /// a paying one, and one with a free tank still due, which on a fresh
         /// install is everybody.
         public mutating func evaluateHardGate(_ reason: PaywallEntryPoint) {
             let entryPoint = pendingHardGate ?? tank.paywall?.entryPoint ?? reason
@@ -183,10 +183,10 @@ public struct TankNavigationStackFeature {
                 return
             }
 
-            // So is a first tank still to start: it is free, so nobody who has never
-            // started one meets the door, and nothing waits on StoreKit for them. A
-            // paywall the Home Screen gift opened on purpose stays in front.
-            if isFirstTankDue {
+            // So is a free tank still to start: nobody with one owed meets the door, and
+            // nothing waits on StoreKit for them. A paywall the Home Screen gift opened on
+            // purpose stays in front.
+            if isFreeTankDue {
                 pendingHardGate = nil
                 if tank.paywall?.entryPoint != .homeScreenGift { tank.paywall = nil }
                 return
@@ -446,16 +446,18 @@ public struct TankNavigationStackFeature {
                 currentTank: tank.currentTank,
                 entitlement: tank.entitlement,
                 tanksStarted: tank.lifetimeTanksStarted,
-                firstTankStarted: tank.firstTankStarted
+                firstTankStarted: tank.firstTankStarted,
+                secondTankStarted: tank.secondTankStarted
             )
         }
 
-        /// Whether the next tank started here is the free first one (`PremiumGate.isFirstTankDue`).
-        var isFirstTankDue: Bool {
-            PremiumGate.isFirstTankDue(
+        /// Whether the next tank started here is a free one (`PremiumGate.isFreeTankDue`).
+        var isFreeTankDue: Bool {
+            PremiumGate.isFreeTankDue(
                 currentTank: tank.currentTank,
                 tanksStarted: tank.lifetimeTanksStarted,
-                firstTankStarted: tank.firstTankStarted
+                firstTankStarted: tank.firstTankStarted,
+                secondTankStarted: tank.secondTankStarted
             )
         }
 
@@ -768,8 +770,8 @@ public struct TankNavigationStackFeature {
             // The root mount - the tab with no tank. No gate here: the door is the
             // naming step's confirm, for this mount as for the pushed one. Anybody
             // without a subscription and with no tank is stopped at launch, unless
-            // their first tank is still due, so the readers who reach this are the
-            // free first tank's and the seconds before StoreKit has answered.
+            // a free tank is still due, so the readers who reach this are the free
+            // tanks' and the seconds before StoreKit has answered.
             case let .newTankRoot(.delegate(.themeSelected(theme))):
                 state.pushJourneyStep(theme: theme)
                 return .none
@@ -859,7 +861,7 @@ public struct TankNavigationStackFeature {
                 )))
 
             case let .path(.element(_, action: .creatureNaming(.delegate(.confirmed(theme, journey, species, name, variantID))))):
-                // **The door.** Past the free first tank a new tank is a premium act, so
+                // **The door.** Past the free tanks a new tank is a premium act, so
                 // for anybody not paying the paywall goes up over the step instead, on the
                 // tank just named, and the tank is kept until a purchase starts it.
                 guard state.canStartNewTank else {

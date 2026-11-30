@@ -1865,8 +1865,8 @@ struct AppFeatureTests {
         let store = Self.makeStore(recorder: recorder) { state in
             state.tank.tank.$entitlement.withLock { $0 = .notSubscribed }
             state.tank.tank.$currentTank.withLock { $0 = nil }
-            // A tank started before, so the free first tank is spent and the door is a paid one.
-            state.tank.tank.$lifetimeTanksStarted = Shared(value: 1)
+            // Two tanks started before, so the free tanks are spent and the door is a paid one.
+            state.tank.tank.$lifetimeTanksStarted = Shared(value: 2)
             state.tank.$entitlementResolved.withLock { $0 = true }
             // A tank named and kept at the door: a launch shuts the gate only on one.
             state.tank.tank.$newTankDraft = Shared(value: Self.keptDraft)
@@ -1892,7 +1892,7 @@ struct AppFeatureTests {
             var tank = Self.restoredTank()
             tank.completedAt = Self.tankStart.addingTimeInterval(3600)
             state.tank.tank.$currentTank.withLock { $0 = tank }
-            state.tank.tank.$lifetimeTanksStarted = Shared(value: 1)
+            state.tank.tank.$lifetimeTanksStarted = Shared(value: 2)
             state.tank.$entitlementResolved.withLock { $0 = false }
             state.tank.tank.$newTankDraft = Shared(value: Self.keptDraft)
             state.evaluateHardGate(.launchGate)
@@ -1917,8 +1917,8 @@ struct AppFeatureTests {
             var tank = Self.restoredTank()
             tank.completedAt = Self.tankStart.addingTimeInterval(3600)
             state.tank.tank.$currentTank.withLock { $0 = completedTank ? tank : nil }
-            // A tank started before, so the free first tank is spent either way.
-            state.tank.tank.$lifetimeTanksStarted = Shared(value: 1)
+            // Two tanks started before, so the free tanks are spent either way.
+            state.tank.tank.$lifetimeTanksStarted = Shared(value: 2)
             state.tank.$entitlementResolved.withLock { $0 = false }
             // A tank named and kept at the door: a launch shuts the gate only on one.
             state.tank.tank.$newTankDraft = Shared(value: Self.keptDraft)
@@ -2020,8 +2020,8 @@ struct AppFeatureTests {
             // A free user with no tank, whose answer was not in at launch.
             state.tank.tank.$entitlement.withLock { $0 = .notSubscribed }
             state.tank.tank.$currentTank.withLock { $0 = nil }
-            // A tank started before, so the free first tank is spent and the door is a paid one.
-            state.tank.tank.$lifetimeTanksStarted = Shared(value: 1)
+            // Two tanks started before, so the free tanks are spent and the door is a paid one.
+            state.tank.tank.$lifetimeTanksStarted = Shared(value: 2)
             state.tank.$entitlementResolved.withLock { $0 = false }
             // A tank named and kept at the door: a launch shuts the gate only on one.
             state.tank.tank.$newTankDraft = Shared(value: Self.keptDraft)
@@ -2121,8 +2121,8 @@ struct AppFeatureTests {
         let store = Self.makeStore(configure: { state in
             state.tank.tank.$entitlement.withLock { $0 = .notSubscribed }
             state.tank.tank.$currentTank.withLock { $0 = nil }
-            // A tank started before, so the free first tank is spent and the door is a paid one.
-            state.tank.tank.$lifetimeTanksStarted = Shared(value: 1)
+            // Two tanks started before, so the free tanks are spent and the door is a paid one.
+            state.tank.tank.$lifetimeTanksStarted = Shared(value: 2)
             state.tank.$entitlementResolved.withLock { $0 = true }
             // A tank named and kept at the door: a launch shuts the gate only on one.
             state.tank.tank.$newTankDraft = Shared(value: Self.keptDraft)
@@ -2233,14 +2233,14 @@ struct AppFeatureTests {
     }
 
     /// The tour can end before StoreKit has answered, which holds the gate for a reader whose
-    /// free first tank is spent, and the restore can answer first. The held gate settling on a
+    /// free tanks are spent, and the restore can answer first. The held gate settling on a
     /// premium answer is then the last half to arrive, and pays at once.
     @Test("a restore that answered before StoreKit did pays the hand-off as the held gate settles")
     func heldGateSettlingAfterTheRestorePaysTheHandOff() async throws {
         let store = Self.makeStore(configure: { state in
             state.tank.tank.$entitlement.withLock { $0 = .notSubscribed }
             state.tank.tank.$currentTank.withLock { $0 = nil }
-            state.tank.tank.$lifetimeTanksStarted = Shared(value: 1)
+            state.tank.tank.$lifetimeTanksStarted = Shared(value: 2)
             state.tank.$entitlementResolved.withLock { $0 = false }
             Self.seedTourCompanion(in: &state)
             state.evaluateHardGate(.onboardingCompleted)
@@ -2302,7 +2302,7 @@ struct AppFeatureTests {
             // through the same helper.
             state.tank.tank.$entitlement.withLock { $0 = .notSubscribed }
             state.tank.tank.$currentTank.withLock { $0 = nil }
-            state.tank.tank.$lifetimeTanksStarted = Shared(value: 1)
+            state.tank.tank.$lifetimeTanksStarted = Shared(value: 2)
             state.tank.$entitlementResolved.withLock { $0 = false }
             Self.seedTourCompanion(placements: [.homeScreen], in: &state)
             state.evaluateHardGate(.onboardingCompleted)
@@ -2690,8 +2690,8 @@ struct AppFeatureTests {
             state.$lastSeenChangelogVersion.withLock { $0 = "2.3.0" }
             state.tank.tank.$entitlement.withLock { $0 = .notSubscribed }
             state.tank.tank.$currentTank.withLock { $0 = nil }
-            // A tank started before, so the free first tank is spent and the door is a paid one.
-            state.tank.tank.$lifetimeTanksStarted = Shared(value: 1)
+            // Two tanks started before, so the free tanks are spent and the door is a paid one.
+            state.tank.tank.$lifetimeTanksStarted = Shared(value: 2)
             state.tank.$entitlementResolved.withLock { $0 = true }
             // A tank named and kept at the door: a launch shuts the gate only on one.
             state.tank.tank.$newTankDraft = Shared(value: Self.keptDraft)
@@ -2755,8 +2755,8 @@ struct AppFeatureTests {
             state.$lastSeenChangelogVersion.withLock { $0 = "2.3.0" }
             state.tank.tank.$entitlement.withLock { $0 = .notSubscribed }
             state.tank.tank.$currentTank.withLock { $0 = nil }
-            // A tank started before, so the free first tank is spent and the door is a paid one.
-            state.tank.tank.$lifetimeTanksStarted = Shared(value: 1)
+            // Two tanks started before, so the free tanks are spent and the door is a paid one.
+            state.tank.tank.$lifetimeTanksStarted = Shared(value: 2)
             state.tank.$entitlementResolved.withLock { $0 = false }
             // A tank named and kept at the door: a launch shuts the gate only on one.
             state.tank.tank.$newTankDraft = Shared(value: Self.keptDraft)

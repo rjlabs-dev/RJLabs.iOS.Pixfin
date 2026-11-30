@@ -1681,7 +1681,7 @@ extension PaywallFeatureTests {
 
 // MARK: - The tank kept at the door
 
-/// The new-tank flow's naming confirm is the door: past the free first tank, a reader who
+/// The new-tank flow's naming confirm is the door: past the free tanks, a reader who
 /// does not pay has the tank they just chose and named kept (`NewTankDraft`), and every
 /// paywall that can start it opens on it.
 extension PaywallFeatureTests {

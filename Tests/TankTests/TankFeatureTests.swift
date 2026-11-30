@@ -411,7 +411,7 @@ struct TankFeatureTests {
         await store.receive(\.progression.tankStarted)
     }
 
-    /// Starting a tank spends the free first tank in the Keychain for good - a reinstall
+    /// Starting a tank spends the first free tank in the Keychain for good - a reinstall
     /// included - and a tank kept at the new-tank flow's door gives way to the one that
     /// started, whichever it was.
     @Test("starting a tank records it in the Keychain and drops a kept tank")
@@ -439,7 +439,33 @@ struct TankFeatureTests {
         await store.finish()
 
         #expect(store.state.firstTankStarted)
+        #expect(!store.state.secondTankStarted, "the first tank spends only the first record")
         #expect(store.state.newTankDraft == nil)
+    }
+
+    /// The second tank spends the second free tank in the Keychain for good, a reinstall
+    /// included, so the count and the records agree that both free tanks are gone.
+    @Test("starting the second tank records it in the Keychain")
+    func secondTankRecordsItself() async {
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(completedAt: Self.fixedNow),
+            lifetimeTanksStarted: 1
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+        #expect(store.state.firstTankStarted)
+        #expect(!store.state.secondTankStarted)
+
+        await store.send(.newTankConfirmed(
+            theme: .freshwater,
+            journey: BundledJourneyRepository().defaultJourney(for: .freshwater),
+            species: Self.goldfish,
+            name: "Goldie",
+            variantID: nil
+        ))
+        await store.finish()
+
+        #expect(store.state.currentTank?.tankOrdinal == 2)
+        #expect(store.state.secondTankStarted)
     }
 
     /// The cohort split. Under the hard paywall a `tank_viewed` with
@@ -3029,19 +3055,24 @@ struct TankFeatureTests {
         #expect(store.state.currentTank?.completedAt != nil)
     }
 
-    /// The free first tank is the trial, so its archival is where a reader who has not
+    /// The free tanks are the trial, so the second one's archival is where a reader who has not
     /// subscribed stops getting walk reminders: the reminders queued weeks ahead come down then,
-    /// not at the next launch. A subscriber's are queued again, for the finished tank.
+    /// not at the next launch. The first one's leaves them queued, since the second tank is free
+    /// too, and a subscriber's are queued again, for the finished tank.
     @Test(
-        "archiving a tank takes the walk reminders down unless the reader is subscribed",
-        arguments: [(Entitlement.notSubscribed, false), (Entitlement.lifetime, true)]
+        "archiving the last free tank takes the walk reminders down unless the reader is subscribed",
+        arguments: [
+            (Entitlement.notSubscribed, 1, true),
+            (Entitlement.notSubscribed, 2, false),
+            (Entitlement.lifetime, 2, true),
+        ]
     )
-    func archivalGatesWalkReminders(entitlement: Entitlement, queued: Bool) async {
+    func archivalGatesWalkReminders(entitlement: Entitlement, tanksStarted: Int, queued: Bool) async {
         let notifications = CapturingReminderNotificationsService()
         let clock = TestClock()
         let store = Self.makeStore(
-            currentTank: Self.activeTank(),
-            lifetimeTanksStarted: 1,
+            currentTank: Self.activeTank(ordinal: tanksStarted),
+            lifetimeTanksStarted: tanksStarted,
             entitlement: entitlement,
             notificationsService: notifications,
             hapticsService: SpyHapticsService(),
@@ -4534,10 +4565,11 @@ extension TankFeatureTests {
         // crossing has to write the new total into the same box the store reads.
         lifetimeStepsShared: Shared<Int>? = nil,
         lifetimeTanksStarted: Int = 0,
-        // Value-backed: the Keychain's record of a started tank, and the tank kept at the
-        // new-tank flow's door. The record agrees with the count by default, as it does on any
-        // install that has not been reinstalled.
+        // Value-backed: the Keychain's records of the started free tanks, and the tank kept at
+        // the new-tank flow's door. The records agree with the count by default, as they do on
+        // any install that has not been reinstalled.
         firstTankStarted: Bool? = nil,
+        secondTankStarted: Bool? = nil,
         newTankDraft: NewTankDraft? = nil,
         galleryRecords: [GalleryRecord] = [],
         daysActive: Set<DayKey> = [],
@@ -4656,6 +4688,7 @@ extension TankFeatureTests {
             lifetimeSteps: lifetimeStepsShared ?? Shared(value: lifetimeSteps),
             lifetimeTanksStarted: Shared(value: lifetimeTanksStarted),
             firstTankStarted: Shared(value: firstTankStarted ?? (lifetimeTanksStarted > 0)),
+            secondTankStarted: Shared(value: secondTankStarted ?? (lifetimeTanksStarted > 1)),
             newTankDraft: Shared(value: newTankDraft),
             galleryRecords: Shared(value: galleryRecords),
             daysActive: Shared(value: daysActive),

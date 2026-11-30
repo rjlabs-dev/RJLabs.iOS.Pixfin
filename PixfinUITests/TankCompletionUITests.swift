@@ -98,17 +98,17 @@ final class TankCompletionUITests: PixfinUITestCase {
     /// "Start a new tank", choose and name the next creature, and the gate is what the name's
     /// confirm gets them, opening on the prices.
     ///
-    /// A free user is only here at all because an unfinished tank granted them grace; the
-    /// naming confirm is what ends it.
+    /// The second tank is the last free one, so its completion is where the free tier meets the
+    /// door; the naming confirm of the third is what ends it.
     func testNamingANewTankOnTheFreeTierOpensTheGate() {
         launch(onboardingSeen: true, premium: false,
-               seedNearCompleteTank: true, nearCompleteTankOrdinal: 1)
+               seedNearCompleteTank: true, nearCompleteTankOrdinal: 2)
         XCTAssertTrue(element(AccessibilityID.Tank.completedRoot).waitForExistence(timeout: Self.completionTimeout),
                       "The completion never landed, so grace was never the thing under test")
         XCTAssertFalse(element(AccessibilityID.Paywall.guided).exists,
                        "The celebration keeps its moment - the gate waits for the next tank")
 
-        finishFirstTankTalk()
+        finishSecondTankTalk()
         tapButton(AccessibilityID.Tank.startNewTank)
 
         XCTAssertTrue(element(AccessibilityID.CreateTank.themeRoot).waitForExistence(timeout: 5),
@@ -131,13 +131,15 @@ final class TankCompletionUITests: PixfinUITestCase {
     /// Returning from another tab must leave the completed tank's CTA wired to the flow, and
     /// the flow's door to a visible, interactive cover.
     func testNamingANewTankAfterReturningFromSettingsPresentsInteractiveGate() {
-        launch(onboardingSeen: true, premium: false, seedNearCompleteTank: true)
+        // The second, last free tank, so the next one's name meets the door.
+        launch(onboardingSeen: true, premium: false,
+               seedNearCompleteTank: true, nearCompleteTankOrdinal: 2)
         XCTAssertTrue(element(AccessibilityID.Tank.completedRoot).waitForExistence(timeout: Self.completionTimeout),
                       "The tank must finish before leaving its celebration")
 
         openTab(AccessibilityID.Tab.settings, label: "Settings", fallbackIndex: 3)
         openTab(AccessibilityID.Tab.tank, label: "Tank", fallbackIndex: 0)
-        finishFirstTankTalk()
+        finishSecondTankTalk()
         tapButton(AccessibilityID.Tank.startNewTank)
 
         XCTAssertTrue(element(AccessibilityID.CreateTank.themeRoot).waitForExistence(timeout: 5),
@@ -233,14 +235,16 @@ final class TankCompletionUITests: PixfinUITestCase {
     /// running - bar travel, stage-ups and celebration included - and the gate is what they meet
     /// when they name the next one (the naming confirm is the door, not "Start a new tank").
     func testWholeWalkOnTheFreeTierStillCelebratesBeforeTheGate() {
-        launch(onboardingSeen: true, premium: false, seedWholeWalkOnOpen: true)
+        // The second, last free tank, so the next one's name meets the door.
+        launch(onboardingSeen: true, premium: false,
+               seedWholeWalkOnOpen: true, nearCompleteTankOrdinal: 2)
 
         XCTAssertTrue(element(AccessibilityID.Tank.completedRoot).waitForExistence(timeout: Self.wholeWalkTimeout),
                       "Grace must carry an unfinished tank to its celebration")
         XCTAssertFalse(element(AccessibilityID.Paywall.guided).exists,
                        "The celebration keeps its moment - the gate waits for the next tank")
 
-        finishFirstTankTalk()
+        finishSecondTankTalk()
         tapButton(AccessibilityID.Tank.startNewTank)
         XCTAssertTrue(element(AccessibilityID.CreateTank.themeRoot).waitForExistence(timeout: 5),
                       "Start a new tank opens the new-tank flow, paying or not")
@@ -336,6 +340,30 @@ final class TankCompletionUITests: PixfinUITestCase {
                        "A first tank's completion offers no share", file: file, line: line)
         XCTAssertFalse(element(AccessibilityID.Tank.shareCompletion).exists,
                        "A first tank's completion screen draws no Share button", file: file, line: line)
+    }
+
+    /// A second tank's "Start a new tank" waits for the diving buddy to talk the completion
+    /// through - the congratulation, the numbers, its offer to share the moment (answered "Not
+    /// now" here) and its line pointing at the button - with no Share button on the screen. A
+    /// rating request is answered too should one come, though a fresh install is asked on the
+    /// first tank.
+    private func finishSecondTankTalk(file: StaticString = #filePath, line: UInt = #line) {
+        let startNewTank = app.buttons[AccessibilityID.Tank.startNewTank]
+        let rate = app.buttons[AccessibilityID.Tank.diverReviewRate]
+        let notNow = app.buttons[AccessibilityID.Tank.diverShareNotNow]
+        let deadline = Date().addingTimeInterval(40)
+        while Date() < deadline, !Self.takesTap(startNewTank) {
+            if Self.takesTap(notNow) {
+                tapCentre(notNow)
+            } else if Self.takesTap(rate) {
+                tapCentre(rate)
+            }
+            _ = startNewTank.waitForExistence(timeout: 0.5)
+        }
+        XCTAssertTrue(waitUntilTappable(startNewTank, timeout: 40),
+                      "Start a new tank never came in after the buddy's last line", file: file, line: line)
+        XCTAssertFalse(element(AccessibilityID.Tank.shareCompletion).exists,
+                       "A second tank's completion screen draws no Share button", file: file, line: line)
     }
 
     /// Whether `element` takes a tap right now: there and enabled (`waitUntilTappable` says why

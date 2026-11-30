@@ -41,7 +41,7 @@ public struct RootFeature {
         public var screen: Screen.State
         @Shared(.iapEntitlements) var entitlement: Entitlement
         @Shared(.entitlementResolved) var entitlementResolved: Bool
-        /// Read for the Home Screen gift, which waits for the free first tank to be done.
+        /// Read for the Home Screen gift, which waits for the free tanks to be done.
         @Shared(.currentTank) var currentTank: Tank?
         @Shared(.lifetimeTanksStarted) var lifetimeTanksStarted: Int
         @Presents var onboardingGift: PaywallFeature.State?
@@ -131,10 +131,10 @@ public struct RootFeature {
     }
 
     /// Whether the Home Screen gift shortcut is on offer: to somebody StoreKit has answered
-    /// for, who does not pay, and whose free first tank is done (`hasFinishedFirstTank`).
+    /// for, who does not pay, and whose free tanks are done (`hasFinishedFreeTanks`).
     ///
-    /// **Not during the free first tank.** The first tank costs nothing and nothing is gated
-    /// until it is done, so a discount on the Home Screen before then offers a price for
+    /// **Not during the free tanks.** The first two tanks cost nothing and nothing is gated
+    /// until they are done, so a discount on the Home Screen before then offers a price for
     /// nothing the reader has been asked to pay for yet.
     static func offersHomeScreenGift(
         entitlement: Entitlement,
@@ -144,14 +144,15 @@ public struct RootFeature {
     ) -> Bool {
         !entitlement.isPremium
             && entitlementResolved
-            && hasFinishedFirstTank(currentTank: currentTank, tanksStarted: tanksStarted)
+            && hasFinishedFreeTanks(currentTank: currentTank, tanksStarted: tanksStarted)
     }
 
-    /// Whether this install has seen a first tank done: the tank in hand is finished, or
-    /// a second one has been started since. A reinstall reads no until the launch restore
-    /// brings the tank and its count back.
-    static func hasFinishedFirstTank(currentTank: Tank?, tanksStarted: Int) -> Bool {
-        currentTank?.isCompleted == true || tanksStarted > 1
+    /// Whether this install has seen its free tanks done: the last free one in hand is
+    /// finished, or a paid one has been started since. A reinstall reads no until the launch
+    /// restore brings the tank and its count back.
+    static func hasFinishedFreeTanks(currentTank: Tank?, tanksStarted: Int) -> Bool {
+        let freeTanks = PremiumGate.freeTankCount
+        return (currentTank?.isCompleted == true && tanksStarted >= freeTanks) || tanksStarted > freeTanks
     }
 
     private static func subscriptionCheckProperties(
@@ -257,9 +258,9 @@ public struct RootFeature {
                     state.pendingHomeScreenGift = false
                     return .none
                 }
-                // Nor before the free first tank is done: the shortcut is not on offer
+                // Nor before the free tanks are done: the shortcut is not on offer
                 // then, and one left on the Home Screen by an earlier install says nothing.
-                guard Self.hasFinishedFirstTank(
+                guard Self.hasFinishedFreeTanks(
                     currentTank: state.currentTank,
                     tanksStarted: state.lifetimeTanksStarted
                 ) else {

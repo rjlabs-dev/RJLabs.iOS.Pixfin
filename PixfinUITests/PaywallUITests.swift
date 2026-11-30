@@ -5,8 +5,8 @@ import XCTest
 /// Runs each scenario against the **hard gate** - the one paywall presentation
 /// left. It is not reached by tapping anything: the gate covers the app at launch
 /// for anybody without a subscription, without a tank still running, and with
-/// their free first tank spent (`PremiumGate`), so a free launch with one tank
-/// counted (`firstTankSpent`) *is* the entry point. Every scenario gets a
+/// their free tanks spent (`PremiumGate`), so a free launch with two tanks
+/// counted (`freeTanksSpent`) *is* the entry point. Every scenario gets a
 /// fresh app launch and an in-process subscription mock; none depends on StoreKit
 /// dialogs.
 ///
@@ -277,7 +277,7 @@ final class PaywallUITests: PixfinUITestCase {
 
     /// The launch gate opens straight on the prices, the paywall's only page.
     func testTheGateOpensOnThePrices() {
-        launch(onboardingSeen: true, freeTierSubscription: true, firstTankSpent: true, newTankKept: true)
+        launch(onboardingSeen: true, freeTierSubscription: true, freeTanksSpent: true, newTankKept: true)
         XCTAssertTrue(element(AccessibilityID.Paywall.guided).waitForExistence(timeout: 10),
                       "The gate did not shut")
         XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.subscribe]),
@@ -483,7 +483,7 @@ final class PaywallUITests: PixfinUITestCase {
         return presentPaywall(presentation, file: file, line: line)
     }
 
-    /// No tap: a free launch with no tank, its first tank spent and a tank kept at the naming
+    /// No tap: a free launch with no tank, its free tanks spent and a tank kept at the naming
     /// confirm, *is* the entry point now.
     private func launchIntoGate(_ scenario: SubscriptionScenario) {
         launch(onboardingSeen: true,
@@ -493,7 +493,7 @@ final class PaywallUITests: PixfinUITestCase {
                cancelledPurchase: scenario == .cancelledPurchase,
                specialOfferPurchase: scenario == .specialOfferPurchase,
                failingProductLoad: scenario == .failingProductLoad,
-               firstTankSpent: true,
+               freeTanksSpent: true,
                newTankKept: true)
     }
 

@@ -34,7 +34,7 @@ public enum AppLaunch {
         withdrawObsoleteTrialReminder()
         normalizeCurrentTankStepsSnapshot()
         recordChangelogVersionIfUnrecorded()
-        recordFirstTankStartedIfStarted()
+        recordFreeTanksStartedIfStarted()
         #if DEBUG
         applyUITestOverrides()
         seedGalleryIfEmpty()
@@ -150,19 +150,24 @@ public enum AppLaunch {
         }
     }
 
-    /// Records in the Keychain that a tank was started, for anybody who started one before
-    /// the Keychain flag existed (`firstTankStarted`): a tank on the device, or a count above
-    /// nought. Without it, an existing user who deleted and reinstalled the app would be handed
-    /// the free first tank again whenever iCloud could not bring their count back. Idempotent,
-    /// and a no-op on a fresh install or a reinstall before the launch restore (which records
-    /// it itself when it brings a count back).
-    private static func recordFirstTankStartedIfStarted() {
+    /// Records in the Keychain the free tanks already started, for anybody who started them
+    /// before the Keychain flags existed (`firstTankStarted`, `secondTankStarted`): a tank on
+    /// the device or a count above nought for the first, a count above one for the second.
+    /// Without it, an existing user who deleted and reinstalled the app would be handed a free
+    /// tank again whenever iCloud could not bring their count back. Idempotent, and a no-op on
+    /// a fresh install or a reinstall before the launch restore (which records them itself
+    /// when it brings a count back).
+    private static func recordFreeTanksStartedIfStarted() {
+        let count = Shared(wrappedValue: 0, .lifetimeTanksStarted).wrappedValue
         let firstTankStarted = Shared(wrappedValue: false, .firstTankStarted)
-        guard !firstTankStarted.wrappedValue else { return }
-        let started = Shared(wrappedValue: 0, .lifetimeTanksStarted).wrappedValue > 0
-            || Shared<Tank?>(wrappedValue: nil, .currentTank).wrappedValue != nil
-        guard started else { return }
-        firstTankStarted.withLock { $0 = true }
+        if !firstTankStarted.wrappedValue,
+           count > 0 || Shared<Tank?>(wrappedValue: nil, .currentTank).wrappedValue != nil {
+            firstTankStarted.withLock { $0 = true }
+        }
+        let secondTankStarted = Shared(wrappedValue: false, .secondTankStarted)
+        if !secondTankStarted.wrappedValue, count > 1 {
+            secondTankStarted.withLock { $0 = true }
+        }
     }
 
     /// One-time normalization now that steps are counted per-tank. Older tanks
@@ -272,11 +277,12 @@ public enum AppLaunch {
         if UITestLaunchArgument.completeOnboarding.isEnabled {
             Shared(wrappedValue: false, .appStorage("hasSeenOnboarding")).withLock { $0 = true }
         }
-        // A tank started before, so the free first tank is spent; a tank seed below writes its
-        // own ordinal over it.
-        if UITestLaunchArgument.firstTankSpent.isEnabled {
-            Shared(wrappedValue: 0, .lifetimeTanksStarted).withLock { $0 = 1 }
+        // Two tanks started before, so the free tanks are spent; a tank seed below writes its
+        // own ordinal over the count.
+        if UITestLaunchArgument.freeTanksSpent.isEnabled {
+            Shared(wrappedValue: 0, .lifetimeTanksStarted).withLock { $0 = 2 }
             Shared(wrappedValue: false, .firstTankStarted).withLock { $0 = true }
+            Shared(wrappedValue: false, .secondTankStarted).withLock { $0 = true }
         }
         // A tank named and stopped at the paywall, which is what a launch shuts the gate on.
         if UITestLaunchArgument.newTankKept.isEnabled,
@@ -523,9 +529,10 @@ public enum AppLaunch {
         Shared<Tank?>(wrappedValue: nil, .currentTank).withLock { $0 = nil }
         Shared(wrappedValue: 0, .currentLifetimeSteps).withLock { $0 = 0 }
         Shared(wrappedValue: 0, .lifetimeTanksStarted).withLock { $0 = 0 }
-        // A development build keeps the Keychain's flag in the App Group container
+        // A development build keeps the Keychain's flags in the App Group container
         // (`MockKeychain`); cleared with the rest all the same.
         Shared(wrappedValue: false, .firstTankStarted).withLock { $0 = false }
+        Shared(wrappedValue: false, .secondTankStarted).withLock { $0 = false }
         Shared<NewTankDraft?>(wrappedValue: nil, .newTankDraft).withLock { $0 = nil }
         Shared<Set<DayKey>>(wrappedValue: [], .daysActive).withLock { $0 = [] }
         // Reset to nil, so the app seats the run's own day once the launch restore answers,

@@ -43,7 +43,7 @@ class PixfinUITestCase: XCTestCase {
     /// `unseenChangelog` records an old changelog
     /// version so the What's New row badges; `emptyGallery` skips the dev gallery seed
     /// so the roster opens empty (it's otherwise seeded with 14 creatures on every DEBUG launch);
-    /// `firstTankSpent` counts one tank as started, so the free first tank is spent;
+    /// `freeTanksSpent` counts two tanks as started, so the free tanks are spent;
     /// `newTankKept` keeps a tank named and stopped at the paywall, which is what a launch shuts
     /// the gate on - with both, a free launch meets the launch gate;
     /// `denyPermissions` makes the HealthKit + Notifications mocks report unauthorized, surfacing the
@@ -73,7 +73,7 @@ class PixfinUITestCase: XCTestCase {
                 failingProductLoad: Bool = false,
                 seedActiveTank: Bool = false, creatureTouchAnywhere: Bool = false,
                 emptyGallery: Bool = false,
-                firstTankSpent: Bool = false,
+                freeTanksSpent: Bool = false,
                 newTankKept: Bool = false,
                 unseenChangelog: Bool = false,
                 seedNearCompleteTank: Bool = false, nearCompleteTankOrdinal: Int = 1,
@@ -137,18 +137,21 @@ class PixfinUITestCase: XCTestCase {
         if emptyGallery {
             arguments += UITestLaunchArgument.emptyGallery.launchArguments
         }
-        if firstTankSpent {
-            arguments += UITestLaunchArgument.firstTankSpent.launchArguments
+        if freeTanksSpent {
+            arguments += UITestLaunchArgument.freeTanksSpent.launchArguments
         }
         if newTankKept {
             arguments += UITestLaunchArgument.newTankKept.launchArguments
         }
         if seedNearCompleteTank {
             arguments += UITestLaunchArgument.seedNearCompleteTank.launchArguments
-            arguments += UITestLaunchValue.nearCompleteTankOrdinal.launchArguments(String(nearCompleteTankOrdinal))
         }
         if seedWholeWalkOnOpen {
             arguments += UITestLaunchArgument.seedWholeWalkOnOpen.launchArguments
+        }
+        // Both seeds build their tank from the same ordinal.
+        if seedNearCompleteTank || seedWholeWalkOnOpen {
+            arguments += UITestLaunchValue.nearCompleteTankOrdinal.launchArguments(String(nearCompleteTankOrdinal))
         }
         if denyPermissions {
             arguments += UITestLaunchArgument.denyPermissions.launchArguments

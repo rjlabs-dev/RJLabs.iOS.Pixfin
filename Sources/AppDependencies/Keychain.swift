@@ -14,8 +14,9 @@ import Sharing
 /// on they follow the Apple ID to a new or erased device; with it off they still stay on
 /// this one.
 ///
-/// The one item today is the flag saying whether this person has ever started a tank
-/// (`SharedReaderKey.firstTankStarted`), which is what keeps the free first tank to one.
+/// The two items today are the flags saying whether this person has ever started a first and
+/// a second tank (`SharedReaderKey.firstTankStarted`, `.secondTankStarted`), which is what
+/// keeps the free tanks to two.
 /// The CloudKit-mirrored tank count already carried that across a reinstall, but only with
 /// iCloud on and only once the launch restore had answered.
 public protocol Keychain: Sendable {
@@ -96,7 +97,7 @@ public final class InMemoryKeychain: Keychain, @unchecked Sendable {
 /// when the app is deleted, as nothing in the real Keychain would.
 ///
 /// A real Keychain item outlives deleting the app, which is the point in a release build and a
-/// trap in a development one: a dev build deleted and reinstalled would find the free first tank
+/// trap in a development one: a dev build deleted and reinstalled would find the free tanks
 /// spent and finish the tour onto the paywall. A UI-test run gets its own container
 /// (`AppGroup.containerURL`), so it never reads what a manual run wrote.
 public final class MockKeychain: Keychain, @unchecked Sendable {
@@ -200,9 +201,9 @@ extension SharedReaderKey where Self == KeychainFlagKey.Default {
     /// Whether this person has ever started a tank, on this device or (with iCloud Keychain)
     /// any device on their Apple ID. Set when a tank is created, at launch for anybody who
     /// started one before this flag existed, and when the launch restore brings a tank count
-    /// back. The free first tank is due only while it is false (`PremiumGate.isFirstTankDue`).
+    /// back. Read with `secondTankStarted` for the free tanks (`PremiumGate.isFreeTankDue`).
     ///
-    /// **In the Keychain because a reinstall must not hand out a second free tank.** The tank
+    /// **In the Keychain because a reinstall must not hand out the free tanks again.** The tank
     /// count (`lifetimeTanksStarted`) is mirrored to CloudKit, but comes back only with
     /// iCloud on and only after the launch restore, and nothing in the new-tank flow waits on
     /// that restore. Kept apart from the count rather than written into it: the restore fills
@@ -214,5 +215,17 @@ extension SharedReaderKey where Self == KeychainFlagKey.Default {
     /// forgets it.
     public static var firstTankStarted: Self {
         Self[.keychainFlag("firstTankStarted"), default: false]
+    }
+
+    /// Whether this person has ever started a second tank, kept beside `firstTankStarted` for
+    /// the same reason: the first two tanks are free (`PremiumGate.freeTankCount`), and a
+    /// reinstall must not hand either out again. Set when a second tank is created, at launch
+    /// for anybody whose count already reached two before this flag existed, and when the
+    /// launch restore brings back a count of two or more.
+    ///
+    /// A flag of its own rather than a count in the Keychain: `firstTankStarted` has shipped as
+    /// a Bool under its account, and the two flags together count the free tanks spent.
+    public static var secondTankStarted: Self {
+        Self[.keychainFlag("secondTankStarted"), default: false]
     }
 }

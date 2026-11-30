@@ -286,7 +286,7 @@ public struct AppFeature {
     /// Pays the tour's hand-off if the launch restore has answered, and otherwise waits for it.
     ///
     /// Owed at the tour's end to its reader, whom the gate lets through with no paywall to start
-    /// their companion's tank - paid for, or the free first tank (`TankNavigationStackFeature.State.tourHandOff`).
+    /// their companion's tank - paid for, or a free one (`TankNavigationStackFeature.State.tourHandOff`).
     /// A new tank writes three slices the launch restore fills only while they are empty, so
     /// paying first would stop a returning subscriber's tank, days active and tank count ever
     /// coming back, and mirror the new ones over them - which is why it waits on the restore

@@ -57,27 +57,28 @@ struct RootFeatureTests {
         $currentTank.withLock { $0 = nil }
     }
 
-    /// How many tanks this install has counted: nought on a fresh install, whose first tank is
-    /// free, and more for a reader who has raised one before. Pinned, because it decides the gate.
+    /// How many tanks this install has counted: nought on a fresh install, whose first two tanks
+    /// are free, and more for a reader who has raised some before. Pinned, because it decides the gate.
     private static func setTanksStarted(_ count: Int) {
         @Shared(.lifetimeTanksStarted) var lifetimeTanksStarted: Int
         $lifetimeTanksStarted.withLock { $0 = count }
     }
 
-    /// A first tank grown up and archived: the moment the Home Screen gift comes on offer.
-    private static func finishFirstTank() {
+    /// A free tank grown up and archived: the second (by default) is the moment the Home Screen
+    /// gift comes on offer; the first is not yet.
+    private static func finishFreeTank(ordinal: Int = 2) {
         @Shared(.currentTank) var currentTank: Tank?
         $currentTank.withLock {
             $0 = Tank(
                 startedAt: Date(timeIntervalSinceReferenceDate: 0),
                 tankStartStepsSnapshot: 0,
-                tankOrdinal: 1,
+                tankOrdinal: ordinal,
                 companionSpecies: BundledSpeciesRepository().species(id: "goldfish")!,
                 companionName: "Goldie",
                 completedAt: Date(timeIntervalSinceReferenceDate: 86_400)
             )
         }
-        Self.setTanksStarted(1)
+        Self.setTanksStarted(ordinal)
     }
 
     // MARK: - Home Screen gift
@@ -212,7 +213,7 @@ struct RootFeatureTests {
             @Shared(.entitlementResolved) var resolved: Bool
             $entitlement.withLock { $0 = .notSubscribed }
             $resolved.withLock { $0 = false }
-            Self.finishFirstTank()
+            Self.finishFreeTank()
             let store = TestStore(initialState: RootFeature.State()) { RootFeature() }
 
             await store.send(.homeScreenGiftRequested) { $0.pendingHomeScreenGift = true }
@@ -240,7 +241,7 @@ struct RootFeatureTests {
             @Shared(.entitlementResolved) var resolved: Bool
             $entitlement.withLock { $0 = .notSubscribed }
             $resolved.withLock { $0 = false }
-            Self.finishFirstTank()
+            Self.finishFreeTank()
             let store = TestStore(initialState: RootFeature.State()) { RootFeature() }
             store.exhaustivity = .off(showSkippedAssertions: false)
             var iterator = visibility.makeAsyncIterator()
@@ -266,11 +267,11 @@ struct RootFeatureTests {
         }
     }
 
-    /// The free first tank costs nothing and nothing is gated until it is done, so the gift
-    /// is not on the Home Screen before then - not on a fresh install, not while the first
-    /// tank runs - and comes on offer the moment it grows up.
-    @Test("the gift shortcut waits for the free first tank to be done", .timeLimit(.minutes(1)))
-    func giftShortcutWaitsForTheFirstTank() async {
+    /// The free tanks cost nothing and nothing is gated until they are done, so the gift is
+    /// not on the Home Screen before then - not on a fresh install, not while the first tank
+    /// runs, not once only the first has grown up - and comes on offer the moment the second does.
+    @Test("the gift shortcut waits for the free tanks to be done", .timeLimit(.minutes(1)))
+    func giftShortcutWaitsForTheFreeTanks() async {
         let (synced, sync) = AsyncStream.makeStream(of: Void.self)
         let (visibility, updates) = AsyncStream.makeStream(of: Bool.self)
         defer {
@@ -300,7 +301,7 @@ struct RootFeatureTests {
             await store.receive(\.giftShortcutVisibilityChanged, false)
             #expect(await iterator.next() == false, "a fresh install has had no free tank yet")
 
-            // The free first tank running: still nothing on offer.
+            // The first free tank running: still nothing on offer.
             let running = Tank(
                 startedAt: Date(timeIntervalSinceReferenceDate: 0),
                 tankStartStepsSnapshot: 0,
@@ -311,8 +312,11 @@ struct RootFeatureTests {
             $currentTank.withLock { $0 = running }
             Self.setTanksStarted(1)
 
-            // Grown up: the gift comes on offer.
-            Self.finishFirstTank()
+            // The first grown up: the second tank is free too, so still nothing on offer.
+            Self.finishFreeTank(ordinal: 1)
+
+            // The second grown up: the gift comes on offer.
+            Self.finishFreeTank()
             await store.receive(\.giftShortcutVisibilityChanged, true)
             #expect(await iterator.next() == true)
 
@@ -321,8 +325,8 @@ struct RootFeatureTests {
         }
     }
 
-    @Test("a gift shortcut tapped before the free first tank is done opens nothing")
-    func giftBeforeTheFirstTankOpensNothing() async {
+    @Test("a gift shortcut tapped before the free tanks are done opens nothing", arguments: [0, 1])
+    func giftBeforeTheFreeTanksOpensNothing(finishedTanks: Int) async {
         await withDependencies {
             $0.defaultAppStorage = UserDefaults(suiteName: Self.uniqueSuite())!
             $0.analyticsService = AnalyticsServiceImpl(providers: [])
@@ -333,6 +337,8 @@ struct RootFeatureTests {
             $resolved.withLock { $0 = true }
             Self.clearCurrentTank()
             Self.setTanksStarted(0)
+            // Only the first free tank done: the second is still free.
+            if finishedTanks == 1 { Self.finishFreeTank(ordinal: 1) }
             let store = TestStore(initialState: RootFeature.State()) { RootFeature() }
 
             await store.send(.homeScreenGiftRequested)

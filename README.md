@@ -133,7 +133,7 @@ when there is no tank), **Progress**, **Gallery**, **Settings**.
   re-projected onto each timeline entry's date. Haptics from snapshot transitions.
 - **§3.5 iCloud sync:** CloudKit, automatic, included.
 - **§3.6 Push:** only the user's own walk reminders, and none to a non-subscriber past the free
-  first tank (`PremiumGate.allowsWalkReminders`; the tank re-queues at archival to clear them). The trial reminder the paywall's
+  tanks (`PremiumGate.allowsWalkReminders`; the tank re-queues at archival to clear them). The trial reminder the paywall's
   reminder page queued (until 2026-11-20) is only withdrawn at launch now, for trials still
   running (TODO: remove). The tank-completion push was
   removed (could not be delivered reliably); don't re-add it without a different
@@ -192,7 +192,7 @@ when there is no tank), **Progress**, **Gallery**, **Settings**.
   tank's memories.
 - **§3.10 Onboarding:** a 21-page question tour (concept → companion → naming → meet →
   diver ("Meet Pixfin") → questions → Health → walk time → weather → reminders → building → plan → commit),
-  then straight to the chosen companion's tank (no paywall; the first tank is free). Rules: every answer comes back somewhere; permission pages end
+  then straight to the chosen companion's tank (no paywall; the first two tanks are free). Rules: every answer comes back somewhere; permission pages end
   in Continue that presents the system prompt (no skip before it, App Store 5.1.1(iv));
   every way off a page leads forward; HealthKit numbers and body answers never leave
   the device; no adjective agreeing with the companion's name; no rating ask
@@ -243,23 +243,24 @@ when there is no tank), **Progress**, **Gallery**, **Settings**.
 
 ## Monetization (Features §4, §3.16)
 
-- **Hard paywall after the first tank.** The tour hands over to the companion's tank
-  (`tourHandOff`, paid or not); a user who has never started a tank
-  (`PremiumGate.isFirstTankDue`: no tank, `lifetimeTanksStarted == 0`, and no Keychain
-  record `@Shared(.firstTankStarted)`, which survives a reinstall) is never gated. The free
-  first tank is the trial: **no free trial** on the plans (since 2026-11-24). Yearly $44.99,
+- **Hard paywall after the second tank** (two free tanks since 2026-11-30; one before). The
+  tour hands over to the companion's tank (`tourHandOff`, paid or not); a user who has started
+  fewer than two tanks (`PremiumGate.isFreeTankDue`: no running tank, and fewer than
+  `freeTankCount` by the larger of `lifetimeTanksStarted` and the Keychain records
+  `@Shared(.firstTankStarted)` / `.secondTankStarted`, which survive a reinstall) is never
+  gated. The free tanks are the trial: **no free trial** on the plans (since 2026-11-24). Yearly $44.99,
   Monthly $9.99; special offer yearly $22.99 (no trial either), sold only after a genuine
   cancel at Apple's sheet (behind the "gift" page) or the Home Screen gift quick action
-  (offered only once the first tank is done); the resubscribe banner was removed
+  (offered only once the second tank is done); the resubscribe banner was removed
   2026-11-24. Lifetime ($79.99) is off sale but still restored.
-- **Grace:** an unfinished tank keeps everything until it is done (the free first tank
-  included); the gate closes at the next tank's naming confirm.
+- **Grace:** an unfinished tank keeps everything until it is done (the free tanks
+  included); the gate closes at the third tank's naming confirm.
 - **The door is the naming confirm** (2026-11-24): "Start a new tank" opens the new-tank
-  flow for everybody; past the free first tank, confirming the name without a subscription
+  flow for everybody; past the free tanks, confirming the name without a subscription
   keeps the tank (`@Shared(.newTankDraft)`) and raises `new_tank_gate` on it. Every paywall
   that can start a tank opens on the kept one, and a purchase starts it. **A launch or the
   tour's end shuts the gate only while a tank is kept**; with nothing named, the app opens as
-  it was left. DEBUG builds keep the Keychain flag in an App Group file (`MockKeychain`).
+  it was left. DEBUG builds keep the Keychain flags in an App Group file (`MockKeychain`).
 - **Gate entry points:** `launch_gate`, `new_tank_gate` (`onboarding_completed` kept as
   the gate's reason at the tour's end; it no longer presents); offer
   `home_screen_gift` (`resubscribe_banner` retired). No ✕; only purchase, restore, redeemed code
@@ -302,7 +303,7 @@ side-by-side) and Release (TestFlight + App Store). No staging.
   `iapEntitlements` (written only by `SubscriptionService` impls); `onboardingProfile`,
   `dailyWalk`, `newTankDraft` (device-local); `tankMemories` (CloudKit-mirrored per memory in
   RELEASE; photos in iCloud, the device keeping thumbnails and caching full sizes, Stack §5.5);
-  `firstTankStarted` (Keychain, outlives the app). App Group `group.app.rjlabs.pixfin`.
+  `firstTankStarted`, `secondTankStarted` (Keychain, outlive the app). App Group `group.app.rjlabs.pixfin`.
 - **`PremiumGate`** (`Models`) holds gate policy; `evaluateHardGate` applies it in one
   place. Invariant: anyone who can see the app has everything.
 - **Dependencies** (Stack §2.4) are `@DependencyClient`s in `AppDependencies` (Live /

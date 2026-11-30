@@ -57,6 +57,10 @@ public struct TankFeature {
         /// remembers it (`SharedReaderKey.firstTankStarted`). Set by every tank this feature
         /// begins; the gate reads it beside `lifetimeTanksStarted`.
         @Shared public var firstTankStarted: Bool
+        /// Whether this person has ever started a second tank, kept in the Keychain beside
+        /// `firstTankStarted` (`SharedReaderKey.secondTankStarted`). Set by every tank this
+        /// feature begins past the first; the gate reads it too.
+        @Shared public var secondTankStarted: Bool
         /// The tank chosen and named in the new-tank flow and stopped at the paywall, kept
         /// until a tank starts (`NewTankDraft`). Written by the navigation stack at the gate
         /// (`reduce(newTankDraft:)`), cleared by every tank this feature begins.
@@ -703,6 +707,7 @@ public struct TankFeature {
             lifetimeSteps: Shared<Int> = Shared(wrappedValue: 0, .currentLifetimeSteps),
             lifetimeTanksStarted: Shared<Int> = Shared(wrappedValue: 0, .lifetimeTanksStarted),
             firstTankStarted: Shared<Bool> = Shared(wrappedValue: false, .firstTankStarted),
+            secondTankStarted: Shared<Bool> = Shared(wrappedValue: false, .secondTankStarted),
             newTankDraft: Shared<NewTankDraft?> = Shared(wrappedValue: nil, .newTankDraft),
             galleryRecords: Shared<[GalleryRecord]> = Shared(wrappedValue: [], .galleryRecords),
             daysActive: Shared<Set<DayKey>> = Shared(wrappedValue: [], .daysActive),
@@ -740,6 +745,7 @@ public struct TankFeature {
             self._lifetimeSteps = lifetimeSteps
             self._lifetimeTanksStarted = lifetimeTanksStarted
             self._firstTankStarted = firstTankStarted
+            self._secondTankStarted = secondTankStarted
             self._newTankDraft = newTankDraft
             self._galleryRecords = galleryRecords
             self._daysActive = daysActive
@@ -977,13 +983,14 @@ public struct TankFeature {
         }
 
         /// Whether the walk reminders may be queued at all (`PremiumGate.allowsWalkReminders`):
-        /// not for a reader past the free first tank who is not subscribed.
+        /// not for a reader past the free tanks who is not subscribed.
         var allowsWalkReminders: Bool {
             PremiumGate.allowsWalkReminders(
                 currentTank: currentTank,
                 entitlement: entitlement,
                 tanksStarted: lifetimeTanksStarted,
-                firstTankStarted: firstTankStarted
+                firstTankStarted: firstTankStarted,
+                secondTankStarted: secondTankStarted
             )
         }
 
@@ -2753,8 +2760,8 @@ extension TankFeature {
             // simulation guards against it doubling up with one still playing.
             .send(.simulation(.completionBloom)),
             .send(.delegate(.tankCompleted(completedTank))),
-            // The tank is no longer running, so a reader who is not subscribed is now past the
-            // free first tank and its grace: re-queueing is what takes their reminders down
+            // The tank is no longer running, so a reader who is not subscribed may now be past
+            // the free tanks and their grace: re-queueing is what takes their reminders down
             // (`PremiumGate.allowsWalkReminders`), rather than leaving weeks of them queued.
             requeueWalkReminders(state: state)
         )
@@ -3733,8 +3740,9 @@ extension TankFeature.State {
             variantID: variantID
         )
         $lifetimeTanksStarted.withLock { $0 = nextOrdinal }
-        // The free first tank is spent for good, a reinstall included.
+        // Each free tank is spent for good, a reinstall included.
         $firstTankStarted.withLock { $0 = true }
+        if nextOrdinal >= 2 { $secondTankStarted.withLock { $0 = true } }
         // Whatever tank was waiting behind the paywall, this is the one that started.
         $newTankDraft.withLock { $0 = nil }
         $currentTank.withLock { $0 = tank }

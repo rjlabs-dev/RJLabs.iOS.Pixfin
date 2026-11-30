@@ -131,13 +131,13 @@ final class CreateTankUITests: PixfinUITestCase {
     }
 
 
-    /// A free user with no tank, who has started one before and already named a new one and
+    /// A free user with no tank, who has spent their free tanks and already named a new one and
     /// stopped at the paywall, meets the gate at launch rather than the theme step the tab
     /// would otherwise be rooted on.
     func testStartingATankOnTheFreeTierOpensTheGate() {
-        // A tank started before, and one kept at the naming confirm: a launch shuts the gate
+        // The free tanks spent, and a tank kept at the naming confirm: a launch shuts the gate
         // only on that.
-        launch(onboardingSeen: true, premium: false, firstTankSpent: true, newTankKept: true)
+        launch(onboardingSeen: true, premium: false, freeTanksSpent: true, newTankKept: true)
         // The gate is already up at launch - the tab's theme step is behind the
         // cover rather than in front of it - so this waits on the paywall
         // rather than walking anything.
@@ -157,11 +157,11 @@ final class CreateTankUITests: PixfinUITestCase {
                        "The new-tank flow must not be reachable past the gate")
     }
 
-    /// A free user past their first tank who never named the next one opens the app as they
+    /// A free user past their free tanks who never named the next one opens the app as they
     /// left it: no gate at launch, the theme step in front, and the door waits for the naming
     /// confirm.
     func testALaunchWithNothingNamedOpensTheFlowNotTheGate() {
-        launch(onboardingSeen: true, premium: false, firstTankSpent: true)
+        launch(onboardingSeen: true, premium: false, freeTanksSpent: true)
         XCTAssertTrue(element(AccessibilityID.CreateTank.themeRoot).waitForExistence(timeout: 10),
                       "With nothing named, a launch should open on the new-tank flow")
         XCTAssertFalse(element(AccessibilityID.Paywall.guided).exists,

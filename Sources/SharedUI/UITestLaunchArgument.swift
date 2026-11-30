@@ -91,11 +91,11 @@ public enum UITestLaunchArgument: String {
     /// this lets a UI test exercise the "no archived creatures" branch deterministically.
     case emptyGallery = "uitest-empty-gallery"
 
-    /// Count one tank as started (`lifetimeTanksStarted = 1`) on a launch that seeds no tank of its
-    /// own: a reader who has raised a creature before, so the free first tank is spent and the
-    /// launch gate shuts for a free user with no tank. Without it the clean slate reads as a fresh
-    /// install, whose first tank is free, and the gate lets them through.
-    case firstTankSpent = "uitest-first-tank-spent"
+    /// Count two tanks as started (`lifetimeTanksStarted = 2`, both Keychain flags set) on a
+    /// launch that seeds no tank of its own: a reader who has raised creatures before, so the free
+    /// tanks are spent and the gate is a paid one. Without it the clean slate reads as a fresh
+    /// install, whose first two tanks are free, and the gate lets them through.
+    case freeTanksSpent = "uitest-free-tanks-spent"
 
     /// Keep a tank named in the new-tank flow and stopped at the paywall (a betta called Pip in
     /// Quiet Pond): the one thing a launch shuts the hard gate on for a free user past their
