@@ -149,7 +149,7 @@ when there is no tank), **Progress**, **Gallery**, **Settings**.
   not needed: its hello then points at the connect note), peeking over the steps panel, a bit bigger than on
   the onboarding diver page and close to the right edge, while it talks the creature rises to the top of the water (on a wide landscape tank it stays, its line and buttons beside it, `TankDiverSideLine`) and its line centres between the
   creature and the panel, 16 pt clear of each (the buttons when completed, creature unmoved): hello on every launch and
-  return from the background (opens on "Day N with {name}! Stage: {stage}." only when the day, stage or tank changed since it last said it, then its hello line in place, then "Keep it up and {name} reaches the next stage {today / tomorrow / by Thursday}." while that projection is honest (≤6 days) and no tour step or offer follows; a tap
+  return from 10+ minutes in the background (a quicker return gets the reveal line; opens on "Day N with {name}! Stage: {stage}." only when the day, stage or tank changed since it last said it, then its hello line in place, then "Keep it up and {name} reaches the next stage {today / tomorrow / by Thursday}." while that projection is honest (≤6 days) and no tour step or offer follows; a tap
   skips ahead), a reveal line whenever the tank comes back into view with the app open (tab switch, sheet closed;
   `revealed`), goal met (high five on the loop),
   stage-up (one visit per run), completed (stays), a once-ever tap tip ending the first hello

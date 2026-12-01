@@ -6701,14 +6701,17 @@ extension TankFeatureTests {
 
     /// A hello is owed to the first look, not spent on a tank nobody can see, and a visit the
     /// screen stops showing ends there. The tank coming back into view with the app open (a tab
-    /// switch back) brings one line instead of the hello; a return from the background owes the
-    /// hello again.
+    /// switch back) brings one line instead of the hello; a return from the background after a
+    /// real absence owes the hello again.
     @Test("the hello waits for a look and ends when they look away; a tab return brings a line, a return from the background the hello")
     func helloWaitsForALookAndComesBackFromTheBackground() async {
         let clock = TestClock()
+        let start = Self.fixedNow
+        let wallClock = LockIsolated(start)
         let store = Self.makeStore(
             currentTank: Self.activeTank(),
             diverHelloOwed: true,
+            date: DateGenerator { wallClock.value },
             healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 1_000)),
             continuousClock: clock,
             configureState: { state in
@@ -6735,12 +6738,51 @@ extension TankFeatureTests {
         #expect(store.state.diverVisit?.moment == .revealed)
         #expect(!store.state.diverHelloOwed)
 
-        // Away to the background and back: the hello again.
+        // Away to the background for the absence and back: the hello again.
         await store.send(.foregroundChanged(false))
         #expect(store.state.diverVisit == nil)
+        wallClock.withValue { $0.addTimeInterval(TankFeature.diverHelloAbsence) }
         await store.send(.foregroundChanged(true))
         #expect(store.state.diverVisit?.moment == .hello)
         #expect(!store.state.diverHelloOwed)
+        await store.skipInFlightEffects()
+        await store.finish()
+    }
+
+    /// A quick trip out of the app - to Settings for Health access, the app switcher - owes no
+    /// new hello, or a reader going back and forth hears the same one on every return (seen on
+    /// 3.5.1: five hellos in under a minute of Settings trips). The tank coming back into view
+    /// brings the buddy's next line instead, as a tab switch back does.
+    @Test("a return from the background shorter than the absence brings the next line, not the hello")
+    func quickTripOutBringsTheNextLine() async {
+        let clock = TestClock()
+        let start = Self.fixedNow
+        let wallClock = LockIsolated(start)
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            diverHelloOwed: true,
+            date: DateGenerator { wallClock.value },
+            healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 1_000)),
+            continuousClock: clock,
+            configureState: { state in
+                _ = state.reduce(canReadSteps: true)
+                state.isSceneVisible = false
+            }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.refreshDailyWalk)
+        await store.receive(\.dailyWalkLoaded)
+        await store.send(.sceneVisibilityChanged(true))
+        #expect(store.state.diverVisit?.moment == .hello)
+        #expect(!store.state.diverHelloOwed)
+
+        await store.send(.foregroundChanged(false))
+        #expect(store.state.backgroundedAt == start)
+        wallClock.withValue { $0.addTimeInterval(TankFeature.diverHelloAbsence - 1) }
+        await store.send(.foregroundChanged(true))
+        #expect(!store.state.diverHelloOwed)
+        #expect(store.state.diverVisit?.moment == .revealed)
         await store.skipInFlightEffects()
         await store.finish()
     }

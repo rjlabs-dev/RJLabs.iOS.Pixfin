@@ -64,7 +64,7 @@ struct AppFeatureTests {
                 //
                 // Pinned an hour into the seeded tank's own day, so the day number is the
                 // tank's first rather than whichever day the test happens to run on.
-                $0.date = .constant(tankStart.addingTimeInterval(3600))
+                $0.date = .constant(Self.now)
                 // The widget query runs at the first activation of a fresh state, and
                 // nowhere else. The cases that activate one swap in a stub; anything
                 // else reaching it fails loudly.
@@ -219,6 +219,7 @@ struct AppFeatureTests {
         // The tank hears the phase from here, not from its own view.
         await store.receive(\.tank.tank.foregroundChanged) {
             $0.tank.tank.isForeground = false
+            $0.tank.tank.backgroundedAt = Self.now
             $0.tank.tank.simulation.isVisible = false
         }
         await store.receive(\.tank.tank.appBackgrounded)
@@ -1126,6 +1127,7 @@ struct AppFeatureTests {
         await store.send(.scenePhaseChanged(.background))
         await store.receive(\.tank.tank.foregroundChanged) {
             $0.tank.tank.isForeground = false
+            $0.tank.tank.backgroundedAt = Self.now
         }
         #expect(store.state.tank.tank.isForeground == false)
 
@@ -1161,6 +1163,7 @@ struct AppFeatureTests {
         await store.send(.scenePhaseChanged(.inactive))
         await store.receive(\.tank.tank.foregroundChanged) {
             $0.tank.tank.isForeground = false
+            $0.tank.tank.backgroundedAt = Self.now
             $0.tank.tank.simulation.isVisible = false
         }
         await store.send(.scenePhaseChanged(.active)) {
@@ -1197,6 +1200,7 @@ struct AppFeatureTests {
         await store.send(.scenePhaseChanged(.inactive))
         await store.receive(\.tank.tank.foregroundChanged) {
             $0.tank.tank.isForeground = false
+            $0.tank.tank.backgroundedAt = Self.now
             $0.tank.tank.simulation.isVisible = false
         }
         await store.send(.scenePhaseChanged(.active))
@@ -2579,6 +2583,7 @@ struct AppFeatureTests {
         await store.send(.scenePhaseChanged(.inactive))
         await store.receive(\.tank.tank.foregroundChanged) {
             $0.tank.tank.isForeground = false
+            $0.tank.tank.backgroundedAt = Self.now
             $0.tank.tank.simulation.isVisible = false
         }
         // Exhaustive, so this closure is also the assertion that nothing was decided,
@@ -2627,6 +2632,7 @@ struct AppFeatureTests {
         // The tank hears the phase from here, not from its own view.
         await store.receive(\.tank.tank.foregroundChanged) {
             $0.tank.tank.isForeground = false
+            $0.tank.tank.backgroundedAt = Self.now
             $0.tank.tank.simulation.isVisible = false
         }
         await store.receive(\.tank.tank.appBackgrounded)

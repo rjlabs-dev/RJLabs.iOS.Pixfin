@@ -23,8 +23,8 @@ extension TankFeature {
 
         /// What the buddy came for.
         enum Moment: String, Equatable, Sendable {
-            /// The first look at a running tank after a launch or a return from the background:
-            /// the progress update, then a line.
+            /// The first look at a running tank after a launch or a return from the background
+            /// after a real absence (`diverHelloAbsence`): the progress update, then a line.
             case hello
             /// Today's walking goal met, with the creature's loop-the-loop.
             case goalMet = "goal_met"
@@ -282,6 +282,8 @@ extension TankFeature {
     static let diverArrival: Duration = .milliseconds(700)
     /// How long its line takes to fade out once read.
     static let diverDeparture: Duration = .milliseconds(450)
+    /// How long the app has to have been in the background for the return to owe a new hello.
+    static let diverHelloAbsence: TimeInterval = 10 * 60
     /// How long a read line stays up before it goes, on top of the shared reveal's own reading
     /// time.
     static let diverHold = 2.0

@@ -119,9 +119,15 @@ public struct TankFeature {
         @Shared var diverLineHistory: DiverLineHistory
 
         /// The diving buddy owes its hello: the progress update and a line after it. Owed at
-        /// every launch and on every return from the background, and paid on the first look at
-        /// a running tank after it; a met goal's high five pays it too, taking its place.
+        /// every launch and on a return from the background after `diverHelloAbsence` or more
+        /// away, and paid on the first look at a running tank after it; a met goal's high five
+        /// pays it too, taking its place.
         var diverHelloOwed: Bool
+
+        /// When the app last went to the background, read on the return to tell a real absence
+        /// from a quick trip out (Settings, the app switcher), which owes the buddy no hello, only
+        /// its next line. `nil` until the first trip out of this process.
+        var backgroundedAt: Date?
 
         /// The tank has come into view with the app already open (a tab switch back, a sheet or
         /// cover gone) and the buddy owes it a line. Dropped when the tank goes out of view
@@ -1789,8 +1795,17 @@ extension TankFeature {
             )
 
         case let .foregroundChanged(foreground):
-            // Back from the background: the diving buddy owes its hello again.
-            if foreground && !state.isForeground { state.diverHelloOwed = true }
+            // Back from the background after a real absence: the diving buddy owes its hello
+            // again. A quick trip out - to Settings for Health access, the app switcher - owes no
+            // hello, or a reader going back and forth hears the same one on every return; the
+            // tank coming back into view brings the buddy's next line instead, as a tab switch
+            // back does.
+            if foreground && !state.isForeground {
+                let away = state.backgroundedAt.map { now.timeIntervalSince($0) }
+                if away.map({ $0 >= Self.diverHelloAbsence }) ?? true { state.diverHelloOwed = true }
+            } else if !foreground && state.isForeground {
+                state.backgroundedAt = now
+            }
             state.isForeground = foreground
             // The first activation settles an owed launch report: the analytics map has
             // already delivered it off the pre-base flag, or left it to the reveal when a
