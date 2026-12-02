@@ -2913,7 +2913,7 @@ extension TankFeature {
     static func tankViewedProperties(state: State) -> [AnalyticsParameterId: AnalyticsValue] {
         var properties = state.creatureContext
         properties[.hasSky] = .bool(state.showsSky)
-        properties[.weatherUnavailable] = .bool(state.isWeatherUnavailable)
+        properties[.weatherAvailable] = .bool(state.loadedForecast != nil)
         properties[.soundEnabled] = .bool(state.soundEnabled)
         properties[.isPremium] = .bool(state.entitlement.isPremium)
         if state.phase == .active {

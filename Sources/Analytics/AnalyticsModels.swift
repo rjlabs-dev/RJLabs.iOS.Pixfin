@@ -1100,8 +1100,11 @@ public enum AnalyticsParameterId: String, Sendable {
     case enabled               = "enabled"
     /// Whether the tank impression actually displays the weather sky.
     case hasSky                = "has_sky"
-    /// Whether that sky is the neutral "Weather unavailable" one, after a failed fetch.
-    case weatherUnavailable    = "weather_unavailable"
+    /// Whether that sky draws a forecast: false with no sky, and false on the neutral
+    /// "Weather unavailable" one after a failed fetch. `weather_unavailable`, its inverse
+    /// on the sky alone, is retired (2026-12-02) and never to be reused - PostHog
+    /// properties are global, and older rows carry it.
+    case weatherAvailable      = "weather_available"
     /// Whether a weather retry tap ended with a forecast, on `tank_weather_retry_tapped`.
     case succeeded             = "succeeded"
     /// Whether a saved memory has a line, on `memory_added`. Never the line itself.

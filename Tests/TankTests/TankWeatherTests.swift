@@ -44,10 +44,10 @@ struct TankWeatherTests {
         }
         let viewed = TankFeature.tankViewedProperties(state: state)
         #expect(viewed[.hasSky] == .bool(state.showsSky))
-        #expect(viewed[.weatherUnavailable] == .bool(state.isWeatherUnavailable))
+        #expect(viewed[.weatherAvailable] == .bool(allowed && fetch == .loaded))
         state.$currentTank.withLock { $0?.completedAt = Self.now }
         #expect(!state.showsSky)
-        #expect(TankFeature.tankViewedProperties(state: state)[.weatherUnavailable] == .bool(false))
+        #expect(TankFeature.tankViewedProperties(state: state)[.weatherAvailable] == .bool(false))
         state.$currentTank.withLock { $0 = nil }
         #expect(!state.showsSky)
     }
