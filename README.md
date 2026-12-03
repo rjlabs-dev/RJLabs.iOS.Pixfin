@@ -34,7 +34,8 @@ character, and the user starts a new tank. Positioning: the unclaimed lane is
 **aquarium framing + steps + a named, biologically-maturing, collectible creature**.
 Lead every asset with Pixfin the diving buddy, the app's face, alongside creature
 attachment and the collection loop; never the metric pairing. Ad-free forever, no tracking, 4+ rating. Grown organically (TikTok /
-Instagram, creator seeding, ASO); no paid ads.
+Instagram, creator seeding, ASO); the one paid channel is Apple Ads search, US only, EUR 10 a day, CPA
+goal ~$4.50, tuned weekly by `marketing/ads/apple/optimize.py` (Marketing §4). No other paid ads.
 
 - **Available** worldwide except China mainland; **marketed** US + GB.
 - **Localized** to en-US (+ en-GB, en-AU, en-CA, en-NZ spelling), de, es, fr (+ fr-CA),

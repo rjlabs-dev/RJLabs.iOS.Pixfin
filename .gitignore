@@ -133,5 +133,8 @@ marketing/social/
 # diffing it. Inspect a freshly recorded set before trusting it.
 Tests/**/__Snapshots__/
 
-# Paid-ad creatives, kept local
-marketing/ads/
+# Paid-ad creatives, kept local; the Apple Ads scripts are the exception (no creatives, no
+# credentials: those live in fastlane/.env and ~/.config/apple-ads/)
+marketing/ads/*
+!marketing/ads/apple/
+marketing/ads/apple/__pycache__/

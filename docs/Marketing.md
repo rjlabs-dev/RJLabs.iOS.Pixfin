@@ -239,3 +239,45 @@ It is uploaded by the `metadata` lane (§2), to the app's **Asset Library** thro
 - **A default run uploads and places.** The asset goes into its slot (`PRODUCT_PAGE_HEADER_ASSET`, in the groups its spec fits on iOS) in each locale's localization of the editable version, whatever its review state, replacing the slot's old asset where the group is full: an asset on a version is reviewed with that version, which is what the version page's Header slot shows. The live version takes APPROVED assets only. `place:false` leaves it off the versions; `submit:true`, which needs `place:false` since an asset on a version can't be submitted on its own, adds the not-yet-reviewed assets to a review submission and submits it, refusing an open submission that holds anything but creative assets.
 - **A run that places deletes what it replaced.** Placing a new asset only removes the old one's placement and leaves it in the library, so after placing the lane deletes its own older headers (`creative_prune_unplaced!`). An asset goes only when all four hold: its reference name is one the lane gives, it isn't this run's, it is in Prepare for Submission, and it has no placement on either version. `place:false` deletes nothing; `stage_only:true` lists what would go. The old search assets are not the lane's kind any more, so it leaves them for the hand removal above.
 - **A run ends on a table**: each locale's asset, its state (`PREPARE_FOR_SUBMISSION`, `WAITING_FOR_REVIEW`, `IN_REVIEW`, `APPROVED`, `REJECTED`...) and the slots it is placed in.
+
+## 4. Apple Ads (`marketing/ads/apple/`)
+
+Apple Ads search results are the one paid channel (decided 2026-12-02, after a French test of
+11 Nov - 2 Dec: 715 impressions, 15 taps, 4 installs, EUR 8.64, CPA about EUR 2.16; the brand
+keyword *pixfin* converted best, *compteur de pas* broad brought most volume, Search Match
+spent EUR 1.68 for nothing). The French test is paused and kept for its history.
+
+- **Access.** The Campaign Management API (v5) with an OAuth client made under Apple Ads ->
+  Account Settings -> API. The EC key pair lives in `~/.config/apple-ads/` (never the repo);
+  `fastlane/.env` holds `ASA_CLIENT_ID`, `ASA_TEAM_ID`, `ASA_KEY_ID`, `ASA_ORG_ID` and
+  `ASA_PRIVATE_KEY` (the private key's path). The account (org 25477190, RJ Labs) bills in EUR,
+  so every amount is EUR; the role is API Campaign Manager.
+- **US campaigns** (created 2026-12-02), US App Store search results, iPhone + iPad, every ad
+  group with a CPA goal of EUR 4.00 (about $4.50), EUR 10 a day in all. They launched on a
+  EUR 0.90 (about $1) goal with EUR 0.35-0.50 bids and EUR 5 a day, and got no impressions in
+  their first day: a $1 install allows about EUR 0.30-0.45 a tap at the French install rate,
+  which loses US auctions. On 2026-12-03 the bids, goal and caps went up to the table's:
+
+  | Campaign          | Ad group         | Keywords                                                 |  Bid | Daily cap |
+  | ----------------- | ---------------- | -------------------------------------------------------- | ---: | --------: |
+  | `US - Brand`      | Brand Exact      | pixfin, pixfin app, pixfin aquarium, pixfin fish (exact) | 1.00 |      2.00 |
+  | `US - Competitor` | Competitor Exact | six step / cozy-pet app names (exact)                    | 1.00 |      2.00 |
+  | `US - Niche`      | Niche Exact      | 16 step, walking, pet and aquarium terms (exact)         | 1.20 |      6.00 |
+  | `US - Niche`      | Discovery        | Search Match + 4 broad terms; the 16 exact as negatives  | 0.90 |    shared |
+
+  The Niche exact terms: step counter, pedometer, step tracker, walk tracker, walking tracker,
+  walking app, walking game, steps game, step counter game, pedometer game, step counter pet,
+  fish pet, virtual pet, aquarium game, fish game, virtual aquarium; Discovery's broad terms are
+  step counter, walking game, virtual pet and aquarium game. Niche carries the brand and
+  competitor terms as campaign negatives, so each search lands in
+  one campaign.
+- **Weekly optimizer** (`optimize.py`, dry run unless `--apply`): reads the last 14 days of every
+  enabled `US - ` campaign and, per keyword, pauses one with no installs past 3x the goal, cuts
+  the bid 15% past 1.5x the goal, raises it 10% at or under the goal (cap EUR 2.00) and 10% when
+  barely shown (cap EUR 1.60), never below EUR 0.40; Discovery search terms that installed become exact keywords (and
+  Discovery negatives), ones that spent 2x the goal for nothing become negatives. It never
+  changes a budget, a campaign's status or creates a campaign: those stay a person's call.
+- **Only installs are measured.** The app has no attribution (no AdServices token, no tracking),
+  so whether an ad install subscribed after the free tanks is unknown; judge spend against the
+  App Store Connect subscription reports for the same weeks.
+
