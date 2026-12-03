@@ -1160,6 +1160,65 @@ struct TankNavigationStackFeatureTests {
         #expect(state.tank.paywall == nil, "the door waits for the new-tank flow's naming confirm")
     }
 
+    /// **A tank kept at the door before it went free.** A reader who finished their first tank
+    /// while only one was free, named the next and met the paywall, keeps that tank
+    /// (`newTankDraft`). Once the second tank is free, the launch lets them through - and owes
+    /// them that creature, or they open on their finished tank with nothing saying it waits.
+    /// Only a launch owes it: the naming confirm starts its own tank, and the tour's end owes
+    /// the tour's companion.
+    @Test("a launch with a free tank due owes the start of the tank kept at the door")
+    func launchWithAFreeTankDueOwesTheKeptTank() {
+        var state = Self.gateState(entitlement: .notSubscribed, resolved: true, tanksStarted: 1, keptTank: true)
+        state.tank.$currentTank.withLock { $0 = Self.activeTank(completedAt: Self.completionDate) }
+
+        state.evaluateHardGate(.launchGate)
+
+        #expect(state.tank.paywall == nil, "the second tank is free, so the door is open")
+        let handOff = PaywallFeature.keptTankHandOff(from: Self.octopusDraft, entitlement: .notSubscribed)
+        #expect(state.tourHandOff == handOff)
+        #expect(handOff.chosenSpecies == Self.octopus)
+        #expect(handOff.chosenJourneyID == Self.tropicalReefSwim.id)
+        #expect(handOff.chosenName == "Inky")
+        #expect(handOff.chosenVariantID == "octopus-blue")
+
+        var confirm = Self.gateState(entitlement: .notSubscribed, resolved: true, tanksStarted: 1, keptTank: true)
+        confirm.evaluateHardGate(.newTankGate)
+        #expect(confirm.tourHandOff == nil, "a naming confirm starts its own tank")
+
+        var nothingKept = Self.gateState(entitlement: .notSubscribed, resolved: true, tanksStarted: 1)
+        nothingKept.tank.$newTankDraft.withLock { $0 = nil }
+        nothingKept.evaluateHardGate(.launchGate)
+        #expect(nothingKept.tourHandOff == nil, "nothing named, so nothing owed")
+    }
+
+    /// Paid the way the tour's is, the kept tank starts as a purchase would start it - under
+    /// its name, in its water and its colouring, over the finished tank - with no subscription,
+    /// and spends the second free tank for good.
+    @Test("the kept tank, once due, starts free and spends the second free tank")
+    func keptTankHandOffStartsTheFreeSecondTank() async throws {
+        var initial = Self.gateState(entitlement: .notSubscribed, resolved: true, tanksStarted: 1, keptTank: true)
+        initial.tank.$currentTank.withLock { $0 = Self.activeTank(completedAt: Self.completionDate) }
+        initial.evaluateHardGate(.launchGate)
+        let store = Self.makeStore(initial)
+
+        await store.send(.tourHandOffDue) {
+            $0.tourHandOff = nil
+        }
+
+        await store.finish()
+        await store.skipReceivedActions()
+        let tank = try #require(store.state.tank.currentTank)
+        #expect(tank.companionSpecies == Self.octopus)
+        #expect(tank.companionName == "Inky")
+        #expect(tank.journeyID == Self.tropicalReefSwim.id)
+        #expect(tank.variantID == "octopus-blue")
+        #expect(!tank.isCompleted)
+        #expect(store.state.tank.paywall == nil)
+        #expect(store.state.tank.newTankDraft == nil)
+        #expect(store.state.tank.lifetimeTanksStarted == 2)
+        #expect(store.state.tank.secondTankStarted)
+    }
+
     /// **The grace rule.** An unfinished tank is the one thing that opens the door without
     /// paying: the run you are on is the run you finish, and a hard paywall that repossessed a
     /// creature somebody was four days into raising would punish the user for walking. A

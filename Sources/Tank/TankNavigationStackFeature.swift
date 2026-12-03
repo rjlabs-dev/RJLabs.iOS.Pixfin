@@ -114,6 +114,11 @@ public struct TankNavigationStackFeature {
         /// have just chosen and named. Owed by `evaluateHardGate(.onboardingCompleted)`, and
         /// paid by `tourHandOffDue` through `handOff(_:using:)`, the same path a purchase takes.
         ///
+        /// **Also owed at a launch for a tank kept at the door** (`newTankDraft`) once a free
+        /// tank is due: a reader who named their second tank while it still cost money, before
+        /// it went free, is handed that creature as a purchase would have handed it
+        /// (`PaywallFeature.keptTankHandOff`), and paid the same way, after the restore.
+        ///
         /// **Not paid at once, because a new tank must not beat the launch restore.** A
         /// first launch may be somebody who has raised creatures before, and their tank, days
         /// active and tank count come back from CloudKit only into slices that are still
@@ -186,9 +191,16 @@ public struct TankNavigationStackFeature {
             // So is a free tank still to start: nobody with one owed meets the door, and
             // nothing waits on StoreKit for them. A paywall the Home Screen gift opened on
             // purpose stays in front.
+            //
+            // A launch that finds a tank kept at the door owes its start, through the tour's
+            // hand-off: that reader named it before the tank became free, and would otherwise
+            // open on their finished tank with nothing saying the creature waits.
             if isFreeTankDue {
                 pendingHardGate = nil
                 if tank.paywall?.entryPoint != .homeScreenGift { tank.paywall = nil }
+                if reason == .launchGate, tourHandOff == nil, let draft = tank.newTankDraft {
+                    tourHandOff = PaywallFeature.keptTankHandOff(from: draft, entitlement: tank.entitlement)
+                }
                 return
             }
 

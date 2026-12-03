@@ -824,6 +824,18 @@ public struct PaywallFeature {
             .outcome(entitlement)
     }
 
+    /// What the launch paywall would hand back on a purchase for a tank kept at the naming
+    /// confirm (`NewTankDraft`), for a reader the gate now lets through without one: a free
+    /// tank became due after they were stopped there (the second tank went free on
+    /// 2026-11-30, after readers had named one and met the door). Without it they would open
+    /// on their finished tank, with the creature they named waiting behind a door that is no
+    /// longer there. Built the way `tourHandOff(from:entitlement:)` is, so the creature, its
+    /// water, its name and its colouring come back exactly as a purchase hands them back.
+    public static func keptTankHandOff(from draft: NewTankDraft, entitlement: Entitlement) -> Outcome {
+        State(entryPoint: .launchGate, presentation: .guided, companion: companion(from: draft))
+            .outcome(entitlement)
+    }
+
     /// Whether nobody has started a tank: none counted on this install and none recorded in
     /// the Keychain, which a reinstall keeps. True on a fresh install; a reader stopped at the
     /// launch or new-tank gate has usually raised creatures before, which is what decides
