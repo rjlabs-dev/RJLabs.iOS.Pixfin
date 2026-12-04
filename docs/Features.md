@@ -948,7 +948,7 @@ Each journey carries its own **ambient soundscape** — a quiet, looping audio b
 |  16 | `walk_time`         | When can you usually walk?               | Question, and a time                                                               |
 |  17 | `weather`           | {name} will know when it's dry           | Permission: location, When In Use, over a sky with the reader's walk time          |
 |  18 | `reminders`         | {name} will remind you at 12:30          | Permission: notifications, after a time only                                       |
-|  19 | `building`          | Building {name}'s plan                   | Loader, while the week's read really runs                                          |
+|  19 | `building`          | Building your plan                       | Loader, while the week's read really runs                                          |
 |  20 | `plan`              | Your plan: 4,800 steps a day             | The plan, where it goes, what it buys {name}, the answers it came from             |
 |  21 | `commit`            | Pixfin: Ready to walk with {name}?       | {name} grown up, no tank, held for its tricks, then Let's go                       |
 

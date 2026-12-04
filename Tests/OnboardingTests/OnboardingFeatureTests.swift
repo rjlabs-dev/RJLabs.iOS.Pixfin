@@ -2489,7 +2489,7 @@ struct OnboardingFeatureTests {
             $0.isLoadingPace = true
             $0.step = .building
         }
-        // "Building Pip's plan", with the reminder the page just set among its rows.
+        // "Building your plan", with the reminder the page just set among its rows.
         #expect(store.state.keptCompanionName == "Pip")
         await store.receive(\.paceLoaded) {
             $0.isLoadingPace = false

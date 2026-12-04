@@ -5,7 +5,7 @@ import SharedUI
 import SwiftUI
 
 /// The tour's seventeenth page, after the reminders page, or the walk-time page when no
-/// reminder was set: "Building Pip's plan", a percentage counting up over a bar, the line being
+/// reminder was set: "Building your plan", a percentage counting up over a bar, the line being
 /// worked on under it, and a checklist whose rows tick in order. It moves on to the plan page by
 /// itself, and draws neither the back arrow nor the progress bar, nor any control.
 ///
@@ -222,11 +222,10 @@ struct OnboardingBuildingScreen: View {
     /// Between the page's spacers, its two blocks and the checklist.
     static let blockSpacing: CGFloat = 28
 
-    /// "Building Pip's plan", or "Building your plan" with no name. The name is the reader's own
-    /// text, so it goes in as an argument, never as part of a key.
+    /// "Building your plan": the plan is the reader's own step plan, not the companion's, so the
+    /// title never says the companion's name (the rows and the buddy's line below still do).
     private var title: Text {
-        guard let name else { return Text("Onboarding.Building.Title.NoName", bundle: .module) }
-        return Text("Onboarding.Building.Title \(name)", bundle: .module)
+        Text("Onboarding.Building.Title.NoName", bundle: .module)
     }
 
     /// The row being worked on, with the catalog's own ellipsis - or the first, before the clock

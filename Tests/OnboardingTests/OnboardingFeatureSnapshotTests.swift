@@ -2233,7 +2233,7 @@ private enum RemindersVariant: CaseIterable, Sendable {
 
 private enum BuildingVariant: CaseIterable, Sendable {
     /// Part of the way through, after a yes, the streak, a source, a place, Health's yes, a lunch
-    /// walk at 12:30 and the reminder set: "Building Pip's plan" over 60%, the Health and pace rows
+    /// walk at 12:30 and the reminder set: "Building your plan" over 60%, the Health and pace rows
     /// ticked, the goal row being worked on and named on the line under the bar, and the reminder
     /// and tank rows waiting, and the diving buddy already in the corner under the checklist, as it
     /// is for the whole build, in the jellyfish Pip's water. Drawn by the step-by-step test rather
