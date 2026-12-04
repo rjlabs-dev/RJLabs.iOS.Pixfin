@@ -615,6 +615,10 @@ public struct GalleryListView: View {
 
     @Bindable var store: StoreOf<GalleryListFeature>
 
+    /// Set only by the snapshot suite, so the running tank's day and average don't move with
+    /// the clock; the live tab counts to the moment it draws.
+    @Environment(\.galleryMemoriesNow) private var pinnedNow
+
     public init(store: StoreOf<GalleryListFeature>) {
         self.store = store
     }
@@ -623,6 +627,7 @@ public struct GalleryListView: View {
         GalleryMemoriesContent(
             album: store.memoryAlbum,
             thumbnails: store.thumbnails,
+            now: pinnedNow ?? Date(),
             onTankAppeared: { store.send(.memoryTankAppeared($0)) },
             onMemoryTapped: { store.send(.memoryTapped($0)) },
             canAddMemory: store.hasRunningTank,

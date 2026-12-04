@@ -21,6 +21,12 @@ import SwiftUI
 /// Drawn straight on the Gallery's Open Water backdrop, as the grid's section headers are, so
 /// its ink is `sceneOverlayForegroundStyle` and the hero's disc is SharedUI's clear glass.
 /// Store-less and `internal`, so the snapshot suite renders it with `.sizeThatFits`.
+extension EnvironmentValues {
+    /// A fixed moment for the Memories segment to count the running tank's day and average to,
+    /// in place of the moment it draws. Nil in the app; the snapshot suite pins it.
+    @Entry var galleryMemoriesNow: Date? = nil
+}
+
 struct GalleryMemoriesContent: View {
 
     let album: [MemoryTankGroup]

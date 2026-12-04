@@ -40,6 +40,9 @@ struct GalleryMemoriesSnapshotTests {
                     rootView: NavigationStack {
                         GalleryListView(store: store)
                     }
+                    // Pinned, as in `snapshotMemories`, or the running tank's day and average
+                    // move with the clock and the reference stops matching a day later.
+                    .environment(\.galleryMemoriesNow, Self.pinnedNow)
                     .snapshotTankParticlesDisabled()
                     .snapshotGlassDisabled()
                     .snapshotLanguage(language)
@@ -77,8 +80,7 @@ struct GalleryMemoriesSnapshotTests {
                 let view = GalleryMemoriesContent(
                     album: state.memoryAlbum,
                     thumbnails: [Self.photoID: Self.thumbnail],
-                    // Pinned: the running tank's day and average count to it. Day 3.
-                    now: Self.runningTank.startedAt.addingTimeInterval(2 * 86_400 + 3_600),
+                    now: Self.pinnedNow,
                     canAddMemory: state.hasRunningTank
                 )
                     .padding(.horizontal, 20)
@@ -189,6 +191,9 @@ struct GalleryMemoriesSnapshotTests {
             seed: 0
         )
     }()
+
+    /// The moment the running tank's day and average count to: day 3.
+    private static let pinnedNow = runningTank.startedAt.addingTimeInterval(2 * 86_400 + 3_600)
 
     private static let photoID = UUID(uuidString: "CCCC4444-0000-0000-0000-000000000001")!
 
