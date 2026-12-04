@@ -180,8 +180,13 @@ public struct TankFeature {
         @Shared var diverWeatherTipSaid: Bool
         @Shared var diverRemindersTipSaid: Bool
         /// Whether the diving buddy has asked for an App Store rating, once per install
-        /// (`DiverLine.reviewOffer`). Not reset with a tank.
+        /// (`DiverLine.reviewOffer`): set only when "Rate Pixfin" is tapped, so a request cut
+        /// off by leaving the tank is asked again. Not reset with a tank.
         @Shared var diverReviewOfferMade: Bool
+        /// Whether a first tank's completed screen has said its rating request: one cut off
+        /// opens the next completed visit straight on the request, the congratulation and the
+        /// numbers said once (`resumesDiverCompletionReviewOffer`).
+        @Shared var diverCompletionReviewOfferSaid: Bool
         /// Whether the diving buddy has offered to share a second tank's completion
         /// (`DiverLine.shareOffer`), set as it is said so a cut-off offer is not made again.
         @Shared var diverShareOfferMade: Bool
@@ -757,6 +762,7 @@ public struct TankFeature {
             diverWeatherTipSaid: Shared<Bool> = Shared(wrappedValue: false, .diverWeatherTipSaid),
             diverRemindersTipSaid: Shared<Bool> = Shared(wrappedValue: false, .diverRemindersTipSaid),
             diverReviewOfferMade: Shared<Bool> = Shared(wrappedValue: false, .diverReviewOfferMade),
+            diverCompletionReviewOfferSaid: Shared<Bool> = Shared(wrappedValue: false, .diverCompletionReviewOfferSaid),
             diverShareOfferMade: Shared<Bool> = Shared(wrappedValue: false, .diverShareOfferMade)
         ) {
             self._currentTank = currentTank
@@ -787,6 +793,7 @@ public struct TankFeature {
             self._diverWeatherTipSaid = diverWeatherTipSaid
             self._diverRemindersTipSaid = diverRemindersTipSaid
             self._diverReviewOfferMade = diverReviewOfferMade
+            self._diverCompletionReviewOfferSaid = diverCompletionReviewOfferSaid
             self._diverShareOfferMade = diverShareOfferMade
             // Progression shares the same two slices, so the bar and the creature's
             // stage derive from exactly what this feature reads.
@@ -1729,6 +1736,7 @@ extension TankFeature {
             // Debug tooling: a reset tank can be asked for a rating, and offered a share, again,
             // which are otherwise each made once per install.
             state.$diverReviewOfferMade.withLock { $0 = false }
+            state.$diverCompletionReviewOfferSaid.withLock { $0 = false }
             state.$diverShareOfferMade.withLock { $0 = false }
             state.diverConsecutiveTaps = 0
             state.diverWidgetOfferWaitsForNextLook = false

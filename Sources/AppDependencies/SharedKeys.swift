@@ -437,9 +437,17 @@ extension SharedReaderKey where Self == AppStorageKey<Bool>.Default {
 
     /// Whether the diving buddy has asked for an App Store rating, on its buttons: on the fourth
     /// tap in a row on a first tank past 15,000 steps, or else on that tank's completed screen.
-    /// Persisted so it is asked once per install, whatever the answer; never reset with a tank.
+    /// Set only once "Rate Pixfin" is tapped, so a request cut off by leaving the tank is asked
+    /// again; never reset with a tank.
     public static var diverReviewOfferMade: Self {
         Self[.appStorage("diverReviewOfferMade"), default: false]
+    }
+
+    /// Whether a first tank's completed screen has said its rating request, after the
+    /// congratulation and the tank's numbers. Set as the request is said, so a request cut off
+    /// (another screen, the app quit) comes back on its own, with no second congratulation.
+    public static var diverCompletionReviewOfferSaid: Self {
+        Self[.appStorage("diverCompletionReviewOfferSaid"), default: false]
     }
 
     /// Whether the diving buddy has offered to share a second tank's completion, Share and

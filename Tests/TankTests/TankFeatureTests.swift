@@ -4658,6 +4658,7 @@ extension TankFeatureTests {
         // Asked already by default, so the rating request stays out of every test that is not
         // about it.
         diverReviewOfferMade: Bool = true,
+        diverCompletionReviewOfferSaid: Bool = false,
         // Not made yet by default: only a second tank's completion offers it, and its tests are
         // about the offer.
         diverShareOfferMade: Bool = false,
@@ -4735,6 +4736,7 @@ extension TankFeatureTests {
             diverWeatherTipSaid: Shared(value: diverWeatherTipSaid),
             diverRemindersTipSaid: Shared(value: diverRemindersTipSaid),
             diverReviewOfferMade: Shared(value: diverReviewOfferMade),
+            diverCompletionReviewOfferSaid: Shared(value: diverCompletionReviewOfferSaid),
             diverShareOfferMade: Shared(value: diverShareOfferMade)
         )
         configureState(&initialState)
@@ -7438,7 +7440,7 @@ extension TankFeatureTests {
     /// "Rate Pixfin" under the line (no "Not now"), the steps panel fading for it. It stays until
     /// the button is tapped, and a tap on the buddy changes nothing meanwhile; "Rate Pixfin" asks
     /// Apple's dialog for itself, the buddy thanks the reader, and the visit leaves once that is
-    /// read. It is asked once per install.
+    /// read. It counts as asked only once "Rate Pixfin" is tapped.
     @Test("the fourth tap in a row on a first tank past 15,000 steps asks for a rating")
     func fourthTapAsksForARating() async throws {
         let recorder = RecordingAnalyticsProvider()
@@ -7469,7 +7471,7 @@ extension TankFeatureTests {
         #expect(visit.moment == .reviewOffer)
         #expect(visit.line == .reviewOffer)
         #expect(visit.hasButtons)
-        #expect(store.state.diverReviewOfferMade)
+        #expect(store.state.diverReviewOfferMade == false, "made only once Rate Pixfin is tapped")
         #expect(store.state.diverHidesStepsPanel)
 
         // It waits for the button: time passes and a tap changes nothing.
@@ -7479,9 +7481,12 @@ extension TankFeatureTests {
         #expect(store.state.diverVisit?.line == .reviewOffer)
         #expect(store.state.diverHidesStepsPanel)
 
+        #expect(store.state.diverReviewOfferMade == false)
+
         await store.send(.diverReviewAccepted)
         #expect(store.state.diverVisit?.line == .reviewThanks)
         #expect(store.state.diverVisit?.hasButtons == false)
+        #expect(store.state.diverReviewOfferMade)
         await clock.advance(by: .seconds(120))
         await store.skipReceivedActions()
         #expect(store.state.diverVisit == nil)
@@ -7574,8 +7579,8 @@ extension TankFeatureTests {
         #expect(store.state.diverConsecutiveTaps == 4)
         #expect(store.state.diverVisit?.moment == .reviewOffer)
         #expect(store.state.diverVisit?.asksForReview == true)
-        #expect(store.state.diverReviewOfferMade)
         await store.send(.diverReviewAccepted)
+        #expect(store.state.diverReviewOfferMade)
         await clock.advance(by: .seconds(120))
         await store.skipReceivedActions()
         await store.finish()
@@ -7614,7 +7619,9 @@ extension TankFeatureTests {
         await store.receive(\.diverDepartureDue)
         #expect(store.state.diverVisit?.moment == .completed)
         #expect(store.state.diverVisit?.asksForReview == true)
-        #expect(store.state.diverReviewOfferMade)
+        #expect(store.state.diverReviewOfferMade == false, "made only once Rate Pixfin is tapped")
+        #expect(store.state.diverCompletionReviewOfferSaid)
+        #expect(store.state.diverVisit?.drawsLineWhole == false, "the first time, it comes in a word at a time")
         #expect(store.state.holdsStartNewTankForDiver)
 
         // It waits for the button.
@@ -7624,6 +7631,7 @@ extension TankFeatureTests {
         #expect(store.state.holdsStartNewTankForDiver)
 
         await store.send(.diverReviewAccepted)
+        #expect(store.state.diverReviewOfferMade)
         #expect(store.state.diverVisit?.line == .reviewThanks)
         #expect(store.state.diverVisit?.nextLine == .startNewTankNudge)
         #expect(store.state.holdsStartNewTankForDiver)
@@ -7636,6 +7644,149 @@ extension TankFeatureTests {
         await clock.advance(by: .seconds(120))
         await store.skipReceivedActions(strict: false)
         #expect(store.state.diverVisit?.phase == .talking)
+        await store.finish()
+    }
+
+    /// The rating request on taps is made only once "Rate Pixfin" is tapped: one cut off by
+    /// leaving the tank is asked again on the fourth tap in a row of a later look.
+    @Test("a rating request on taps cut off by leaving the tank is asked again")
+    func tapRatingRequestCutOffIsAskedAgain() async throws {
+        let clock = TestClock()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            lifetimeSteps: 25_000,
+            diverReviewOfferMade: false,
+            reviewPromptService: RecordingReviewPromptService(),
+            continuousClock: clock,
+            configureState: { state in
+                _ = state.reduce(canReadSteps: true)
+                state.isSceneVisible = true
+                state.reduceMotion = true
+            }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        for _ in 1...4 { await store.send(.diverTapped) }
+        #expect(store.state.diverVisit?.asksForReview == true)
+
+        await store.send(.sceneVisibilityChanged(false))
+        #expect(store.state.diverVisit == nil)
+        #expect(store.state.diverReviewOfferMade == false, "cut off, it is still owed")
+        await store.send(.sceneVisibilityChanged(true))
+        await clock.advance(by: .seconds(120))
+        await store.skipReceivedActions(strict: false)
+
+        for _ in 1...3 {
+            await store.send(.diverTapped)
+            #expect(store.state.diverVisit?.asksForReview == false)
+            await clock.advance(by: .seconds(120))
+            await store.skipReceivedActions(strict: false)
+        }
+        await store.send(.diverTapped)
+        #expect(store.state.diverVisit?.moment == .reviewOffer, "asked again")
+        #expect(store.state.diverVisit?.asksForReview == true)
+
+        await store.send(.diverReviewAccepted)
+        #expect(store.state.diverReviewOfferMade)
+        await clock.advance(by: .seconds(120))
+        await store.skipReceivedActions(strict: false)
+        await store.finish()
+    }
+
+    /// A first tank's completed-screen rating request cut off by leaving the tank (the reader
+    /// switched tabs with it up) comes back on the next look on its own: the buddy congratulates
+    /// once, so the visit opens straight on the request, and "Start a new tank" still waits for
+    /// "Rate Pixfin" and the line pointing at it.
+    @Test("a first tank's completed-screen rating request cut off comes back straight away, with no second congratulation")
+    func completionRatingRequestCutOffComesBackStraightAway() async throws {
+        let clock = TestClock()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            lifetimeSteps: 40_000,
+            lifetimeTanksStarted: 1,
+            diverReviewOfferMade: false,
+            reviewPromptService: RecordingReviewPromptService(),
+            continuousClock: clock,
+            configureState: { state in
+                _ = state.reduce(canReadSteps: true)
+                state.isSceneVisible = true
+                state.reduceMotion = true
+            }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.progression(.delegate(.tankCompletedOnLaunch)))
+        await clock.advance(by: TankFeature.diverArrival)
+        await store.receive(\.diverArrived)
+        await clock.advance(by: .seconds(30))
+        await store.receive(\.diverDepartureDue)
+        await clock.advance(by: .seconds(30))
+        await store.receive(\.diverDepartureDue)
+        #expect(store.state.diverVisit?.asksForReview == true)
+
+        await store.send(.sceneVisibilityChanged(false))
+        #expect(store.state.diverVisit == nil)
+        #expect(store.state.diverReviewOfferMade == false, "cut off, it is still owed")
+        #expect(store.state.resumesDiverCompletionReviewOffer)
+        await store.send(.sceneVisibilityChanged(true))
+        await store.skipReceivedActions(strict: false)
+        let visit = try #require(store.state.diverVisit)
+        #expect(visit.moment == .completed)
+        #expect(visit.line == .reviewOffer, "it opens on the request, not on a second congratulation")
+        #expect(visit.nextLine == nil)
+        #expect(visit.hasButtons)
+        #expect(visit.drawsLineWhole, "drawn whole the moment the screen opens, not a word at a time")
+        #expect(store.state.holdsStartNewTankForDiver)
+
+        // It waits for the button.
+        await clock.advance(by: .seconds(120))
+        await store.skipReceivedActions(strict: false)
+        #expect(store.state.diverVisit?.line == .reviewOffer)
+
+        await store.send(.diverReviewAccepted)
+        #expect(store.state.diverReviewOfferMade)
+        #expect(store.state.resumesDiverCompletionReviewOffer == false)
+        #expect(store.state.diverVisit?.line == .reviewThanks)
+        #expect(store.state.diverVisit?.drawsLineWhole == false, "the thanks comes in a word at a time")
+        for _ in 0..<60 where store.state.holdsStartNewTankForDiver {
+            await clock.advance(by: .seconds(5))
+            await store.skipReceivedActions(strict: false)
+        }
+        #expect(store.state.diverVisit?.line == .startNewTankNudge)
+        #expect(store.state.holdsStartNewTankForDiver == false)
+        await store.skipInFlightEffects(strict: false)
+        await store.finish()
+    }
+
+    /// The same after a relaunch: the request was said before the app was quit, so the completed
+    /// tank's first look opens on it, with no congratulation.
+    @Test("a first tank's completed-screen rating request said before a relaunch opens the next look")
+    func completionRatingRequestSaidBeforeARelaunchOpensTheLook() async throws {
+        let clock = TestClock()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(completedAt: Self.fixedNow),
+            lifetimeSteps: 40_000,
+            lifetimeTanksStarted: 1,
+            diverReviewOfferMade: false,
+            diverCompletionReviewOfferSaid: true,
+            reviewPromptService: RecordingReviewPromptService(),
+            continuousClock: clock,
+            configureState: { state in
+                _ = state.reduce(canReadSteps: true)
+                state.reduceMotion = true
+            }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.sceneVisibilityChanged(true))
+        await store.skipReceivedActions(strict: false)
+        let visit = try #require(store.state.diverVisit)
+        #expect(visit.moment == .completed)
+        #expect(visit.line == .reviewOffer)
+        #expect(visit.nextLine == nil)
+        #expect(visit.drawsLineWhole)
+        #expect(store.state.holdsStartNewTankForDiver)
+        await store.skipInFlightEffects(strict: false)
         await store.finish()
     }
 

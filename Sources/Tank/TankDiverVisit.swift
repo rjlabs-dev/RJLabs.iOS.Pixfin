@@ -244,12 +244,22 @@ extension TankFeature {
 
         /// Whether the visit is asking for an App Store rating, "Rate Pixfin" under the line: on
         /// taps (the review-offer moment) or on a first tank's completed screen (the completed
-        /// moment). There is no "Not now": it stays until the button is tapped.
+        /// moment). There is no "Not now": it stays until the button is tapped, and one cut off
+        /// by leaving the tank is asked again.
         var asksForReview: Bool { line == .reviewOffer }
 
         /// "Turn on weather" was tapped and the location answer is not in yet (the system's
         /// prompt may be up): the buttons are gone, and the visit waits for the answer.
         var awaitsLocation = false
+
+        /// A line drawn whole at once, its buttons with it, rather than coming in a word at a
+        /// time: a first tank's rating request come back on a later look
+        /// (`resumesDiverCompletionReviewOffer`), which the reader has already seen come in.
+        /// Only that line: the thanks and the pointer after it come in as ever.
+        var wholeLine: DiverLine?
+
+        /// Whether the line up now is drawn whole (`wholeLine`).
+        var drawsLineWhole: Bool { wholeLine != nil && wholeLine == line }
 
         /// Whether the visit draws buttons under its line, which hides the steps panel for them.
         /// Every visit that asks something with buttons belongs here.
@@ -388,6 +398,13 @@ extension TankFeature.State {
     /// taps never asked, so its celebration does. Then it points at the next tank.
     var isDiverCompletionReviewOfferDue: Bool {
         isDiverCompletionTalkDue && currentTank?.tankOrdinal == 1 && !diverReviewOfferMade
+    }
+
+    /// Whether a first tank's completed visit opens straight on the rating request: it was said
+    /// on an earlier look and cut off before "Rate Pixfin" was tapped (another screen, the app
+    /// quit). The buddy congratulates once; coming back, it asks again right away.
+    var resumesDiverCompletionReviewOffer: Bool {
+        isDiverCompletionReviewOfferDue && diverCompletionReviewOfferSaid
     }
 
     /// Whether "Start a new tank" waits under a talked-through tank's completed visit: until the
@@ -792,7 +809,8 @@ extension TankFeature {
         case .hello: diverHelloLine(state: &state)
         case .goalMet: pickDiverLine(.goalMet, state: &state)
         case .stageUp: pickDiverLine(.stageUp, state: &state)
-        case .completed: pickDiverLine(.completed, state: &state)
+        case .completed:
+            state.resumesDiverCompletionReviewOffer ? .reviewOffer : pickDiverLine(.completed, state: &state)
         case .widgetSuggestion: .widgetSuggestion(name: tank.companionName)
         case .voiceOffer: .voiceOffer
         case .soundOffer: .soundOffer
@@ -823,8 +841,8 @@ extension TankFeature {
             state.widgetGuideOwed = nil
             state.diverWidgetGuideOffered = guide
         }
-        // Asked once per install, whatever the answer.
-        if moment == .reviewOffer { state.$diverReviewOfferMade.withLock { $0 = true } }
+        // The rating request is the one offer not marked as it begins: it counts as made only
+        // once "Rate Pixfin" is tapped, so one cut off by leaving the tank is asked again.
         // The hello opens on the progress - what day it is and the stage the creature is at, the
         // one place the tank says either - and says its hello line once that has been read. Only
         // when one of them has changed since the last hello said them, so it is news.
@@ -836,9 +854,11 @@ extension TankFeature {
         }
         // The completed tank's congratulation is followed in place by the days it took and the
         // steps walked, which the completed screen no longer shows anywhere else.
-        if moment == .completed, let record = state.shareableRecord {
+        if moment == .completed, line != .reviewOffer, let record = state.shareableRecord {
             nextLine = .completionStats(days: record.daysToComplete, steps: record.totalSteps)
         }
+        // A rating request come back is drawn whole the moment the screen opens.
+        let wholeLine: DiverLine? = moment == .completed && line == .reviewOffer ? line : nil
 
         if var visit = state.diverVisit, visit.tankID == tankID, visit.phase != .leaving {
             // A moment taking over the demo (a stage-up, a met goal) brings the diver home, and
@@ -855,6 +875,7 @@ extension TankFeature {
             visit.nextLine = nextLine
             visit.tapDemo = tapDemo
             visit.tapDemoStarted = false
+            visit.wholeLine = wholeLine
             visit.mayProjectWalk = moment == .hello && state.diverTapTipSaid
             visit.isDepartureScheduled = false
             state.diverVisit = visit
@@ -884,6 +905,7 @@ extension TankFeature {
             tapDemo: tapDemo,
             isDepartureScheduled: false
         )
+        state.diverVisit?.wholeLine = wholeLine
         return .merge(
             .send(.diverVisitShown(visitID: id)),
             .cancel(id: CancelID.diverDeparture),
@@ -946,8 +968,9 @@ extension TankFeature {
             }
             state.diverVisit?.nextLine = after
         }
-        // Asked once per install.
-        if next == .reviewOffer { state.$diverReviewOfferMade.withLock { $0 = true } }
+        // Said once: a request cut off comes back on the next look on its own, with no second
+        // congratulation.
+        if next == .reviewOffer { state.$diverCompletionReviewOfferSaid.withLock { $0 = true } }
         // Offered once: a talk-through cut off at the offer replays without it.
         if next == .shareOffer { state.$diverShareOfferMade.withLock { $0 = true } }
         // The talk-through's last line: once it has come in whole, the talk is over and "Start a
@@ -1451,6 +1474,8 @@ extension TankFeature {
                 return .none
             }
             state.diverVisit?.line = .reviewThanks
+            // Asked for good: only a tapped "Rate Pixfin" counts as made.
+            state.$diverReviewOfferMade.withLock { $0 = true }
             // Apple decides whether its dialog shows (at most three times a year, never once the
             // reader has turned rating requests off), and says nothing either way.
             let review: Effect<Action> = .run { [reviewPromptService] _ in
@@ -2029,6 +2054,7 @@ struct TankDiverVisitView: View {
             DiverLineView(
                 visit.line,
                 reveals: animates,
+                drawsWhole: visit.drawsLineWhole,
                 revealDelay: animates ? TankFeature.diverArrival : .zero,
                 onVoice: { line, speaking in onVoice(visit.id, line, speaking) }
             )
@@ -2105,7 +2131,7 @@ struct TankDiverVisitView: View {
     private func revealButtons(animates: Bool) async {
         guard let visit, visit.hasButtons else { return }
         let reveal = buttonsReveal
-        guard animates, !reduceMotion else {
+        guard animates, !reduceMotion, !visit.drawsLineWhole else {
             buttonsShownFor = reveal
             return
         }

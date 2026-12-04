@@ -88,7 +88,7 @@ goal ~$4.50, tuned weekly by `marketing/ads/apple/optimize.py` (Marketing §4). 
   whole; no
   auto-advance. Share (circle or Pixfin's offer) on a tank that kept memories opens a picker sheet
   of their cards, the portrait card last (`CompletionShareFeature`). A full bar found at launch is reconciled (`tankCompletedOnLaunch`).
-  Rating: Pixfin asks once per install with one button (Rate Pixfin, no Not now; it stays until tapped), on the 4th tap
+  Rating: Pixfin asks once per install with one button (Rate Pixfin, no Not now; it stays until tapped, and one cut off by leaving the tank is asked again, on the completed screen straight away, drawn whole, with no second congratulation), on the 4th tap
   in a row on a first tank past 15,000 steps, else on that tank's celebration (Features §3.7.1).
 - **Mid-tank abandonment is forbidden**; theme and species are locked; name and colour
   morph are editable until completion and freeze at archival.

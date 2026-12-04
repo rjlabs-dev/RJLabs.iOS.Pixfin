@@ -1588,7 +1588,7 @@ extension PaywallFeatureTests {
     func guidedStepsAreThePrices() {
         for entryPoint in PaywallEntryPoint.allCases {
             for presentation in [PaywallFeature.Presentation.guided, .standard] {
-                var state = PaywallFeature.State(entryPoint: entryPoint, presentation: presentation)
+                let state = PaywallFeature.State(entryPoint: entryPoint, presentation: presentation)
                 #expect(state.guidedSteps == [.plans], "\(entryPoint) \(presentation)")
                 #expect(state.step == .plans, "\(entryPoint) \(presentation)")
             }

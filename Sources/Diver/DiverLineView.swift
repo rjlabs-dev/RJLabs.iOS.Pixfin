@@ -14,7 +14,8 @@ import SwiftUI
 /// the first accessibility text size, past which a line beside the diver would not fit.
 ///
 /// The reveal starts again whenever the line changes. It is drawn whole without a reveal where
-/// the host asks for that (`reveals: false`, the snapshot suites) and under Reduce Motion.
+/// the host asks for that (`reveals: false`, the snapshot suites; `drawsWhole: true`, a line the
+/// reader has already seen come in) and under Reduce Motion.
 /// VoiceOver reads the whole line at once, as Pixfin, the diver, saying it ("Pixfin says: …").
 ///
 /// With Pixfin's voice on (`@Shared(.diverVoiceEnabled)`), a revealed line is also read aloud as
@@ -25,6 +26,7 @@ public struct DiverLineView: View {
 
     let line: DiverLine
     let reveals: Bool
+    let drawsWhole: Bool
     let revealDelay: Duration
     let onVoice: @MainActor (DiverLine, _ speaking: Bool) -> Void
 
@@ -41,6 +43,8 @@ public struct DiverLineView: View {
     /// - Parameters:
     ///   - line: What the diver says.
     ///   - reveals: Whether the line comes in a word at a time; `false` draws it whole.
+    ///   - drawsWhole: Draws the line whole at once, as `reveals: false` does, but still reads it
+    ///     aloud where Pixfin's voice is on: a line the reader has seen come in before.
     ///   - revealDelay: How long a revealed line waits, drawn as nothing, before its first word
     ///     comes in: room for the host's own entrance, such as the diver rising into place, so the
     ///     line starts once the diver has arrived. Nothing waits where the line is drawn whole.
@@ -51,11 +55,13 @@ public struct DiverLineView: View {
     public init(
         _ line: DiverLine,
         reveals: Bool = true,
+        drawsWhole: Bool = false,
         revealDelay: Duration = .zero,
         onVoice: @escaping @MainActor (DiverLine, _ speaking: Bool) -> Void = { _, _ in }
     ) {
         self.line = line
         self.reveals = reveals
+        self.drawsWhole = drawsWhole
         self.revealDelay = revealDelay
         self.onVoice = onVoice
     }
@@ -64,7 +70,7 @@ public struct DiverLineView: View {
         let text = line.text(locale: locale)
         // Hero words are read off the accent, so before the key words are recoloured.
         let words = RevealedWords(text)
-        let animates = reveals && !reduceMotion
+        let animates = reveals && !drawsWhole && !reduceMotion
         let keyColour = Self.keyWordColour(onWarmWater: warmWater)
         let shown = whiteInk ? Self.keyWords(of: text, in: keyColour) : text
         let renderer = WordRevealRenderer(

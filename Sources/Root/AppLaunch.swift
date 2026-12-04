@@ -559,6 +559,7 @@ public enum AppLaunch {
         Shared(wrappedValue: false, .diverWeatherTipSaid).withLock { $0 = false }
         Shared(wrappedValue: false, .diverRemindersTipSaid).withLock { $0 = false }
         Shared(wrappedValue: false, .diverReviewOfferMade).withLock { $0 = false }
+        Shared(wrappedValue: false, .diverCompletionReviewOfferSaid).withLock { $0 = false }
         Shared(wrappedValue: false, .diverShareOfferMade).withLock { $0 = false }
         Shared<[TankMemory]>(wrappedValue: [], .tankMemories).withLock { $0 = [] }
         // The memories' photo files sit beside the slice in the run's own container, the
