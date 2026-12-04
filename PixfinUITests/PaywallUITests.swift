@@ -43,9 +43,9 @@ final class PaywallUITests: PixfinUITestCase {
         }
     }
 
-    /// Picking Monthly moves the selection and changes the button's words: it promises a free
-    /// trial only while the tap can start one, and Monthly has none.
-    func testSelectingMonthlyPlanMovesSelectionAndChangesCTA() {
+    /// Picking Monthly moves the selection and keeps the button's words: no plan has a free
+    /// trial, so the button says the same for either.
+    func testSelectingMonthlyPlanMovesSelectionAndKeepsCTA() {
         forEachPresentation { assertSelecting(.monthly, presentation: $0) }
     }
 
@@ -339,8 +339,8 @@ final class PaywallUITests: PixfinUITestCase {
         XCTAssertFalse(yearly.isSelected, file: file, line: line)
         // Compared rather than spelled out, since the words follow the simulator's language.
         // Read once the selection has moved, so the page has redrawn for the new plan.
-        XCTAssertNotEqual(subscribe.label, yearlyCTA, "A plan with no free trial must not promise one",
-                          file: file, line: line)
+        XCTAssertEqual(subscribe.label, yearlyCTA, "No plan has a free trial, so the button reads the same",
+                       file: file, line: line)
     }
 
     /// Taps the purchase button, which the mock answers with a cancel at Apple's sheet, and

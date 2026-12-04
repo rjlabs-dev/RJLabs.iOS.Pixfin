@@ -51,11 +51,6 @@ public struct SubscriptionProductInfo: Hashable, Sendable, Identifiable {
     /// service passes the real thing.
     public let priceFormatStyle: Decimal.FormatStyle.Currency
 
-    /// The duration of the StoreKit introductory free trial the current Apple ID can start.
-    public let freeTrialDuration: DateComponents?
-
-    public var isTrialAvailable: Bool { freeTrialDuration != nil }
-
     public var id: SubscriptionPlan { plan }
 
     public init(
@@ -63,28 +58,15 @@ public struct SubscriptionProductInfo: Hashable, Sendable, Identifiable {
         displayPrice: String,
         price: Decimal,
         currencyCode: String,
-        freeTrialDuration: DateComponents? = nil,
         priceFormatStyle: Decimal.FormatStyle.Currency? = nil
     ) {
         self.plan = plan
         self.displayPrice = displayPrice
         self.price = price
         self.currencyCode = currencyCode
-        self.freeTrialDuration = freeTrialDuration
         // Resolved in the body rather than as a parameter default, which cannot
         // reference another parameter.
         self.priceFormatStyle = priceFormatStyle ?? Decimal.FormatStyle.Currency(code: currencyCode)
-    }
-
-    /// A copy for tests and previews that need the "already used the trial" shape.
-    public func withoutFreeTrial() -> SubscriptionProductInfo {
-        SubscriptionProductInfo(
-            plan: plan,
-            displayPrice: displayPrice,
-            price: price,
-            currencyCode: currencyCode,
-            priceFormatStyle: priceFormatStyle
-        )
     }
 }
 
@@ -111,9 +93,8 @@ extension SubscriptionProductInfo {
     /// and preview unable to show the offer at all.
     public static let mocks: [SubscriptionProductInfo] = [
         .init(plan: .monthly, displayPrice: "$9.99",  price: 9.99,  currencyCode: "USD"),
-        // Model a first-time buyer eligible for either yearly product's free trial.
-        .init(plan: .yearly,  displayPrice: "$44.99", price: 44.99, currencyCode: "USD", freeTrialDuration: .init(day: 14)),
-        .init(plan: .yearlyDiscount, displayPrice: "$22.99", price: 22.99, currencyCode: "USD", freeTrialDuration: .init(day: 14)),
+        .init(plan: .yearly,  displayPrice: "$44.99", price: 44.99, currencyCode: "USD"),
+        .init(plan: .yearlyDiscount, displayPrice: "$22.99", price: 22.99, currencyCode: "USD"),
     ]
 
     /// `mocks` indexed by plan — the shape the paywall stores in state.

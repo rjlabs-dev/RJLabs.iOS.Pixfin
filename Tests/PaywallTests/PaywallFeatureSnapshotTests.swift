@@ -257,14 +257,13 @@ struct PaywallFeatureSnapshotTests {
     /// The special offer's states. Each is the state a cancel at Apple's sheet leaves: the
     /// prices fetched, the offer up.
     enum SpecialOfferVariant: String, CaseIterable, Sendable {
-        /// The tour's reader, who can still start a free trial: the coral "80% off" card, $119.88
-        /// struck beside $22.99/year over "80% less than monthly rate!", "Cancel anytime"
-        /// over the button with the tour's jellyfish on it, and "14 days free, then $22.99 a
-        /// year" over Terms · Privacy · Restore · Redeem under it.
-        case trial
-        /// An Apple ID that has had a free trial already, and no creature chosen: the terms say
-        /// how the year renews, and the button carries no disc.
-        case noTrial
+        /// The tour's reader: the coral "80% off" card, $119.88 struck beside $22.99/year over
+        /// "80% less than monthly rate!", "Cancel anytime" over the button with the tour's
+        /// jellyfish on it, and "$22.99 a year, renews automatically" over
+        /// Terms · Privacy · Restore · Redeem under it. `trial` until the free trial went.
+        case companion
+        /// No creature chosen: the button carries no disc. `noTrial` until the free trial went.
+        case noCompanion
         /// Backed out of Apple's sheet over the offer's own purchase: "Purchase canceled." where
         /// "Cancel anytime" was, the offer still up.
         case cancelled
@@ -272,7 +271,7 @@ struct PaywallFeatureSnapshotTests {
         var state: PaywallFeature.State {
             var state: PaywallFeature.State
             switch self {
-            case .trial, .cancelled:
+            case .companion, .cancelled:
                 let jellyfish = BundledSpeciesRepository().species(id: "jellyfish")
                 state = PaywallFeature.State(
                     entryPoint: .onboardingCompleted,
@@ -281,19 +280,14 @@ struct PaywallFeatureSnapshotTests {
                         .init(species: $0, journeyID: CreatureCarouselRoster.journeyID(of: $0.id), name: "Pip")
                     }
                 )
-            case .noTrial:
+            case .noCompanion:
                 state = PaywallFeature.State(entryPoint: .launchGate, presentation: .guided)
             }
             state.step = .plans
             state.productInfos = SubscriptionProductInfo.mocksByPlan
             state.priceLoadState = .loaded
             state.showsSpecialOffer = true
-            switch self {
-            case .trial:
-                break
-            case .noTrial:
-                state.productInfos[.yearlyDiscount] = SubscriptionProductInfo.mocksByPlan[.yearlyDiscount]?.withoutFreeTrial()
-            case .cancelled:
+            if self == .cancelled {
                 state.errorMessage = .purchaseCancelled
             }
             return state
@@ -304,8 +298,8 @@ struct PaywallFeatureSnapshotTests {
 
     /// The guided flow's pages are viewport-sized, drawn one at a time as in onboarding, so
     /// they render through a hosting controller at device size, composed behind the same
-    /// backdrop `PaywallView` uses. The carousel is here, and the prices page twice, with the
-    /// tour's companion: with the free trial and with it used up. Nothing here sends `.onLoad` -
+    /// backdrop `PaywallView` uses. The prices page is here with the tour's companion, and
+    /// with the recap of a finished tank. Nothing here sends `.onLoad` -
     /// `PaywallView` does, and it is not in these captures - so the seeded prices drive the
     /// pages.
     ///
@@ -375,11 +369,10 @@ struct PaywallFeatureSnapshotTests {
     /// Every tour case is seeded through the init the tour's answers reach, rather than by
     /// writing them, so no case of this suite can seed another's.
     ///
-    /// `value` and `valueChosen`, the new-tank gate's carousel, went with it on 2026-11-24.
+    /// `value` and `valueChosen`, the new-tank gate's carousel, went with it on 2026-11-24, and
+    /// `tourPlans`, the prices for an account that had used its trial, with the free trial.
     enum GuidedVariant: String, CaseIterable, Sendable {
-        /// The tour's companion greeting and prices for an account that has used its trial.
-        case tourPlans
-        /// The first-stage jellyfish and its greeting above the plans, with the trial available.
+        /// The first-stage jellyfish and its greeting above the plans.
         case plans
         /// The new-tank gate after a finished tank: Pixfin and the grown creature above the
         /// plans, on the recap's first line.
@@ -389,7 +382,7 @@ struct PaywallFeatureSnapshotTests {
             let jellyfish = BundledSpeciesRepository().species(id: "jellyfish")
             var state: PaywallFeature.State
             switch self {
-            case .tourPlans, .plans:
+            case .plans:
                 state = Self.tourState(jellyfish, name: "Pip")
                 state.step = .plans
             case .recap:
@@ -410,10 +403,6 @@ struct PaywallFeatureSnapshotTests {
                 state.step = .plans
             }
             state.productInfos = SubscriptionProductInfo.mocksByPlan
-            if self == .tourPlans {
-                // The trial used up changes what the prices say, and nothing about the pages.
-                state.productInfos[.yearly] = SubscriptionProductInfo.mocksByPlan[.yearly]?.withoutFreeTrial()
-            }
             state.priceLoadState = .loaded
             return state
         }

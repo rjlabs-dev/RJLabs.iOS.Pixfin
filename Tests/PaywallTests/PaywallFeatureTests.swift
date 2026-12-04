@@ -86,8 +86,8 @@ struct PaywallFeatureTests {
         companionName: "Octavia"
     )
 
-    private static let trialEntitlement = Entitlement(
-        status: .trialActive(until: Date(timeIntervalSince1970: 1_800_000_000))
+    private static let subscribedEntitlement = Entitlement(
+        status: .subscribed(renewsOn: Date(timeIntervalSince1970: 1_800_000_000))
     )
 
     // MARK: - Plan selection
@@ -394,7 +394,7 @@ struct PaywallFeatureTests {
         } withDependencies: {
             $0.subscriptionService = StubSubscriptionService(
                 current: .notSubscribed,
-                purchase: .success(Self.trialEntitlement)
+                purchase: .success(Self.subscribedEntitlement)
             )
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
@@ -409,9 +409,9 @@ struct PaywallFeatureTests {
         await store.send(.subscribeTapped) { $0.isLoading = true }
         await store.receive(\.purchaseComplete.success) {
             $0.isLoading = false
-            $0.entitlement = Self.trialEntitlement
+            $0.entitlement = Self.subscribedEntitlement
         }
-        await store.receive(\.delegate.subscribed, .init(entitlement: Self.trialEntitlement))
+        await store.receive(\.delegate.subscribed, .init(entitlement: Self.subscribedEntitlement))
 
         await store.finish()
         let recorded = await recorder.commands
@@ -512,7 +512,7 @@ struct PaywallFeatureTests {
         } withDependencies: {
             $0.subscriptionService = StubSubscriptionService(
                 current: .notSubscribed,
-                purchase: .success(Self.trialEntitlement)
+                purchase: .success(Self.subscribedEntitlement)
             )
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
@@ -555,7 +555,7 @@ struct PaywallFeatureTests {
     /// person profiles off.
     ///
     /// On a gate the tour does not open, because where somebody heard about the app does not
-    /// change when their trial lapses - which is how a channel is credited with the readers who
+    /// change when their subscription lapses - which is how a channel is credited with the readers who
     /// buy at a later gate. The absent half is every other test in this suite: the tour's
     /// answers are cleared for each, and each asserts an exact payload with no source in it.
     @Test("where the reader heard about Pixfin rides the whole funnel, the dismissal included")
@@ -569,7 +569,7 @@ struct PaywallFeatureTests {
         } withDependencies: {
             $0.subscriptionService = StubSubscriptionService(
                 current: .notSubscribed,
-                purchase: .success(Self.trialEntitlement)
+                purchase: .success(Self.subscribedEntitlement)
             )
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
@@ -789,7 +789,7 @@ struct PaywallFeatureTests {
 
     // MARK: - Subscribe flow
 
-    /// A successful trial purchase immediately hands the entitlement back to the presenter.
+    /// A successful purchase immediately hands the entitlement back to the presenter.
     @Test("subscribeTapped → success with premium entitlement: emits delegate(.subscribed)")
     func subscribeSuccessEmitsDelegate() async throws {
         let recorder = RecordingAnalyticsProvider()
@@ -797,7 +797,7 @@ struct PaywallFeatureTests {
             PaywallFeature()
         } withDependencies: {
             $0.subscriptionService = StubSubscriptionService(
-                purchase: .success(Self.trialEntitlement)
+                purchase: .success(Self.subscribedEntitlement)
             )
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
@@ -807,9 +807,9 @@ struct PaywallFeatureTests {
         }
         await store.receive(\.purchaseComplete.success) {
             $0.isLoading = false
-            $0.entitlement = Self.trialEntitlement
+            $0.entitlement = Self.subscribedEntitlement
         }
-        await store.receive(\.delegate.subscribed, .init(entitlement: Self.trialEntitlement))
+        await store.receive(\.delegate.subscribed, .init(entitlement: Self.subscribedEntitlement))
 
         await store.finish()
         let recorded = await recorder.commands
@@ -847,7 +847,7 @@ struct PaywallFeatureTests {
             PaywallFeature()
         } withDependencies: {
             $0.subscriptionService = StubSubscriptionService(
-                purchase: .success(Self.trialEntitlement)
+                purchase: .success(Self.subscribedEntitlement)
             )
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
@@ -1094,7 +1094,7 @@ struct PaywallFeatureTests {
             PaywallFeature()
         } withDependencies: {
             $0.subscriptionService = StubSubscriptionService(
-                restore: .success(Self.trialEntitlement)
+                restore: .success(Self.subscribedEntitlement)
             )
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
@@ -1104,9 +1104,9 @@ struct PaywallFeatureTests {
         }
         await store.receive(\.restoreComplete.success) {
             $0.isRestoring = false
-            $0.entitlement = Self.trialEntitlement
+            $0.entitlement = Self.subscribedEntitlement
         }
-        await store.receive(\.delegate.subscribed, .init(entitlement: Self.trialEntitlement))
+        await store.receive(\.delegate.subscribed, .init(entitlement: Self.subscribedEntitlement))
 
         await store.finish()
         let recorded = await recorder.commands
@@ -1334,7 +1334,7 @@ struct PaywallFeatureTests {
     @Test("a first read that beats the transaction listener is caught by the second one")
     func redeemCodeDismissedPremiumOnSecondRead() async {
         let recorder = RecordingAnalyticsProvider()
-        let service = SequencedEntitlementService(entitlements: [.notSubscribed, Self.trialEntitlement])
+        let service = SequencedEntitlementService(entitlements: [.notSubscribed, Self.subscribedEntitlement])
         var initial = PaywallFeature.State(entryPoint: .launchGate)
         initial.isPresentingRedeemCode = true
         let store = TestStore(initialState: initial) {
@@ -1348,10 +1348,10 @@ struct PaywallFeatureTests {
         await store.send(.redeemCodeDismissed) {
             $0.isPresentingRedeemCode = false
         }
-        await store.receive(\.redeemCodeResolved, Self.trialEntitlement) {
-            $0.entitlement = Self.trialEntitlement
+        await store.receive(\.redeemCodeResolved, Self.subscribedEntitlement) {
+            $0.entitlement = Self.subscribedEntitlement
         }
-        await store.receive(\.delegate.subscribed, .init(entitlement: Self.trialEntitlement))
+        await store.receive(\.delegate.subscribed, .init(entitlement: Self.subscribedEntitlement))
 
         await store.finish()
         #expect(service.reads.value == 2)
@@ -1482,22 +1482,18 @@ struct PaywallFeatureTests {
         ])
     }
 
-    /// The line beside the prices page's purchase button says what the plan picked costs: the
-    /// free trial and the year's price while the Apple ID can still start it, what the year
-    /// renews at once it cannot, the month's price on the monthly plan - and nothing before
-    /// StoreKit has priced the plan.
-    @Test("renewalTerms follows the plan picked and the trial's eligibility; nil until priced")
-    func renewalTermsFollowThePlanAndTheTrial() {
+    /// The line beside the prices page's purchase button says what the plan picked costs: what
+    /// the year renews at on the yearly plan, the month's price on the monthly plan - and
+    /// nothing before StoreKit has priced the plan.
+    @Test("renewalTerms follows the plan picked; nil until priced")
+    func renewalTermsFollowThePlan() {
         var state = PaywallFeature.State(entryPoint: .launchGate)
         #expect(state.renewalTerms == nil)
 
         state.productInfos = [
-            .yearly: SubscriptionProductInfo(plan: .yearly, displayPrice: "34,99 €", price: 34.99, currencyCode: "EUR", freeTrialDuration: .init(day: 14)),
+            .yearly: SubscriptionProductInfo(plan: .yearly, displayPrice: "34,99 €", price: 34.99, currencyCode: "EUR"),
             .monthly: SubscriptionProductInfo(plan: .monthly, displayPrice: "5,99 €", price: 5.99, currencyCode: "EUR"),
         ]
-        #expect(state.renewalTerms == .yearlyTrial("34,99 €"))
-
-        state.productInfos[.yearly] = state.productInfos[.yearly]?.withoutFreeTrial()
         #expect(state.renewalTerms == .yearly("34,99 €"))
 
         state.selectedPlan = .monthly
@@ -1539,7 +1535,7 @@ struct PaywallFeatureTests {
             PaywallFeature()
         } withDependencies: {
             $0.subscriptionService = StubSubscriptionService(
-                purchase: .success(Self.trialEntitlement)
+                purchase: .success(Self.subscribedEntitlement)
             )
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
@@ -1551,9 +1547,9 @@ struct PaywallFeatureTests {
         }
         await store.receive(\.purchaseComplete.success) {
             $0.isLoading = false
-            $0.entitlement = Self.trialEntitlement
+            $0.entitlement = Self.subscribedEntitlement
         }
-        await store.receive(\.delegate.subscribed, .init(entitlement: Self.trialEntitlement))
+        await store.receive(\.delegate.subscribed, .init(entitlement: Self.subscribedEntitlement))
 
         await store.finish()
         let recorded = await recorder.commands
@@ -1587,7 +1583,7 @@ extension PaywallFeatureTests {
     /// The prices are the whole flow on every presentation. The new-tank gate's carousel came
     /// before them until its gate moved to the new-tank flow's naming confirm, and the
     /// showcase and the reminder stood between them until the tour stopped ending on the
-    /// paywall, whatever StoreKit said about the trial.
+    /// paywall.
     @Test("every presentation is the prices alone")
     func guidedStepsAreThePrices() {
         for entryPoint in PaywallEntryPoint.allCases {
@@ -1595,16 +1591,14 @@ extension PaywallFeatureTests {
                 var state = PaywallFeature.State(entryPoint: entryPoint, presentation: presentation)
                 #expect(state.guidedSteps == [.plans], "\(entryPoint) \(presentation)")
                 #expect(state.step == .plans, "\(entryPoint) \(presentation)")
-                state.productInfos[.yearly] = SubscriptionProductInfo.mocksByPlan[.yearly]?.withoutFreeTrial()
-                #expect(state.guidedSteps == [.plans], "a used-up trial changes no page")
             }
         }
     }
 
     /// StoreKit's answer changes nothing about the pages: a reader standing on the prices stays
     /// there.
-    @Test("a used-up trial leaves the reader where they are")
-    func usedTrialChangesThePricesWords() async throws {
+    @Test("StoreKit's prices leave the reader where they are")
+    func pricesLeaveTheReaderOnThePrices() async throws {
         let jellyfish = try #require(CreatureCarouselRoster.species(id: "jellyfish"))
         let initial = PaywallFeature.State(
             entryPoint: .onboardingCompleted,
@@ -1614,7 +1608,7 @@ extension PaywallFeatureTests {
         #expect(initial.step == .plans, "a paywall with the tour's choice opens on the prices")
 
         let recorder = RecordingAnalyticsProvider()
-        let usedTrial = SubscriptionProductInfo.mocks.map { $0.withoutFreeTrial() }
+        let prices = SubscriptionProductInfo.mocks
         let store = TestStore(initialState: initial) {
             PaywallFeature()
         } withDependencies: {
@@ -1622,8 +1616,8 @@ extension PaywallFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.productsResponse(.success(usedTrial))) {
-            $0.productInfos = Dictionary(usedTrial.map { ($0.plan, $0) }, uniquingKeysWith: { first, _ in first })
+        await store.send(.productsResponse(.success(prices))) {
+            $0.productInfos = Dictionary(prices.map { ($0.plan, $0) }, uniquingKeysWith: { first, _ in first })
             $0.priceLoadState = .loaded
         }
         #expect(store.state.guidedSteps == [.plans])
@@ -2087,7 +2081,7 @@ extension PaywallFeatureTests {
         } withDependencies: {
             $0.subscriptionService = StubSubscriptionService(
                 current: .notSubscribed,
-                purchase: .success(Self.trialEntitlement)
+                purchase: .success(Self.subscribedEntitlement)
             )
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
@@ -2097,10 +2091,10 @@ extension PaywallFeatureTests {
         await store.send(.subscribeTapped) { $0.isLoading = true }
         await store.receive(\.purchaseComplete.success) {
             $0.isLoading = false
-            $0.entitlement = Self.trialEntitlement
+            $0.entitlement = Self.subscribedEntitlement
         }
         await store.receive(\.delegate.subscribed, .init(
-            entitlement: Self.trialEntitlement,
+            entitlement: Self.subscribedEntitlement,
             chosenSpecies: Self.betta,
             chosenJourneyID: "freshwater-planted",
             chosenName: "Ruby",
@@ -2264,7 +2258,7 @@ extension PaywallFeatureTests {
         } withDependencies: {
             $0.subscriptionService = StubSubscriptionService(
                 current: .notSubscribed,
-                purchase: .success(Self.trialEntitlement)
+                purchase: .success(Self.subscribedEntitlement)
             )
             $0.analyticsService = AnalyticsServiceImpl(providers: [])
         }
@@ -2273,10 +2267,10 @@ extension PaywallFeatureTests {
         await store.send(.subscribeTapped) { $0.isLoading = true }
         await store.receive(\.purchaseComplete.success) {
             $0.isLoading = false
-            $0.entitlement = Self.trialEntitlement
+            $0.entitlement = Self.subscribedEntitlement
         }
         await store.receive(\.delegate.subscribed, .init(
-            entitlement: Self.trialEntitlement,
+            entitlement: Self.subscribedEntitlement,
             chosenSpecies: jellyfish,
             chosenJourneyID: Self.jellyfishWater,
             chosenName: "Pip"
@@ -2329,7 +2323,7 @@ extension PaywallFeatureTests {
         } withDependencies: {
             $0.subscriptionService = StubSubscriptionService(
                 current: .notSubscribed,
-                purchase: .success(Self.trialEntitlement)
+                purchase: .success(Self.subscribedEntitlement)
             )
             $0.analyticsService = AnalyticsServiceImpl(providers: [])
         }
@@ -2338,10 +2332,10 @@ extension PaywallFeatureTests {
         await store.send(.subscribeTapped) { $0.isLoading = true }
         await store.receive(\.purchaseComplete.success) {
             $0.isLoading = false
-            $0.entitlement = Self.trialEntitlement
+            $0.entitlement = Self.subscribedEntitlement
         }
         await store.receive(\.delegate.subscribed, .init(
-            entitlement: Self.trialEntitlement,
+            entitlement: Self.subscribedEntitlement,
             chosenSpecies: jellyfish,
             chosenJourneyID: Self.jellyfishWater,
             chosenName: "Pip",
@@ -2545,7 +2539,7 @@ extension PaywallFeatureTests {
         } withDependencies: {
             $0.subscriptionService = StubSubscriptionService(
                 current: .notSubscribed,
-                purchase: .success(Self.trialEntitlement)
+                purchase: .success(Self.subscribedEntitlement)
             )
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
@@ -2559,10 +2553,10 @@ extension PaywallFeatureTests {
         await store.send(.subscribeTapped) { $0.isLoading = true }
         await store.receive(\.purchaseComplete.success) {
             $0.isLoading = false
-            $0.entitlement = Self.trialEntitlement
+            $0.entitlement = Self.subscribedEntitlement
         }
         await store.receive(\.delegate.subscribed, .init(
-            entitlement: Self.trialEntitlement,
+            entitlement: Self.subscribedEntitlement,
             chosenSpecies: jellyfish,
             chosenJourneyID: Self.jellyfishWater
         ))
@@ -2603,9 +2597,9 @@ extension PaywallFeatureTests {
         return state
     }
 
-    /// The special offer's 14 free days, from the suite's fixed moment.
-    private static let specialOfferTrial = Entitlement(
-        status: .trialActive(until: fixedNow.addingTimeInterval(14 * 24 * 60 * 60))
+    /// The special offer's year, from the suite's fixed moment.
+    private static let specialOfferEntitlement = Entitlement(
+        status: .subscribed(renewsOn: fixedNow.addingTimeInterval(365 * 24 * 60 * 60))
     )
 
     /// The repository, three levels above this file, which sits in `Tests/PaywallTests/`.
@@ -2870,7 +2864,7 @@ extension PaywallFeatureTests {
         let store = TestStore(initialState: initial) {
             PaywallFeature()
         } withDependencies: {
-            $0.subscriptionService = StubSubscriptionService(purchase: .success(Self.specialOfferTrial))
+            $0.subscriptionService = StubSubscriptionService(purchase: .success(Self.specialOfferEntitlement))
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
@@ -2881,9 +2875,9 @@ extension PaywallFeatureTests {
         await store.receive(\.purchaseComplete.success) {
             $0.isLoading = false
             $0.isPurchasingSpecialOffer = false
-            $0.entitlement = Self.specialOfferTrial
+            $0.entitlement = Self.specialOfferEntitlement
         }
-        await store.receive(\.delegate.subscribed, .init(entitlement: Self.specialOfferTrial))
+        await store.receive(\.delegate.subscribed, .init(entitlement: Self.specialOfferEntitlement))
 
         await store.finish()
         #expect(store.state.selectedPlan == .yearly, "the picked card is left as it was")
@@ -3021,7 +3015,7 @@ extension PaywallFeatureTests {
 
         var state = Self.pricedState()
         state.productInfos[.yearlyDiscount] = SubscriptionProductInfo(
-            plan: .yearlyDiscount, displayPrice: "$22.99", price: 22, currencyCode: "USD", freeTrialDuration: .init(day: 14)
+            plan: .yearlyDiscount, displayPrice: "$22.99", price: 22, currencyCode: "USD"
         )
         state.productInfos[.monthly] = SubscriptionProductInfo(
             plan: .monthly, displayPrice: "$9.99", price: 9, currencyCode: "USD"
@@ -3043,68 +3037,20 @@ extension PaywallFeatureTests {
 
     /// The offer draws StoreKit's prices: the offer's price billed yearly, twelve months of the
     /// monthly plan struck - its price times twelve, composed by that product's own style, never
-    /// parsed from its display string - and StoreKit's answer about the free days.
+    /// parsed from its display string.
     @Test("the offer reads StoreKit's prices and needs both the offer's and Monthly's")
     func specialOfferReadsStoreKitsPrices() throws {
         var state = Self.pricedState()
         let offer = try #require(state.specialOffer)
-        let discounted = try #require(SubscriptionProductInfo.mocksByPlan[.yearlyDiscount])
         let monthly = try #require(SubscriptionProductInfo.mocksByPlan[.monthly])
         #expect(offer.yearlyPrice == "$22.99")
         #expect(offer.monthlyForAYear == (monthly.price * 12).formatted(monthly.priceFormatStyle))
-        #expect(offer.freeTrialDuration == DateComponents(day: 14))
-
-        state.productInfos[.yearlyDiscount] = discounted.withoutFreeTrial()
-        #expect(state.specialOffer?.freeTrialDuration == nil)
 
         state.productInfos[.monthly] = nil
         #expect(state.specialOffer == nil, "with no monthly price there is nothing to strike through")
         state.productInfos = SubscriptionProductInfo.mocksByPlan
         state.productInfos[.yearlyDiscount] = nil
         #expect(state.specialOffer == nil, "with no price of its own there is no offer")
-    }
-}
-
-// MARK: - Trial eligibility
-
-extension PaywallFeatureTests {
-
-    /// The flag has to survive the real path in, not just direct assignment: a yearly row
-    /// that arrives with the trial withheld must land in state as-is, and the paywall's
-    /// impression analytics are unaffected by what it carries.
-    @Test("a used-up trial reaches state through the products fetch")
-    func usedTrialArrivesThroughProductsFetch() async {
-        let recorder = RecordingAnalyticsProvider()
-        let usedTrial = SubscriptionProductInfo.mocks.map { $0.withoutFreeTrial() }
-        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .launchGate)) {
-            PaywallFeature()
-        } withDependencies: {
-            $0.subscriptionService = StubSubscriptionService(current: .notSubscribed, productInfos: usedTrial)
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
-
-        await store.send(.onLoad) { $0.didLoad = true }
-        await store.receive(\.productsResponse.success) {
-            $0.productInfos = Dictionary(usedTrial.map { ($0.plan, $0) }, uniquingKeysWith: { first, _ in first })
-            $0.priceLoadState = .loaded
-        }
-        await store.receive(\.entitlementResolved, .notSubscribed)
-        #expect(store.state.productInfos[.yearly]?.isTrialAvailable == false)
-
-        await store.finish()
-        let recorded = await recorder.commands
-        #expect(recorded == [
-            .screen(.paywall),
-            .track(.init(id: .paywallViewed, properties: [
-                .entryPoint:     .string("launch_gate"),
-                .presentation:   .string("standard"),
-            ])),
-            .track(.init(id: .paywallPricesLoaded, properties: [
-                .entryPoint:     .string("launch_gate"),
-                .presentation:   .string("standard"),
-                .productCount: .int(3),
-            ])),
-        ])
     }
 }
 
@@ -3229,20 +3175,6 @@ extension PaywallFeatureTests {
 
         state.productInfos[.yearly] = SubscriptionProductInfo(plan: .yearly, displayPrice: "$119.88", price: Decimal(string: "119.88")!, currencyCode: "USD")
         #expect(state.yearlySavingPercent == nil)
-    }
-
-    /// The badge and the line under the yearly plan's name promise the free trial only once
-    /// StoreKit has said this Apple ID can still start it.
-    @Test("the yearly trial is promised only on StoreKit's word")
-    func yearlyTrialAvailability() {
-        var state = PaywallFeature.State(entryPoint: .launchGate)
-        #expect(!state.isYearlyTrialAvailable)
-
-        state.productInfos[.yearly] = SubscriptionProductInfo(plan: .yearly, displayPrice: "$44.99", price: Decimal(string: "44.99")!, currencyCode: "USD")
-        #expect(!state.isYearlyTrialAvailable)
-
-        state.productInfos[.yearly] = SubscriptionProductInfo(plan: .yearly, displayPrice: "$44.99", price: Decimal(string: "44.99")!, currencyCode: "USD", freeTrialDuration: .init(day: 14))
-        #expect(state.isYearlyTrialAvailable)
     }
 }
 

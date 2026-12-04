@@ -124,8 +124,8 @@ struct PaywallPlansPage: View {
     }
 
     /// "Cancel anytime" and the purchase button, on the page's floor, the button clear of the
-    /// home indicator; under it what the tap costs - "14 days free, then $44.99 a year. Cancel
-    /// anytime." - and under that the small print, Terms · Privacy · Restore · Redeem.
+    /// home indicator; under it what the tap costs - "$44.99 a year, renews automatically." -
+    /// and under that the small print, Terms · Privacy · Restore · Redeem.
     ///
     /// **The terms are where Brainrot has nothing**, and that is the one place this page parts
     /// from it: App Store Guideline 3.1.2 and California's automatic renewal law both want what a
@@ -174,7 +174,6 @@ struct PaywallPlansPage: View {
                     plan: plan,
                     price: store.productInfos[plan]?.displayPrice,
                     perMonth: plan == .yearly ? store.yearlyPerMonthPrice : nil,
-                    isTrialAvailable: plan == .yearly && store.isYearlyTrialAvailable,
                     savingPercent: plan == .yearly ? store.yearlySavingPercent : nil,
                     isSelected: store.selectedPlan == plan,
                     onTap: { store.send(.planSelected(plan)) }
@@ -210,11 +209,7 @@ struct PaywallPlansPage: View {
 
     // MARK: Cancel anytime
 
-    /// Brainrot's "🧠 Cancel anytime", with Pixfin's fish where Brainrot puts its brain, saying
-    /// "No payments due now" while the yearly plan's free trial can be started - the line under
-    /// the button already says the subscription can be cancelled. Anywhere else a payment is due
-    /// on the tap, so it says "Cancel anytime" for either plan without a trial, and before
-    /// StoreKit has answered. When the
+    /// Brainrot's "🧠 Cancel anytime", with Pixfin's fish where Brainrot puts its brain. When the
     /// last action has something to say, that takes its place instead: the message lands where
     /// the reader just tapped, and the page does not grow under them.
     @ViewBuilder
@@ -240,7 +235,7 @@ struct PaywallPlansPage: View {
                 // plain tick would read as one more line of terms.
                 Text(verbatim: "🐠")
                     .accessibilityHidden(true)
-                Text(isPaymentDueNow ? "Paywall.Plans.CancelAnytime" : "Paywall.Plans.NoPaymentDue", bundle: .module)
+                Text("Paywall.Plans.CancelAnytime", bundle: .module)
                     .sceneOverlayForegroundStyle()
             }
             .paywallFont(.body, weight: .medium)
@@ -265,13 +260,6 @@ struct PaywallPlansPage: View {
         }
     }
 
-    /// Whether the tap charges today: anything but the yearly plan with its free trial, and while
-    /// StoreKit has not said, since "No payments due now" must never be guessed.
-    private var isPaymentDueNow: Bool {
-        if case .yearlyTrial = store.renewalTerms { return false }
-        return true
-    }
-
     // MARK: The purchase button
 
     /// The button names the action for the selected plan, with the billed price shown below.
@@ -279,7 +267,7 @@ struct PaywallPlansPage: View {
         Button {
             store.send(.subscribeTapped)
         } label: {
-            Text(isPaymentDueNow ? "Subscribe" : "Paywall.Plans.StartTrial", bundle: .module)
+            Text("Subscribe", bundle: .module)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity)
@@ -389,7 +377,7 @@ private struct PaywallPlansColumn: ViewModifier {
 
 /// One plan as a radio row: a radio, the plan's name over a line on what it costs, and the
 /// billed price over its period - "$44.99" over "per year". The preselected yearly card carries
-/// an orange badge on its top edge, "14 days free · Save 62%".
+/// an orange badge on its top edge, "Save 62%".
 ///
 /// **The billed price is the big figure**, the amount Apple asks to be the most prominent; the
 /// yearly plan's price a month rides the line under its name.
@@ -408,9 +396,6 @@ struct PaywallPlanCard: View {
     let price: String?
     /// The yearly plan's price a month, for the line under its name; `nil` on the monthly card.
     let perMonth: String?
-    /// Whether the yearly plan's free trial can be started, which the badge and the line under
-    /// the name say.
-    let isTrialAvailable: Bool
     /// The yearly plan's saving against twelve months of the monthly plan, for the badge.
     let savingPercent: Int?
     let isSelected: Bool
@@ -498,9 +483,8 @@ struct PaywallPlanCard: View {
 
     // MARK: Badge
 
-    /// "14 days free · Save 62%", uppercased by the view so VoiceOver reads the words rather than
-    /// letters. The trial or the saving alone where only one is known, and "Most popular" before
-    /// StoreKit has answered, so the badge holds its place.
+    /// "Save 62%", uppercased by the view so VoiceOver reads the words rather than letters, and
+    /// "Most popular" before StoreKit has answered, so the badge holds its place.
     private var badge: some View {
         badgeText
             .paywallFont(.footnote, weight: .heavy)
@@ -515,11 +499,10 @@ struct PaywallPlanCard: View {
     }
 
     private var badgeText: Text {
-        switch (isTrialAvailable, savingPercent) {
-        case let (true, saving?):  Text("Paywall.Plan.Yearly.Badge.TrialSave \(saving)", bundle: .module)
-        case let (false, saving?): Text("Paywall.Plan.Yearly.Badge.Save \(saving)", bundle: .module)
-        case (true, nil):          Text("Paywall.Plan.Yearly.Badge.Trial", bundle: .module)
-        case (false, nil):         Text("Paywall.Plan.Yearly.Popular", bundle: .module)
+        if let savingPercent {
+            Text("Paywall.Plan.Yearly.Badge.Save \(savingPercent)", bundle: .module)
+        } else {
+            Text("Paywall.Plan.Yearly.Popular", bundle: .module)
         }
     }
 
@@ -552,18 +535,13 @@ struct PaywallPlanCard: View {
             .minimumScaleFactor(0.8)
     }
 
-    /// "14 days free, then $3.75/mo" on the yearly card, wrapping onto a second line where it
+    /// "$3.75/mo, billed yearly" on the yearly card, wrapping onto a second line where it
     /// does not fit beside the price. The monthly card has none.
     private var subtitle: some View {
         Group {
             if let perMonth {
-                if isTrialAvailable {
-                    Text("Paywall.Plan.Yearly.Subtitle.Trial \(perMonth)", bundle: .module)
-                        .accessibilityLabel(Text("Paywall.Plan.Yearly.Subtitle.Trial.Accessibility \(perMonth)", bundle: .module))
-                } else {
-                    Text("Paywall.Plan.Yearly.Subtitle \(perMonth)", bundle: .module)
-                        .accessibilityLabel(Text("Paywall.Plan.Yearly.Subtitle.Accessibility \(perMonth)", bundle: .module))
-                }
+                Text("Paywall.Plan.Yearly.Subtitle \(perMonth)", bundle: .module)
+                    .accessibilityLabel(Text("Paywall.Plan.Yearly.Subtitle.Accessibility \(perMonth)", bundle: .module))
             } else {
                 Text("Paywall.Plan.Yearly.Subtitle \(Self.skeletonPrice)", bundle: .module)
                     .redacted(reason: .placeholder)
@@ -572,7 +550,7 @@ struct PaywallPlanCard: View {
         }
         .paywallFont(.subheadline)
         .foregroundStyle(.secondary)
-        // Wraps rather than truncating: a long language ("7 Tage gratis, danach $3.75/Monat")
+        // Wraps rather than truncating: a long language ("$3.75/Monat, jährlich abgerechnet")
         // takes a second line, which makes that card the taller one rather than cutting the
         // price off.
         .fixedSize(horizontal: false, vertical: true)

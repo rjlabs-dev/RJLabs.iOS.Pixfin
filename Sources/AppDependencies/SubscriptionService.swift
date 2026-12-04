@@ -354,27 +354,22 @@ public final class SubscriptionServiceImpl: SubscriptionService {
         // loaded yet (e.g. not yet approved in App Store Connect): the paywall
         // just shows a placeholder for that one row rather than failing.
         let products = try await Product.products(for: SubscriptionPlan.allCases.map(\.productID))
-        // A loop rather than `compactMap`: the eligibility read below is async,
-        // and a closure cannot await it.
-        var infos: [SubscriptionProductInfo] = []
-        for plan in SubscriptionPlan.allCases {
-            guard let product = products.first(where: { $0.id == plan.productID }) else { continue }
-            infos.append(SubscriptionProductInfo(
+        return SubscriptionPlan.allCases.compactMap { plan in
+            guard let product = products.first(where: { $0.id == plan.productID }) else { return nil }
+            return SubscriptionProductInfo(
                 plan: plan,
                 displayPrice: product.displayPrice,
                 // The numeric pair, for analytics — see the field docs. Taken
                 // from StoreKit rather than parsed back out of `displayPrice`.
                 price: product.price,
                 currencyCode: product.priceFormatStyle.currencyCode,
-                freeTrialDuration: await Self.freeTrialDuration(for: product),
                 // StoreKit's own style, so a figure the paywall composes itself
                 // (the yearly row's struck monthly-equivalent) is formatted by the
                 // storefront's locale rather than the device's - same separator,
                 // same symbol, same placement as `displayPrice` beside it.
                 priceFormatStyle: product.priceFormatStyle
-            ))
+            )
         }
-        return infos
     }
 
     /// Reads the subscription group's status rather than `Transaction.currentEntitlements`,
@@ -450,34 +445,6 @@ public final class SubscriptionServiceImpl: SubscriptionService {
         var state: Product.SubscriptionInfo.RenewalState
         var transaction: LatestTransaction?
         var willAutoRenew: Bool?
-    }
-
-    /// A trial is available only when both halves hold: the product is
-    /// configured with a free-trial introductory offer, and StoreKit says this
-    /// Apple ID is still eligible for one. Eligibility is per subscription
-    /// group and consumed once, so a lapsed subscriber gets the same product
-    /// back with the same offer attached and `nil` here - the case the
-    /// paywall's copy has to stop promising a trial for. The offer check comes
-    /// first because `isEligibleForIntroOffer` answers "could this account take
-    /// an intro offer", not "is one configured"; a product with no offer can
-    /// still report an eligible account.
-    private static func freeTrialDuration(for product: Product) async -> DateComponents? {
-        guard
-            let subscription = product.subscription,
-            let offer = subscription.introductoryOffer,
-            offer.paymentMode == .freeTrial,
-            await subscription.isEligibleForIntroOffer
-        else { return nil }
-
-        // Present two weeks as 14 days. Months and years retain their calendar units.
-        let period = offer.period
-        switch period.unit {
-        case .day: return DateComponents(day: period.value)
-        case .week: return DateComponents(day: period.value * 7)
-        case .month: return DateComponents(month: period.value)
-        case .year: return DateComponents(year: period.value)
-        @unknown default: return nil
-        }
     }
 
     /// Derives the current entitlement and publishes it to the app-wide
@@ -696,21 +663,21 @@ public struct MockSubscriptionServiceFreeTier: SubscriptionService {
         switch plan {
         case .lifetime:
             return published(.lifetime)
-        case .monthly, .yearly:
-            let trialEnd = Date().addingTimeInterval(7 * 24 * 60 * 60)
-            return published(Entitlement(status: .trialActive(until: trialEnd)))
-        case .yearlyDiscount:
-            return published(specialOfferTrial())
+        case .monthly, .yearly, .yearlyDiscount:
+            return published(mockSubscription(for: plan))
         }
     }
 
     public func restorePurchases() async throws -> Entitlement { published(.notSubscribed) }
 }
 
-/// The special offer's free trial, from now: what a mock hands back for a purchase of
-/// the discounted yearly plan.
-private func specialOfferTrial() -> Entitlement {
-    Entitlement(status: .trialActive(until: Date().addingTimeInterval(14 * 24 * 60 * 60)))
+/// What a mock hands back for a purchase of a subscription plan: subscribed from now, renewing
+/// a month or a year on. No plan carries a free trial.
+private func mockSubscription(for plan: SubscriptionPlan) -> Entitlement {
+    let renewsOn = Calendar.current.date(
+        byAdding: plan == .monthly ? .month : .year, value: 1, to: Date()
+    )
+    return Entitlement(status: .subscribed(renewsOn: renewsOn))
 }
 
 public struct MockSubscriptionServicePaidLifetimeTier: SubscriptionService {
@@ -835,11 +802,8 @@ public struct MockSubscriptionServiceRestoreToPremium: SubscriptionService {
         switch plan {
         case .lifetime:
             return published(.lifetime)
-        case .monthly, .yearly:
-            let trialEnd = Date().addingTimeInterval(7 * 24 * 60 * 60)
-            return published(Entitlement(status: .trialActive(until: trialEnd)))
-        case .yearlyDiscount:
-            return published(specialOfferTrial())
+        case .monthly, .yearly, .yearlyDiscount:
+            return published(mockSubscription(for: plan))
         }
     }
 
@@ -893,7 +857,7 @@ public struct MockSubscriptionServiceCancelledPurchase: SubscriptionService {
         guard specialOfferPurchaseSucceeds, plan == .yearlyDiscount else {
             throw SubscriptionError.cancelled
         }
-        return published(specialOfferTrial())
+        return published(mockSubscription(for: plan))
     }
 
     public func restorePurchases() async throws -> Entitlement { published(.notSubscribed) }
@@ -921,11 +885,8 @@ public struct MockSubscriptionServiceFailingProductLoad: SubscriptionService {
         switch plan {
         case .lifetime:
             return published(.lifetime)
-        case .monthly, .yearly:
-            let trialEnd = Date().addingTimeInterval(7 * 24 * 60 * 60)
-            return published(Entitlement(status: .trialActive(until: trialEnd)))
-        case .yearlyDiscount:
-            return published(specialOfferTrial())
+        case .monthly, .yearly, .yearlyDiscount:
+            return published(mockSubscription(for: plan))
         }
     }
 

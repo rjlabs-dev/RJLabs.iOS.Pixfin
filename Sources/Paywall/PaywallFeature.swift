@@ -448,12 +448,6 @@ public struct PaywallFeature {
             return percent > 0 ? percent : nil
         }
 
-        /// Whether this Apple ID can still start the yearly plan's free trial. `false` until
-        /// StoreKit has answered, so nothing promises a trial it has not confirmed.
-        var isYearlyTrialAvailable: Bool {
-            productInfos[.yearly]?.isTrialAvailable ?? false
-        }
-
         /// The plan the purchase in flight buys: the special offer's discounted yearly plan
         /// while the offer's own purchase is under way, and the picked card's otherwise. What
         /// the purchase reports.
@@ -563,13 +557,13 @@ public struct PaywallFeature {
         }
 
         /// The line beside the prices page's purchase button saying what the tap costs and
-        /// when, for the plan picked: the free trial and the year's price, or what the plan
-        /// renews at where no free trial is left. `nil` until StoreKit has priced the plan.
+        /// when, for the plan picked: what the plan renews at. `nil` until StoreKit has priced
+        /// the plan.
         var renewalTerms: RenewalTerms? {
             guard let info = productInfos[selectedPlan] else { return nil }
             switch selectedPlan {
             case .yearly:
-                return info.isTrialAvailable ? .yearlyTrial(info.displayPrice) : .yearly(info.displayPrice)
+                return .yearly(info.displayPrice)
             case .monthly:
                 return .monthly(info.displayPrice)
             case .lifetime, .yearlyDiscount:
@@ -888,16 +882,13 @@ public struct PaywallFeature {
     /// carries the plan's price as StoreKit formatted it for the reader's storefront, and the
     /// view words it, so the sentence follows the environment's language.
     public enum RenewalTerms: Equatable, Sendable {
-        /// "14 days free, then $44.99 a year".
-        case yearlyTrial(String)
-        /// "$44.99 a year, renews automatically": an Apple ID whose free trial is spent.
+        /// "$44.99 a year, renews automatically".
         case yearly(String)
         /// "$9.99 a month, renews automatically".
         case monthly(String)
 
         var text: Text {
             switch self {
-            case let .yearlyTrial(price): Text("Paywall.Plans.Terms.Trial \(price)", bundle: .module)
             case let .yearly(price):      Text("Paywall.Plans.Terms.Yearly \(price)", bundle: .module)
             case let .monthly(price):     Text("Paywall.Plans.Terms.Monthly \(price)", bundle: .module)
             }

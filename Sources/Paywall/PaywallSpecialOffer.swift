@@ -37,13 +37,10 @@ struct PaywallSpecialOffer: Equatable {
     /// the storefront's currency and the storefront's way of writing it. Never parsed back out
     /// of `displayPrice`.
     let monthlyForAYear: String
-    /// The trial duration for an eligible Apple ID, as reported by StoreKit.
-    let freeTrialDuration: DateComponents?
 
     init(offer: SubscriptionProductInfo, monthly: SubscriptionProductInfo) {
         self.yearlyPrice = offer.displayPrice
         self.monthlyForAYear = (monthly.price * 12).formatted(monthly.priceFormatStyle)
-        self.freeTrialDuration = offer.freeTrialDuration
     }
 }
 
@@ -70,8 +67,8 @@ struct PaywallSpecialOffer: Equatable {
 ///   or a restore's answer takes the line's place. Brainrot's second button, "I'd rather pay full
 ///   price", is the one thing deliberately not copied: the way back is the close button at the
 ///   top trailing corner, which says nothing about the reader.
-/// - **The terms under it**: the free trial duration and the year's price, or how it renews for
-///   an Apple ID with no free trial left, and under that Terms · Privacy · Restore · Redeem
+/// - **The terms under it**: the year's price and that it renews, and under that
+///   Terms · Privacy · Restore · Redeem
 ///   (`PaywallSmallPrint`), as under the prices page's button.
 ///
 /// **Over the paywall's own Open Water** (`PaywallBackdrop`), as the gift in front of it is: pale
@@ -207,7 +204,6 @@ struct PaywallSpecialOfferContent: View {
     let reduceMotion: Bool
 
     @Environment(\.paywallPageScale) private var pageScale
-    @Environment(\.locale) private var locale
     @AccessibilityFocusState private var isTitleFocused: Bool
 
     /// The card's line at the default text size. It grows with the reader's text and shrinks to
@@ -344,31 +340,14 @@ struct PaywallSpecialOfferContent: View {
 
     // MARK: The terms
 
-    /// "14 days free, then $22.99 a year" for the two-week trial, or the renewal price for
-    /// an Apple ID with no trial available.
+    /// What the offer renews at: "$22.99 a year".
     private func terms(_ offer: PaywallSpecialOffer) -> some View {
-        let text: Text
-        if let duration = offer.freeTrialDuration, let formattedDuration = formatTrialDuration(duration) {
-            text = Text("Paywall.SpecialOffer.Trial \(formattedDuration) \(offer.yearlyPrice)", bundle: .module)
-        } else {
-            text = Text("Paywall.SpecialOffer.Renews \(offer.yearlyPrice)", bundle: .module)
-        }
-        return text
+        Text("Paywall.SpecialOffer.Renews \(offer.yearlyPrice)", bundle: .module)
             .paywallFont(.footnote, weight: .medium)
             .sceneOverlayForegroundStyle()
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityIdentifier(AccessibilityID.Paywall.specialOfferTerms)
-    }
-
-    private func formatTrialDuration(_ duration: DateComponents) -> String? {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.locale = locale
-        let formatter = DateComponentsFormatter()
-        formatter.calendar = calendar
-        formatter.allowedUnits = [.day, .month, .year]
-        formatter.unitsStyle = .full
-        return formatter.string(from: duration)
     }
 
     // MARK: Cancel anytime

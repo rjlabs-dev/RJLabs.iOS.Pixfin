@@ -301,8 +301,7 @@ public enum AccessibilityID {
         public static let specialOfferSaving = "paywall.special-offer.saving"
         /// The offer's one button - buys the discounted yearly plan through Apple's sheet.
         public static let specialOfferClaim = "paywall.special-offer.claim"
-        /// The offer's terms under its button: the free days and the year's price, or how it
-        /// renews where the Apple ID has had a free trial already.
+        /// The offer's terms under its button: the year's price and that it renews.
         public static let specialOfferTerms = "paywall.special-offer.terms"
         /// The offer's links to the Terms and the Privacy Policy, under its terms - pushed on
         /// the offer's own navigation stack.
@@ -333,9 +332,8 @@ public enum AccessibilityID {
         /// "MOST POPULAR" across the top of the yearly plan's card. Drawn over the card's
         /// button rather than inside it, so it is an element of its own.
         public static let plansBanner = "paywall.plans.banner"
-        /// "🐠 No payments due now" over the purchase button while the yearly plan's free trial
-        /// can be started, "🐠 Cancel anytime" otherwise. The error and restore messages take
-        /// its place when there is one.
+        /// "🐠 Cancel anytime" over the purchase button. The error and restore messages take its
+        /// place when there is one.
         public static let cancelAnytime = "paywall.plans.cancel-anytime"
         /// "Restore" in the prices page's footer.
         public static let restore = "paywall.restore"
@@ -349,8 +347,8 @@ public enum AccessibilityID {
         /// `Legal.root`) onto the paywall's own navigation stack.
         public static let terms = "paywall.terms"
         public static let privacy = "paywall.privacy"
-        /// What the prices page's purchase button costs for the plan picked - "14 days free, then
-        /// $44.99 a year. Cancel anytime." - under the button, over the small print.
+        /// What the prices page's purchase button costs for the plan picked - "$44.99 a year,
+        /// renews automatically. Cancel anytime." - under the button, over the small print.
         public static let renewalTerms = "paywall.renewal-terms"
 
         /// The selectable plan cards (yearly / monthly). Keyed by plan so a test can tap a
