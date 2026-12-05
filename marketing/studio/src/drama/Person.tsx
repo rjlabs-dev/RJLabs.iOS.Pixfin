@@ -29,6 +29,8 @@ export type Look = {
 export const JAKE: Look = { skin: "#F4C7A3", hair: "#5A3A24", hairStyle: "short", brow: "#3E2716", top: "#4A74B8", trim: "#355C99", pants: "#3A3A4A", shoes: "#F4F1EA", pocket: true, broad: true };
 export const DAVE: Look = { skin: "#F2C4A0", hair: "#8C7B6E", hairStyle: "short", brow: "#5E4E42", top: "#C0703F", trim: "#9A5329", pants: "#5A5F6E", shoes: "#6B4A35", pocket: false, shirt: "#EAF2F8", moustache: "#6E5A4C", glasses: true, broad: true };
 export const ZOE: Look = { skin: "#F7D0B2", hair: "#4A3128", hairStyle: "long", brow: "#3B261E", top: "#8A6BC4", trim: "#6E51A6", pants: "#2E2B3F", shoes: "#F4F1EA", pocket: true };
+/** Zoe's boyfriend: green hoodie, fluffy pink slippers he never takes off. */
+export const THEO: Look = { skin: "#E3AE86", hair: "#2B2230", hairStyle: "short", brow: "#231B26", top: "#3F9E6B", trim: "#2F7A52", pants: "#4A4A5E", shoes: "#F4A6B8", pocket: true, broad: true };
 export const MIA: Look = { skin: "#F8D2B6", hair: "#E9B84E", hairStyle: "bun", brow: "#A8782C", top: "#2FA79B", trim: "#228077", pants: "#2E2B3F", shoes: "#FF8A65", pocket: false };
 
 /** A limb's two angles in degrees: the upper bone out from hanging straight down, then the lower bone's bend on from it. Positive is outward. */

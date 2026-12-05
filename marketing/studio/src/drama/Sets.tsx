@@ -466,3 +466,216 @@ export const Hall: React.FC<{ frame: number; leadOnHook: boolean }> = ({ frame, 
     </g>
   );
 };
+
+// ---------------------------------------------------------------------------------------------
+// A small flat's lounge at night, lights off for a movie: the sofa faces the camera (the TV is on
+// our side, so its light falls on the room from the front), a night window behind, a clock at
+// twenty to midnight, and the door out to the stairs on the right.
+
+export const LOUNGE = { width: 2200, height: 1920, floor: 1400 };
+/** Where the two sit: their feet on the floor in front of the sofa. */
+export const SEATS = { left: 860, right: 1300 };
+/** The door out: its frame's left edge and width. */
+export const LOUNGE_DOOR = { x: 1760, width: 320 };
+
+export const Lounge: React.FC<{ frame: number; doorOpen: number }> = ({ frame, doorOpen }) => {
+  const { width, height, floor } = LOUNGE;
+  const door = LOUNGE_DOOR;
+  return (
+    <g>
+      <rect x={-2000} y={-2000} width={width + 4000} height={2000 + floor} fill="#2B3263" />
+      <rect x={-2000} y={floor} width={width + 4000} height={3000} fill="#3A2C45" />
+      {Array.from({ length: 23 }, (_, index) => (
+        <rect key={index} x={index * 100 + 30} y={0} width={12} height={floor} fill="#323A72" opacity={0.8} />
+      ))}
+      <rect x={-2000} y={floor - 10} width={width + 4000} height={22} fill="#1F1830" />
+      {Array.from({ length: 7 }, (_, row) => (
+        <path key={row} d={`M -2000 ${floor + 40 + row * 80} L ${width + 2000} ${floor + 40 + row * 80}`} stroke="#33263E" strokeWidth={5} />
+      ))}
+
+      {/* Window, night outside */}
+      <g>
+        <rect x={180} y={330} width={420} height={520} rx={12} fill="#FFFFFF" stroke={INK} strokeWidth={LINE} />
+        <svg x={204} y={354} width={372} height={472} viewBox="0 0 372 472">
+          <rect width={372} height={472} fill="#0F1638" />
+          <Stars seed="lounge" width={372} height={260} count={14} frame={frame} />
+          <circle cx={270} cy={110} r={38} fill="#FFF1C9" />
+          {[0, 80, 150, 230, 300].map((x, index) => (
+            <rect key={x} x={x} y={300 - (index % 3) * 40} width={70} height={200} fill="#1C2450" />
+          ))}
+          {[20, 100, 170, 250, 320].map((x, index) => (
+            <rect key={x} x={x} y={330 - (index % 3) * 30} width={14} height={18} fill="#FFD36E" opacity={0.8} />
+          ))}
+        </svg>
+        <path d="M 390 354 L 390 826 M 204 590 L 576 590" stroke="#FFFFFF" strokeWidth={14} />
+        <path d="M 160 310 Q 200 590 150 880 L 100 880 Q 120 590 100 310 Z" fill="#6E4A8E" stroke={INK} strokeWidth={LINE} strokeLinejoin="round" />
+        <path d="M 620 310 Q 580 590 630 880 L 680 880 Q 660 590 680 310 Z" fill="#6E4A8E" stroke={INK} strokeWidth={LINE} strokeLinejoin="round" />
+        <rect x={80} y={296} width={620} height={22} rx={11} fill="#1F1830" stroke={INK} strokeWidth={LINE} />
+      </g>
+
+      {/* The clock: twenty to midnight */}
+      <g>
+        <circle cx={1080} cy={420} r={96} fill="#E9E4F5" stroke={INK} strokeWidth={LINE} />
+        {Array.from({ length: 12 }, (_, index) => {
+          const angle = (index / 12) * Math.PI * 2;
+          return <circle key={index} cx={1080 + Math.sin(angle) * 70} cy={420 - Math.cos(angle) * 70} r={5} fill={INK} />;
+        })}
+        <path d="M 1080 420 L 1080 372" stroke={INK} strokeWidth={10} strokeLinecap="round" transform="rotate(-10 1080 420)" />
+        <path d="M 1080 420 L 1080 356" stroke={INK} strokeWidth={8} strokeLinecap="round" transform="rotate(240 1080 420)" />
+      </g>
+
+      {/* A poster and a shelf */}
+      <rect x={1300} y={300} width={260} height={340} fill="#FFFFFF" stroke={INK} strokeWidth={LINE} />
+      <rect x={1318} y={318} width={224} height={304} fill="#D2556B" />
+      <circle cx={1430} cy={430} r={70} fill="#F4C95D" />
+      <path d="M 1340 600 L 1430 480 L 1520 600 Z" fill="#3A2C45" />
+      <rect x={1290} y={720} width={300} height={22} rx={6} fill="#5B4570" stroke={INK} strokeWidth={4} />
+      {[1310, 1350, 1385, 1420].map((x, index) => (
+        <rect key={x} x={x} y={720 - 90 - (index % 2) * 20} width={30} height={90 + (index % 2) * 20} fill={["#4E8FD9", "#F2B33D", "#3FA37A", "#E05D5D"][index]} stroke={INK} strokeWidth={3} />
+      ))}
+      <path d="M 1500 720 L 1510 660 L 1550 660 L 1560 720 Z" fill="#E07A4F" stroke={INK} strokeWidth={4} />
+
+      {/* A small lamp, low */}
+      <Glow id="loungeLamp" x={250} y={1080} r={360} color="#FFB36B" strength={0.35} />
+      <rect x={170} y={1180} width={160} height={220} fill="#5B4570" stroke={INK} strokeWidth={LINE} />
+      <path d="M 250 1180 L 250 1100" stroke={INK} strokeWidth={10} />
+      <path d="M 190 1040 L 310 1040 L 290 1110 L 210 1110 Z" fill="#FFCF8A" stroke={INK} strokeWidth={LINE} strokeLinejoin="round" />
+
+      {/* The sofa, facing us */}
+      <g>
+        <rect x={600} y={880} width={960} height={330} rx={70} fill="#C4596B" stroke={INK} strokeWidth={LINE} />
+        <rect x={650} y={1150} width={860} height={150} rx={30} fill="#D96B7E" stroke={INK} strokeWidth={LINE} />
+        <path d="M 1080 1155 L 1080 1295" stroke={INK} strokeWidth={4} opacity={0.6} />
+        <rect x={560} y={1020} width={140} height={340} rx={56} fill="#C4596B" stroke={INK} strokeWidth={LINE} />
+        <rect x={1460} y={1020} width={140} height={340} rx={56} fill="#C4596B" stroke={INK} strokeWidth={LINE} />
+        <rect x={640} y={1290} width={880} height={80} rx={20} fill="#A84A5B" stroke={INK} strokeWidth={LINE} />
+        <rect x={700} y={940} width={170} height={150} rx={40} fill="#F2B33D" stroke={INK} strokeWidth={LINE} transform="rotate(-10 785 1015)" />
+        <path d="M 1290 940 Q 1420 920 1440 1080 L 1300 1090 Z" fill="#7E5BC2" stroke={INK} strokeWidth={LINE} strokeLinejoin="round" />
+        <rect x={680} y={1370} width={24} height={30} fill="#1F1830" />
+        <rect x={1460} y={1370} width={24} height={30} fill="#1F1830" />
+      </g>
+
+      {/* The door out */}
+      <g>
+        <rect x={door.x} y={560} width={door.width} height={floor - 560} fill="#FFFFFF" stroke={INK} strokeWidth={LINE} />
+        <rect x={door.x + 18} y={578} width={door.width - 36} height={floor - 578} fill="#0E0B1C" />
+        <rect x={door.x + 18} y={578} width={door.width - 36} height={floor - 578} fill="#FFD98A" opacity={0.3 * doorOpen} />
+        <g transform={`translate(${door.x + 18} 0) scale(${1 - 0.82 * doorOpen} 1) translate(${-door.x - 18} 0)`}>
+          <rect x={door.x + 18} y={578} width={door.width - 36} height={floor - 578} fill="#5B4570" stroke={INK} strokeWidth={LINE} />
+          <rect x={door.x + 50} y={620} width={door.width - 100} height={280} rx={8} fill="#6B5384" stroke={INK} strokeWidth={4} />
+          <rect x={door.x + 50} y={950} width={door.width - 100} height={380} rx={8} fill="#6B5384" stroke={INK} strokeWidth={4} />
+          <circle cx={door.x + door.width - 50} cy={990} r={18} fill="#F4C95D" stroke={INK} strokeWidth={5} />
+        </g>
+      </g>
+
+      {/* Rug */}
+      <ellipse cx={1080} cy={floor + 190} rx={620} ry={120} fill="#4B3A6E" stroke={INK} strokeWidth={LINE} />
+      <ellipse cx={1080} cy={floor + 190} rx={520} ry={86} fill="none" stroke="#6E5A94" strokeWidth={14} />
+      <rect x={0} y={height} width={1} height={1} fill="none" />
+    </g>
+  );
+};
+
+/** The TV's light on the room: a cool wash from the front that flickers with the film. */
+export const TvLight: React.FC<{ t: number; on: boolean; width: number; height: number }> = ({ t, on, width, height }) => {
+  const flicker = on ? 0.16 + 0.06 * Math.sin(t * 9) + 0.04 * Math.sin(t * 23 + 1) : 0.1;
+  return <rect x={-2000} y={-2000} width={width + 4000} height={height + 4000} fill={on ? "#7FB6FF" : "#5A6BB0"} opacity={flicker} style={{ mixBlendMode: "screen" }} />;
+};
+
+// ---------------------------------------------------------------------------------------------
+// A residential street at night: a terrace of houses, one first-floor window lit (the flat with
+// the lounge), lamps along the pavement, a hedge, the road.
+
+export const BLOCK = { width: 3200, height: 1920, pavement: 1600 };
+/** The flat's lit window, first floor of the second house. */
+export const FLAT_WINDOW = { x: 1060, y: 520, width: 300, height: 340 };
+
+const HOUSES = [
+  { x: -200, brick: "#6A4A5E", door: "#2E6B5A" },
+  { x: 700, brick: "#7A5160", door: "#C4596B" },
+  { x: 1600, brick: "#5E4A66", door: "#4E6A9C" },
+  { x: 2500, brick: "#704E58", door: "#E0B44C" },
+];
+
+export const Block: React.FC<{ frame: number; inWindow?: React.ReactNode; tv?: number }> = ({ frame, inWindow, tv = 0 }) => {
+  const { width, pavement } = BLOCK;
+  const ground = 1440;
+  const w = FLAT_WINDOW;
+  const lit = new Set(["700-1", "1600-2", "2500-0"]);
+  return (
+    <g>
+      <defs>
+        <linearGradient id="blockSky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#0B1030" />
+          <stop offset="100%" stopColor="#2A2F66" />
+        </linearGradient>
+        <clipPath id="flatWindow">
+          <rect x={w.x} y={w.y} width={w.width} height={w.height} />
+        </clipPath>
+      </defs>
+      <rect x={-2000} y={-2000} width={width + 4000} height={2000 + ground} fill="url(#blockSky)" />
+      <Stars seed="block" width={width} height={420} count={46} frame={frame} />
+      <circle cx={2650} cy={170} r={64} fill="#FFF1C9" />
+      <Glow id="blockMoon" x={2650} y={170} r={220} color="#FFF1C9" strength={0.25} />
+
+      {HOUSES.map((house) => (
+        <g key={house.x}>
+          <path d={`M ${house.x} 400 L ${house.x + 450} 200 L ${house.x + 900} 400 Z`} fill="#3A2C45" stroke={INK} strokeWidth={LINE} strokeLinejoin="round" />
+          <rect x={house.x + 620} y={180} width={80} height={140} fill="#5A3E4E" stroke={INK} strokeWidth={LINE} />
+          <rect x={house.x} y={400} width={900} height={ground - 400} fill={house.brick} stroke={INK} strokeWidth={LINE} />
+          {Array.from({ length: 14 }, (_, row) => (
+            <path key={row} d={`M ${house.x} ${450 + row * 72} L ${house.x + 900} ${450 + row * 72}`} stroke="#000000" strokeWidth={3} opacity={0.12} />
+          ))}
+          {[0, 1, 2].map((slot) => {
+            const x = house.x + 120 + slot * 260;
+            const key = `${house.x}-${slot}`;
+            const flat = house.x === 700 && slot === 1;
+            const on = lit.has(key);
+            if (flat) return null;
+            return (
+              <g key={slot}>
+                <rect x={x} y={520} width={220} height={300} rx={8} fill={on ? "#FFD98A" : "#1C2148"} stroke={INK} strokeWidth={LINE} />
+                <path d={`M ${x + 110} 520 L ${x + 110} 820 M ${x} 670 L ${x + 220} 670`} stroke="#E9E4F5" strokeWidth={10} />
+              </g>
+            );
+          })}
+          {/* Ground floor: a bay window and the door */}
+          <rect x={house.x + 120} y={980} width={360} height={300} rx={8} fill={house.x === 1600 ? "#FFD98A" : "#1C2148"} stroke={INK} strokeWidth={LINE} />
+          <path d={`M ${house.x + 240} 980 L ${house.x + 240} 1280 M ${house.x + 360} 980 L ${house.x + 360} 1280`} stroke="#E9E4F5" strokeWidth={10} />
+          <rect x={house.x + 600} y={1020} width={180} height={420} fill={house.door} stroke={INK} strokeWidth={LINE} />
+          <rect x={house.x + 630} y={1050} width={120} height={70} rx={30} fill="#FFD98A" opacity={0.85} stroke={INK} strokeWidth={4} />
+          <circle cx={house.x + 755} cy={1250} r={12} fill="#F4C95D" stroke={INK} strokeWidth={4} />
+        </g>
+      ))}
+
+      {/* The flat's window: warm, with the TV's flicker, and whoever stands in it. */}
+      <rect x={w.x} y={w.y} width={w.width} height={w.height} fill="#FFCF7A" />
+      <rect x={w.x} y={w.y} width={w.width} height={w.height} fill="#7FB6FF" opacity={0.25 + 0.1 * Math.sin(frame / 3.3) * tv} />
+      <g clipPath="url(#flatWindow)">{inWindow}</g>
+      <path d={`M ${w.x - 10} ${w.y} Q ${w.x + 40} ${w.y + 170} ${w.x + 10} ${w.y + w.height} L ${w.x - 10} ${w.y + w.height} Z`} fill="#6E4A8E" stroke={INK} strokeWidth={4} />
+      <path d={`M ${w.x + w.width + 10} ${w.y} Q ${w.x + w.width - 40} ${w.y + 170} ${w.x + w.width - 10} ${w.y + w.height} L ${w.x + w.width + 10} ${w.y + w.height} Z`} fill="#6E4A8E" stroke={INK} strokeWidth={4} />
+      <rect x={w.x} y={w.y} width={w.width} height={w.height} rx={8} fill="none" stroke={INK} strokeWidth={LINE} />
+      <rect x={w.x - 24} y={w.y + w.height} width={w.width + 48} height={24} rx={6} fill="#E9E4F5" stroke={INK} strokeWidth={LINE} />
+
+      {/* Front walls with hedges, the pavement, kerb and road */}
+      {HOUSES.map((house) => (
+        <g key={`wall${house.x}`}>
+          <rect x={house.x + 20} y={ground - 60} width={520} height={80} fill="#8C6A7E" stroke={INK} strokeWidth={5} />
+          <Bush x={house.x + 280} y={ground - 70} scale={0.42} tint="#2F5E43" />
+        </g>
+      ))}
+      <rect x={-2000} y={ground + 20} width={width + 4000} height={pavement - ground + 60} fill="#6E6A8A" />
+      {Array.from({ length: 34 }, (_, index) => (
+        <path key={index} d={`M ${index * 110 - 200} ${ground + 20} L ${index * 110 - 240} ${pavement + 80}`} stroke="#5F5B7B" strokeWidth={5} />
+      ))}
+      <rect x={-2000} y={pavement + 80} width={width + 4000} height={30} fill="#8E8AAA" stroke={INK} strokeWidth={LINE} />
+      <rect x={-2000} y={pavement + 110} width={width + 4000} height={600} fill="#25233A" />
+      {Array.from({ length: 12 }, (_, index) => (
+        <rect key={index} x={index * 320 - 100} y={pavement + 230} width={160} height={16} fill="#C9C3A9" opacity={0.8} />
+      ))}
+      {[420, 1900, 2950].map((x) => (
+        <Lamp key={x} id={`block${x}`} x={x} top={720} base={pavement + 70} />
+      ))}
+    </g>
+  );
+};

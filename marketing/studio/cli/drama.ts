@@ -6,7 +6,7 @@
 //   node cli/drama.ts <episode> stills 2.5,14     Stage and render a still at each time (seconds) into
 //                                                 .stage/drama/stills/<episode>, to check shots without a full render.
 //
-// Episodes: girlfriend, dog. Each one's voices and sound effects live in drama/<episode>/, made once
+// Episodes: girlfriend, dog, movie1 and movie2 (a two-parter), and roast (Pixfin's stand-up, no story). Each one's voices and sound effects live in drama/<episode>/, made once
 // with ElevenLabs on fal.ai (voices/timings.json holds each line's word timings from its TTS run); the
 // creatures, the diver, the capture and the icon come from the app and the site.
 
@@ -77,6 +77,29 @@ const EPISODES: Record<string, EpisodeSetup> = {
       ["betta", "sub-adult"],
       ["betta", "mature"],
     ],
+  },
+  movie1: {
+    composition: "MovieNight1",
+    loudness: { lounge: -34, night: -33, buzz: -24, pause: -26, door: -22, steps: -27, sting: -16 },
+    // Pixfin heard off her phone's speaker from the street, under the voices in the scene.
+    voiceLoudness: { line01: -18, line07: -19 },
+    creatures: [],
+  },
+  movie2: {
+    composition: "MovieNight2",
+    loudness: { night: -33, door: -22, whoosh: -25, slippers: -25, steps: -27, "stage-up": -18, "freshwater-drift": -30 },
+    voiceLoudness: { line02: -15 },
+    creatures: [
+      ["electric-eel", "juvenile"],
+      ["electric-eel", "sub-adult"],
+    ],
+  },
+  roast: {
+    composition: "PixfinRoast",
+    loudness: { club: -34, feedback: -24, boom: -17, ooh: -21, laugh: -22, rimshot: -20, gasp: -22, drone: -24 },
+    // The threat is whispered: it sits a touch under the rest.
+    voiceLoudness: { line08: -17 },
+    creatures: [],
   },
 };
 
