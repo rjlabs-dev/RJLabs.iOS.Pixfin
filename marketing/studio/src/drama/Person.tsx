@@ -10,10 +10,14 @@ const LINE = 6;
 export type Look = {
   readonly skin: string;
   readonly hair: string;
-  readonly hairStyle: "bob" | "bun" | "short";
+  readonly hairStyle: "bob" | "bun" | "short" | "long";
   readonly brow: string;
   /** A hoodie's front pocket; otherwise a zip down the front. */
   readonly pocket: boolean;
+  /** A cardigan: buttons down the front over a shirt of this colour, instead of the zip. */
+  readonly shirt?: string;
+  readonly moustache?: string;
+  readonly glasses?: boolean;
   /** Shoulders a little broader. */
   readonly broad?: boolean;
   readonly top: string;
@@ -23,6 +27,8 @@ export type Look = {
 };
 
 export const JAKE: Look = { skin: "#F4C7A3", hair: "#5A3A24", hairStyle: "short", brow: "#3E2716", top: "#4A74B8", trim: "#355C99", pants: "#3A3A4A", shoes: "#F4F1EA", pocket: true, broad: true };
+export const DAVE: Look = { skin: "#F2C4A0", hair: "#8C7B6E", hairStyle: "short", brow: "#5E4E42", top: "#C0703F", trim: "#9A5329", pants: "#5A5F6E", shoes: "#6B4A35", pocket: false, shirt: "#EAF2F8", moustache: "#6E5A4C", glasses: true, broad: true };
+export const ZOE: Look = { skin: "#F7D0B2", hair: "#4A3128", hairStyle: "long", brow: "#3B261E", top: "#8A6BC4", trim: "#6E51A6", pants: "#2E2B3F", shoes: "#F4F1EA", pocket: true };
 export const MIA: Look = { skin: "#F8D2B6", hair: "#E9B84E", hairStyle: "bun", brow: "#A8782C", top: "#2FA79B", trim: "#228077", pants: "#2E2B3F", shoes: "#FF8A65", pocket: false };
 
 /** A limb's two angles in degrees: the upper bone out from hanging straight down, then the lower bone's bend on from it. Positive is outward. */
@@ -55,6 +61,14 @@ export type Pose = {
   readonly blush?: boolean;
   /** A phone in the right hand; `out` turns its lit screen to the viewer. */
   readonly phone?: "in" | "out";
+  /** A dog lead hanging from the right hand, swung this many degrees. */
+  readonly lead?: number;
+  /** Something carried against the chest, drawn in the person's own units over the torso and under the arms. */
+  readonly holding?: React.ReactNode;
+  /** 0 to 1: tears running down the cheeks. */
+  readonly tears?: number;
+  /** 0 to 1: beads of sweat on the brow. */
+  readonly sweat?: number;
   readonly opacity?: number;
 };
 
@@ -142,6 +156,10 @@ export const Person: React.FC<{ look: Look; pose: Pose }> = ({ look, pose }) => 
     look: gaze = [0, 0],
     blush = false,
     phone,
+    lead,
+    holding,
+    tears = 0,
+    sweat = 0,
     opacity = 1,
   } = pose;
 
@@ -189,6 +207,15 @@ export const Person: React.FC<{ look: Look; pose: Pose }> = ({ look, pose }) => 
           {look.hairStyle === "bob" && (
             <rect x={-146} y={head.y - 150} width={292} height={290} rx={120} fill={look.hair} stroke={INK} strokeWidth={LINE} />
           )}
+          {look.hairStyle === "long" && (
+            <path
+              d={`M ${head.x - 140} ${head.y - 40} C ${head.x - 160} ${head.y - 190} ${head.x + 160} ${head.y - 190} ${head.x + 140} ${head.y - 40} L ${head.x + 150} ${head.y + 230} Q ${head.x} ${head.y + 270} ${head.x - 150} ${head.y + 230} Z`}
+              fill={look.hair}
+              stroke={INK}
+              strokeWidth={LINE}
+              strokeLinejoin="round"
+            />
+          )}
           {look.hairStyle === "bun" && <circle cx={head.x + 6} cy={head.y - 150} r={58} fill={look.hair} stroke={INK} strokeWidth={LINE} />}
         </g>
 
@@ -204,13 +231,23 @@ export const Person: React.FC<{ look: Look; pose: Pose }> = ({ look, pose }) => 
           />
           <path d="M -100 -420 L 104 -420" stroke={look.trim} strokeWidth={18} />
           <path d="M -40 -706 Q 0 -660 40 -706" fill={look.trim} stroke={INK} strokeWidth={LINE} strokeLinejoin="round" />
-          {look.pocket ? (
+          {look.shirt ? (
+            <>
+              <path d="M -46 -704 L 0 -640 L 46 -704 L 34 -420 L -34 -420 Z" fill={look.shirt} stroke={INK} strokeWidth={4} strokeLinejoin="round" />
+              <path d="M -46 -704 L -6 -650 L -30 -620 Z M 46 -704 L 6 -650 L 30 -620 Z" fill="#FFFFFF" stroke={INK} strokeWidth={4} strokeLinejoin="round" />
+              {[-600, -530, -460].map((y) => (
+                <circle key={y} cx={44} cy={y} r={9} fill={look.trim} stroke={INK} strokeWidth={3} />
+              ))}
+            </>
+          ) : look.pocket ? (
             <path d="M -60 -560 Q 0 -540 60 -560 L 60 -470 Q 0 -450 -60 -470 Z" fill={look.trim} stroke={INK} strokeWidth={4} opacity={0.9} />
           ) : (
             <path d="M 0 -700 L 0 -420" stroke={look.trim} strokeWidth={6} />
           )}
           <rect x={-24} y={-742} width={48} height={44} fill={look.skin} stroke={INK} strokeWidth={LINE} />
         </g>
+
+        {holding && <g transform={`translate(0 ${body})`}>{holding}</g>}
 
         {/* Arms */}
         {[
@@ -222,6 +259,14 @@ export const Person: React.FC<{ look: Look; pose: Pose }> = ({ look, pose }) => 
             <circle cx={end[0]} cy={end[1]} r={27} fill={look.skin} stroke={INK} strokeWidth={LINE} />
           </g>
         ))}
+        {lead !== undefined && (
+          <g transform={`translate(${right.end[0]} ${right.end[1]}) rotate(${lead})`}>
+            <path d="M 0 0 C 30 120 -30 240 10 360" stroke="#D2443C" strokeWidth={14} fill="none" strokeLinecap="round" />
+            <path d="M 0 0 C 30 120 -30 240 10 360" stroke={INK} strokeWidth={3} fill="none" strokeLinecap="round" opacity={0.5} />
+            <rect x={-4} y={356} width={28} height={40} rx={8} fill="#C9CED8" stroke={INK} strokeWidth={4} />
+            <circle cx={0} cy={0} r={27} fill={look.skin} stroke={INK} strokeWidth={LINE} />
+          </g>
+        )}
         {phone && (
           <g transform={`translate(${right.end[0] - 4} ${right.end[1] - 52})`}>
             <rect x={-40} y={-62} width={80} height={140} rx={16} fill={phone === "out" ? "#16202E" : "#2C3446"} stroke={INK} strokeWidth={LINE} />
@@ -255,6 +300,27 @@ export const Person: React.FC<{ look: Look; pose: Pose }> = ({ look, pose }) => 
             <path d={browPath(-1, brows)} stroke={look.brow} strokeWidth={10} fill="none" strokeLinecap="round" />
             <path d={browPath(1, brows)} stroke={look.brow} strokeWidth={10} fill="none" strokeLinecap="round" />
             <path d="M -6 -822 Q 4 -808 -8 -800" stroke={INK} strokeWidth={5} fill="none" strokeLinecap="round" opacity={0.6} />
+            {look.glasses && (
+              <g fill="none" stroke={INK} strokeWidth={7}>
+                <rect x={-92} y={-892} width={88} height={78} rx={24} />
+                <rect x={4} y={-892} width={88} height={78} rx={24} />
+                <path d="M -4 -862 Q 0 -870 4 -862 M -92 -860 L -118 -868 M 92 -860 L 118 -868" />
+              </g>
+            )}
+            {tears > 0 && (
+              <g opacity={Math.min(1, tears * 1.5)}>
+                {[-1, 1].map((side) => (
+                  <path
+                    key={side}
+                    d={`M ${side * 60} -820 Q ${side * 72} ${-820 + 90 * tears} ${side * 64} ${-820 + 150 * tears} Q ${side * 50} ${-820 + 160 * tears} ${side * 52} ${-820 + 130 * tears} Q ${side * 52} -800 ${side * 48} -820 Z`}
+                    fill="#7FD3F7"
+                    stroke={INK}
+                    strokeWidth={4}
+                    strokeLinejoin="round"
+                  />
+                ))}
+              </g>
+            )}
             {openMouth ? (
               <g>
                 <ellipse cx={0} cy={-770 + mouth * 6} rx={20 + mouth * 8} ry={6 + mouth * 24} fill="#5A1A2A" stroke={INK} strokeWidth={LINE} />
@@ -263,11 +329,28 @@ export const Person: React.FC<{ look: Look; pose: Pose }> = ({ look, pose }) => 
             ) : (
               <path d={`M -24 -774 Q 0 ${-774 + smile * 22} 24 -774`} stroke={INK} strokeWidth={7} fill="none" strokeLinecap="round" />
             )}
+            {look.moustache && (
+              <path
+                d={`M 0 ${-800 + mouth * 4} C -20 ${-812 + mouth * 4} -70 ${-808 + mouth * 4} -78 ${-776 + mouth * 4} C -50 ${-786 + mouth * 4} -20 ${-784 + mouth * 4} 0 ${-790 + mouth * 4} C 20 ${-784 + mouth * 4} 50 ${-786 + mouth * 4} 78 ${-776 + mouth * 4} C 70 ${-808 + mouth * 4} 20 ${-812 + mouth * 4} 0 ${-800 + mouth * 4} Z`}
+                fill={look.moustache}
+                stroke={INK}
+                strokeWidth={5}
+                strokeLinejoin="round"
+              />
+            )}
           </g>
           {/* Front hair */}
           {look.hairStyle === "short" ? (
             <path
               d={`M ${head.x - 126} ${head.y - 2} C ${head.x - 140} ${head.y - 190} ${head.x + 140} ${head.y - 196} ${head.x + 126} ${head.y - 2} C ${head.x + 118} ${head.y - 58} ${head.x + 80} ${head.y - 82} ${head.x + 40} ${head.y - 76} C ${head.x + 10} ${head.y - 104} ${head.x - 50} ${head.y - 100} ${head.x - 80} ${head.y - 68} C ${head.x - 104} ${head.y - 50} ${head.x - 118} ${head.y - 30} ${head.x - 126} ${head.y - 2} Z`}
+              fill={look.hair}
+              stroke={INK}
+              strokeWidth={LINE}
+              strokeLinejoin="round"
+            />
+          ) : look.hairStyle === "long" ? (
+            <path
+              d={`M ${head.x - 132} ${head.y + 60} C ${head.x - 150} ${head.y - 170} ${head.x + 150} ${head.y - 180} ${head.x + 134} ${head.y + 60} C ${head.x + 112} ${head.y - 40} ${head.x + 60} ${head.y - 86} ${head.x + 10} ${head.y - 96} C ${head.x - 50} ${head.y - 76} ${head.x - 112} ${head.y - 30} ${head.x - 132} ${head.y + 60} Z`}
               fill={look.hair}
               stroke={INK}
               strokeWidth={LINE}
@@ -290,6 +373,24 @@ export const Person: React.FC<{ look: Look; pose: Pose }> = ({ look, pose }) => 
               strokeLinejoin="round"
             />
           )}
+          {sweat > 0 &&
+            [
+              [-96, -930, 0],
+              [104, -900, 0.4],
+              [70, -960, 0.75],
+            ].map(([sx, sy, delay]) => {
+              const drip = ((sweat * 3 + delay!) % 1) * 40;
+              return (
+                <path
+                  key={sx}
+                  d={`M ${sx} ${sy! + body + drip - 26} Q ${sx! + 16} ${sy! + body + drip} ${sx} ${sy! + body + drip + 10} Q ${sx! - 16} ${sy! + body + drip} ${sx} ${sy! + body + drip - 26} Z`}
+                  fill="#9EE0FA"
+                  stroke={INK}
+                  strokeWidth={4}
+                  opacity={Math.min(1, sweat * 2)}
+                />
+              );
+            })}
         </g>
       </g>
     </g>

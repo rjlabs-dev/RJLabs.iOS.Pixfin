@@ -1,14 +1,14 @@
-// The animated drama shorts (TikTok / Reels, 9:16): stages the voices, sound and art the drama
-// composition draws, then opens Remotion Studio on it or renders it.
+// The animated drama shorts (TikTok / Reels, 9:16): stages an episode's voices, sound and art, then
+// opens Remotion Studio on it or renders it.
 //
-//   node cli/drama.ts studio            Stage, then open Remotion Studio on the drama.
-//   node cli/drama.ts render            Stage and render marketing/social/<id>.mp4.
-//   node cli/drama.ts stills 2.5,14     Stage and render a still at each time (seconds) into
-//                                       .stage/drama/stills, to check shots without a full render.
+//   node cli/drama.ts <episode> studio            Stage, then open Remotion Studio.
+//   node cli/drama.ts <episode> render            Stage and render marketing/social/pixfin-drama-<episode>.mp4.
+//   node cli/drama.ts <episode> stills 2.5,14     Stage and render a still at each time (seconds) into
+//                                                 .stage/drama/stills/<episode>, to check shots without a full render.
 //
-// The voices and sound effects live in drama/, made once with ElevenLabs on fal.ai (voices/timings.json
-// holds each line's word timings from its TTS run); the creature, the diver, the capture and the icon
-// come from the app and the site.
+// Episodes: girlfriend, dog. Each one's voices and sound effects live in drama/<episode>/, made once
+// with ElevenLabs on fal.ai (voices/timings.json holds each line's word timings from its TTS run); the
+// creatures, the diver, the capture and the icon come from the app and the site.
 
 import { execFileSync, spawn } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -24,25 +24,61 @@ const STAGE_DIR = path.join(STAGE, "drama");
 const PUBLIC = path.join(STAGE_DIR, "public");
 const ENTRY = path.join(STUDIO, "src", "drama", "index.ts");
 const OUT = path.join(REPO, "marketing", "social");
-const COMPOSITION = "Girlfriend";
 const FPS = 30;
 const RATE = 48000;
 
-/** Each sound's loudness target in LUFS, so the composition plays everything at volume 1. */
-const LOUDNESS: Record<string, number> = {
-  room: -36,
-  street: -33,
-  park: -34,
-  door: -22,
-  steps: -27,
-  whoosh: -25,
-  jump: -22,
-  hoodie: -27,
-  "stage-up": -18,
-  "freshwater-drift": -30,
+type EpisodeSetup = {
+  /** The composition's id in src/drama/Root.tsx. */
+  composition: string;
+  /** Each sound's loudness target in LUFS, so the composition plays everything at volume 1. */
+  loudness: Record<string, number>;
+  /** The voices sit at -16; a whisper a little under. */
+  voiceLoudness: Record<string, number>;
+  /** The app's creature sprites the phone shows, as [species, stage]. */
+  creatures: [string, string][];
 };
-/** The voices sit at -16; a whisper a little under. */
-const VOICE_LOUDNESS: Record<string, number> = { line04: -19, line10: -18 };
+
+const EPISODES: Record<string, EpisodeSetup> = {
+  girlfriend: {
+    composition: "Girlfriend",
+    loudness: {
+      room: -36,
+      street: -33,
+      park: -34,
+      door: -22,
+      steps: -27,
+      whoosh: -25,
+      jump: -22,
+      hoodie: -27,
+      "stage-up": -18,
+      "freshwater-drift": -30,
+    },
+    voiceLoudness: { line04: -19, line10: -18 },
+    creatures: [
+      ["goldfish", "juvenile"],
+      ["goldfish", "sub-adult"],
+    ],
+  },
+  dog: {
+    composition: "Dog",
+    loudness: {
+      house: -36,
+      leash: -25,
+      whine: -24,
+      groan: -24,
+      snore: -31,
+      pacing: -28,
+      "stage-up": -18,
+      "tank-complete": -26,
+      "freshwater-drift": -30,
+    },
+    voiceLoudness: { line04: -17, line09: -17 },
+    creatures: [
+      ["betta", "sub-adult"],
+      ["betta", "mature"],
+    ],
+  },
+};
 
 type Word = { w: string; s: number; e: number };
 
@@ -72,51 +108,50 @@ function duration(file: string): number {
   return Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", file]).toString().trim());
 }
 
-function stage() {
-  rmSync(PUBLIC, { recursive: true, force: true });
-  mkdirSync(path.join(PUBLIC, "voices"), { recursive: true });
-  mkdirSync(path.join(PUBLIC, "sfx"), { recursive: true });
-  mkdirSync(path.join(PUBLIC, "art"), { recursive: true });
+function stage(slug: string, setup: EpisodeSetup) {
+  const source = path.join(DRAMA, slug);
+  const out = path.join(PUBLIC, slug);
+  rmSync(out, { recursive: true, force: true });
+  for (const dir of ["voices", "sfx", "art"]) mkdirSync(path.join(out, dir), { recursive: true });
 
-  const timings = JSON.parse(readFileSync(path.join(DRAMA, "voices", "timings.json"), "utf8")) as Record<string, { words: Word[] }>;
+  const timings = JSON.parse(readFileSync(path.join(source, "voices", "timings.json"), "utf8")) as Record<string, { words: Word[] }>;
   const lines: Record<string, { file: string; duration: number; words: Word[]; envelope: number[] }> = {};
-  for (const name of readdirSync(path.join(DRAMA, "voices")).filter((file) => file.endsWith(".mp3")).sort()) {
+  for (const name of readdirSync(path.join(source, "voices")).filter((file) => file.endsWith(".mp3")).sort()) {
     const id = name.replace(/\.mp3$/, "");
-    const file = `voices/${id}.wav`;
-    normalize(path.join(DRAMA, "voices", name), VOICE_LOUDNESS[id] ?? -16, path.join(PUBLIC, file));
+    const file = `${slug}/voices/${id}.wav`;
+    normalize(path.join(source, "voices", name), setup.voiceLoudness[id] ?? -16, path.join(PUBLIC, file));
     const words = timings[name]?.words;
-    if (!words) throw new StudioError(`drama/voices/timings.json has no words for ${name}`);
+    if (!words) throw new StudioError(`drama/${slug}/voices/timings.json has no words for ${name}`);
     lines[id] = { file, duration: duration(path.join(PUBLIC, file)), words, envelope: envelope(path.join(PUBLIC, file)) };
   }
 
   const sounds: Record<string, { file: string; duration: number }> = {};
-  for (const name of readdirSync(path.join(DRAMA, "sfx")).filter((file) => /\.(mp3|m4a|wav)$/.test(file))) {
+  for (const name of readdirSync(path.join(source, "sfx")).filter((file) => /\.(mp3|m4a|wav)$/.test(file))) {
     const id = name.replace(/\.\w+$/, "");
-    const target = LOUDNESS[id];
-    if (target === undefined) throw new StudioError(`no loudness target for drama/sfx/${name}`);
-    const file = `sfx/${id}.wav`;
-    normalize(path.join(DRAMA, "sfx", name), target, path.join(PUBLIC, file));
+    const target = setup.loudness[id];
+    if (target === undefined) throw new StudioError(`no loudness target for drama/${slug}/sfx/${name}`);
+    const file = `${slug}/sfx/${id}.wav`;
+    normalize(path.join(source, "sfx", name), target, path.join(PUBLIC, file));
     sounds[id] = { file, duration: duration(path.join(PUBLIC, file)) };
   }
 
   const art: Record<string, { image: string; size: readonly [number, number] }> = {};
-  const add = (key: string, source: string) => {
-    const image = `art/${key}${path.extname(source)}`;
-    copyFileSync(source, path.join(PUBLIC, image));
-    art[key] = { image, size: pngSize(source) };
+  const add = (key: string, file: string) => {
+    const image = `${slug}/art/${key}${path.extname(file)}`;
+    copyFileSync(file, path.join(PUBLIC, image));
+    art[key] = { image, size: pngSize(file) };
   };
   const { body, arm } = diverSprites();
   add("diver-body", body.file);
   add("diver-arm", arm.file);
-  add("goldfish-juvenile", creatureSprite("goldfish", "juvenile").file);
-  add("goldfish-sub-adult", creatureSprite("goldfish", "sub-adult").file);
+  for (const [species, stage] of setup.creatures) add(`${species}-${stage}`, creatureSprite(species, stage).file);
   add("capture", path.join(CAPTURES, "en-US", "iPhone", "02_Grow.png"));
   const icon = path.join(DEFAULT_SITE, "public", "apps", "pixfin", "img", "pixfin-icon.png");
   if (!existsSync(icon)) throw new StudioError(`no app icon at ${icon}`);
   add("icon", icon);
 
-  writeFileSync(path.join(PUBLIC, "drama.json"), JSON.stringify({ lines, sounds, art }));
-  console.log(`Staged ${Object.keys(lines).length} lines, ${Object.keys(sounds).length} sounds and ${Object.keys(art).length} images.`);
+  writeFileSync(path.join(out, "drama.json"), JSON.stringify({ lines, sounds, art }));
+  console.log(`Staged ${slug}: ${Object.keys(lines).length} lines, ${Object.keys(sounds).length} sounds and ${Object.keys(art).length} images.`);
 }
 
 async function bundled() {
@@ -125,17 +160,19 @@ async function bundled() {
 }
 
 async function main() {
-  const [command, arg] = process.argv.slice(2);
-  stage();
+  const [slug, command, arg] = process.argv.slice(2);
+  const setup = EPISODES[slug ?? ""];
+  if (!setup) throw new StudioError(`usage: node cli/drama.ts <${Object.keys(EPISODES).join(" | ")}> studio | render | stills <seconds,...>`);
+  stage(slug!, setup);
   if (command === "studio") {
     spawn("npx", ["remotion", "studio", ENTRY, "--public-dir", PUBLIC], { cwd: STUDIO, stdio: "inherit" });
     return;
   }
   await ensureBrowser();
   const serveUrl = await bundled();
-  const composition = await selectComposition({ serveUrl, id: COMPOSITION, inputProps: {} });
+  const composition = await selectComposition({ serveUrl, id: setup.composition, inputProps: {} });
   if (command === "stills") {
-    const dir = path.join(STAGE_DIR, "stills");
+    const dir = path.join(STAGE_DIR, "stills", slug!);
     mkdirSync(dir, { recursive: true });
     for (const seconds of (arg ?? "0").split(",").map(Number)) {
       const output = path.join(dir, `t${seconds.toFixed(2)}.png`);
@@ -144,12 +181,12 @@ async function main() {
     }
     return;
   }
-  if (command !== "render") throw new StudioError("usage: node cli/drama.ts studio | render | stills <seconds,...>");
+  if (command !== "render") throw new StudioError("usage: node cli/drama.ts <episode> studio | render | stills <seconds,...>");
   mkdirSync(OUT, { recursive: true });
-  const raw = path.join(STAGE_DIR, "raw.mp4");
+  const raw = path.join(STAGE_DIR, `${slug}-raw.mp4`);
   await renderMedia({ composition, serveUrl, codec: "h264", outputLocation: raw, crf: 16, audioBitrate: "320k", overwrite: true, logLevel: "warn" });
   // Social platforms play at about -14 LUFS: bring the mix there, the picture untouched.
-  const output = path.join(OUT, "pixfin-drama-girlfriend.mp4");
+  const output = path.join(OUT, `pixfin-drama-${slug}.mp4`);
   execFileSync("ffmpeg", ["-y", "-v", "error", "-i", raw, "-c:v", "copy", "-af", "loudnorm=I=-14:TP=-1:LRA=11", "-ar", "48000", "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", output]);
   console.log(output);
 }

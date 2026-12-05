@@ -1,6 +1,7 @@
-// Mia's phone, close up: the tank as the app draws it, cartoon-simplified. Gerald swims in the
-// water, Pixfin peeks over the steps panel near the right edge, and the steps bar's four segments
-// fill toward the stage line, where Gerald changes form (same size, a new sprite) with a flash.
+// A phone close up: the tank as the app draws it, cartoon-simplified. The creature swims in the
+// water, Pixfin peeks over the steps panel near the right edge, and the steps bar's segments fill
+// toward a stage line, where the creature changes form (same size, a new sprite) with a flash; the
+// last line completes the tank, with a bigger bloom.
 
 import type React from "react";
 import { Img, interpolate, random, staticFile } from "remotion";
@@ -16,7 +17,12 @@ export type TankPhoneProps = {
   readonly steps: number;
   readonly budget: number;
   readonly segments: number;
-  /** Seconds since Gerald changed form; negative before. */
+  /** The creature's sprite before and after the stage-up (staged art keys). */
+  readonly before: string;
+  readonly after: string;
+  /** The stage-up completes the tank. */
+  readonly completes?: boolean;
+  /** Seconds since the creature changed form; negative before. */
   readonly sinceStageUp: number;
   /** 0 hidden below the panel to 1 peeking over it. */
   readonly pixfinUp: number;
@@ -26,16 +32,19 @@ export type TankPhoneProps = {
 
 const fmt = (value: number) => Math.round(value).toLocaleString("en-US");
 
-export const TankScreen: React.FC<TankPhoneProps> = ({ t, art, steps, budget, segments, sinceStageUp, pixfinUp, pixfinFace, pixfinArms }) => {
+export const TankScreen: React.FC<TankPhoneProps> = ({ t, art, steps, budget, segments, before, after, completes = false, sinceStageUp, pixfinUp, pixfinFace, pixfinArms }) => {
   const { width, height } = SCREEN;
   const grown = sinceStageUp >= 0;
-  const sprite = grown ? art["goldfish-sub-adult"]! : art["goldfish-juvenile"]!;
+  const sprite = grown ? art[after]! : art[before]!;
   const fishWidth = 660;
   const pop = grown ? interpolate(sinceStageUp, [0, 0.12, 0.45], [1.18, 1.1, 1], { extrapolateRight: "clamp" }) : 1;
   const fishX = width / 2 + Math.sin(t * 0.7) * 50;
   const fishY = 930 + Math.sin(t * 1.4) * 18;
-  const flash = grown ? interpolate(sinceStageUp, [0, 0.08, 0.7], [0, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) : 0;
+  const flash = grown ? interpolate(sinceStageUp, completes ? [0, 0.08, 1.2] : [0, 0.08, 0.7], [0, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) : 0;
   const ring = grown ? interpolate(sinceStageUp, [0, 0.9], [0, 1], { extrapolateRight: "clamp" }) : 0;
+  // A completion blooms twice: a second ring and burst half a second after the first.
+  const ring2 = grown && completes ? interpolate(sinceStageUp, [0.45, 1.5], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) : 0;
+  const glow = grown && completes ? interpolate(sinceStageUp, [0, 0.3, 3], [0, 0.9, 0.45], { extrapolateRight: "clamp" }) : 0;
   const perSegment = budget / segments;
   const panelTop = 1470;
 
@@ -95,7 +104,23 @@ export const TankScreen: React.FC<TankPhoneProps> = ({ t, art, steps, budget, se
         </svg>
       </div>
 
-      {/* Gerald */}
+      {/* The creature */}
+      {glow > 0 && (
+        <div style={{ position: "absolute", left: fishX - 420, top: fishY - 420, width: 840, height: 840, borderRadius: "50%", background: "radial-gradient(rgba(255,240,170,0.9), rgba(255,240,170,0) 70%)", opacity: glow }} />
+      )}
+      {ring2 > 0 && ring2 < 1 && (
+        <div
+          style={{
+            position: "absolute",
+            left: fishX - 300 * (0.6 + ring2 * 1.2),
+            top: fishY - 300 * (0.6 + ring2 * 1.2),
+            width: 600 * (0.6 + ring2 * 1.2),
+            height: 600 * (0.6 + ring2 * 1.2),
+            borderRadius: "50%",
+            border: `${12 * (1 - ring2)}px solid rgba(255,244,190,${1 - ring2})`,
+          }}
+        />
+      )}
       {grown && (
         <div
           style={{
@@ -109,17 +134,19 @@ export const TankScreen: React.FC<TankPhoneProps> = ({ t, art, steps, budget, se
           }}
         />
       )}
-      <div style={{ position: "absolute", left: fishX - fishWidth / 2, top: fishY - fishWidth * 0.28, width: fishWidth, transform: `scale(${pop}) rotate(${Math.sin(t * 1.4) * 2.5}deg)` }}>
+      <div style={{ position: "absolute", left: fishX - fishWidth / 2, top: fishY - (fishWidth * sprite.size[1]) / sprite.size[0] / 2, width: fishWidth, transform: `scale(${pop}) rotate(${Math.sin(t * 1.4) * 2.5}deg)` }}>
         <Img src={staticFile(sprite.image)} style={{ width: "100%" }} />
       </div>
       {grown &&
-        Array.from({ length: 10 }, (_, index) => {
-          const angle = (index / 10) * Math.PI * 2;
-          const reach = 200 + ring * 260;
-          const size = 34 * (1 - ring);
+        [ring, ...(completes ? [ring2] : [])].flatMap((wave, round) =>
+          Array.from({ length: completes ? 14 : 10 }, (_, index) => {
+          const count = completes ? 14 : 10;
+          const angle = ((index + round * 0.5) / count) * Math.PI * 2;
+          const reach = 200 + wave * (completes ? 380 : 260);
+          const size = (completes ? 44 : 34) * (wave > 0 ? 1 - wave : 0);
           return (
             <div
-              key={index}
+              key={`${round}-${index}`}
               style={{
                 position: "absolute",
                 left: fishX + Math.cos(angle) * reach - size / 2,
@@ -131,7 +158,8 @@ export const TankScreen: React.FC<TankPhoneProps> = ({ t, art, steps, budget, se
               }}
             />
           );
-        })}
+        }),
+        )}
 
       {/* Pixfin, peeking over the steps panel */}
       <div style={{ position: "absolute", left: 0, top: 0, width, height: panelTop + 120, overflow: "hidden" }}>

@@ -1,5 +1,6 @@
-// The three sets, flat and outlined, lit for dusk: the flat's living room, the high street and the
-// park. Each is an SVG group in its own world coordinates; a shot's camera frames part of it.
+// The sets, flat and outlined: the flat's living room, the high street and the park at dusk, and a
+// family house's hallway in the afternoon. Each is an SVG group in its own world coordinates; a
+// shot's camera frames part of it.
 
 import type React from "react";
 import { random } from "remotion";
@@ -327,6 +328,141 @@ export const Park: React.FC<{ frame: number }> = ({ frame }) => {
           </g>
         );
       })}
+    </g>
+  );
+};
+
+// ---------------------------------------------------------------------------------------------
+// A family house's hallway, afternoon: the stairs on the left (seen from the front), a clock and
+// family photos on the wall, coat hooks with the dog's lead, and the front door on the right.
+
+export const HALL = { width: 2400, height: 1920, floor: 1400 };
+/** The stairs: their middle, each step's rise and how many. Someone sitting on the third step has their feet on the floor. */
+export const STAIRS = { x: 440, rise: 84, steps: 9 };
+
+export const Hall: React.FC<{ frame: number; leadOnHook: boolean }> = ({ frame, leadOnHook }) => {
+  const { width, height, floor } = HALL;
+  const seconds = Math.floor(frame / 30);
+  const hand = (seconds % 60) * 6;
+  return (
+    <g>
+      <rect x={-2000} y={-2000} width={width + 4000} height={2000 + floor} fill="#CFE3D2" />
+      <rect x={-2000} y={floor} width={width + 4000} height={3000} fill="#B98A5C" />
+      <rect x={0} y={0} width={width} height={floor} fill="#CFE3D2" />
+      {Array.from({ length: 25 }, (_, index) => (
+        <rect key={index} x={index * 100 + 30} y={0} width={10} height={floor - 380} fill="#BFD7C3" opacity={0.7} />
+      ))}
+      <rect x={0} y={floor - 380} width={width} height={380} fill="#A9C9B2" />
+      <rect x={0} y={floor - 392} width={width} height={18} fill="#8DB39A" stroke={INK} strokeWidth={4} />
+      {Array.from({ length: 12 }, (_, index) => (
+        <rect key={index} x={index * 210 + 40} y={floor - 340} width={160} height={290} rx={10} fill="none" stroke="#8DB39A" strokeWidth={8} />
+      ))}
+      <rect x={0} y={floor} width={width} height={height - floor} fill="#B98A5C" />
+      {Array.from({ length: 7 }, (_, row) => (
+        <path key={row} d={`M -2000 ${floor + 40 + row * 80} L ${width + 2000} ${floor + 40 + row * 80}`} stroke="#A27447" strokeWidth={5} />
+      ))}
+      <rect x={-2000} y={floor - 10} width={width + 4000} height={22} fill="#7E5233" />
+
+      {/* Ceiling light */}
+      <Glow id="hallLight" x={1250} y={200} r={700} color="#FFF2C4" strength={0.45} />
+      <path d="M 1250 0 L 1250 120" stroke={INK} strokeWidth={8} />
+      <path d="M 1170 120 L 1330 120 L 1300 200 L 1200 200 Z" fill="#FFE6A8" stroke={INK} strokeWidth={LINE} strokeLinejoin="round" />
+
+      {/* The stairs, from the front: a carpet runner up the middle, banister on the right. */}
+      <g>
+        <rect x={STAIRS.x - 320} y={floor - STAIRS.rise * STAIRS.steps - 300} width={640} height={300} fill="#B7D2BE" />
+        {Array.from({ length: STAIRS.steps }, (_, index) => {
+          const step = STAIRS.steps - index;
+          const inset = step * 10;
+          const top = floor - STAIRS.rise * step;
+          return (
+            <g key={step}>
+              <rect x={STAIRS.x - 300 + inset} y={top} width={600 - inset * 2} height={STAIRS.rise} fill="#F4EBDD" stroke={INK} strokeWidth={5} />
+              <rect x={STAIRS.x - 130 + inset / 3} y={top} width={260 - (inset * 2) / 3} height={STAIRS.rise} fill="#B84A4A" />
+              <rect x={STAIRS.x - 300 + inset} y={top} width={600 - inset * 2} height={14} fill="#FFFFFF" opacity={0.6} />
+              <circle cx={STAIRS.x - 130 + inset / 3} cy={top + 10} r={7} fill="#E0B44C" />
+              <circle cx={STAIRS.x + 130 - inset / 3} cy={top + 10} r={7} fill="#E0B44C" />
+            </g>
+          );
+        })}
+        {Array.from({ length: STAIRS.steps }, (_, index) => {
+          const top = floor - STAIRS.rise * (index + 1);
+          const x = STAIRS.x + 300 - (index + 1) * 10 + 30;
+          return <rect key={index} x={x} y={top - 260} width={14} height={260} fill="#FFFFFF" stroke={INK} strokeWidth={4} />;
+        })}
+        <path
+          d={`M ${STAIRS.x + 360} ${floor - 330} L ${STAIRS.x + 300 - STAIRS.steps * 10 + 36} ${floor - STAIRS.rise * STAIRS.steps - 262}`}
+          stroke="#7E5233"
+          strokeWidth={26}
+          strokeLinecap="round"
+        />
+        <rect x={STAIRS.x + 330} y={floor - 360} width={62} height={360} rx={8} fill="#9C6A45" stroke={INK} strokeWidth={LINE} />
+        <circle cx={STAIRS.x + 361} cy={floor - 372} r={30} fill="#9C6A45" stroke={INK} strokeWidth={LINE} />
+      </g>
+
+      {/* The clock */}
+      <g>
+        <circle cx={1000} cy={520} r={110} fill="#FFFFFF" stroke={INK} strokeWidth={LINE} />
+        <circle cx={1000} cy={520} r={92} fill="none" stroke="#8DB39A" strokeWidth={6} />
+        {Array.from({ length: 12 }, (_, index) => {
+          const angle = (index / 12) * Math.PI * 2;
+          return <circle key={index} cx={1000 + Math.sin(angle) * 78} cy={520 - Math.cos(angle) * 78} r={6} fill={INK} />;
+        })}
+        <path d="M 1000 520 L 1000 462" stroke={INK} strokeWidth={10} strokeLinecap="round" transform="rotate(100 1000 520)" />
+        <path d="M 1000 520 L 1000 446" stroke={INK} strokeWidth={8} strokeLinecap="round" transform="rotate(10 1000 520)" />
+        <path d="M 1000 530 L 1000 440" stroke="#D2443C" strokeWidth={4} strokeLinecap="round" transform={`rotate(${hand} 1000 520)`} />
+      </g>
+
+      {/* Family photos */}
+      <rect x={1180} y={420} width={200} height={240} fill="#FFFFFF" stroke={INK} strokeWidth={LINE} />
+      <rect x={1198} y={438} width={164} height={204} fill="#9FD6EE" />
+      <circle cx={1250} cy={540} r={30} fill="#F2C4A0" stroke={INK} strokeWidth={4} />
+      <circle cx={1310} cy={550} r={26} fill="#F7D0B2" stroke={INK} strokeWidth={4} />
+      <ellipse cx={1290} cy={615} rx={40} ry={22} fill="#E89B47" stroke={INK} strokeWidth={4} />
+      <rect x={1420} y={480} width={170} height={140} fill="#FFFFFF" stroke={INK} strokeWidth={LINE} />
+      <rect x={1436} y={496} width={138} height={108} fill="#F6D58E" />
+      <ellipse cx={1505} cy={570} rx={44} ry={24} fill="#E89B47" stroke={INK} strokeWidth={4} />
+
+      {/* Console table with a bowl of keys */}
+      <g>
+        <rect x={1120} y={930} width={460} height={34} rx={8} fill="#9C6A45" stroke={INK} strokeWidth={LINE} />
+        <rect x={1150} y={964} width={24} height={436} fill="#7E5233" stroke={INK} strokeWidth={4} />
+        <rect x={1526} y={964} width={24} height={436} fill="#7E5233" stroke={INK} strokeWidth={4} />
+        <path d="M 1280 930 Q 1340 980 1400 930 Z" fill="#4E8FD9" stroke={INK} strokeWidth={5} />
+        <path d="M 1460 930 L 1470 860 L 1510 860 L 1520 930 Z" fill="#E07A4F" stroke={INK} strokeWidth={5} />
+        {[-20, 0, 20].map((angle) => (
+          <ellipse key={angle} cx={1490} cy={800} rx={16} ry={60} transform={`rotate(${angle} 1490 860)`} fill="#4F9A5B" stroke={INK} strokeWidth={4} />
+        ))}
+      </g>
+
+      {/* Coat hooks, coats and the lead */}
+      <g>
+        <rect x={1640} y={640} width={260} height={30} rx={8} fill="#7E5233" stroke={INK} strokeWidth={LINE} />
+        <path d="M 1670 670 Q 1640 820 1660 1000 L 1760 1000 Q 1770 820 1720 670 Z" fill="#4E6A9C" stroke={INK} strokeWidth={LINE} strokeLinejoin="round" />
+        <path d="M 1740 670 Q 1730 800 1750 900 L 1830 900 Q 1840 800 1800 670 Z" fill="#D2556B" stroke={INK} strokeWidth={LINE} strokeLinejoin="round" />
+        {leadOnHook && (
+          <g>
+            <path d="M 1870 670 C 1900 760 1840 820 1880 900" stroke="#D2443C" strokeWidth={14} fill="none" strokeLinecap="round" />
+            <rect x={1866} y={896} width={28} height={40} rx={8} fill="#C9CED8" stroke={INK} strokeWidth={4} />
+          </g>
+        )}
+      </g>
+
+      {/* The front door, a mat in front */}
+      <g>
+        <rect x={1960} y={540} width={380} height={860} fill="#FFFFFF" stroke={INK} strokeWidth={LINE} />
+        <rect x={1980} y={560} width={340} height={840} fill="#2E6B5A" stroke={INK} strokeWidth={LINE} />
+        <rect x={2040} y={600} width={220} height={150} rx={60} fill="#CDEBF5" stroke={INK} strokeWidth={5} />
+        <rect x={2020} y={800} width={260} height={240} rx={8} fill="#3A7D6A" stroke={INK} strokeWidth={4} />
+        <rect x={2020} y={1080} width={260} height={280} rx={8} fill="#3A7D6A" stroke={INK} strokeWidth={4} />
+        <circle cx={2290} cy={1040} r={18} fill="#F4C95D" stroke={INK} strokeWidth={5} />
+        <rect x={2100} y={940} width={80} height={20} rx={4} fill="#F4C95D" stroke={INK} strokeWidth={4} />
+      </g>
+      <rect x={1960} y={floor + 40} width={400} height={70} rx={14} fill="#8C6A3F" stroke={INK} strokeWidth={5} />
+
+      {/* Runner rug down the hall */}
+      <path d={`M 700 ${floor + 160} L 2000 ${floor + 160} L 2080 ${floor + 420} L 620 ${floor + 420} Z`} fill="#D88B5E" stroke={INK} strokeWidth={LINE} strokeLinejoin="round" />
+      <path d={`M 760 ${floor + 200} L 1960 ${floor + 200} L 2020 ${floor + 380} L 690 ${floor + 380} Z`} fill="none" stroke="#F3C39B" strokeWidth={12} />
     </g>
   );
 };

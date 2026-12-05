@@ -1,102 +1,88 @@
-// The short itself: the shots in order, each a camera on a set with the cast posed for that
-// moment, speaker-tagged captions over them, and the voices, ambience and sound effects beneath.
+// "My girlfriend disappears every night": Jake suspects his girlfriend Mia of seeing someone else,
+// follows her out at dusk and finds Gerald, the goldfish Mia grows by walking, with Pixfin.
 
 import type React from "react";
-import { AbsoluteFill, Audio, Easing, Img, interpolate, Sequence, staticFile, useCurrentFrame } from "remotion";
-import { Pixfin } from "../diver/Pixfin";
-import type { PixfinFace, StagedImage } from "../types";
-import { blinking, JAKE, MIA, Person, type Pose } from "./Person";
-import { BEDS, CUES, DURATION, FPS, HEIGHT, LINES, SHOTS, type ShotId, SPEAKERS, type Speaker, STAGE_UP_AT, STEPS, WIDTH } from "./script";
-import { Bush, PARK, Park, Room, ROOM, Street, STREET } from "./Sets";
-import { PhoneBody, SCREEN, TankScreen } from "./TankPhone";
+import { AbsoluteFill, Easing } from "remotion";
+import { Pixfin } from "../../diver/Pixfin";
+import { type Bed, type Cue, EndCard, type Episode, HEIGHT, type Line, lerp, pixfinFace, shake, type ShotProps, type ShotSpan, type SpeakerStyle, WIDTH, withBlink, World } from "../kit";
+import { JAKE, MIA, Person, type Pose } from "../Person";
+import { Bush, PARK, Park, Room, ROOM, Street, STREET } from "../Sets";
+import { PhoneBody, SCREEN, TankScreen } from "../TankPhone";
 
-const FONT = `"SF Pro Rounded", -apple-system, "Helvetica Neue", sans-serif`;
-
-export type Word = { w: string; s: number; e: number };
-export type DramaData = {
-  lines: Record<string, { file: string; duration: number; words: Word[]; envelope: number[] }>;
-  sounds: Record<string, { file: string; duration: number }>;
-  art: Record<string, StagedImage>;
+const SPEAKERS: Record<string, SpeakerStyle> = {
+  jake: { name: "Jake", tag: "#FF7A59", ink: "#FFFFFF" },
+  mia: { name: "Mia", tag: "#20A69A", ink: "#FFFFFF" },
+  pixfin: { name: "Pixfin", tag: "#F2B632", ink: "#3A2600" },
 };
 
-const ease = Easing.bezier(0.33, 0, 0.2, 1);
-const lerp = (t: number, from: number, to: number, a: number, b: number, easing = ease) =>
-  interpolate(t, [from, to], [a, b], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing });
+const LINES: readonly Line[] = [
+  { id: "line01", speaker: "jake", at: 2.1 }, // Third night in a row. Where are you going?
+  { id: "line02", speaker: "mia", at: 5.9 }, // Nowhere! Just... out.
+  { id: "line03", speaker: "jake", at: 10.0 }, // Oh, she is NOT getting away with this.
+  { id: "line04", speaker: "jake", at: 13.3 }, // She keeps smiling at her phone. I knew it.
+  { id: "line05", speaker: "jake", at: 17.35 }, // WHO IS HE?!
+  { id: "line06", speaker: "mia", at: 19.4 }, // ...His name is Gerald.
+  { id: "line07", speaker: "pixfin", at: 22.3 }, // Hi! I'm Pixfin! Every step Mia walks, Gerald grows.
+  { id: "line08", speaker: "mia", at: 27.7 }, // Watch. Just a few more steps...
+  { id: "line09", speaker: "mia", at: 31.4 }, // He grew up!
+  { id: "line10", speaker: "jake", at: 33.9 }, // ...Can I have one?
+  { id: "line11", speaker: "pixfin", at: 36.2 }, // Two walkers now! What will you name yours?
+];
 
-/** How open a speaker's mouth is at `t`: the loudness of her line under way, if any. */
-function voice(data: DramaData, speaker: Speaker, t: number): number {
-  for (const line of LINES) {
-    if (line.speaker !== speaker) continue;
-    const staged = data.lines[line.id];
-    if (!staged || t < line.at || t > line.at + staged.duration) continue;
-    const index = Math.floor((t - line.at) * FPS);
-    const level = ((staged.envelope[index] ?? 0) + (staged.envelope[index + 1] ?? 0)) / 2;
-    return Math.min(1, Math.max(0, (level - 0.12) * 1.5));
-  }
-  return 0;
-}
+const SHOTS: readonly ShotSpan[] = [
+  { id: "roomWide", from: 0, to: 2.0 },
+  { id: "jakeSofa", from: 2.0, to: 5.8 },
+  { id: "miaDoor", from: 5.8, to: 9.3 },
+  { id: "jakeUp", from: 9.3, to: 12.9 },
+  { id: "street", from: 12.9, to: 17.2 },
+  { id: "parkJump", from: 17.2, to: 19.3 },
+  { id: "miaPhone", from: 19.3, to: 21.9 },
+  { id: "phoneHello", from: 21.9, to: 27.6 },
+  { id: "parkWalk", from: 27.6, to: 30.6 },
+  { id: "phoneStageUp", from: 30.6, to: 33.7 },
+  { id: "jakeAmazed", from: 33.7, to: 35.6 },
+  { id: "nextNight", from: 35.6, to: 39.6 },
+  { id: "endCard", from: 39.6, to: 44.0 },
+];
 
-const pixfinFace = (level: number): PixfinFace => (level > 0.25 ? "cheering" : "happy");
+const DURATION = 44.0;
 
-type Camera = { x: number; y: number; z: number };
+const CUES: readonly Cue[] = [
+  { sound: "door", at: 9.2 },
+  { sound: "hoodie", at: 9.45 },
+  { sound: "whoosh", at: 12.75 },
+  { sound: "steps", at: 12.95 },
+  { sound: "whoosh", at: 17.1, volume: 0.6 },
+  { sound: "jump", at: 17.2 },
+  { sound: "steps", at: 27.6 },
+  { sound: "stage-up", at: 31.05 },
+];
 
-/** A set seen through a camera: its world drawn so that (x, y) sits mid-frame at zoom z. */
-const World: React.FC<{ camera: Camera; blur?: number; width: number; height: number; svg: React.ReactNode; overlay?: React.ReactNode; filter?: string }> = ({
-  camera,
-  blur = 0,
-  width,
-  height,
-  svg,
-  overlay,
-  filter,
-}) => (
-  <AbsoluteFill style={{ overflow: "hidden", filter }}>
-    <svg width={0} height={0} style={{ position: "absolute" }}>
-      <filter id="whip">
-        <feGaussianBlur stdDeviation={`${blur} 0`} />
-      </filter>
-    </svg>
-    <div
-      style={{
-        position: "absolute",
-        left: 0,
-        top: 0,
-        width,
-        height,
-        transformOrigin: "0 0",
-        transform: `translate(${WIDTH / 2 - camera.x * camera.z}px, ${HEIGHT / 2 - camera.y * camera.z}px) scale(${camera.z})`,
-        filter: blur > 0.5 ? "url(#whip)" : undefined,
-      }}
-    >
-      <svg width={width} height={height} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
-        {svg}
-      </svg>
-      {overlay}
-    </div>
-  </AbsoluteFill>
-);
+const BEDS: readonly Bed[] = [
+  { sound: "room", from: 0, to: 12.9 },
+  { sound: "street", from: 12.9, to: 17.2 },
+  { sound: "park", from: 17.2, to: 22.3 },
+  { sound: "freshwater-drift", from: 21.7, to: 27.8, fade: 0.5 },
+  { sound: "park", from: 27.4, to: 30.8 },
+  { sound: "freshwater-drift", from: 30.5, to: 33.8, fade: 0.3 },
+  { sound: "park", from: 33.6, to: 35.7 },
+  { sound: "street", from: 35.6, to: 39.7 },
+  { sound: "freshwater-drift", from: 39.5, to: DURATION, volume: 0.8, fade: 0.5 },
+];
 
-/** A shake for an impact: a few pixels, dying away over `length` seconds. */
-const shake = (t: number, at: number, length: number, strength: number) => {
-  const since = t - at;
-  if (since < 0 || since > length) return { x: 0, y: 0 };
-  const fade = 1 - since / length;
-  return { x: Math.sin(since * 90) * strength * fade, y: Math.cos(since * 77) * strength * fade };
-};
+/** Gerald's steps on the phone, honest to the app: the first tank's 40,000 across four segments. */
+const STEPS = { budget: 40_000, segments: 4, before: 29_880, after: 30_000 };
+/** When the bar reaches the stage line and Gerald changes form. */
+const STAGE_UP_AT = 31.05;
 
 // The cast's blink seeds.
 const JAKE_SEED = 1;
 const MIA_SEED = 2;
 
-const withBlink = (pose: Pose, frame: number, seed: number): Pose =>
-  blinking(frame, seed) && (pose.eyes === undefined || pose.eyes === "open" || pose.eyes === "narrow" || pose.eyes === "wide") ? { ...pose, eyes: "closed" } : pose;
-
-// ---------------------------------------------------------------------------------------------
-
-const Shot: React.FC<{ id: ShotId; t: number; frame: number; data: DramaData }> = ({ id, t, frame, data }) => {
-  const jakeTalk = voice(data, "jake", t);
-  const miaTalk = voice(data, "mia", t);
-  const pixTalk = voice(data, "pixfin", t);
+const Shot: React.FC<ShotProps> = ({ id, t, frame, data, talk }) => {
+  const jakeTalk = talk("jake");
+  const miaTalk = talk("mia");
+  const pixTalk = talk("pixfin");
   const jake = (pose: Pose) => <Person look={JAKE} pose={withBlink({ ...pose, mouth: jakeTalk }, frame, JAKE_SEED)} />;
   const mia = (pose: Pose) => <Person look={MIA} pose={withBlink({ ...pose, mouth: miaTalk }, frame, MIA_SEED)} />;
   const room = (doorOpen = 0) => (
@@ -334,6 +320,8 @@ const Shot: React.FC<{ id: ShotId; t: number; frame: number; data: DramaData }> 
                 steps={steps}
                 budget={STEPS.budget}
                 segments={STEPS.segments}
+                before="goldfish-juvenile"
+                after="goldfish-sub-adult"
                 sinceStageUp={hello ? -1 : t - STAGE_UP_AT}
                 pixfinUp={hello ? lerp(t, 22.0, 22.4, 0, 1, Easing.out(Easing.back(1.6))) : 1}
                 pixfinFace={grown ? "cheering" : pixfinFace(pixTalk)}
@@ -423,219 +411,23 @@ const Shot: React.FC<{ id: ShotId; t: number; frame: number; data: DramaData }> 
       );
     }
     case "endCard":
-      return <EndCard t={t} data={data} />;
+      return <EndCard t={t} from={39.6} data={data} talk={pixTalk} />;
   }
 };
 
-// ---------------------------------------------------------------------------------------------
-
-const EndCard: React.FC<{ t: number; data: DramaData }> = ({ t, data }) => {
-  const since = t - 39.6;
-  const rise = (delay: number) => ({
-    opacity: lerp(since, delay, delay + 0.3, 0, 1),
-    transform: `translateY(${lerp(since, delay, delay + 0.4, 40, 0)}px)`,
-  });
-  const capture = data.art.capture!;
-  const phoneWidth = 450;
-  const screenHeight = (phoneWidth - 28) * (capture.size[1] / capture.size[0]);
-  return (
-    <AbsoluteFill style={{ background: "linear-gradient(#DCEFF6, #BFE3F0)", fontFamily: FONT, color: "#10243A" }}>
-      <div style={{ position: "absolute", top: 200, width: "100%", textAlign: "center", fontSize: 92, fontWeight: 800, lineHeight: 1.05, ...rise(0) }}>
-        Grow a creature
-        <br />
-        <span style={{ color: "#1FA3A8" }}>just by walking</span>
-      </div>
-      <div
-        style={{
-          position: "absolute",
-          left: WIDTH / 2 - phoneWidth / 2,
-          top: 450,
-          width: phoneWidth,
-          height: screenHeight + 28,
-          borderRadius: 74,
-          background: "#FFFFFF",
-          boxShadow: "0 30px 80px rgba(16,36,58,0.25)",
-          ...rise(0.15),
-        }}
-      >
-        <Img src={staticFile(capture.image)} style={{ position: "absolute", left: 14, top: 14, width: phoneWidth - 28, borderRadius: 64 }} />
-      </div>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 1560, display: "flex", justifyContent: "center", alignItems: "center", gap: 30, ...rise(0.4) }}>
-        <Img src={staticFile(data.art.icon!.image)} style={{ width: 150, height: 150, borderRadius: 34, boxShadow: "0 10px 30px rgba(16,36,58,0.25)" }} />
-        <div>
-          <div style={{ fontSize: 76, fontWeight: 800 }}>Pixfin</div>
-          <div style={{ fontSize: 40, fontWeight: 600, opacity: 0.75 }}>On the App Store</div>
-        </div>
-      </div>
-      <div style={{ position: "absolute", left: 0, top: 0, width: WIDTH, height: HEIGHT, opacity: lerp(since, 0.6, 0.9, 0, 1) }}>
-        <Pixfin
-          body={data.art["diver-body"]!}
-          arm={data.art["diver-arm"]!}
-          centerX={850}
-          top={lerp(since, 0.6, 1.0, 1300, 1040, Easing.out(Easing.back(1.4))) + Math.sin(t * 2.4) * 8}
-          width={280}
-          leftAngle={-130}
-          rightAngle={20 + Math.sin(t * 7) * 18}
-          face="happy"
-        />
-      </div>
-    </AbsoluteFill>
-  );
+export const GIRLFRIEND: Episode = {
+  slug: "girlfriend",
+  composition: "Girlfriend",
+  duration: DURATION,
+  speakers: SPEAKERS,
+  lines: LINES,
+  shots: SHOTS,
+  cues: CUES,
+  beds: BEDS,
+  headlines: [
+    { text: "Where does she go every night?", from: 0, to: 3.6 },
+    { text: "The next night...", from: 35.6, to: 37.6, size: 70 },
+  ],
+  captionTop: (shot) => (shot === "endCard" ? null : shot.startsWith("phone") ? 330 : 1180),
+  Shot,
 };
-
-// ---------------------------------------------------------------------------------------------
-
-/** A line's words in chunks of up to four, broken after punctuation: one card at a time. */
-function chunks(words: Word[]): Word[][] {
-  const out: Word[][] = [];
-  let current: Word[] = [];
-  for (const word of words) {
-    current.push(word);
-    if (current.length >= 4 || /[.!?,]$/.test(word.w)) {
-      out.push(current);
-      current = [];
-    }
-  }
-  if (current.length > 0) out.push(current);
-  return out;
-}
-
-const Captions: React.FC<{ t: number; data: DramaData; top: number }> = ({ t, data, top }) => {
-  for (const line of LINES) {
-    const staged = data.lines[line.id];
-    if (!staged) continue;
-    const local = t - line.at;
-    const last = staged.words[staged.words.length - 1];
-    if (local < (staged.words[0]?.s ?? 0) - 0.05 || last === undefined || local > last.e + 0.35) continue;
-    // The hold after the last word never crosses a cut.
-    const endShot = SHOTS.find((shot) => line.at + last.e >= shot.from && line.at + last.e < shot.to);
-    if (endShot && t >= endShot.to) continue;
-    const groups = chunks(staged.words);
-    const group = groups.findLast((candidate) => candidate[0]!.s - 0.05 <= local) ?? groups[0]!;
-    const shownFor = local - group[0]!.s;
-    const speaker = SPEAKERS[line.speaker];
-    const pop = interpolate(shownFor, [0, 0.08, 0.16], [0.9, 1.04, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-    return (
-      <div style={{ position: "absolute", left: 0, right: 0, top, display: "flex", justifyContent: "center", fontFamily: FONT }}>
-        <div style={{ position: "relative", transform: `scale(${pop}) rotate(-1deg)`, maxWidth: 880 }}>
-          <div
-            style={{
-              position: "absolute",
-              left: 24,
-              top: -40,
-              padding: "6px 22px",
-              borderRadius: 14,
-              background: speaker.tag,
-              color: speaker.ink,
-              fontSize: 36,
-              fontWeight: 800,
-              transform: "rotate(-3deg)",
-              boxShadow: "0 4px 10px rgba(0,0,0,0.2)",
-            }}
-          >
-            {speaker.name}
-          </div>
-          <div
-            style={{
-              padding: "40px 46px 30px",
-              borderRadius: 26,
-              background: "#FFFFFF",
-              color: "#1D1B33",
-              fontSize: 66,
-              fontWeight: 800,
-              lineHeight: 1.12,
-              textAlign: "center",
-              boxShadow: "0 12px 30px rgba(0,0,0,0.28)",
-            }}
-          >
-            {group.map((word, index) => (
-              <span key={index} style={{ color: local >= word.s - 0.02 ? "#1D1B33" : "rgba(29,27,51,0.35)" }}>
-                {index > 0 ? " " : ""}
-                {word.w}
-              </span>
-            ))}
-          </div>
-        </div>
-      </div>
-    );
-  }
-  return null;
-};
-
-const Headline: React.FC<{ text: string; t: number; from: number; to: number; top?: number; size?: number }> = ({ text, t, from, to, top = 230, size = 80 }) => {
-  if (t < from || t > to) return null;
-  const opacity = Math.min(lerp(t, from, from + 0.15, 0, 1), lerp(t, to - 0.2, to, 1, 0));
-  return (
-    <div
-      style={{
-        position: "absolute",
-        left: 70,
-        right: 70,
-        top,
-        textAlign: "center",
-        fontFamily: FONT,
-        fontSize: size,
-        fontWeight: 800,
-        lineHeight: 1.1,
-        color: "#FFFFFF",
-        WebkitTextStroke: "14px #1D1B33",
-        paintOrder: "stroke fill",
-        textShadow: "0 8px 20px rgba(0,0,0,0.35)",
-        opacity,
-      }}
-    >
-      {text}
-    </div>
-  );
-};
-
-// ---------------------------------------------------------------------------------------------
-
-export const Drama: React.FC<{ data: DramaData | null }> = ({ data }) => {
-  const frame = useCurrentFrame();
-  if (!data) return null;
-  const t = frame / FPS;
-  const shot = SHOTS.find((candidate) => t >= candidate.from && t < candidate.to) ?? SHOTS[SHOTS.length - 1]!;
-  const at = (seconds: number) => Math.round(seconds * FPS);
-  return (
-    <AbsoluteFill style={{ background: "#000000" }}>
-      <Shot id={shot.id} t={t} frame={frame} data={data} />
-      <Headline text="Where does she go every night?" t={t} from={0} to={3.6} />
-      <Headline text="The next night..." t={t} from={35.6} to={37.6} size={70} />
-      {shot.id !== "endCard" && <Captions t={t} data={data} top={shot.id.startsWith("phone") ? 330 : 1300} />}
-
-      {LINES.map((line) => {
-        const staged = data.lines[line.id]!;
-        return (
-          <Sequence key={line.id} from={at(line.at)} durationInFrames={Math.ceil(staged.duration * FPS) + 2} layout="none">
-            <Audio src={staticFile(staged.file)} />
-          </Sequence>
-        );
-      })}
-      {CUES.map((cue, index) => {
-        const sound = data.sounds[cue.sound]!;
-        return (
-          <Sequence key={index} from={at(cue.at)} durationInFrames={Math.ceil(sound.duration * FPS) + 2} layout="none">
-            <Audio src={staticFile(sound.file)} volume={cue.volume ?? 1} />
-          </Sequence>
-        );
-      })}
-      {BEDS.map((bed, index) => {
-        const sound = data.sounds[bed.sound]!;
-        const length = at(bed.to) - at(bed.from);
-        const fade = at(bed.fade ?? 0.25);
-        return (
-          <Sequence key={index} from={at(bed.from)} durationInFrames={length} layout="none">
-            <Audio
-              src={staticFile(sound.file)}
-              loop
-              volume={(f) => (bed.volume ?? 1) * Math.min(1, f / Math.max(1, fade), (length - f) / Math.max(1, fade))}
-            />
-          </Sequence>
-        );
-      })}
-    </AbsoluteFill>
-  );
-};
-
-export const DRAMA_FRAMES = Math.round(DURATION * FPS);
