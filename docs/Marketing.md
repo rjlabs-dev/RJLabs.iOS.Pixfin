@@ -304,13 +304,14 @@ Organic TikTok / Reels shorts in the "2D animation drama" format (added 2026-12-
 30-60 s cartoon in which characters talk to each other in their own voices, with no narrator,
 speaker-tagged caption cards, fast cuts and a moving camera, ending on the app.
 
-| Episode                                         | Composition   | Length | Creature on the phone                          |
-| ----------------------------------------------- | ------------- | -----: | ---------------------------------------------- |
-| "My girlfriend disappears every night"          | `Girlfriend`  |   44 s | Goldfish, juvenile to sub-adult at 30,000      |
-| "My dad has walked the dog five times today"    | `Dog`         |   43 s | Betta, sub-adult to mature: the tank completes |
-| "My girlfriend keeps leaving movie night" (1/2) | `MovieNight1` |   32 s | None: only Pixfin's voice from her phone       |
-| "Part 2: Who is Noodle?" (2/2)                  | `MovieNight2` |   43 s | Electric eel, juvenile to sub-adult at 30,000  |
-| "Pixfin roasts your steps"                      | `PixfinRoast` |   38 s | None: Pixfin alone, no phone                   |
+| Episode                                         | Composition     | Length | Creature on the phone                          |
+| ----------------------------------------------- | --------------- | -----: | ---------------------------------------------- |
+| "My girlfriend disappears every night"          | `Girlfriend`    |   44 s | Goldfish, juvenile to sub-adult at 30,000      |
+| "My dad has walked the dog five times today"    | `Dog`           |   43 s | Betta, sub-adult to mature: the tank completes |
+| "My girlfriend keeps leaving movie night" (1/2) | `MovieNight1`   |   32 s | None: only Pixfin's voice from her phone       |
+| "Part 2: Who is Noodle?" (2/2)                  | `MovieNight2`   |   43 s | Electric eel, juvenile to sub-adult at 30,000  |
+| "Pixfin roasts your steps"                      | `PixfinRoast`   |   38 s | None: Pixfin alone, no phone                   |
+| "What if you sank to the Mariana Trench?"       | `MarianaTrench` |   66 s | None: you and Pixfin, no phone                 |
 
 - **Girlfriend:** Jake thinks his girlfriend Mia is sneaking out to see someone else, follows her at
   dusk and finds Gerald, the goldfish Mia grows by walking, with Pixfin peeking over the steps panel.
@@ -337,6 +338,19 @@ speaker-tagged caption cards, fast cuts and a moving camera, ending on the app.
   Its roast expressions (deadpan, smug, shocked, menace with red eyes) are drawn by the episode
   through the `Pixfin` component's `drawFace`, not added to the app's faces. Lines 1-7 are sped to
   1.1x for pace; the swear is bleeped in the voice file (a 1 kHz tone over the word).
+- **Trench** (2026-12-06) is the first curiosity explainer, after a reference reel in that genre
+  (one question, a chain of facts, a cartoon with a face, word-by-word captions) earned four shares
+  per like. Pixfin narrates as you sink together from the surface to Challenger Deep in one
+  continuous dive ("Let's say you can hold your breath forever"): the water darkens to black by a
+  kilometre, a depth counter runs, an "air in lungs" gauge shrinks by Boyle's law (one atmosphere
+  every 10 m), and the landmarks rise past: the deepest scuba dive (332 m), the last sunlight
+  (1,000 m), the Titanic (3,800 m) and the deepest fish ever filmed (8,336 m). At the bottom
+  (10,935 m) Everest drops into a cross-section with 2 km of water to spare, the pressure is 1,000
+  times the surface, you aren't crushed flat (you're mostly water) but a full breath is down to
+  about a teaspoon, and a plastic bag got there first (the deepest plastic on record, 10,898 m).
+  Every number is a sourced record (Guinness, NOAA, the 2018 Marine Policy debris study); the one
+  joke is Pixfin's helmet glass cracking at 332 m ("My suit's rated for sixty. I'm fine."). The
+  voice runs at 1.15x, and a film grain sits over everything to read as print.
 - **Built entirely in code** with the studio's Remotion. `kit.tsx` is what every episode shares: the
   camera (`World`), shake, captions, headlines, the end card and the soundtrack mixer, driven by an
   `Episode` (speakers, lines, shots, cues, beds, headlines, caption placement and a shot component).
@@ -376,3 +390,5 @@ speaker-tagged caption cards, fast cuts and a moving camera, ending on the app.
   with #pixfin #boyfriend #storytime #electriceel #part2. Post part 2 a day after part 1 and pin a
   comment on part 1 linking it. Roast: "Pixfin roasts your steps (comment yours 💀)" with #pixfin
   #roast #steps #comedy #animation; reply to the funniest step-count comments as the next episodes.
+  Trench: "What if you sank to the bottom of the Mariana Trench? 🌊" with #pixfin #ocean #deepsea
+  #marianatrench #science.

@@ -6,7 +6,7 @@
 //   node cli/drama.ts <episode> stills 2.5,14     Stage and render a still at each time (seconds) into
 //                                                 .stage/drama/stills/<episode>, to check shots without a full render.
 //
-// Episodes: girlfriend, dog, movie1 and movie2 (a two-parter), and roast (Pixfin's stand-up, no story). Each one's voices and sound effects live in drama/<episode>/, made once
+// Episodes: girlfriend, dog, movie1 and movie2 (a two-parter), roast (Pixfin's stand-up, no story) and trench (a curiosity dive to the bottom of the Mariana Trench). Each one's voices and sound effects live in drama/<episode>/, made once
 // with ElevenLabs on fal.ai (voices/timings.json holds each line's word timings from its TTS run); the
 // creatures, the diver, the capture and the icon come from the app and the site.
 
@@ -99,6 +99,12 @@ const EPISODES: Record<string, EpisodeSetup> = {
     loudness: { club: -34, feedback: -24, boom: -17, ooh: -21, laugh: -22, rimshot: -20, gasp: -22, drone: -24 },
     // The threat is whispered: it sits a touch under the rest.
     voiceLoudness: { line08: -17 },
+    creatures: [],
+  },
+  trench: {
+    composition: "MarianaTrench",
+    loudness: { deep: -33, splash: -22, ping: -25, crack: -20, creak: -26, thud: -20, sting: -21 },
+    voiceLoudness: {},
     creatures: [],
   },
 };
