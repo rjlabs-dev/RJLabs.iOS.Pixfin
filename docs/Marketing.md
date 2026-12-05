@@ -281,3 +281,36 @@ spent EUR 1.68 for nothing). The French test is paused and kept for its history.
   so whether an ad install subscribed after the free tanks is unknown; judge spend against the
   App Store Connect subscription reports for the same weeks.
 
+
+## 5. Drama shorts (`marketing/studio/src/drama/`)
+
+Organic TikTok / Reels shorts in the "2D animation drama" format (added 2026-12-05): a 9:16,
+30-60 s cartoon in which characters talk to each other in their own voices, with no narrator,
+speaker-tagged caption cards, fast cuts and a moving camera, ending on the app. The first is
+**"My girlfriend disappears every night"** (`Girlfriend`, 44 s). Jake thinks his girlfriend Mia is
+sneaking out to see someone else, follows her at dusk and finds Gerald, the goldfish Mia grows by
+walking, with Pixfin peeking over the steps panel. Gerald changes form from juvenile to sub-adult
+at the 30,000 stage line of a first tank's 40,000. It ends with Jake asking for one of his own.
+
+- **Built entirely in code** with the studio's Remotion: Jake, Mia and the three sets (living room,
+  high street, park) are outlined SVG drawings (`Person.tsx`, `Sets.tsx`). Gerald is the app's own
+  goldfish stage sprites, Pixfin is the studio's `Pixfin` drawn from the app's diver sprites with
+  the app's arm angles (rest 130, raised 28, wave 20 plus a swing), and the end card shows the real
+  `02_Grow` capture and the site's app icon. The phone's tank screen is a cartoon of the app, not a
+  capture. `script.ts` holds the whole short as data: lines, shots, sound cues and ambience beds.
+- **Voices and sound** were made once on fal.ai and are kept in `marketing/studio/drama/`.
+  The lines use ElevenLabs Eleven v4 TTS (Jake = `Liam`, Mia = `Sarah`,
+  Pixfin = `Charlie`; stability 0.35; delivery directed by audio tags such as `[whispering]`), with
+  per-character timestamps saved as `voices/timings.json` word timings, which drive the captions.
+  Ambience and effects come from ElevenLabs SFX v3. The stage-up chime and the
+  `freshwater-drift` soundscape are the app's own. Staging normalises every file to a per-sound
+  loudness. The mouths follow each line's loudness frame by frame, and Pixfin's face switches to
+  `cheering` while it talks. The final mix is brought to about -14 LUFS.
+- **Commands** (from `marketing/studio`): `node cli/drama.ts render` writes
+  `marketing/social/pixfin-drama-girlfriend.mp4` (ignored), `node cli/drama.ts stills 3.5,24` renders
+  single frames into `.stage/drama/stills` to check shots, and `node cli/drama.ts studio` opens
+  Remotion Studio on it.
+- **Rules it keeps:** no pricing claims, honest step numbers, and a creature that never talks
+  (Pixfin speaks for the app). Nothing in it is about punishment, and nothing shows numbers as
+  pressure. Post title and hashtags: "My girlfriend kept sneaking out every night…" with
+  #pixfin #girlfriend #boyfriend #storytime #animation #walking #virtualpet #cozyapps #goldfish #fyp.
