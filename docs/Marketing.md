@@ -280,6 +280,22 @@ spent EUR 1.68 for nothing). The French test is paused and kept for its history.
 - **Only installs are measured.** The app has no attribution (no AdServices token, no tracking),
   so whether an ad install subscribed after the free tanks is unknown; judge spend against the
   App Store Connect subscription reports for the same weeks.
+- **X Ads, Japan test** (set up 2026-12-05, apart from the Apple Ads rule above): campaign
+  `Japan - Dec 8-10`, one ad group running Tue 8 - Thu 10 Dec 2026 in Japan time
+  (2026-12-07 15:00 UTC to 2026-12-10 15:00 UTC), EUR 20 a day, EUR 60 cap, link clicks paid per
+  click with automatic bids, timeline + search. Targeting matches the first Japan campaign
+  (`Japan test - Oct`, 16-23 Oct): Japan, Japanese, iOS 18.2 or later, ages 25-54, interest
+  Health, mind and body (the first campaign's Birdwatching dropped), expanded audience. (The Oct 28 tests had dropped the
+  keywords and Birdwatching and used over-21; compare every earlier setup before copying one.)
+  The broad keywords are the Japanese App Store's instead of the first campaign's: its keyword
+  field (歩数ゲーム, 歩いて育てる, 散歩ゲーム, 歩くゲーム, ウォーキング, 金魚育成) plus the words
+  of its name and subtitle (放置, ペット, 育成ゲーム, 歩数計, アクアリウム, 癒し). The ad is the square 32 s video `marketing/ads/x/ja/2026-12-05/1.mp4`
+  (uploaded as a 1080 x 1080 copy under 10 MB) in a video website card, with the text of the
+  first screenshot's headline, 「もっと歩こう / Pixfin といっしょに」 (Walk more with Pixfin).
+  It links to the Japanese App Store page through a campaign link (`pt=128962593`,
+  `ct=ad_x_ja_dec08`), so App Store Connect counts its installs. A link-click ad group takes
+  only posts with a website card, not a bare video post. The October posts' copy offered a
+  7-day free trial, which no longer exists, so don't reuse it.
 
 
 ## 5. Drama shorts (`marketing/studio/src/drama/`)
@@ -352,13 +368,11 @@ speaker-tagged caption cards, fast cuts and a moving camera, ending on the app.
 - **Rules they keep:** no pricing claims, honest step numbers, and a creature that never talks
   (Pixfin speaks for the app). Nothing in them is about punishment, and nothing shows numbers as
   pressure.
-- **Post titles and hashtags:** Girlfriend: "My girlfriend kept sneaking out every night…" with
-  #pixfin #girlfriend #boyfriend #storytime #animation #walking #virtualpet #cozyapps #goldfish #fyp.
-  Dog: "My dad has walked the dog five times today 💀" with #pixfin #dadsoftiktok #dogsoftiktok
-  #storytime #animation #betta #virtualpet #walking #fyp. Movie night 1: "My girlfriend keeps
-  leaving movie night… who is Noodle? (part 1)" with #pixfin #girlfriend #boyfriend #movienight
-  #storytime #animation #part1 #walking #fyp. Movie night 2: "Who is Noodle? (part 2) 🐍⚡" with
-  #pixfin #boyfriend #storytime #animation #part2 #electriceel #virtualpet #walking #fyp. Post part 2
-  a day after part 1 and pin a comment on part 1 linking it. Roast: "Pixfin roasts your steps (comment
-  yours 💀)" with #pixfin #roast #roastme #steps #walking #comedy #animation #mascot #fyp; reply to
-  the funniest step-count comments as the next episodes.
+- **Post titles and hashtags** (at most five hashtags a post): Girlfriend: "My girlfriend kept
+  sneaking out every night…" with #pixfin #girlfriend #storytime #animation #walking. Dog: "My dad
+  has walked the dog five times today 💀" with #pixfin #dadsoftiktok #dogsoftiktok #storytime
+  #animation. Movie night 1: "My girlfriend keeps leaving movie night… who is Noodle? (part 1)" with
+  #pixfin #girlfriend #movienight #storytime #part1. Movie night 2: "Who is Noodle? (part 2) 🐍⚡"
+  with #pixfin #boyfriend #storytime #electriceel #part2. Post part 2 a day after part 1 and pin a
+  comment on part 1 linking it. Roast: "Pixfin roasts your steps (comment yours 💀)" with #pixfin
+  #roast #steps #comedy #animation; reply to the funniest step-count comments as the next episodes.
