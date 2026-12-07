@@ -5,7 +5,7 @@ starts with --prefix (default "US - "). It changes keyword bids, pauses keywords
 keywords and negatives. It never changes budgets, campaign status or creates campaigns: those
 stay a person's decision.
 
-Rules, per keyword, over the lookback window (CPA goal = the ad group's cpaGoal, else DEFAULT_CPA_GOAL):
+Rules, per keyword, over the lookback window (CPA goal = the ad group's cpaCap, else DEFAULT_CPA_GOAL):
   - no installs and spend >= 3x goal        -> pause the keyword
   - installs, CPA > 1.5x goal               -> bid -15% (floor BID_FLOOR)
   - installs, CPA <= goal                   -> bid +10% (cap BID_CAP)
@@ -23,12 +23,12 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from asa import Client  # noqa: E402
+from asa import Client, equals  # noqa: E402
 
 BID_FLOOR = 0.40
 BID_CAP = 2.00
 LOW_VOLUME_CAP = 1.60
-DEFAULT_CPA_GOAL = 4.00  # about $4.50, for ad groups without a cpaGoal of their own
+DEFAULT_CPA_GOAL = 4.00  # about $4.50, for ad groups without a cpaCap of their own
 
 
 def money(value):
@@ -39,20 +39,32 @@ def eur(amount, currency):
     return {"amount": f"{amount:.2f}", "currency": currency}
 
 
+def cpa_goal(adgroup):
+    # cpaCap is the ad group's CPA goal. Apple marks it deprecated but still returns it.
+    return money((adgroup.get("cpaCap") or {}).get("value")) or DEFAULT_CPA_GOAL
+
+
 def report(client, campaign_id, kind, start, end):
-    body = {"startTime": str(start), "endTime": str(end), "timeZone": "ORTZ", "returnRowTotals": True,
-            "returnRecordsWithNoMetrics": kind == "keywords",
-            "selector": {"orderBy": [{"field": "localSpend", "sortOrder": "DESCENDING"}],
-                         "pagination": {"offset": 0, "limit": 1000}}}
-    status, result = client.call(f"/reports/campaigns/{campaign_id}/{kind}", body, "POST")
-    if status != 200:
-        raise RuntimeError(f"{kind} report for {campaign_id} failed ({status}): {result}")
-    return result["data"]["reportingDataResponse"].get("row", [])
+    body = {"filters": [equals("campaignId", campaign_id)],
+            "timeRange": {"start": str(start), "end": str(end), "timeZone": "ORTZ"},
+            "sorting": [{"field": "localSpend", "order": "DESC"}]}
+    if kind == "keywords":
+        body["options"] = {"includeRows": ["EMPTY_METRICS"]}  # keywords never shown need a higher bid
+    return client.query(f"/reports/apps/{kind}", **body)
 
 
 def metrics(total):
-    return {"impressions": total.get("impressions", 0), "taps": total.get("taps", 0),
-            "installs": total.get("totalInstalls", 0), "spend": money(total.get("localSpend"))}
+    # A keyword with no activity has no counts at all.
+    return {"impressions": total.get("impressions") or 0, "taps": total.get("taps") or 0,
+            "installs": total.get("totalInstalls") or 0, "spend": money(total.get("localSpend"))}
+
+
+def send(client, path, items, what):
+    done, errors = client.bulk(path, items)
+    print(f"   {what}: {done} of {len(items)} done")
+    for error in errors:
+        print(f"     failed: {error}")
+    return done
 
 
 def line(name, m):
@@ -79,90 +91,83 @@ def main():
     print(f"Apple Ads weekly optimizer - {mode} - {start} .. {end}\n")
 
     changes = 0
-    for campaign in client.get("/campaigns?limit=1000"):
+    for campaign in client.query("/campaigns"):
         if not campaign["name"].startswith(args.prefix):
             continue
         cid = campaign["id"]
-        currency = campaign["dailyBudgetAmount"]["currency"]
-        adgroups = {ag["id"]: ag for ag in client.get(f"/campaigns/{cid}/adgroups")}
+        budget = campaign["dailyBudget"]["value"]
+        currency = budget["currency"]
+        adgroups = {ag["id"]: ag for ag in client.query("/adgroups", filters=[equals("campaignId", cid)])}
         keyword_rows = report(client, cid, "keywords", start, end)
         totals = {"impressions": 0, "taps": 0, "installs": 0, "spend": 0.0}
         for row in keyword_rows:
-            for key, value in metrics(row["total"]).items():
+            for key, value in metrics(row["totalMetrics"]).items():
                 totals[key] += value
         print(f"== {campaign['name']} ({campaign['status']}, daily cap "
-              f"{campaign['dailyBudgetAmount']['amount']} {currency})")
+              f"{budget['amount']} {currency})")
         print("   " + line("keywords total", totals))
         if campaign["status"] != "ENABLED" and not args.include_paused:
             print("   paused: report only, no changes\n")
             continue
 
-        bid_updates = {}  # adgroup id -> list of keyword updates
+        bid_updates = []
         for row in keyword_rows:
-            meta, m = row["metadata"], metrics(row["total"])
-            if meta.get("keywordStatus") != "ACTIVE" or meta.get("deleted"):
+            meta, m = row["metadata"], metrics(row["totalMetrics"])
+            if meta.get("status") != "ENABLED" or meta.get("deleted"):
                 continue
             adgroup = adgroups.get(meta["adGroupId"])
             if not adgroup:
                 continue
-            goal = money(adgroup.get("cpaGoal")) or DEFAULT_CPA_GOAL
-            bid = money(meta["bidAmount"])
-            name = f"{meta['keyword']} [{meta['matchType'].lower()}]"
+            goal = cpa_goal(adgroup)
+            bid = money(meta.get("bid") or adgroup["bidStrategy"]["bid"])  # no bid of its own: the ad group's
+            name = f"{meta['text']} [{meta['matchType'].lower()}]"
             print("   " + line(name, m) + f"  bid {bid:.2f}")
             update = None
             if not m["installs"] and m["spend"] >= 3 * goal:
-                update, why = {"id": meta["keywordId"], "status": "PAUSED"}, "pause: no installs, spend >= 3x goal"
+                update, why = {"id": meta["id"], "status": "PAUSED"}, "pause: no installs, spend >= 3x goal"
             elif m["installs"] and m["spend"] / m["installs"] > 1.5 * goal and bid > BID_FLOOR:
                 new = max(BID_FLOOR, bid * 0.85)
-                update, why = {"id": meta["keywordId"], "bidAmount": eur(new, currency)}, f"bid {bid:.2f} -> {new:.2f}: CPA over goal"
+                update, why = {"id": meta["id"], "bid": eur(new, currency)}, f"bid {bid:.2f} -> {new:.2f}: CPA over goal"
             elif m["installs"] and m["spend"] / m["installs"] <= goal and bid < BID_CAP:
                 new = min(BID_CAP, bid * 1.10)
-                update, why = {"id": meta["keywordId"], "bidAmount": eur(new, currency)}, f"bid {bid:.2f} -> {new:.2f}: CPA under goal"
+                update, why = {"id": meta["id"], "bid": eur(new, currency)}, f"bid {bid:.2f} -> {new:.2f}: CPA under goal"
             elif not m["taps"] and m["impressions"] < 20 and bid < LOW_VOLUME_CAP:
                 new = min(LOW_VOLUME_CAP, bid * 1.10)
-                update, why = {"id": meta["keywordId"], "bidAmount": eur(new, currency)}, f"bid {bid:.2f} -> {new:.2f}: barely shown"
+                update, why = {"id": meta["id"], "bid": eur(new, currency)}, f"bid {bid:.2f} -> {new:.2f}: barely shown"
             if update:
                 print(f"     -> {why}")
-                bid_updates.setdefault(meta["adGroupId"], []).append(update)
+                bid_updates.append(update)
 
         discovery = [ag for ag in adgroups.values() if ag.get("automatedKeywordsOptIn")]
         exact_groups = [ag for ag in adgroups.values() if not ag.get("automatedKeywordsOptIn")]
-        new_exact, new_negatives = {}, {}
+        new_exact, new_negatives = [], []
         if discovery and exact_groups:
             exact_group = exact_groups[0]
-            targeted = {k["text"].lower() for k in client.get(
-                f"/campaigns/{cid}/adgroups/{exact_group['id']}/targetingkeywords?limit=1000")}
+            targeted = {k["text"].lower() for k in client.query(
+                "/keywords", filters=[equals("adGroupId", exact_group["id"])])}
             for row in report(client, cid, "searchterms", start, end):
-                meta, m = row["metadata"], metrics(row["total"])
+                meta, m = row["metadata"], metrics(row["totalMetrics"])
                 term = (meta.get("searchTermText") or "").strip().lower()
                 group = adgroups.get(meta.get("adGroupId"))
                 if not term or not group or not group.get("automatedKeywordsOptIn"):
                     continue
-                goal = money(group.get("cpaGoal")) or DEFAULT_CPA_GOAL
+                goal = cpa_goal(group)
                 if m["installs"] and term not in targeted:
                     print("   " + line(f"term '{term}'", m) + "  -> add as exact keyword")
-                    new_exact.setdefault(exact_group["id"], []).append(
-                        {"text": term, "matchType": "EXACT", "bidAmount": exact_group["defaultBidAmount"]})
-                    new_negatives.setdefault(group["id"], []).append({"text": term, "matchType": "EXACT"})
+                    new_exact.append({"adGroupId": exact_group["id"], "text": term, "matchType": "EXACT",
+                                      "bid": exact_group["bidStrategy"]["bid"]})
+                    new_negatives.append({"adGroupId": group["id"], "text": term, "matchType": "EXACT"})
                 elif not m["installs"] and m["spend"] >= 2 * goal:
                     print("   " + line(f"term '{term}'", m) + "  -> exact negative")
-                    new_negatives.setdefault(group["id"], []).append({"text": term, "matchType": "EXACT"})
+                    new_negatives.append({"adGroupId": group["id"], "text": term, "matchType": "EXACT"})
 
-        for agid, updates in bid_updates.items():
-            changes += len(updates)
-            if args.apply:
-                status, result = client.call(f"/campaigns/{cid}/adgroups/{agid}/targetingkeywords/bulk", updates, "PUT")
-                print(f"   updated {len(updates)} keyword(s): {status}" + ("" if status == 200 else f" {result}"))
-        for agid, keywords in new_exact.items():
-            changes += len(keywords)
-            if args.apply:
-                status, result = client.call(f"/campaigns/{cid}/adgroups/{agid}/targetingkeywords/bulk", keywords, "POST")
-                print(f"   added {len(keywords)} exact keyword(s): {status}" + ("" if status == 200 else f" {result}"))
-        for agid, negatives in new_negatives.items():
-            changes += len(negatives)
-            if args.apply:
-                status, result = client.call(f"/campaigns/{cid}/adgroups/{agid}/negativekeywords/bulk", negatives, "POST")
-                print(f"   added {len(negatives)} negative(s): {status}" + ("" if status == 200 else f" {result}"))
+        for path, items, what in (("/keywords/bulk-update", bid_updates, "update keywords"),
+                                  ("/keywords/bulk-create", new_exact, "add exact keywords"),
+                                  ("/negative-keywords/bulk-create", new_negatives, "add negatives")):
+            if args.apply and items:
+                changes += send(client, path, items, what)
+            else:
+                changes += len(items)
         print()
 
     print(f"{changes} change(s) {'made' if args.apply else 'proposed (dry run)'}.")

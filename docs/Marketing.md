@@ -247,11 +247,13 @@ Apple Ads search results are the one paid channel (decided 2026-12-02, after a F
 keyword *pixfin* converted best, *compteur de pas* broad brought most volume, Search Match
 spent EUR 1.68 for nothing). The French test is paused and kept for its history.
 
-- **Access.** The Campaign Management API (v5) with an OAuth client made under Apple Ads ->
-  Account Settings -> API. The EC key pair lives in `~/.config/apple-ads/` (never the repo);
+- **Access.** The Apple Ads Platform API (v1, `api.ads.apple.com/v1`; ported 2026-12-07 from the
+  Campaign Management API v5, which Apple shuts down on 2027-01-26) with an OAuth client made
+  under Apple Ads -> Account Settings -> API. The EC key pair lives in `~/.config/apple-ads/` (never the repo);
   `fastlane/.env` holds `ASA_CLIENT_ID`, `ASA_TEAM_ID`, `ASA_KEY_ID`, `ASA_ORG_ID` and
   `ASA_PRIVATE_KEY` (the private key's path). The account (org 25477190, RJ Labs) bills in EUR,
-  so every amount is EUR; the role is API Campaign Manager.
+  so every amount is EUR; the role is API Campaign Manager. Requests name the ad account in
+  `X-AP-Context: adAccountId=...`; ours has the org's id, so `ASA_ORG_ID` serves for both.
 - **US campaigns** (created 2026-12-02), US App Store search results, iPhone + iPad, every ad
   group with a CPA goal of EUR 4.00 (about $4.50), EUR 10 a day in all. They launched on a
   EUR 0.90 (about $1) goal with EUR 0.35-0.50 bids and EUR 5 a day, and got no impressions in
@@ -277,6 +279,12 @@ spent EUR 1.68 for nothing). The French test is paused and kept for its history.
   barely shown (cap EUR 1.60), never below EUR 0.40; Discovery search terms that installed become exact keywords (and
   Discovery negatives), ones that spent 2x the goal for nothing become negatives. It never
   changes a budget, a campaign's status or creates a campaign: those stay a person's call.
+  In v1 the CPA goal is the ad group's `cpaCap` (deprecated, but still returned; without one the
+  script uses EUR 4.00) and its default bid is `bidStrategy.bid`. Changes go through
+  `/keywords/bulk-update`, `/keywords/bulk-create` and `/negative-keywords/bulk-create`, where a
+  200 can still hold failed items, so the script prints each failure and counts only the changes
+  that went through. The v1 dry runs matched v5 line for line on 2026-12-07 (US, and the paused
+  French test); the three write calls have not run live yet, so read the first `--apply`'s output.
 - **Only installs are measured.** The app has no attribution (no AdServices token, no tracking),
   so whether an ad install subscribed after the free tanks is unknown; judge spend against the
   App Store Connect subscription reports for the same weeks.

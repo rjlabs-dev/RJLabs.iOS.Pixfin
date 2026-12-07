@@ -1,4 +1,4 @@
-"""Minimal Apple Ads Campaign Management API (v5) client.
+"""Minimal Apple Ads Platform API (v1) client.
 
 Credentials come from fastlane/.env (gitignored): ASA_CLIENT_ID, ASA_TEAM_ID, ASA_KEY_ID,
 ASA_ORG_ID and ASA_PRIVATE_KEY (the path to the EC private key, kept outside the repo).
@@ -13,7 +13,8 @@ import urllib.request
 
 import jwt
 
-API = "https://api.searchads.apple.com/api/v5"
+API = "https://api.ads.apple.com/v1"
+PAGE_SIZE = 1000  # the most the entity queries accept
 ENV_FILE = pathlib.Path(__file__).resolve().parents[3] / "fastlane" / ".env"
 
 
@@ -53,15 +54,46 @@ class Client:
         if status != 200:
             raise RuntimeError(f"Apple Ads sign-in failed ({status}): {token}")
         self.headers = {"Authorization": f"Bearer {token['access_token']}",
-                        "X-AP-Context": f"orgId={self.env['ASA_ORG_ID']}",
+                        # Our ad account has the same id as its org.
+                        "X-AP-Context": f"adAccountId={self.env['ASA_ORG_ID']}",
                         "Content-Type": "application/json"}
 
     def call(self, path, body=None, method=None):
         data = None if body is None else json.dumps(body).encode()
         return _request(API + path, data, self.headers, method)
 
-    def get(self, path):
-        status, result = self.call(path)
+    def query(self, path, **body):
+        """Every row of a read-only /query endpoint, all pages (reports nest theirs in result.rows)."""
+        rows = []
+        while True:
+            page = body | {"pagination": {"offset": len(rows), "pageSize": PAGE_SIZE}}
+            status, answer = self.call(f"{path}/query", page, "POST")
+            if status != 200:
+                raise RuntimeError(f"{path}/query failed ({status}): {answer}")
+            result = answer.get("result") or []
+            if isinstance(result, dict):
+                result = result.get("rows") or []
+            rows += result
+            if len(result) < PAGE_SIZE:
+                return rows
+
+    def bulk(self, path, items):
+        """Send items to a bulk-create / bulk-update endpoint. Returns (number that succeeded, errors).
+        A 200 can still carry failed items, so each item's own result is read."""
+        body = {"allowPartialSuccess": True,
+                "items": [{"correlationId": i, "data": item} for i, item in enumerate(items)]}
+        status, answer = self.call(path, body, "POST")
         if status != 200:
-            raise RuntimeError(f"GET {path} failed ({status}): {result}")
-        return result["data"]
+            return 0, [f"{status} {answer}"]
+        results = answer.get("result") or []
+        errors = [f"{items[r['correlationId']]}: {r.get('error')}" for r in results if not r.get("success")]
+        if answer.get("error"):
+            errors.append(str(answer["error"]))
+        done = sum(1 for r in results if r.get("success"))
+        if done < len(items) and not errors:
+            errors.append(f"no result for {len(items) - done} item(s)")
+        return done, errors
+
+
+def equals(field, value):
+    return {"field": field, "operator": "EQUALS", "value": value}
