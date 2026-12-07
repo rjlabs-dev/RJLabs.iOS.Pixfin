@@ -1,1 +1,1 @@
-counter,count,pedometer,walk,tank,virtual,self care,goal,habit,widget,cozy,gamified,reminder,collect
+counter,pedometer,walk,tank,virtual,self,care,habit,widget,cozy,tiny,watch,screen,phone,build,goal
