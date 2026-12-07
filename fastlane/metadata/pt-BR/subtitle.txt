@@ -1,1 +1,1 @@
-Contador de passos com seu pet
+Contador de passos e bichinho
