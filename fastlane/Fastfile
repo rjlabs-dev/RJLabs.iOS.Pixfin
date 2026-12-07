@@ -242,6 +242,7 @@ REGIONAL_ASSET_PARENTS = {
   "en-AU" => "en-US",
   "en-CA" => "en-US",
   "fr-CA" => "fr-FR",
+  "es-MX" => "es-ES",
 }.freeze
 
 

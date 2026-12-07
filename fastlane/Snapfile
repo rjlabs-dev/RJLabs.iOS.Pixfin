@@ -93,7 +93,8 @@ languages([
   "en-AU",   # Australian spelling over en: the British spelling, but program
   "en-CA",   # Canadian spelling over en: British -our/-re/-ll with American -ize
   "de-DE",   # also serves de-AT / de-CH
-  "es-ES",   # also serves all of Latin America
+  "es-ES",   # the es catalog, for every Spanish-speaking region
+  "es-MX",   # a store listing of its own over the same es catalog
   "fr-FR",   # also serves fr-BE / fr-CH
   "fr-CA",   # Quebec typography and iOS fr-CA system words over fr
   "it",      # also serves it-CH

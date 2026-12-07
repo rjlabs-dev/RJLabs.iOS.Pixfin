@@ -1,0 +1,14 @@
+{
+  "_comment": "Store copy for es-MX, in the shape en-US.json describes: es-ES's word for word, which is neutral Spanish, so it shows es-ES's screenshots.",
+  "screenshots": {
+    "01_Walk": "Camina **más**\n*con* Pixfin",
+    "02_Grow": "Cada paseo\nhace **crecer** a tu pez",
+    "03_Plan": "Camina un poco más\n**cada semana**",
+    "04_Collect": "Cría y colecciona\n**32** criaturas reales",
+    "05_Memories": "Cada paseo\nes un **recuerdo**",
+    "06_Glance": "En tu pantalla de inicio\ny en tu **muñeca.**",
+    "07_Health": "Nada que registrar.\nSolo **camina.**",
+    "_healthCaption": "Pixfin cuenta tus pasos\ncon la app Salud"
+  },
+  "header": "Un podómetro con pez mascota."
+}
