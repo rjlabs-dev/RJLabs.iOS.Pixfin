@@ -165,9 +165,7 @@ export const Pixfin: React.FC<{
   leftAngle: number;
   rightAngle: number;
   face: PixfinFace;
-  /** Draws a face the app doesn't have in the viewport instead (the drama shorts' expressions): its centre and radius. */
-  drawFace?: (x: number, y: number, radius: number) => React.ReactNode;
-}> = ({ body, arm, centerX, top, width, leftAngle, rightAngle, face, drawFace }) => {
+}> = ({ body, arm, centerX, top, width, leftAngle, rightAngle, face }) => {
   const left = centerX - width / 2;
   const height = width * DIVER.bodyAspect;
   const onBody = (point: { x: number; y: number }) => ({ x: left + point.x * width, y: top + point.y * height });
@@ -183,11 +181,7 @@ export const Pixfin: React.FC<{
         const centre = onBody(lens);
         return <Lamp key={index} x={centre.x} y={centre.y} lens={lens.radius * width} />;
       })}
-      {drawFace ? (
-        drawFace(viewport.x, viewport.y, DIVER.viewport.radius * width)
-      ) : (
-        <Face face={face} x={viewport.x} y={viewport.y} radius={DIVER.viewport.radius * width} />
-      )}
+      <Face face={face} x={viewport.x} y={viewport.y} radius={DIVER.viewport.radius * width} />
     </>
   );
 };

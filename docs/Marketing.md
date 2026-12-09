@@ -7,6 +7,8 @@
 >
 > **There is no App Preview, plan reel, X ad or social take any more.** The studio made the first three until 2026-10-22, when they were removed from it and from the lanes with the take recorder they were filmed by; `VideoUITests`, which drove the hand-recorded TikTok take, and the app's own take hooks (`VideoShot`, `TakeMarks`, the slow-motion time scale) went the same day; git history has the code and the old §2 and §5. Previews already uploaded stay on App Store Connect until they are removed there by hand.
 >
+> **There are no drama shorts any more.** The animated cartoon shorts for TikTok / Reels (`marketing/studio/src/drama/`, `cli/drama.ts` and their voices and sound in `marketing/studio/drama/`, added 2026-12-05) were dropped on 2026-12-09; git history has them and their §5.
+>
 > **What lives in the separate `RJLabs.Marketing.Pixfin` repo:** the live links and social accounts (`@pixfin.app` on both TikTok and Instagram), and the creator-outreach method - the sourcing filter, the pitch template and its style rules. That is all of it; references read **Marketing repo §N**.
 >
 > **Every locale has its copy.** The 2026-11-25 deck's copy is written for all fourteen and reviewed for all but es-MX, which repeats es-ES's; its captures are made by the next `fastlane screenshots` run (the reef deck's were captured and rendered on 2026-10-09). en-GB (British spelling), en-CA (Canadian spelling), en-AU (Australian spelling) and fr-CA (Canadian French), added 2026-10-08, are in the Snapfile, the studio and the metadata; en-GB, en-AU and en-CA show en-US's screenshots and fr-CA fr-FR's, so none of them needs a capture of its own (§2). es-MX, added 2026-12-07, shows es-ES's the same way. The landing pages show each locale's own screenshots too (§1, *The landing pages*).
@@ -318,99 +320,3 @@ spent EUR 1.68 for nothing). The French test is paused and kept for its history.
   `ct=ad_x_ja_dec08`), so App Store Connect counts its installs. A link-click ad group takes
   only posts with a website card, not a bare video post. The October posts' copy offered a
   7-day free trial, which no longer exists, so don't reuse it.
-
-
-## 5. Drama shorts (`marketing/studio/src/drama/`)
-
-Organic TikTok / Reels shorts in the "2D animation drama" format (added 2026-12-05): a 9:16,
-30-60 s cartoon in which characters talk to each other in their own voices, with no narrator,
-speaker-tagged caption cards, fast cuts and a moving camera, ending on the app.
-
-| Episode                                         | Composition     | Length | Creature on the phone                          |
-| ----------------------------------------------- | --------------- | -----: | ---------------------------------------------- |
-| "My girlfriend disappears every night"          | `Girlfriend`    |   44 s | Goldfish, juvenile to sub-adult at 30,000      |
-| "My dad has walked the dog five times today"    | `Dog`           |   43 s | Betta, sub-adult to mature: the tank completes |
-| "My girlfriend keeps leaving movie night" (1/2) | `MovieNight1`   |   32 s | None: only Pixfin's voice from her phone       |
-| "Part 2: Who is Noodle?" (2/2)                  | `MovieNight2`   |   43 s | Electric eel, juvenile to sub-adult at 30,000  |
-| "Pixfin roasts your steps"                      | `PixfinRoast`   |   38 s | None: Pixfin alone, no phone                   |
-| "What if you sank to the Mariana Trench?"       | `MarianaTrench` |   66 s | None: you and Pixfin, no phone                 |
-
-- **Girlfriend:** Jake thinks his girlfriend Mia is sneaking out to see someone else, follows her at
-  dusk and finds Gerald, the goldfish Mia grows by walking, with Pixfin peeking over the steps panel.
-  Gerald changes form at the 30,000 stage line of a first tank's 40,000. It ends with Jake asking for
-  one of his own.
-- **Dog:** Zoe catches her dad Dave taking Biscuit (a worn-out corgi-ish dog who never talks) out for
-  the sixth time. Dave admits his betta, Sir Finsalot, is almost grown up; Pixfin says 120 steps are
-  left (39,880 of 40,000). Dave carries the sleepy dog up and down the hall, the tank completes with
-  a double bloom, two buzzes and the app's `tank-complete` soundscape, Dave cries, and Zoe asks what
-  the app is called. Pixfin answers on the end card.
-- **Movie night** is the first two-parter, posted as a cliffhanger. Part 1: Zoe (from Dog) keeps
-  pausing the film to walk laps of the block while her boyfriend Theo counts them from the window,
-  until a man's voice from her phone says "Keep it up and Noodle reaches..." (Pixfin reading its
-  line aloud, the app's voice feature), cut off by a "WHO IS NOODLE?" card and "Follow for part 2".
-  Part 2: Theo runs out in his slippers with the popcorn, Noodle is Zoe's electric eel, Pixfin says
-  the whole tease line, the eel changes form at 30,000 of 40,000 on their lap together, and Theo is
-  hooked. Pixfin's phone voice in part 1 is the same take band-passed (350-3600 Hz) and cut off.
-- **Roast** (2026-12-05) is the first with no story and no creature, after the first three read as
-  ads: Pixfin does stand-up at a comedy-club mic, roasting step counts bracket by bracket (0, under
-  1,000, 3,000, 7,000, 10,000, 30,000), each number slammed in with a boom and a crowd reaction,
-  then the room turns red and Pixfin whispers "Comment yours. I read every... single... one." The
-  point is the comments: later episodes reply to real ones. Pixfin is ironic and mean on social
-  only (roasts, a bleeped swear, menace), never in the app, and never jokes about bodies or weight.
-  Its roast expressions (deadpan, smug, shocked, menace with red eyes) are drawn by the episode
-  through the `Pixfin` component's `drawFace`, not added to the app's faces. Lines 1-7 are sped to
-  1.1x for pace; the swear is bleeped in the voice file (a 1 kHz tone over the word).
-- **Trench** (2026-12-06) is the first curiosity explainer, after a reference reel in that genre
-  (one question, a chain of facts, a cartoon with a face, word-by-word captions) earned four shares
-  per like. Pixfin narrates as you sink together from the surface to Challenger Deep in one
-  continuous dive ("Let's say you can hold your breath forever"): the water darkens to black by a
-  kilometre, a depth counter runs, an "air in lungs" gauge shrinks by Boyle's law (one atmosphere
-  every 10 m), and the landmarks rise past: the deepest scuba dive (332 m), the last sunlight
-  (1,000 m), the Titanic (3,800 m) and the deepest fish ever filmed (8,336 m). At the bottom
-  (10,935 m) Everest drops into a cross-section with 2 km of water to spare, the pressure is 1,000
-  times the surface, you aren't crushed flat (you're mostly water) but a full breath is down to
-  about a teaspoon, and a plastic bag got there first (the deepest plastic on record, 10,898 m).
-  Every number is a sourced record (Guinness, NOAA, the 2018 Marine Policy debris study); the one
-  joke is Pixfin's helmet glass cracking at 332 m ("My suit's rated for sixty. I'm fine."). The
-  voice runs at 1.15x, and a film grain sits over everything to read as print.
-- **Built entirely in code** with the studio's Remotion. `kit.tsx` is what every episode shares: the
-  camera (`World`), shake, captions, headlines, the end card and the soundtrack mixer, driven by an
-  `Episode` (speakers, lines, shots, cues, beds, headlines, caption placement and a shot component).
-  Each episode is one file in `episodes/`. People are outlined SVG puppets (`Person.tsx`: hair
-  styles, cardigan, moustache, glasses, tears, sweat, a lead, something carried), `Dog.tsx` draws
-  Biscuit, and `Sets.tsx` holds the living room, high street, park, hallway, the night lounge (with
-  its TV light) and the night terrace whose lit window shows whoever is inside. The creatures are the
-  app's own stage sprites, Pixfin is the studio's `Pixfin` drawn from the app's diver sprites with
-  the app's arm angles (rest 130, raised 28, wave 20 plus a swing), and the end card shows the real
-  `02_Grow` capture and the site's app icon. The phone's tank screen (`TankPhone.tsx`) is a cartoon
-  of the app, not a capture.
-- **Safe zones:** TikTok and Reels cover the bottom fifth and the right-hand buttons, so captions
-  sit at y 1180 (or 330 over a phone), at most 800 px wide, and the end card's icon and name end
-  above y 1410 with Pixfin left of the phone.
-- **Voices and sound** were made once on fal.ai and are kept in `marketing/studio/drama/<episode>/`.
-  The lines use ElevenLabs Eleven v4 TTS (Jake = `Liam`, Mia = `Sarah`, Dave = `Brian`, Zoe =
-  `Laura`, Theo = `Will`, Pixfin = `Charlie`; stability 0.35, 0.3 for Dave crying; delivery directed
-  by audio tags such as `[whispering]`), with per-character timestamps saved as `voices/timings.json` word
-  timings, which drive the captions. Ambience and effects come from ElevenLabs SFX v3. The stage-up
-  chime and the `freshwater-drift` and `tank-complete` soundscapes are the app's own. Staging
-  normalises every file to a per-sound loudness (the table in `cli/drama.ts`). The mouths follow
-  each line's loudness frame by frame, and Pixfin's face switches to `cheering` while it talks. The
-  final mix is brought to about -14 LUFS.
-- **Commands** (from `marketing/studio`): `node cli/drama.ts <episode> render` writes
-  `marketing/social/pixfin-drama-<episode>.mp4` (ignored), `node cli/drama.ts <episode> stills 3.5,24`
-  renders single frames into `.stage/drama/stills/<episode>` to check shots, and
-  `node cli/drama.ts <episode> studio` opens Remotion Studio. A new episode is a file in `episodes/`,
-  an entry in `Root.tsx`'s list, its assets in `drama/<episode>/` and its loudness table in the CLI.
-- **Rules they keep:** no pricing claims, honest step numbers, and a creature that never talks
-  (Pixfin speaks for the app). Nothing in them is about punishment, and nothing shows numbers as
-  pressure.
-- **Post titles and hashtags** (at most five hashtags a post): Girlfriend: "My girlfriend kept
-  sneaking out every night…" with #pixfin #girlfriend #storytime #animation #walking. Dog: "My dad
-  has walked the dog five times today 💀" with #pixfin #dadsoftiktok #dogsoftiktok #storytime
-  #animation. Movie night 1: "My girlfriend keeps leaving movie night… who is Noodle? (part 1)" with
-  #pixfin #girlfriend #movienight #storytime #part1. Movie night 2: "Who is Noodle? (part 2) 🐍⚡"
-  with #pixfin #boyfriend #storytime #electriceel #part2. Post part 2 a day after part 1 and pin a
-  comment on part 1 linking it. Roast: "Pixfin roasts your steps (comment yours 💀)" with #pixfin
-  #roast #steps #comedy #animation; reply to the funniest step-count comments as the next episodes.
-  Trench: "What if you sank to the bottom of the Mariana Trench? 🌊" with #pixfin #ocean #deepsea
-  #marianatrench #science.
