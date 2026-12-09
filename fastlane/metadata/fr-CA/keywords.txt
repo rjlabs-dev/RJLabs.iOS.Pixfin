@@ -1,1 +1,1 @@
-pedometer,fish tank,compteur,nombre,pas,animal,virtuel,poisson,objectif,rappel,collection,widget
+compteur,nombre,pas,animal,virtuel,poisson,objectif,compagnie,élever,bocal,widget,jeux,rappel

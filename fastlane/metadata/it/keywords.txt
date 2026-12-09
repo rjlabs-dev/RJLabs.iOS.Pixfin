@@ -1,1 +1,1 @@
-pedometer,conta,passi,camminata,animale,virtuale,gioco,obiettivo,abitudini,widget,passeggiata
+conta,passi,camminata,passeggiata,cucciolo,animaletto,cura,pesce,widget,obiettivo,abitudini

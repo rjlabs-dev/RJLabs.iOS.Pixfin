@@ -1,1 +1,1 @@
-counter,count,walking,tank,game,plan,goal,habit,widget,cozy,reminder,collect,self care,daily
+counter,walking,tank,game,goal,habit,widget,cozy,self care,tiny,cute,watch,screen,daily,pocket

@@ -1,1 +1,1 @@
-Contador de pasos con acuario
+Podómetro y juego de mascotas
