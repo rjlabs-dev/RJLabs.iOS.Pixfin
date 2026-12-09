@@ -569,7 +569,7 @@ artifacts; inline the reason instead.
   its yellow suit (the app's sprites and ramp, waist always hidden). Frames 1-3 are one
   canvas, sliced. Every pixel in a device is a real capture. Copy in
   `marketing/studio/copy/<locale>.json`; Pixfin's bubble line from the Diver catalog.
-- Regional listings (en-GB, en-AU, en-CA, fr-CA, es-MX) borrow their parent's assets when
+- Regional listings (en-GB, en-AU, en-CA, fr-CA) borrow their parent's assets when
   headlines match (`borrow:false` turns it off).
 - **`fastlane metadata`** uploads `fastlane/metadata/<locale>/` (name, subtitle,
   keywords, description, release notes, support and marketing URLs) plus decks, using
